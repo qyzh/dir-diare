@@ -8,6 +8,8 @@ import UKButton from '@/components/ui/ukbtn'
 import { AUTHORIZED_USER } from '@/lib/constants'
 import { inputClassName, labelClassName } from '../../_components/formStyles'
 import TagPicker from '../../_components/TagPicker'
+import CitationEditor from '../../_components/CitationEditor'
+import type { PostCitation } from '@/lib/posts'
 
 export default function CreatePostPage() {
     const [title, setTitle] = useState('')
@@ -16,6 +18,7 @@ export default function CreatePostPage() {
     const [summary, setSummary] = useState('')
     const [author, setAuthor] = useState(AUTHORIZED_USER)
     const [postStatus, setPostStatus] = useState('draft')
+    const [citation, setCitation] = useState<PostCitation | undefined>(undefined)
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const router = useRouter()
@@ -41,6 +44,7 @@ export default function CreatePostPage() {
                     summary,
                     author,
                     status: postStatus,
+                    ...(citation ? { citation } : {}),
                 }),
             })
 
@@ -113,6 +117,7 @@ export default function CreatePostPage() {
                                     />
                                 </div>
                                 <TagPicker selected={tags} onChange={setTags} />
+                                <CitationEditor value={citation} onChange={setCitation} />
                                 <div>
                                     <label className={labelClassName}>Summary</label>
                                     <textarea

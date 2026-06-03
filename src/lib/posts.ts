@@ -9,6 +9,15 @@ import {
 } from './db-helpers'
 import type { WithId, Document } from 'mongodb'
 
+export interface PostCitation {
+    author?: string
+    title?: string
+    url?: string
+    publisher?: string
+    year?: string
+    note?: string
+}
+
 export interface Post {
     _id: string
     slug: string
@@ -21,6 +30,7 @@ export interface Post {
     author: string
     status: 'draft' | 'published'
     kudos?: number
+    citation?: PostCitation
 }
 
 const COLLECTION_NAME = 'dirpost'

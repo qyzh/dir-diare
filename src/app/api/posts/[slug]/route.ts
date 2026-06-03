@@ -34,7 +34,7 @@ export async function PUT(
     try {
         const { slug } = await params
         const body = await request.json()
-        const { title, content, tags, summary, author, status } = body
+        const { title, content, tags, summary, author, status, citation } = body
 
         if (!title || !content) {
             return NextResponse.json(
@@ -50,6 +50,12 @@ export async function PUT(
             summary,
             author,
             status,
+            // citation=null means explicitly cleared; citation=object means set it
+            ...(citation === null
+                ? { citation: undefined }
+                : citation !== undefined
+                  ? { citation }
+                  : {}),
         })
 
         if (!updatedPost) {
