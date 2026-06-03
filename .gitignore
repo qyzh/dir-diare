@@ -40,6 +40,8 @@ next-env.d.ts
 # production
 /apidev/
 /docs/
+.agents/
+skills-lock.json
 .superpowers/
 .claude/
 .antigravitycli/
