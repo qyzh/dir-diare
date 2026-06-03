@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
             tags: body.tags || [],
             author: AUTHORIZED_USER,
             status: body.status || 'draft',
+            ...(body.citation ? { citation: body.citation } : {}),
         })
 
         return NextResponse.json(

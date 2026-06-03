@@ -1483,6 +1483,62 @@ pre {
     background: var(--article-bg, var(--bg));
 }
 
+/* ── Journal Article Citation ── */
+.journal-article-citation {
+    padding: clamp(1.5rem, 4vw, 2rem) var(--page-pad);
+    border-top: 1px solid var(--article-line);
+}
+
+.journal-article-citation-rule {
+    width: 2rem;
+    height: 1px;
+    background: var(--article-line);
+    margin-bottom: 1rem;
+}
+
+.journal-article-citation-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--article-ink-muted);
+    font-family: var(--font-mono, monospace);
+    margin-bottom: 0.75rem;
+}
+
+.journal-article-citation-bib {
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--article-ink-soft);
+    font-style: italic;
+    max-width: 66ch;
+    margin-bottom: 0.5rem;
+}
+
+.journal-article-citation-url {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.65rem;
+    font-family: var(--font-mono, monospace);
+    color: var(--article-ink-muted);
+    text-decoration: none;
+    word-break: break-all;
+    transition: color 0.2s;
+    margin-bottom: 0.5rem;
+}
+
+.journal-article-citation-url:hover {
+    color: var(--article-ink-soft);
+}
+
+.journal-article-citation-note {
+    font-size: 0.68rem;
+    color: var(--article-ink-muted);
+    font-family: var(--font-mono, monospace);
+    margin-top: 0.4rem;
+    max-width: 66ch;
+}
+
 /* ── Journal Article Footer ── */
 .journal-article-footer {
     padding: clamp(2rem, 5vw, 3rem) var(--page-pad);

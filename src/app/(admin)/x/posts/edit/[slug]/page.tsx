@@ -7,6 +7,8 @@ import MarkdownEditor from '../../../_components/MarkdownEditor'
 import UKButton from '@/components/ui/ukbtn'
 import { inputClassName, readOnlyInputClassName, labelClassName } from '../../../_components/formStyles'
 import TagPicker from '../../../_components/TagPicker'
+import CitationEditor from '../../../_components/CitationEditor'
+import type { PostCitation } from '@/lib/posts'
 
 export default function EditPostPage({
     params,
@@ -22,6 +24,7 @@ export default function EditPostPage({
     const [author, setAuthor] = useState('')
     const [status, setPostStatus] = useState('draft')
     const [updatedAt, setUpdatedAt] = useState('')
+    const [citation, setCitation] = useState<PostCitation | undefined>(undefined)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -47,6 +50,7 @@ export default function EditPostPage({
                         setAuthor(data.author || '')
                         setPostStatus(data.status || 'draft')
                         setUpdatedAt(data.updatedAt || '')
+                        setCitation(data.citation ?? undefined)
                     }
                     setIsLoading(false)
                 })
@@ -73,6 +77,7 @@ export default function EditPostPage({
                     summary,
                     author,
                     status,
+                    citation: citation ?? null,
                 }),
             })
 
@@ -159,6 +164,7 @@ export default function EditPostPage({
                                         />
                                     </div>
                                     <TagPicker selected={tags} onChange={setTags} />
+                                    <CitationEditor value={citation} onChange={setCitation} />
                                     <div>
                                         <label className={labelClassName}>Summary</label>
                                         <textarea

@@ -13,6 +13,7 @@ import Footer from './footer'
 import RelatedPosts from './related-posts'
 import PostJsonLd from './post-json-ld'
 import PostTOC from './post-toc'
+import PostCitation from './post-citation'
 import { SITE_URL } from '@/lib/constants'
 
 const components = useMDXComponents()
@@ -99,6 +100,9 @@ export default function PostRenderer({
               </article>
             </div>
 
+            {/* Citation */}
+            {post.citation && <PostCitation citation={post.citation} />}
+
             {/* Footer */}
             <Footer
               variant="writing"
@@ -168,6 +172,9 @@ export default function PostRenderer({
               />
             </article>
           </div>
+
+          {/* Citation */}
+          {post.citation && <PostCitation citation={post.citation} />}
 
           {/* Related Posts */}
           {relatedPosts && relatedPosts.length > 0 && (
