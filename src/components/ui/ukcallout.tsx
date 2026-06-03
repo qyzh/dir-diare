@@ -26,38 +26,38 @@ interface CalloutConfig {
 const calloutConfig: Record<CalloutType, CalloutConfig> = {
     info: {
         icon: BadgeAlert,
-        bgColor: 'bg-[#164863] dark:bg-sky-900/20',
-        borderColor: 'border-[#427D9D] dark:border-sky-800',
-        iconColor: 'text-[#427D9D] dark:text-sky-400',
-        textColor: 'text-[#DDF2FD] dark:text-sky-300',
+        bgColor: 'bg-[var(--bg-card)]',
+        borderColor: 'border-[var(--line)]',
+        iconColor: 'text-[var(--text-mid)]',
+        textColor: 'text-[var(--text-main)]',
     },
     warning: {
         icon: AlertTriangle,
-        bgColor: 'bg-[#FF7D29] dark:bg-yellow-900/20',
-        borderColor: 'border-[#FFBF78] dark:border-yellow-800',
-        iconColor: 'text-[#FFBF78] dark:text-yellow-400',
-        textColor: 'text-[#FEFFD2] dark:text-yellow-300',
+        bgColor: 'bg-[var(--bg-card)]',
+        borderColor: 'border-[var(--line)]',
+        iconColor: 'text-[#d7ba6d]',
+        textColor: 'text-[var(--text-main)]',
     },
     error: {
         icon: XCircle,
-        bgColor: 'bg-[#850E35] dark:bg-red-900/20',
-        borderColor: 'border-[#EE6983] dark:border-red-800',
-        iconColor: 'text-[#EE6983] dark:text-red-400',
-        textColor: 'text-[#FCF5EE] dark:text-red-300',
+        bgColor: 'bg-[var(--bg-card)]',
+        borderColor: 'border-[var(--line)]',
+        iconColor: 'text-[#b05a48]',
+        textColor: 'text-[var(--text-main)]',
     },
     success: {
         icon: CheckCircle,
-        bgColor: 'bg-[#618264] dark:bg-green-900/20',
-        borderColor: 'border-[#79AC78] dark:border-green-800',
-        iconColor: 'text-[#79AC78] dark:text-green-400',
-        textColor: 'text-[#D0E7D2] dark:text-green-300',
+        bgColor: 'bg-[var(--bg-card)]',
+        borderColor: 'border-[var(--line)]',
+        iconColor: 'text-[#798771]',
+        textColor: 'text-[var(--text-main)]',
     },
     important: {
         icon: Flame,
-        bgColor: 'bg-[#A294F9] dark:bg-purple-900/20',
-        borderColor: 'border-[#CDC1FF] dark:border-purple-800',
-        iconColor: 'text-purple-800 dark:text-purple-400',
-        textColor: 'text-[#F5EFFF] dark:text-purple-300',
+        bgColor: 'bg-[var(--bg-card)]',
+        borderColor: 'border-[var(--text-muted)]',
+        iconColor: 'text-[var(--text-bright)]',
+        textColor: 'text-[var(--text-bright)]',
     },
 }
 
@@ -76,17 +76,18 @@ export default function UKCallout({
 
     return (
         <div
-            className={`${bgColor} ${borderColor} rounded-md dark:rounded border-2 dark:border my-4 ${className}`}
+            className={`my-6 flex border-l-2 border-y border-r ${borderColor} ${bgColor} rounded-sm ${className}`}
+            style={{ 
+                fontFamily: 'var(--font-body)',
+            }}
         >
-            <div className="flex">
-                <div className={`flex items-center px-4 py-4 `}>
-                    <Icon className={`w-6 h-6 shrink-0 ${iconColor}`} />
-                </div>
-                <div
-                    className={`flex items-center text-sm leading-relaxed pl-0 pr-4 py-4 ${textColor}`}
-                >
-                    {children}
-                </div>
+            <div className={`flex items-start px-4 py-4 border-r border-[var(--line)] bg-[rgba(10,8,5,0.2)]`}>
+                <Icon className={`w-5 h-5 shrink-0 ${iconColor} mt-[2px]`} />
+            </div>
+            <div
+                className={`flex-1 text-[0.925rem] leading-relaxed px-5 py-4 ${textColor}`}
+            >
+                {children}
             </div>
         </div>
     )

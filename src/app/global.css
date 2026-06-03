@@ -1290,6 +1290,7 @@ pre {
     font-style: italic;
 }
 
+/* blockquote default (no model attr / model="default") */
 .journal-article-body blockquote {
     margin: 2.5em 0;
     padding: 1.5em;
@@ -1299,11 +1300,57 @@ pre {
     font-size: 1.1em;
     color: var(--article-ink-soft);
     line-height: 1.75;
+    background: transparent;
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+    border-radius: 0;
 }
 
 .journal-article-body blockquote p {
     margin-bottom: 0.1em;
     font-size: inherit;
+}
+
+/* blockquote accent model */
+.journal-article-body blockquote[model="accent"] {
+    border-left: none;
+    border-top: 2px solid color-mix(in srgb, var(--article-accent) 80%, transparent);
+    border-right: 1px solid color-mix(in srgb, var(--article-line) 60%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--article-line) 60%, transparent);
+    background: color-mix(in srgb, var(--article-accent) 5%, transparent);
+    color: var(--article-ink);
+    font-style: normal;
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: 0 4px 4px 0;
+}
+
+/* blockquote bordered model */
+.journal-article-body blockquote[model="bordered"] {
+    border-left: none;
+    border: 1px solid color-mix(in srgb, var(--article-line) 80%, transparent);
+    background: color-mix(in srgb, var(--article-line) 8%, transparent);
+    color: var(--article-ink);
+    font-style: normal;
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: 4px;
+}
+
+/* blockquote minimal model */
+.journal-article-body blockquote[model="minimal"] {
+    border-left: none;
+    border: none;
+    background: transparent;
+    padding: 0.5em 0;
+    font-style: italic;
+    font-family: var(--font-fell);
+    color: color-mix(in srgb, var(--article-ink-soft) 70%, transparent);
+    font-size: 1.05em;
+    margin: 1.5em 2em;
 }
 
 
@@ -1322,10 +1369,29 @@ pre {
 }
 
 .journal-article-body mark {
-    background: color-mix(in srgb, var(--article-accent) 15%, transparent);
-    color: var(--article-ink);
-    padding: 0.05em 0.2em;
+    padding: 0.1em 0.3em;
     border-radius: 2px;
+    font-weight: 500;
+}
+
+/* mark color variants */
+.journal-article-body mark[color="yellow"],
+.journal-article-body mark:not([color]) {
+    background: rgba(251, 191, 36, 0.22);
+    color: #f5d87a;
+    box-shadow: inset 0 -1px 0 rgba(251,191,36,0.35);
+}
+
+.journal-article-body mark[color="green"] {
+    background: rgba(52, 211, 153, 0.18);
+    color: #6ee7b7;
+    box-shadow: inset 0 -1px 0 rgba(52,211,153,0.35);
+}
+
+.journal-article-body mark[color="red"] {
+    background: rgba(248, 113, 113, 0.18);
+    color: #fca5a5;
+    box-shadow: inset 0 -1px 0 rgba(248,113,113,0.35);
 }
 
 .journal-article-body strong {
