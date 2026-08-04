@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     alternates: { canonical: '/w' },
 }
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 export default async function Page() {
     const [posts, tagData] = await Promise.all([getAllPublishedPosts(), getAllTags()])
