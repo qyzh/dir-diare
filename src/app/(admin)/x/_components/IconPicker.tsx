@@ -21,8 +21,7 @@ export default function IconPicker({ selected, onChange }: IconPickerProps) {
         <div>
             <label className={labelClassName}>Icon</label>
             <div
-                className="flex flex-wrap gap-1.5 mt-1 p-3 border border-[#2a2520] bg-[#0a0908]"
-                style={{ maxHeight: '200px', overflowY: 'auto' }}
+                className="flex flex-wrap gap-1.5 mt-1 max-h-[200px] overflow-y-auto border border-line bg-bg p-3"
             >
                 {ICON_LIST.map((name) => {
                     const Icon = icons[name as keyof typeof icons]
@@ -33,15 +32,14 @@ export default function IconPicker({ selected, onChange }: IconPickerProps) {
                             type="button"
                             title={name}
                             onClick={() => onChange(active ? '' : name)}
-                            className={`flex flex-col items-center gap-1 px-2 py-1.5 border transition-colors ${
+                            className={`flex min-w-[52px] flex-col items-center gap-1 px-2 py-1.5 border transition-colors ${
                                 active
-                                    ? 'bg-[#1e1a14] text-[#c4aa7e] border-[#c4aa7e]'
-                                    : 'bg-[#14120f] text-[#6e6255] border-[#2a2520] hover:text-[#d4c9b4] hover:border-[#3a3228]'
+                                    ? 'bg-bg-hover text-accent border-accent'
+                                    : 'bg-bg text-text-muted border-line hover:text-text-main hover:border-text-dim'
                             }`}
-                            style={{ minWidth: '52px' }}
                         >
                             {Icon && <Icon size={16} />}
-                            <span style={{ fontSize: '9px', fontFamily: 'monospace', lineHeight: 1 }}>
+                            <span className="font-mono text-[9px] leading-none">
                                 {name}
                             </span>
                         </button>
@@ -49,7 +47,7 @@ export default function IconPicker({ selected, onChange }: IconPickerProps) {
                 })}
             </div>
             {selected && (
-                <p className="mt-1.5 text-[11px] text-[#4a4038] font-mono">
+                <p className="mt-1.5 text-[11px] text-text-dim font-mono">
                     selected: {selected}
                 </p>
             )}

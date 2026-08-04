@@ -64,13 +64,13 @@ export default function NoteQsPage() {
                     {noteQs.map((note) => (
                         <article
                             key={note._id}
-                            className="group flex flex-col justify-between gap-3 border border-[#1a1814] bg-[#0c0b09] px-4 py-3 hover:border-[#2a2520] transition-colors duration-150 lg:flex-row lg:items-center"
+                            className="group flex flex-col justify-between gap-3 border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150 lg:flex-row lg:items-center"
                         >
                             <div className="min-w-0 flex-1">
-                                <p className="text-[13px] text-[#a89f94] font-[family-name:var(--font-playfair)] group-hover:text-[#d6cfc5] transition-colors duration-150 line-clamp-2">
+                                <p className="text-[13px] text-text-mid font-serif group-hover:text-text-main transition-colors duration-150 line-clamp-2">
                                     {note.note.slice(0, 140)}
                                 </p>
-                                <p className="mt-0.5 text-[10px] text-[#3a3228] font-mono">
+                                <p className="mt-0.5 text-[10px] text-text-dim font-mono">
                                     {new Date(note.date).toLocaleDateString()}
                                 </p>
                             </div>

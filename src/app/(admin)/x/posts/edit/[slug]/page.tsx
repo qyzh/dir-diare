@@ -98,14 +98,14 @@ export default function EditPostPage({
     return (
         <AdminShell title={isLoading ? 'Edit Post' : `Edit: ${title}`}>
             {isLoading ? (
-                <p className="text-[#6e6255] font-mono">Loading post...</p>
+                <p className="text-text-muted font-mono">Loading post...</p>
             ) : error ? (
                 <p className="text-sm text-red-500 font-mono">{error}</p>
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                         <div className="space-y-6 lg:col-span-2">
-                            <section className="border border-[#2a2520] bg-[#0f0e0c] p-6">
+                            <section className="border border-line bg-bg-card p-6">
                                 <div className="space-y-4">
                                     <div>
                                         <label className={labelClassName}>Title</label>
@@ -130,7 +130,7 @@ export default function EditPostPage({
                         </div>
 
                         <div className="space-y-6">
-                            <section className="border border-[#2a2520] bg-[#0f0e0c] p-6">
+                            <section className="border border-line bg-bg-card p-6">
                                 <div className="space-y-4">
                                     <div>
                                         <label className={labelClassName}>Slug</label>
@@ -174,11 +174,11 @@ export default function EditPostPage({
                                             className={inputClassName}
                                         />
                                     </div>
-                                    <div className="pt-2 border-t border-[#2a2520]">
-                                        <p className="text-[10px] text-[#4a4038] uppercase tracking-tighter font-mono">
+                                    <div className="pt-2 border-t border-line">
+                                        <p className="text-[10px] text-text-dim uppercase tracking-tighter font-mono">
                                             Published: {new Date(publishedAt).toLocaleString()}
                                         </p>
-                                        <p className="text-[10px] text-[#4a4038] uppercase tracking-tighter font-mono">
+                                        <p className="text-[10px] text-text-dim uppercase tracking-tighter font-mono">
                                             Updated: {new Date(updatedAt).toLocaleString()}
                                         </p>
                                     </div>
@@ -192,7 +192,7 @@ export default function EditPostPage({
                                 <button
                                     type="button"
                                     onClick={() => router.push('/x/posts')}
-                                    className="text-sm text-[#6e6255] hover:text-[#c4aa7e] transition-colors font-mono"
+                                    className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
                                 >
                                     Cancel
                                 </button>

@@ -50,7 +50,7 @@ export default function CitationEditor({ value, onChange }: CitationEditorProps)
     }
 
     return (
-        <div className="border border-[#1e1b17] bg-[#0c0b09]">
+        <div className="border border-line bg-bg">
             {/* Header toggle */}
             <label className="flex cursor-pointer items-center gap-3 px-4 py-3 select-none">
                 <div className="relative flex-shrink-0">
@@ -60,21 +60,21 @@ export default function CitationEditor({ value, onChange }: CitationEditorProps)
                         onChange={(e) => toggle(e.target.checked)}
                         className="sr-only peer"
                     />
-                    <div className="w-7 h-4 bg-[#1a1814] border border-[#2a2520] peer-checked:border-[#c4aa7e] transition-colors duration-150 relative">
+                    <div className="w-7 h-4 bg-bg-hover border border-line peer-checked:border-accent transition-colors duration-150 relative">
                         <div
                             className={`absolute top-0.5 h-3 w-3 transition-all duration-150 ${
                                 enabled
-                                    ? 'left-[calc(100%-14px)] bg-[#c4aa7e]'
-                                    : 'left-0.5 bg-[#3a3530]'
+                                    ? 'left-[calc(100%-14px)] bg-accent'
+                                    : 'left-0.5 bg-text-muted'
                             }`}
                         />
                     </div>
                 </div>
-                <span className="text-[9px] uppercase tracking-[0.18em] text-[#4a4038] font-mono">
+                <span className="text-[9px] uppercase tracking-[0.18em] text-text-dim font-mono">
                     Citation
                 </span>
                 {enabled && (
-                    <span className="ml-auto text-[8px] tracking-wider font-mono text-[#c4aa7e] uppercase">
+                    <span className="ml-auto text-[8px] tracking-wider font-mono text-accent uppercase">
                         Active
                     </span>
                 )}
@@ -82,7 +82,7 @@ export default function CitationEditor({ value, onChange }: CitationEditorProps)
 
             {/* Fields */}
             {enabled && (
-                <div className="border-t border-[#1e1b17] px-4 pb-4 pt-3 space-y-3">
+                <div className="border-t border-line px-4 pb-4 pt-3 space-y-3">
                     <Field
                         label="Author"
                         value={local.author ?? ''}

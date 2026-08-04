@@ -36,11 +36,11 @@ export default function TagPicker({ selected, onChange }: TagPickerProps) {
         <div>
             <label className={labelClassName}>Tags</label>
             {loading ? (
-                <p className="text-xs text-[#4a4038] font-mono">Loading tags...</p>
+                <p className="text-xs text-text-dim font-mono">Loading tags...</p>
             ) : tags.length === 0 ? (
-                <p className="text-xs text-[#4a4038] font-mono">
+                <p className="text-xs text-text-dim font-mono">
                     No tags yet.{' '}
-                    <a href="/x/tags/create" className="text-[#c4aa7e] hover:underline">
+                    <a href="/x/tags/create" className="text-accent hover:underline">
                         Create one
                     </a>
                 </p>
@@ -56,8 +56,8 @@ export default function TagPicker({ selected, onChange }: TagPickerProps) {
                                 onClick={() => toggle(tag.name)}
                                 className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border transition-colors ${
                                     active
-                                        ? 'bg-[#1e1a14] text-[#c4aa7e] border-[#c4aa7e]'
-                                        : 'bg-[#14120f] text-[#6e6255] border-[#2a2520] hover:text-[#d4c9b4] hover:border-[#3a3228]'
+                                        ? 'bg-bg-hover text-accent border-accent'
+                                        : 'bg-bg text-text-muted border-line hover:text-text-main hover:border-text-dim'
                                 }`}
                             >
                                 {Icon && <Icon size={12} />}

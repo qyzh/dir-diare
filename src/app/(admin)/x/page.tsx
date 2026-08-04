@@ -45,7 +45,7 @@ export default function AdminDashboard() {
     return (
         <AdminShell title="Dashboard">
             {isLoading ? (
-                <p className="text-[#6e6255] font-mono">Synchronizing data...</p>
+                <p className="text-text-muted font-mono">Synchronizing data...</p>
             ) : (
                 <div className="space-y-8">
                     <AdminDashboardCards

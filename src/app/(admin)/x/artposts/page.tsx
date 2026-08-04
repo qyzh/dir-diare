@@ -65,13 +65,13 @@ export default function ArtPostsPage() {
                     {artPosts.map((post) => (
                         <article
                             key={post._id}
-                            className="group flex flex-col justify-between gap-3 border border-[#1a1814] bg-[#0c0b09] px-4 py-3 hover:border-[#2a2520] transition-colors duration-150 lg:flex-row lg:items-center"
+                            className="group flex flex-col justify-between gap-3 border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150 lg:flex-row lg:items-center"
                         >
                             <div className="min-w-0 flex-1">
-                                <h3 className="truncate text-[14px] text-[#c8c0b4] font-[family-name:var(--font-playfair)] group-hover:text-[#d6cfc5] transition-colors duration-150">
+                                <h3 className="truncate text-[14px] text-text-main font-serif group-hover:text-text-bright transition-colors duration-150">
                                     {post.title}
                                 </h3>
-                                <p className="mt-0.5 text-[10px] text-[#3a3228] font-mono">
+                                <p className="mt-0.5 text-[10px] text-text-dim font-mono">
                                     {new Date(post.publishedAt).toLocaleDateString()}
                                 </p>
                             </div>

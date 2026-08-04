@@ -19,50 +19,21 @@ export default function RecentContentList({
     manageHref,
 }: RecentContentListProps) {
     return (
-        <section
-            style={{
-                border: '1px solid #1e1b17',
-                background: '#0f0e0c',
-            }}
-        >
-            <div
-                style={{
-                    padding: '14px 18px',
-                    borderBottom: '1px solid #1a1814',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                }}
-            >
-                <h2
-                    style={{
-                        fontSize: '9px',
-                        letterSpacing: '0.2em',
-                        textTransform: 'uppercase',
-                        color: '#c4aa7e',
-                        fontFamily: 'monospace',
-                    }}
-                >
+        <section className="border border-line bg-bg-card">
+            <div className="flex items-center justify-between border-b border-line px-[18px] py-[14px]">
+                <h2 className="font-mono text-[9px] tracking-[0.2em] uppercase text-accent">
                     {title}
                 </h2>
                 <Link
                     href={manageHref}
-                    className="text-[9px] font-mono tracking-[0.12em] uppercase text-[#3a3228] hover:text-[#c4aa7e] transition-colors duration-150"
-                    style={{ textDecoration: 'none' }}
+                    className="text-[9px] font-mono tracking-[0.12em] uppercase text-text-dim no-underline hover:text-accent transition-colors duration-150"
                 >
                     All →
                 </Link>
             </div>
 
             {items.length === 0 ? (
-                <p
-                    style={{
-                        padding: '20px 18px',
-                        fontFamily: 'monospace',
-                        fontSize: '11px',
-                        color: '#3a3228',
-                    }}
-                >
+                <p className="px-[18px] py-5 font-mono text-[11px] text-text-dim">
                     No items yet.
                 </p>
             ) : (
@@ -70,32 +41,16 @@ export default function RecentContentList({
                     {items.map((item, i) => (
                         <div
                             key={item.id}
-                            className="group"
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '12px',
-                                padding: '10px 18px',
-                                borderBottom: i < items.length - 1 ? '1px solid #161412' : 'none',
-                            }}
+                            className={`group flex items-center gap-3 px-[18px] py-[10px] ${
+                                i < items.length - 1 ? 'border-b border-line' : ''
+                            }`}
                         >
-                            <span
-                                style={{
-                                    fontFamily: 'monospace',
-                                    fontSize: '9px',
-                                    color: '#2a2520',
-                                    letterSpacing: '0.05em',
-                                    flexShrink: 0,
-                                    width: '16px',
-                                    textAlign: 'right',
-                                }}
-                            >
+                            <span className="w-4 shrink-0 text-right font-mono text-[9px] tracking-[0.05em] text-text-dim">
                                 {String(i + 1).padStart(2, '0')}
                             </span>
 
                             <p
-                                className="truncate flex-1 font-[family-name:var(--font-playfair)] text-[#a89f94] group-hover:text-[#d4c9b4] transition-colors duration-150"
-                                style={{ fontSize: '13px' }}
+                                className="truncate flex-1 font-serif text-[13px] text-text-mid group-hover:text-text-main transition-colors duration-150"
                             >
                                 {item.label}
                             </p>
@@ -103,7 +58,7 @@ export default function RecentContentList({
                             <Link
                                 href={item.editHref}
                                 aria-label={`Edit ${item.label}`}
-                                className="shrink-0 text-[#2a2520] hover:text-[#c4aa7e] transition-colors duration-150"
+                                className="shrink-0 text-text-dim hover:text-accent transition-colors duration-150"
                             >
                                 <Pencil size={12} />
                             </Link>
