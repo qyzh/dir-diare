@@ -17,6 +17,25 @@ import PostCitation from './post-citation'
 import { SITE_URL } from '@/lib/constants'
 
 const components = useMDXComponents()
+
+// Raw HTML `<mark>` in MDX compiles to a literal `<mark>` element, bypassing the
+// custom components map. Rename to `<Mark>` so MDX routes it through `components.Mark`.
+function rehypeRenameMark() {
+  return (tree: any) => {
+    const walk = (node: any) => {
+      if (!node) return
+      if (
+        (node.type === 'mdxJsxTextElement' || node.type === 'mdxJsxFlowElement') &&
+        node.name === 'mark'
+      ) {
+        node.name = 'Mark'
+      }
+      if (node.children) node.children.forEach(walk)
+    }
+    walk(tree)
+  }
+}
+
 export default function PostRenderer({
   post,
   type,
@@ -74,7 +93,7 @@ export default function PostRenderer({
                 options={{
                   mdxOptions: {
                     remarkPlugins: [remarkGfm, remarkFrontmatter],
-                    rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings],
+                    rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings, rehypeRenameMark],
                   },
                 }}
               />

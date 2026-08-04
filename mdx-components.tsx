@@ -119,6 +119,15 @@ const AttractiveImage = ({ src, alt, width, height, priority }: ImageProps) => {
     )
 }
 
+const MarkComponent = ({ color = 'yellow', ...props }: MarkProps) => {
+    const classNames: Record<string, string> = {
+        green: 'bg-emerald-400/20 text-text-bright px-[0.25em]',
+        yellow: 'bg-amber-400/20 text-text-bright px-[0.25em]',
+        red: 'bg-red-400/20 text-text-bright px-[0.25em]',
+    }
+    return <mark className={classNames[color]} {...props} />
+}
+
 const components = {
     h1: (props: HeadingProps) => (
         <h1 className="font-serif text-[1.75rem] font-normal text-text-bright leading-[1.2] mt-[2.5em] mb-[0.75em]" {...props} />
@@ -174,7 +183,7 @@ const components = {
         )
         return (
             <code
-                className="font-body text-[0.875em] bg-bg-card border border-line px-[0.4em] py-[0.1em] text-text-mid"
+                className="bg-bg-card px-[0.25em] py-[0.1em] text-sm"
                 dangerouslySetInnerHTML={{ __html: codeHTML }}
                 {...props}
             />
@@ -233,14 +242,8 @@ const components = {
             {children}
         </UKButton>
     ),
-    mark: ({ color = 'yellow', ...props }: MarkProps) => {
-        const classNames: Record<string, string> = {
-            green: 'bg-emerald-400/20 text-text-bright px-[0.25em]',
-            yellow: 'bg-amber-400/20 text-text-bright px-[0.25em]',
-            red: 'bg-red-400/20 text-text-bright px-[0.25em]',
-        }
-        return <mark className={classNames[color]} {...props} />
-    },
+    mark: MarkComponent,
+    Mark: MarkComponent,
     TagUser: ({ children, ...props }: TagUserProps) => (
         <UKTagUser {...props}>{children}</UKTagUser>
     ),
