@@ -19,7 +19,7 @@ export default function RecentContentList({
     manageHref,
 }: RecentContentListProps) {
     return (
-        <section className="border border-line bg-bg-card">
+        <section className="w-full min-w-0 border border-line bg-bg-card">
             <div className="flex items-center justify-between border-b border-line px-[18px] py-[14px]">
                 <h2 className="font-mono text-[9px] tracking-[0.2em] uppercase text-accent">
                     {title}
@@ -50,7 +50,7 @@ export default function RecentContentList({
                             </span>
 
                             <p
-                                className="truncate flex-1 font-serif text-[13px] text-text-mid group-hover:text-text-main transition-colors duration-150"
+                                className="truncate flex-1 min-w-0 font-serif text-[13px] text-text-mid group-hover:text-text-main transition-colors duration-150"
                             >
                                 {item.label}
                             </p>
