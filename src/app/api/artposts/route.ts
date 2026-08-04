@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { getAllArtPosts, createArtPost, ArtPost } from '@/lib/artpost'
 import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
 import { AUTHORIZED_USER } from '@/lib/constants'
@@ -20,6 +21,11 @@ export async function POST(request: Request) {
             ...body,
             author: AUTHORIZED_USER,
         } as Omit<ArtPost, '_id'>)
+
+        // Purge the art post list cache so the new post appears immediately
+        revalidateTag('artposts', 'default')
+        revalidatePath('/l')
+
         return NextResponse.json(newArtPost, { status: 201 })
     } catch (error) {
         return createErrorResponse(

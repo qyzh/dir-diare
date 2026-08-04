@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { createPost, getAllPosts } from '@/lib/posts'
 import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
 import { AUTHORIZED_USER } from '@/lib/constants'
@@ -8,11 +9,7 @@ export async function GET(request: NextRequest) {
         const posts = await getAllPosts()
         return NextResponse.json(posts)
     } catch (error) {
-        return createErrorResponse(
-            'Failed to fetch posts',
-            error as Error,
-            500
-        )
+        return createErrorResponse('Failed to fetch posts', error as Error, 500)
     }
 }
 
@@ -48,15 +45,15 @@ export async function POST(request: NextRequest) {
             ...(body.citation ? { citation: body.citation } : {}),
         })
 
+        // Purge the post list cache so the new post appears immediately
+        revalidateTag('posts', 'default')
+        revalidatePath('/w')
+
         return NextResponse.json(
             { success: true, post: newPost },
             { status: 201 }
         )
     } catch (error) {
-        return createErrorResponse(
-            'Failed to create post',
-            error as Error,
-            500
-        )
+        return createErrorResponse('Failed to create post', error as Error, 500)
     }
 }

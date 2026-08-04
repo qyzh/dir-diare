@@ -47,8 +47,8 @@ export default async function GalleryPage() {
 
     return (
         <main>
-            <div className="page-header">
-                <Link href="/" className="page-back">
+            <div className="mb-8">
+                <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-text-dim hover:text-text-main mb-4">
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="14"
@@ -61,8 +61,8 @@ export default async function GalleryPage() {
                     </svg>
                     dir-diare
                 </Link>
-                <h1 className="page-title">Gallery</h1>
-                <p className="page-subtitle">
+                <h1 className="font-serif text-3xl text-text-main mb-1">Gallery</h1>
+                <p className="text-sm text-text-muted">
                     Photographs — a visual archive from Unsplash.
                 </p>
             </div>
@@ -70,8 +70,8 @@ export default async function GalleryPage() {
             {photos.length > 0 ? (
                 <GalleryClient initialPhotos={photos} initialHasMore={hasMore} />
             ) : (
-                <div className="gallery-empty">
-                    <p className="gallery-empty-text">
+                <div className="my-10 p-8 border border-line bg-bg-card">
+                    <p className="text-sm text-text-muted">
                         No photos yet — check back later, or set up your{' '}
                         <code>UNSPLASH_ACCESS_KEY</code> and{' '}
                         <code>UNSPLASH_USERNAME</code> environment variables.

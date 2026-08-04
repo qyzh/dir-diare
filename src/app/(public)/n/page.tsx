@@ -9,6 +9,8 @@ export const metadata: Metadata = {
     alternates: { canonical: '/n' },
 }
 
+const isUrl = (s: string | undefined): s is string => /^https?:\/\//i.test(s ?? '')
+
 export const revalidate = 3600
 
 export default async function Page() {
@@ -16,38 +18,43 @@ export default async function Page() {
 
     return (
         <main>
-            <div className="page-header">
-                <Link href="/" className="page-back">
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                        <path d="M9 2L4 7l5 5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    dir-diare
-                </Link>
-                <h1 className="page-title">Notes</h1>
-                <p className="page-subtitle">Collected lines worth keeping.</p>
-            </div>
-
-            <div className="quotes-wrap">
+            <div>
                 {notes.map((note, i) => (
-                    <div key={note._id} className="quote-item reveal">
-                        <span className="quote-num">{String(i + 1).padStart(2, '0')}</span>
+                    <div key={note._id} className="border-b border-neutral-700 pb-4 mb-8">
                         <div>
-                            <p className="quote-body">{note.note}</p>
+                            <p>{note.note}</p>
                             {(note.author || note.source) && (
-                                <p className="quote-source">
-                                    {[note.author, note.source].filter(Boolean).join(' — ')}
+                                <p className="text-sm text-neutral-500 mt-2">
+                                    {[note.author, note.source]
+                                        .filter(Boolean)
+                                        .map((part, i) => (
+                                            <span key={i}>
+                                                {i > 0 && ' — '}
+                                                {isUrl(part) ? (
+                                                    <a
+                                                        href={part}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="underline underline-offset-2 hover:text-text-main"
+                                                    >
+                                                        {part}
+                                                    </a>
+                                                ) : (
+                                                    part
+                                                )}
+                                            </span>
+                                        ))}
                                 </p>
                             )}
                         </div>
                     </div>
                 ))}
                 {notes.length === 0 && (
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                    <p className="text-text-muted text-sm">
                         No notes yet.
                     </p>
                 )}
             </div>
-
             <Footer />
         </main>
     )

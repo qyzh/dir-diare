@@ -40,7 +40,7 @@ export default function CreateTagPage() {
     return (
         <AdminShell title="Create Tag">
             <form onSubmit={handleSubmit} className="max-w-lg space-y-6">
-                <section className="border border-[#2a2520] bg-[#0f0e0c] p-6 space-y-4">
+                <section className="border border-line bg-bg-card p-6 space-y-4">
                     <div>
                         <label className={labelClassName}>Tag Name</label>
                         <input
@@ -53,7 +53,7 @@ export default function CreateTagPage() {
                             autoFocus
                         />
                         {name && (
-                            <p className="mt-1.5 text-[11px] text-[#4a4038] font-mono">
+                            <p className="mt-1.5 text-[11px] text-text-dim font-mono">
                                 slug: {name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}
                             </p>
                         )}
@@ -82,7 +82,7 @@ export default function CreateTagPage() {
                     <button
                         type="button"
                         onClick={() => router.push('/x/tags')}
-                        className="text-sm text-[#6e6255] hover:text-[#c4aa7e] transition-colors font-mono"
+                        className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
                     >
                         Cancel
                     </button>

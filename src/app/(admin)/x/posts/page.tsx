@@ -94,8 +94,8 @@ export default function PostsManagePage() {
                         onClick={() => setFilter(value)}
                         className={`px-3 py-1.5 text-[10px] font-mono tracking-[0.1em] uppercase transition-all duration-150 border ${
                             filter === value
-                                ? 'bg-[#161310] text-[#c4aa7e] border-[#2a2520]'
-                                : 'text-[#4a4038] border-transparent hover:text-[#a89f94] hover:border-[#1e1b17]'
+                                ? 'bg-bg-hover text-accent border-line'
+                                : 'text-text-dim border-transparent hover:text-text-mid hover:border-line'
                         }`}
                     >
                         {value === 'all'
@@ -124,26 +124,25 @@ export default function PostsManagePage() {
                     {filteredPosts.map((post) => (
                         <article
                             key={post._id}
-                            className="group flex flex-col justify-between gap-3 border border-[#1a1814] bg-[#0c0b09] px-4 py-3 hover:border-[#2a2520] transition-colors duration-150 lg:flex-row lg:items-center"
+                            className="group flex flex-col justify-between gap-3 border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150 lg:flex-row lg:items-center"
                         >
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-baseline gap-2.5 mb-1">
-                                    <h3 className="truncate text-[14px] text-[#c8c0b4] font-[family-name:var(--font-playfair)] group-hover:text-[#d6cfc5] transition-colors duration-150">
+                                    <h3 className="truncate text-[14px] text-text-main font-serif group-hover:text-text-bright transition-colors duration-150">
                                         {post.title}
                                     </h3>
                                     <span
-                                        className="shrink-0 text-[8px] uppercase tracking-[0.18em] font-mono px-1.5 py-0.5"
-                                        style={{
-                                            color: post.status === 'published' ? '#8a9e7e' : '#6e6255',
-                                            background: post.status === 'published' ? '#0f1a0d' : '#141210',
-                                            border: `1px solid ${post.status === 'published' ? '#1e2e1a' : '#1e1b17'}`,
-                                        }}
+                                        className={`shrink-0 border px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] ${
+                                            post.status === 'published'
+                                                ? 'bg-[#0f1a0d] text-[#8a9e7e] border-[#1e2e1a]'
+                                                : 'bg-[#141210] text-[#6e6255] border-[#1e1b17]'
+                                        }`}
                                     >
                                         {post.status}
                                     </span>
                                 </div>
                                 {post.summary && (
-                                    <p className="text-[11px] text-[#4a4038] font-mono line-clamp-1">
+                                    <p className="text-[11px] text-text-dim font-mono line-clamp-1">
                                         {post.summary}
                                     </p>
                                 )}

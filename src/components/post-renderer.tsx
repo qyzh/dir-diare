@@ -9,7 +9,7 @@ import remarkGfm from 'remark-gfm'
 import remarkFrontmatter from 'remark-frontmatter'
 import rehypeSlug from 'rehype-slug'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
-import Footer from './footer'
+import ArticleFooter from './article-footer'
 import RelatedPosts from './related-posts'
 import PostJsonLd from './post-json-ld'
 import PostTOC from './post-toc'
@@ -17,6 +17,25 @@ import PostCitation from './post-citation'
 import { SITE_URL } from '@/lib/constants'
 
 const components = useMDXComponents()
+
+// Raw HTML `<mark>` in MDX compiles to a literal `<mark>` element, bypassing the
+// custom components map. Rename to `<Mark>` so MDX routes it through `components.Mark`.
+function rehypeRenameMark() {
+  return (tree: any) => {
+    const walk = (node: any) => {
+      if (!node) return
+      if (
+        (node.type === 'mdxJsxTextElement' || node.type === 'mdxJsxFlowElement') &&
+        node.name === 'mark'
+      ) {
+        node.name = 'Mark'
+      }
+      if (node.children) node.children.forEach(walk)
+    }
+    walk(tree)
+  }
+}
+
 export default function PostRenderer({
   post,
   type,
@@ -32,133 +51,41 @@ export default function PostRenderer({
 
   const tags: string[] = Array.isArray(post.tags) ? post.tags : []
 
-  if (type === 'art') {
-    return (
-      <>
-        <ArticleProgress />
-        <main className="article-wrap article-wrap--writing">
-          <div className="journal-article relative">
-            <PostTOC />
-            <PostJsonLd post={post} type="art" />
-
-            {/* Header */}
-            <header className="journal-article-header">
-              <nav className="journal-article-nav">
-                <Link href="/l" className="journal-article-back">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M15 17h-2v-2h-2v-2H9v-2h2V9h2V7h2v10Z" /></svg>
-                  Art
-                </Link>
-              </nav>
-
-              <div className="journal-article-meta">
-                <time dateTime={post.publishedAt}>{formattedDate}</time>
-                {post.updatedAt && post.updatedAt !== post.publishedAt && (
-                  <>
-                    <span className="journal-article-meta-sep" aria-hidden="true" />
-                    <time dateTime={post.updatedAt}>Revised {formatDate(post.updatedAt)}</time>
-                  </>
-                )}
-              </div>
-
-              <h1 className="journal-article-title">
-                {post.title}
-              </h1>
-
-              {post.summary && (
-                <p className="journal-article-summary">{post.summary}</p>
-              )}
-
-              <div className="journal-article-ornament" aria-hidden="true">
-                <span className="journal-article-ornament-glyph">✦ ✦ ✦</span>
-              </div>
-            </header>
-
-            {/* Body */}
-            <div className="journal-article-body-wrap">
-              <article className="journal-article-body">
-                {post.image && (
-                  <Image
-                    src={post.image}
-                    alt={post.title}
-                    width={800}
-                    height={600}
-                    priority
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 800px"
-                    className="w-full h-auto mb-8 rounded-sm"
-                  />
-                )}
-                <MDXRemote
-                  source={post.content}
-                  components={components}
-                  options={{
-                    mdxOptions: {
-                      remarkPlugins: [remarkGfm, remarkFrontmatter],
-                      rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings],
-                    },
-                  }}
-                />
-              </article>
-            </div>
-
-            {/* Citation */}
-            {post.citation && <PostCitation citation={post.citation} />}
-
-            {/* Footer */}
-            <Footer
-              variant="writing"
-              backHref="/l"
-              backLabel="Back to Art"
-              tags={tags}
-              publishedAt={formattedDate}
-              copyUrl={`${SITE_URL}/l/${post.slug}`}
-            />
-
-          </div>
-        </main>
-      </>
-    )
-  }
+  const isArt = type === 'art'
+  const backHref = isArt ? '/l' : '/w'
+  const backLabel = isArt ? 'Art' : 'Journal'
 
   return (
     <>
       <ArticleProgress />
-      <main className="article-wrap article-wrap--writing">
-        <div className="journal-article relative">
+      <main>
           <PostTOC />
-          <PostJsonLd post={post} type="writing" />
-          <header className="journal-article-header">
-            <nav className="journal-article-nav">
-              <Link href="/w" className="journal-article-back">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M15 17h-2v-2h-2v-2H9v-2h2V9h2V7h2v10Z" /></svg>
-                Journal
-              </Link>
-            </nav>
+          <PostJsonLd post={post} type={type} />
 
-            <div className="journal-article-meta">
+          {/* Header */}
+          <header className="border-b border-neutral-800">
+
+            <div className="py-4 text-xs text-neutral-400 gap-2 flex flex-wrap items-center">
               <time dateTime={post.publishedAt}>{formattedDate}</time>
               {post.updatedAt && post.updatedAt !== post.publishedAt && (
                 <>
-                  <span className="journal-article-meta-sep" aria-hidden="true" />
-                  <time dateTime={post.updatedAt}>Revised {formatDate(post.updatedAt)}</time>
+                  <time dateTime={post.updatedAt}>/ Revised {formatDate(post.updatedAt)}</time>
                 </>
               )}
             </div>
 
-            <h1 className="journal-article-title">
+            <h1 className="text-4xl mb-2">
               {post.title || post.slug.replace(/-/g, ' ')}
             </h1>
 
             {post.summary && (
-              <p className="journal-article-summary">{post.summary}</p>
+              <p className="py-4 italic">{post.summary}</p>
             )}
 
-            <div className="journal-article-ornament" aria-hidden="true">
-              <span className="journal-article-ornament-glyph">✦ ✦ ✦</span>
-            </div>
           </header>
 
           {/* Body */}
-          <div className="journal-article-body-wrap">
+          <div className="pt-8">
             <article className="journal-article-body">
               <MDXRemote
                 source={post.content}
@@ -166,7 +93,7 @@ export default function PostRenderer({
                 options={{
                   mdxOptions: {
                     remarkPlugins: [remarkGfm, remarkFrontmatter],
-                    rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings],
+                    rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings, rehypeRenameMark],
                   },
                 }}
               />
@@ -177,20 +104,20 @@ export default function PostRenderer({
           {post.citation && <PostCitation citation={post.citation} />}
 
           {/* Related Posts */}
-          {relatedPosts && relatedPosts.length > 0 && (
+          {!isArt && relatedPosts && relatedPosts.length > 0 && (
             <RelatedPosts posts={relatedPosts} />
           )}
 
           {/* Footer */}
-          <Footer
-            variant="writing"
+          <ArticleFooter
+            backHref={backHref}
+            backLabel={isArt ? 'Back to Art' : 'back to journal'}
             tags={tags}
-            copyUrl={`${SITE_URL}/w/${post.slug}`}
-            slug={post.slug}
+            publishedAt={formattedDate}
+            copyUrl={`${SITE_URL}/${isArt ? 'l' : 'w'}/${post.slug}`}
+            slug={isArt ? undefined : post.slug}
             kudos={post.kudos ?? 0}
           />
-
-        </div>
       </main>
     </>
   )
