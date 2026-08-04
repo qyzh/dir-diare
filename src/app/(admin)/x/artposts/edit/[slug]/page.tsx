@@ -168,14 +168,14 @@ export default function EditArtPostPage({
     return (
         <AdminShell title={isFetching ? 'Edit Art Post' : `Edit: ${title}`}>
             {isFetching ? (
-                <p className="text-[#6e6255] font-mono">Loading art post...</p>
+                <p className="text-text-muted font-mono">Loading art post...</p>
             ) : error && !title ? (
                 <p className="text-sm text-red-500 font-mono">{error}</p>
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                         <div className="space-y-6 lg:col-span-2">
-                            <section className="border border-[#2a2520] bg-[#0f0e0c] p-6">
+                            <section className="border border-line bg-bg-card p-6">
                                 <div className="space-y-4">
                                     <div>
                                         <label className={labelClassName}>Title</label>
@@ -200,7 +200,7 @@ export default function EditArtPostPage({
                         </div>
 
                         <div className="space-y-6">
-                            <section className="border border-[#2a2520] bg-[#0f0e0c] p-6">
+                            <section className="border border-line bg-bg-card p-6">
                                 <div className="space-y-4">
                                     <div>
                                         <label className={labelClassName}>Slug</label>
@@ -231,7 +231,7 @@ export default function EditArtPostPage({
                                             type="button"
                                             onClick={() => imageFileInputRef.current?.click()}
                                             disabled={isUploadingImage}
-                                            className="mt-2 text-xs text-[#8a7c6c] hover:text-[#c4aa7e] transition-colors font-mono disabled:opacity-60"
+                                            className="mt-2 text-xs text-text-mid hover:text-accent transition-colors font-mono disabled:opacity-60"
                                         >
                                             {isUploadingImage
                                                 ? 'Uploading image...'
@@ -270,11 +270,11 @@ export default function EditArtPostPage({
                                             className={inputClassName}
                                         />
                                     </div>
-                                    <div className="pt-2 border-t border-[#2a2520]">
-                                        <p className="text-[10px] text-[#4a4038] uppercase tracking-tighter font-mono">
+                                    <div className="pt-2 border-t border-line">
+                                        <p className="text-[10px] text-text-dim uppercase tracking-tighter font-mono">
                                             Published: {new Date(publishedAt).toLocaleString()}
                                         </p>
-                                        <p className="text-[10px] text-[#4a4038] uppercase tracking-tighter font-mono">
+                                        <p className="text-[10px] text-text-dim uppercase tracking-tighter font-mono">
                                             Updated: {new Date(updatedAt).toLocaleString()}
                                         </p>
                                     </div>
@@ -296,7 +296,7 @@ export default function EditArtPostPage({
                                 <button
                                     type="button"
                                     onClick={() => router.push('/x/artposts')}
-                                    className="text-sm text-[#6e6255] hover:text-[#c4aa7e] transition-colors font-mono"
+                                    className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
                                 >
                                     Cancel
                                 </button>

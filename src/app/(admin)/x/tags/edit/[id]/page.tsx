@@ -68,12 +68,12 @@ export default function EditTagPage({ params }: { params: Promise<{ id: string }
     return (
         <AdminShell title="Edit Tag">
             {isLoading ? (
-                <p className="text-[#6e6255] font-mono">Loading...</p>
+                <p className="text-text-muted font-mono">Loading...</p>
             ) : error ? (
                 <p className="text-sm text-red-500 font-mono">{error}</p>
             ) : (
                 <form onSubmit={handleSubmit} className="max-w-lg space-y-6">
-                    <section className="border border-[#2a2520] bg-[#0f0e0c] p-6 space-y-4">
+                    <section className="border border-line bg-bg-card p-6 space-y-4">
                         <div>
                             <label className={labelClassName}>Tag Name</label>
                             <input
@@ -84,7 +84,7 @@ export default function EditTagPage({ params }: { params: Promise<{ id: string }
                                 required
                                 autoFocus
                             />
-                            <p className="mt-1.5 text-[11px] text-[#4a4038] font-mono">
+                            <p className="mt-1.5 text-[11px] text-text-dim font-mono">
                                 slug: {previewSlug}
                                 {previewSlug !== slug && (
                                     <span className="ml-2 text-[#c4aa7e]">(was: {slug})</span>
@@ -115,7 +115,7 @@ export default function EditTagPage({ params }: { params: Promise<{ id: string }
                         <button
                             type="button"
                             onClick={() => router.push('/x/tags')}
-                            className="text-sm text-[#6e6255] hover:text-[#c4aa7e] transition-colors font-mono"
+                            className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
                         >
                             Cancel
                         </button>

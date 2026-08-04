@@ -78,6 +78,15 @@ const MDX_ACTIONS: MdxAction[] = [
     { group: 'tag',     icon: Tag,               title: 'TagUser', snippet: '<TagUser>username</TagUser>' },
 ]
 
+// Shared icon-button styling for toolbars (hover via CSS, not JS)
+const iconBtnClass =
+    'flex items-center justify-center cursor-pointer bg-transparent border border-transparent rounded-[3px] ' +
+    'text-text-muted transition-[color,border-color,background-color] duration-100 ' +
+    'hover:text-accent hover:border-line hover:bg-bg-hover'
+
+const tabBtnClass =
+    'cursor-pointer bg-transparent border-0 border-b-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors duration-150'
+
 function wordCount(text: string) {
     return text.trim() ? text.trim().split(/\s+/).length : 0
 }
@@ -376,43 +385,22 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
     const wc = wordCount(value)
     const charCount = value.length
 
+    const tabBtn = (t: 'write' | 'preview') =>
+        `${tabBtnClass} px-4 py-2 ${
+            tab === t ? 'text-accent border-accent' : 'text-text-dim border-transparent'
+        }`
+
     return (
         <>
-        <div
-            style={{
-                border: '1px solid #2c2820',
-                background: '#0f0e0c',
-                display: 'flex',
-                flexDirection: 'column',
-            }}
-        >
+        <div className="flex flex-col border border-line bg-bg-card">
             {/* Top bar: tabs + upload */}
-            <div
-                style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    borderBottom: '1px solid #2c2820',
-                    background: '#0a0908',
-                }}
-            >
+            <div className="flex items-center border-b border-line bg-bg">
                 {(['write', 'preview'] as const).map((t) => (
                     <button
                         key={t}
                         type="button"
                         onClick={() => setTab(t)}
-                        style={{
-                            padding: '8px 16px',
-                            fontSize: '10px',
-                            letterSpacing: '0.1em',
-                            textTransform: 'uppercase',
-                            cursor: 'pointer',
-                            background: 'transparent',
-                            border: 'none',
-                            color: tab === t ? '#c4aa7e' : '#4a4038',
-                            borderBottom: tab === t ? '2px solid #c4aa7e' : '2px solid transparent',
-                            transition: 'color 0.15s',
-                            fontFamily: 'monospace',
-                        }}
+                        className={tabBtn(t)}
                     >
                         {t}
                     </button>
@@ -422,65 +410,20 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploadingImage}
                     title={isUploadingImage ? 'Uploading...' : 'Upload image'}
-                    style={{
-                        padding: '8px 10px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        cursor: isUploadingImage ? 'not-allowed' : 'pointer',
-                        background: 'transparent',
-                        border: 'none',
-                        color: '#4a4038',
-                        borderBottom: '2px solid transparent',
-                        opacity: isUploadingImage ? 0.5 : 1,
-                        transition: 'color 0.15s',
-                        fontSize: '9px',
-                        fontFamily: 'monospace',
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                    }}
-                    onMouseEnter={(e) => { if (!isUploadingImage) e.currentTarget.style.color = '#8a7c6c' }}
-                    onMouseLeave={(e) => { e.currentTarget.style.color = '#4a4038' }}
+                    className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2.5 py-2 font-mono text-[9px] tracking-[0.08em] uppercase text-text-dim transition-colors duration-150 hover:text-text-mid disabled:opacity-50"
                 >
                     <ImageUp size={13} strokeWidth={1.75} />
                     {isUploadingImage ? 'uploading...' : ''}
                 </button>
-                <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '0', paddingRight: '4px' }}>
-                    <span
-                        style={{
-                            paddingRight: '12px',
-                            fontSize: '9px',
-                            color: '#2a2520',
-                            fontFamily: 'monospace',
-                            letterSpacing: '0.08em',
-                        }}
-                    >
+                <div className="ml-auto flex items-center gap-0 pr-1">
+                    <span className="pr-3 font-mono text-[9px] tracking-[0.08em] text-line">
                         markdown
                     </span>
                     <button
                         type="button"
                         title="Focus mode (Esc to exit)"
                         onClick={() => setIsFocusMode(true)}
-                        style={{
-                            padding: '6px 8px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            cursor: 'pointer',
-                            background: 'transparent',
-                            border: '1px solid #2a2520',
-                            borderRadius: '3px',
-                            color: '#4a4038',
-                            transition: 'color 0.15s, border-color 0.15s',
-                            marginRight: '4px',
-                        }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.color = '#c4aa7e'
-                            e.currentTarget.style.borderColor = '#c4aa7e'
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.color = '#4a4038'
-                            e.currentTarget.style.borderColor = '#2a2520'
-                        }}
+                        className="mr-1 flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
                     >
                         <Maximize2 size={12} strokeWidth={1.75} />
                     </button>
@@ -490,17 +433,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
             {/* Formatting toolbar — only in write mode */}
             {tab === 'write' && (
                 <>
-                <div
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '1px',
-                        padding: '6px 8px',
-                        borderBottom: '1px solid #1a1713',
-                        background: '#0c0b09',
-                        flexWrap: 'wrap',
-                    }}
-                >
+                <div className="flex flex-wrap items-center gap-px border-b border-line bg-bg px-2 py-1.5">
                     {TOOLBAR_ACTIONS.map((action, i) => {
                         const Icon = action.icon
                         return (
@@ -509,26 +442,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                             type="button"
                             title={action.title}
                             onClick={() => applyToolbarAction(action)}
-                            style={{
-                                padding: '5px 7px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                color: '#6e6255',
-                                background: 'transparent',
-                                border: '1px solid transparent',
-                                borderRadius: '3px',
-                                cursor: 'pointer',
-                                transition: 'color 0.1s, border-color 0.1s',
-                            }}
-                            onMouseEnter={(e) => {
-                                e.currentTarget.style.color = '#c4aa7e'
-                                e.currentTarget.style.borderColor = '#2a2520'
-                            }}
-                            onMouseLeave={(e) => {
-                                e.currentTarget.style.color = '#6e6255'
-                                e.currentTarget.style.borderColor = 'transparent'
-                            }}
+                            className={`${iconBtnClass} p-[5px]`}
                         >
                             <Icon size={13} strokeWidth={1.75} />
                         </button>
@@ -536,20 +450,10 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                     })}
                 </div>
                 {/* MDX component toolbar */}
-                <div
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '1px',
-                        padding: '4px 8px',
-                        borderBottom: '1px solid #141210',
-                        background: '#09080600',
-                        flexWrap: 'wrap',
-                    }}
-                >
-                    <span style={{ fontSize: '8px', color: '#2a2520', fontFamily: 'monospace', letterSpacing: '0.12em', textTransform: 'uppercase', paddingRight: '6px', flexShrink: 0 }}>mdx</span>
+                <div className="flex flex-wrap items-center gap-px border-b border-line px-2 py-1">
+                    <span className="shrink-0 pr-1.5 font-mono text-[8px] tracking-[0.12em] uppercase text-line">mdx</span>
                     {['callout', 'button', 'quote', 'mark', 'tag'].map((group) => (
-                        <span key={group} style={{ display: 'flex', alignItems: 'center', gap: '1px', marginRight: '6px' }}>
+                        <span key={group} className="mr-1.5 flex items-center gap-px">
                             {MDX_ACTIONS.filter(a => a.group === group).map((action, i) => {
                                 const Icon = action.icon
                                 return (
@@ -563,35 +467,14 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                                         if (ta) savedSelectionRef.current = { start: ta.selectionStart, end: ta.selectionEnd }
                                     }}
                                     onClick={() => insertMdxAction(action)}
-                                    style={{
-                                        padding: '5px 6px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        color: action.iconColor ?? '#4a4038',
-                                        background: 'transparent',
-                                        border: '1px solid transparent',
-                                        borderRadius: '3px',
-                                        cursor: 'pointer',
-                                        transition: 'color 0.1s, border-color 0.1s, background 0.1s',
-                                        opacity: 0.6,
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.opacity = '1'
-                                        e.currentTarget.style.borderColor = '#2a2520'
-                                        e.currentTarget.style.background = '#110f0d'
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.opacity = '0.6'
-                                        e.currentTarget.style.borderColor = 'transparent'
-                                        e.currentTarget.style.background = 'transparent'
-                                    }}
+                                    className={`${iconBtnClass} p-[5px] opacity-60 hover:opacity-100`}
+                                    style={action.iconColor ? { color: action.iconColor } : undefined}
                                 >
                                     <Icon size={13} strokeWidth={1.75} />
                                 </button>
                                 )
                             })}
-                            <span style={{ width: '1px', height: '10px', background: '#1e1b18', display: 'inline-block', margin: '0 4px', flexShrink: 0 }} />
+                            <span className="mx-1 inline-block h-2.5 w-px shrink-0 bg-line" />
                         </span>
                     ))}
                 </div>
@@ -624,87 +507,45 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                     rows={rows}
                     required={required}
                     placeholder={placeholder}
-                    style={{
-                        width: '100%',
-                        background: 'transparent',
-                        color: '#d4c9b4',
-                        padding: '16px',
-                        fontFamily: "'Courier Prime', 'Courier New', monospace",
-                        fontSize: '0.9rem',
-                        lineHeight: '1.75',
-                        border: 'none',
-                        outline: 'none',
-                        resize: 'vertical',
-                        display: 'block',
-                        caretColor: '#c4aa7e',
-                    }}
+                    className="block w-full resize-y border-0 bg-transparent p-4 font-body text-[0.9rem] leading-[1.75] text-text-main caret-accent outline-none"
                 />
             )}
 
             {/* Preview */}
             {tab === 'preview' && (
-                <div style={{ minHeight: `${rows * 1.5}rem`, padding: '20px 24px' }}>
+                <div className="px-6 py-5" style={{ minHeight: `${rows * 1.5}rem` }}>
                     {value.trim() ? (
                         <div className="journal-article-body" style={{ '--article-ink': '#ddd4c9', '--article-ink-soft': '#b0a598', '--article-ink-muted': '#7a6e65', '--article-line': '#2c261f', '--article-accent': '#c4aa7e' } as React.CSSProperties}>
                             <MdxPreview source={value} />
                         </div>
                     ) : (
-                        <span style={{ color: '#3a3228', fontFamily: 'monospace', fontSize: '12px' }}>Nothing to preview yet.</span>
+                        <span className="font-mono text-xs text-text-dim">Nothing to preview yet.</span>
                     )}
                 </div>
             )}
 
             {uploadError && (
-                <p
-                    style={{
-                        color: '#c07070',
-                        fontSize: '11px',
-                        margin: '8px 16px',
-                        fontFamily: 'monospace',
-                    }}
-                >
+                <p className="mx-4 my-2 font-mono text-[11px] text-[#c07070]">
                     {uploadError}
                 </p>
             )}
 
             {/* Status bar */}
-            <div
-                style={{
-                    borderTop: '1px solid #1a1713',
-                    padding: '5px 12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '16px',
-                    background: '#0a0908',
-                }}
-            >
-                <span style={{ fontSize: '9px', color: '#3a3228', fontFamily: 'monospace', letterSpacing: '0.1em' }}>
+            <div className="flex items-center gap-4 border-t border-line bg-bg px-3 py-[5px]">
+                <span className="font-mono text-[9px] tracking-[0.1em] text-text-dim">
                     {wc} {wc === 1 ? 'word' : 'words'}
                 </span>
-                <span style={{ fontSize: '9px', color: '#2a2520', fontFamily: 'monospace', letterSpacing: '0.1em' }}>
+                <span className="font-mono text-[9px] tracking-[0.1em] text-line">
                     {charCount} chars
                 </span>
                 {/* Autosave indicator */}
                 {autoSaveStatus !== 'idle' && (
-                    <span style={{
-                        marginLeft: 'auto',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        fontSize: '9px',
-                        fontFamily: 'monospace',
-                        letterSpacing: '0.08em',
-                        color: autoSaveStatus === 'saved' ? '#6db87a' : '#5a5040',
-                        transition: 'color 0.4s',
-                    }}>
-                        <span style={{
-                            width: '5px',
-                            height: '5px',
-                            borderRadius: '50%',
-                            background: autoSaveStatus === 'saved' ? '#6db87a' : '#3a3228',
-                            display: 'inline-block',
-                            transition: 'background 0.4s',
-                        }} />
+                    <span className={`ml-auto flex items-center gap-[5px] font-mono text-[9px] tracking-[0.08em] transition-colors duration-[400ms] ${
+                        autoSaveStatus === 'saved' ? 'text-[#6db87a]' : 'text-text-muted'
+                    }`}>
+                        <span className={`inline-block h-[5px] w-[5px] rounded-full transition-colors duration-[400ms] ${
+                            autoSaveStatus === 'saved' ? 'bg-[#6db87a]' : 'bg-text-dim'
+                        }`} />
                         {autoSaveStatus === 'saved' ? 'autosaved' : 'saving...'}
                     </span>
                 )}
@@ -713,46 +554,15 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
 
         {/* Focus mode overlay — rendered via portal */}
         {isFocusMode && typeof document !== 'undefined' && createPortal(
-            <div
-                style={{
-                    position: 'fixed',
-                    inset: 0,
-                    zIndex: 9999,
-                    background: '#0c0a08',
-                    display: 'flex',
-                    flexDirection: 'column',
-                }}
-            >
+            <div className="fixed inset-0 z-[9999] flex flex-col bg-bg">
                 {/* Focus mode top bar */}
-                <div
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        padding: '10px 24px',
-                        borderBottom: '1px solid #1a1713',
-                        background: '#0a0908',
-                        gap: '4px',
-                        flexShrink: 0,
-                    }}
-                >
+                <div className="flex shrink-0 items-center gap-1 border-b border-line bg-bg px-6 py-[10px]">
                     {(['write', 'preview'] as const).map((t) => (
                         <button
                             key={t}
                             type="button"
                             onClick={() => setTab(t)}
-                            style={{
-                                padding: '6px 14px',
-                                fontSize: '10px',
-                                letterSpacing: '0.1em',
-                                textTransform: 'uppercase',
-                                cursor: 'pointer',
-                                background: 'transparent',
-                                border: 'none',
-                                color: tab === t ? '#c4aa7e' : '#4a4038',
-                                borderBottom: tab === t ? '2px solid #c4aa7e' : '2px solid transparent',
-                                fontFamily: 'monospace',
-                                transition: 'color 0.15s',
-                            }}
+                            className={tabBtn(t)}
                         >
                             {t}
                         </button>
@@ -762,53 +572,20 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                         onClick={() => fileInputRef.current?.click()}
                         disabled={isUploadingImage}
                         title={isUploadingImage ? 'Uploading...' : 'Upload image'}
-                        style={{
-                            padding: '6px 10px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            cursor: isUploadingImage ? 'not-allowed' : 'pointer',
-                            background: 'transparent',
-                            border: 'none',
-                            color: '#4a4038',
-                            borderBottom: '2px solid transparent',
-                            opacity: isUploadingImage ? 0.5 : 1,
-                            fontSize: '9px',
-                            fontFamily: 'monospace',
-                            letterSpacing: '0.08em',
-                            textTransform: 'uppercase',
-                        }}
+                        className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2 py-1.5 font-mono text-[9px] tracking-[0.08em] uppercase text-text-dim transition-colors duration-150 hover:text-text-mid disabled:opacity-50"
                     >
                         <ImageUp size={13} strokeWidth={1.75} />
                         {isUploadingImage ? 'uploading...' : ''}
                     </button>
-                    <div style={{ flex: 1 }} />
-                    <span style={{ fontSize: '9px', color: '#2a2520', fontFamily: 'monospace', letterSpacing: '0.1em', marginRight: '16px' }}>
+                    <div className="flex-1" />
+                    <span className="mr-4 font-mono text-[9px] tracking-[0.1em] text-line">
                         {wc} words · {charCount} chars
                     </span>
                     <button
                         type="button"
                         onClick={() => setIsFocusMode(false)}
                         title="Exit focus mode (Esc)"
-                        style={{
-                            padding: '6px 8px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            cursor: 'pointer',
-                            background: 'transparent',
-                            border: '1px solid #2a2520',
-                            borderRadius: '3px',
-                            color: '#4a4038',
-                            transition: 'color 0.15s, border-color 0.15s',
-                        }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.color = '#c4aa7e'
-                            e.currentTarget.style.borderColor = '#c4aa7e'
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.color = '#4a4038'
-                            e.currentTarget.style.borderColor = '#2a2520'
-                        }}
+                        className="flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
                     >
                         <Minimize2 size={12} strokeWidth={1.75} />
                     </button>
@@ -817,18 +594,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                 {/* Focus mode toolbar */}
                 {tab === 'write' && (
                     <>
-                    <div
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '1px',
-                            padding: '6px 20px',
-                            borderBottom: '1px solid #141210',
-                            background: '#0a0908',
-                            flexWrap: 'wrap',
-                            flexShrink: 0,
-                        }}
-                    >
+                    <div className="flex shrink-0 flex-wrap items-center gap-px border-b border-line bg-bg px-5 py-1.5">
                         {TOOLBAR_ACTIONS.map((action, i) => {
                             const Icon = action.icon
                             return (
@@ -837,26 +603,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                                 type="button"
                                 title={action.title}
                                 onClick={() => applyToolbarAction(action)}
-                                style={{
-                                    padding: '5px 7px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    color: '#6e6255',
-                                    background: 'transparent',
-                                    border: '1px solid transparent',
-                                    borderRadius: '3px',
-                                    cursor: 'pointer',
-                                    transition: 'color 0.1s, border-color 0.1s',
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.color = '#c4aa7e'
-                                    e.currentTarget.style.borderColor = '#2a2520'
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.color = '#6e6255'
-                                    e.currentTarget.style.borderColor = 'transparent'
-                                }}
+                                className={`${iconBtnClass} p-[5px]`}
                             >
                                 <Icon size={13} strokeWidth={1.75} />
                             </button>
@@ -864,21 +611,10 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                         })}
                     </div>
                     {/* Focus mode MDX component toolbar */}
-                    <div
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '1px',
-                            padding: '4px 20px',
-                            borderBottom: '1px solid #0f0d0b',
-                            background: '#09080600',
-                            flexWrap: 'wrap',
-                            flexShrink: 0,
-                        }}
-                    >
-                        <span style={{ fontSize: '8px', color: '#2a2520', fontFamily: 'monospace', letterSpacing: '0.12em', textTransform: 'uppercase', paddingRight: '6px', flexShrink: 0 }}>mdx</span>
+                    <div className="flex shrink-0 flex-wrap items-center gap-px border-b border-line px-5 py-1">
+                        <span className="shrink-0 pr-1.5 font-mono text-[8px] tracking-[0.12em] uppercase text-line">mdx</span>
                         {['callout', 'button', 'quote', 'mark', 'tag'].map((group) => (
-                            <span key={group} style={{ display: 'flex', alignItems: 'center', gap: '1px', marginRight: '6px' }}>
+                            <span key={group} className="mr-1.5 flex items-center gap-px">
                                 {MDX_ACTIONS.filter(a => a.group === group).map((action, i) => {
                                     const Icon = action.icon
                                     return (
@@ -891,35 +627,14 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                                             if (ta) savedSelectionRef.current = { start: ta.selectionStart, end: ta.selectionEnd }
                                         }}
                                         onClick={() => insertMdxAction(action)}
-                                        style={{
-                                            padding: '5px 6px',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            color: action.iconColor ?? '#4a4038',
-                                            background: 'transparent',
-                                            border: '1px solid transparent',
-                                            borderRadius: '3px',
-                                            cursor: 'pointer',
-                                            transition: 'color 0.1s, border-color 0.1s, background 0.1s',
-                                            opacity: 0.6,
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.opacity = '1'
-                                            e.currentTarget.style.borderColor = '#2a2520'
-                                            e.currentTarget.style.background = '#110f0d'
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.opacity = '0.6'
-                                            e.currentTarget.style.borderColor = 'transparent'
-                                            e.currentTarget.style.background = 'transparent'
-                                        }}
+                                        className={`${iconBtnClass} p-[5px] opacity-60 hover:opacity-100`}
+                                        style={action.iconColor ? { color: action.iconColor } : undefined}
                                     >
                                         <Icon size={13} strokeWidth={1.75} />
                                     </button>
                                     )
                                 })}
-                                <span style={{ width: '1px', height: '10px', background: '#1e1b18', display: 'inline-block', margin: '0 4px', flexShrink: 0 }} />
+                                <span className="mx-1 inline-block h-2.5 w-px shrink-0 bg-line" />
                             </span>
                         ))}
                     </div>
@@ -927,7 +642,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                 )}
 
                 {/* Focus mode writing area */}
-                <div style={{ flex: 1, overflow: 'auto', display: 'flex', justifyContent: 'center' }}>
+                <div className="flex flex-1 justify-center overflow-auto">
                     {tab === 'write' && (
                         <textarea
                             autoFocus
@@ -944,38 +659,24 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                             onKeyDown={handleKeyDown}
                             required={required}
                             placeholder={placeholder}
-                            style={{
-                                width: '100%',
-                                maxWidth: '740px',
-                                background: 'transparent',
-                                color: '#d4c9b4',
-                                padding: '48px 32px',
-                                fontFamily: "'Courier Prime', 'Courier New', monospace",
-                                fontSize: '1rem',
-                                lineHeight: '1.85',
-                                border: 'none',
-                                outline: 'none',
-                                resize: 'none',
-                                height: '100%',
-                                caretColor: '#c4aa7e',
-                            }}
+                            className="h-full w-full max-w-[740px] resize-none border-0 bg-transparent px-8 py-12 font-body text-base leading-[1.85] text-text-main caret-accent outline-none"
                         />
                     )}
                     {tab === 'preview' && (
-                        <div style={{ width: '100%', maxWidth: '740px', padding: '48px 32px' }}>
+                        <div className="w-full max-w-[740px] px-8 py-12">
                             {value.trim() ? (
                                 <div className="journal-article-body" style={{ '--article-ink': '#ddd4c9', '--article-ink-soft': '#b0a598', '--article-ink-muted': '#7a6e65', '--article-line': '#2c261f', '--article-accent': '#c4aa7e' } as React.CSSProperties}>
                                     <MdxPreview source={value} />
                                 </div>
                             ) : (
-                                <span style={{ color: '#3a3228', fontFamily: 'monospace', fontSize: '12px' }}>Nothing to preview yet.</span>
+                                <span className="font-mono text-xs text-text-dim">Nothing to preview yet.</span>
                             )}
                         </div>
                     )}
                 </div>
 
                 {uploadError && (
-                    <p style={{ color: '#c07070', fontSize: '11px', margin: '8px 24px', fontFamily: 'monospace' }}>
+                    <p className="mx-6 my-2 font-mono text-[11px] text-[#c07070]">
                         {uploadError}
                     </p>
                 )}

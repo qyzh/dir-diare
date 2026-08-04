@@ -67,7 +67,7 @@ export default function CreatePostPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     <div className="space-y-6 lg:col-span-2">
-                        <section className="border border-[#2a2520] bg-[#0f0e0c] p-6">
+                        <section className="border border-line bg-bg-card p-6">
                             <div className="space-y-4">
                                 <div>
                                     <label className={labelClassName}>Title</label>
@@ -94,7 +94,7 @@ export default function CreatePostPage() {
                     </div>
 
                     <div className="space-y-6">
-                        <section className="border border-[#2a2520] bg-[#0f0e0c] p-6">
+                        <section className="border border-line bg-bg-card p-6">
                             <div className="space-y-4">
                                 <div>
                                     <label className={labelClassName}>Status</label>
@@ -138,7 +138,7 @@ export default function CreatePostPage() {
                             <button
                                 type="button"
                                 onClick={() => router.push('/x/posts')}
-                                className="text-sm text-[#6e6255] hover:text-[#c4aa7e] transition-colors font-mono"
+                                className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
                             >
                                 Cancel
                             </button>

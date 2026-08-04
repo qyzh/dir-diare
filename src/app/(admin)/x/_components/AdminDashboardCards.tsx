@@ -45,62 +45,28 @@ export default function AdminDashboardCards({
     }
 
     return (
-        <div
-            style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                gap: '1px',
-                background: '#1a1814',
-            }}
-        >
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-px bg-line">
             {CARD_META.map((card) => (
                 <div
                     key={card.key}
-                    style={{
-                        background: '#14120f',
-                        padding: '24px 22px 0',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        borderTop: `2px solid ${card.accentColor}`,
-                    }}
+                    className="flex flex-col bg-bg px-[22px] pt-6"
+                    style={{ borderTop: `2px solid ${card.accentColor}` }}
                 >
-                    <p
-                        style={{
-                            fontSize: '8px',
-                            letterSpacing: '0.22em',
-                            textTransform: 'uppercase',
-                            color: '#3a3228',
-                            fontFamily: 'monospace',
-                            marginBottom: '12px',
-                        }}
-                    >
+                    <p className="mb-3 font-mono text-[8px] tracking-[0.22em] uppercase text-text-dim">
                         {card.label}
                     </p>
 
                     <p
-                        style={{
-                            fontSize: '52px',
-                            color: card.accentColor,
-                            fontFamily: 'var(--font-playfair)',
-                            lineHeight: 1,
-                            marginBottom: '24px',
-                            letterSpacing: '-0.02em',
-                        }}
+                        className="mb-6 font-serif text-[52px] leading-none tracking-tight"
+                        style={{ color: card.accentColor }}
                     >
                         {counts[card.key]}
                     </p>
 
-                    <div
-                        style={{
-                            display: 'flex',
-                            borderTop: '1px solid #1e1b17',
-                            marginTop: 'auto',
-                        }}
-                    >
+                    <div className="mt-auto flex border-t border-line">
                         <Link
                             href={card.manageHref}
-                            className="flex-1 py-3 text-[10px] tracking-[0.12em] uppercase font-mono text-[#6e6255] hover:text-[#a89f94] transition-colors duration-150"
-                            style={{ textDecoration: 'none' }}
+                            className="flex-1 py-3 text-[10px] tracking-[0.12em] uppercase font-mono text-text-muted no-underline hover:text-text-mid transition-colors duration-150"
                         >
                             Manage
                         </Link>
@@ -109,7 +75,6 @@ export default function AdminDashboardCards({
                             className="py-3 pl-4 text-[10px] tracking-[0.12em] uppercase font-mono transition-opacity duration-150 hover:opacity-70"
                             style={{
                                 color: card.accentColor,
-                                textDecoration: 'none',
                             }}
                         >
                             + New
