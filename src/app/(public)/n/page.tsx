@@ -9,6 +9,8 @@ export const metadata: Metadata = {
     alternates: { canonical: '/n' },
 }
 
+const isUrl = (s: string) => /^https?:\/\//i.test(s)
+
 export const revalidate = 3600
 
 export default async function Page() {
@@ -23,7 +25,25 @@ export default async function Page() {
                             <p>{note.note}</p>
                             {(note.author || note.source) && (
                                 <p className="text-sm text-neutral-500 mt-2">
-                                    {[note.author, note.source].filter(Boolean).join(' — ')}
+                                    {[note.author, note.source]
+                                        .filter(Boolean)
+                                        .map((part, i) => (
+                                            <span key={i}>
+                                                {i > 0 && ' — '}
+                                                {isUrl(part) ? (
+                                                    <a
+                                                        href={part}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="underline underline-offset-2 hover:text-text-main"
+                                                    >
+                                                        {part}
+                                                    </a>
+                                                ) : (
+                                                    part
+                                                )}
+                                            </span>
+                                        ))}
                                 </p>
                             )}
                         </div>
