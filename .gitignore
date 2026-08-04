@@ -42,15 +42,16 @@ next-env.d.ts
 /docs/
 
 # AI
-#
+
 .agents/
 skills-lock.json
 .superpowers/
 .claude/
 .antigravitycli/
 .prettierrc
+
 AGENTS.md
-CLAUDE.md
+claude.md
 
 # dummy
 /content/dummy.mdx
