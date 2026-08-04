@@ -12,7 +12,7 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
           <li key={post.slug}>
             <Link
               href={`/w/${post.slug}`}
-              className="flex justify-between items-baseline gap-4 text-neutral-400 hover:text-neutral-200 transition-colors duration-200"
+              className="flex justify-between items-baseline gap-4 text-neutral-400 hover:text-accent transition-colors duration-200"
             >
               <span className="truncate">{post.title}</span>
               <span className="flex-1 border-b border-dotted border-neutral-700 self-end min-w-4" aria-hidden="true" />

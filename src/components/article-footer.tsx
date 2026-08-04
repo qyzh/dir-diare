@@ -36,7 +36,7 @@ export default async function ArticleFooter({
     const tagData = tags && tags.length > 0 ? await getAllTags() : []
 
     return (
-        <footer className="mt-10 pt-6 border-t border-line" role="contentinfo">
+        <footer className="mt-10 pt-6" role="contentinfo">
             <div>
         <div className="flex justify-between items-center py-2">
                 {tags && tags.length > 0 && (

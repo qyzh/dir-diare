@@ -78,7 +78,7 @@ export default async function TagPage({
                                     <span>{formatDate(post.publishedAt, false, 'short')}</span>
                                 </div>
                             </div>
-                            <h2 className="font-serif text-xl text-text-main mb-2">{post.title}</h2>
+                            <h2 className="font-serif text-xl text-text-main group-hover:text-accent mb-2">{post.title}</h2>
                             {post.summary && (
                                 <p className="text-sm text-text-mid">{post.summary}</p>
                             )}

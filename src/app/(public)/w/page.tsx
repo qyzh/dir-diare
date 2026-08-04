@@ -38,7 +38,7 @@ export default async function Page() {
                                     <CardTagLinks tags={post.tags} tagData={tagData} />
                                 )}
                             </span>
-                            <h2 className="text-2xl text-neutral-400 group-hover:text-neutral-200">{post.title}</h2>
+                            <h2 className="text-2xl text-neutral-400 group-hover:text-accent">{post.title}</h2>
                             {post.summary && (
                                 <p className="text-sm text-neutral-500">{post.summary}</p>
                             )}

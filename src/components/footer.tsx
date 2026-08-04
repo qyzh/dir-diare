@@ -6,10 +6,10 @@ export default function Footer() {
     return (
         <footer className="text-xs mt-8" role="contentinfo">
             <div className="flex justify-between items-start gap-1">
-                <Link href="/" className="text-text-dim hover:text-text-main transition-colors">
+                <Link href="/" className="text-text-dim hover:text-accent transition-colors">
                     dir-diare &copy;&thinsp;{year}
                 </Link>
-                <span className="text-text-muted">
+                <span className="text-text-muted italic">
                     — a mental dump folder
                 </span>
             </div>

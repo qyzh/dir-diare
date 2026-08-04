@@ -30,7 +30,7 @@ export default async function Page() {
                 <p className="text-sm text-neutral-500">
                     This is a personal space — part journal, part notebook, part
                     archive. Written slowly, published irregularly
-          <Link href="/about"><ExternalLink className='inline-block text-neutral-200 hover:text-neutral-100 pl-0.5 pb-1 size-4'/></Link>
+          <Link href="/about"><ExternalLink className='inline-block text-neutral-200 hover:text-accent pl-0.5 pb-1 size-4'/></Link>
                 </p>
             </section>
             {/* Journal */}
@@ -47,7 +47,7 @@ export default async function Page() {
                                 <p className="text-sm text-neutral-400 mb-1">
                                     {formatDate(post.publishedAt, false, 'short')}
                                 </p>
-                                <h2 className="text-2xl text-neutral-400 group-hover:text-neutral-200">{post.title}</h2>
+                                <h2 className="text-2xl text-neutral-400 group-hover:text-accent">{post.title}</h2>
                                 {post.summary && (
                                     <p className="text-sm text-neutral-500">{post.summary}</p>
                                 )}

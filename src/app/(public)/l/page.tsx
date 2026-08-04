@@ -32,7 +32,7 @@ export default async function Page() {
                             >
                                 <div className="relative w-full aspect-video mb-3 overflow-hidden bg-bg">
                                     {post.image ? (
-                                        <Image src={post.image} alt={post.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+                                        <Image src={post.image} alt={post.title} fill className="object-cover grayscale-100 group-hover:grayscale-0 transition-all duration-300" sizes="(max-width: 768px) 100vw, 50vw" />
                                     ) : (
                                         <div className="w-full h-full bg-bg-hover"></div>
                                     )}
@@ -47,7 +47,7 @@ export default async function Page() {
                                 </div>
                                 <div className="px-4 pb-8">
                                     <div>
-                                        <h2 className="font-serif text-xl text-text-muted group-hover:text-text-bright transition-colors duration-200">{post.title}</h2>
+                                        <h2 className="font-serif text-xl text-text-muted group-hover:text-accent transition-colors duration-200">{post.title}</h2>
                                         {post.summary && (
                                             <p className="text-sm text-text-muted mt-1">{post.summary}</p>
                                         )}

@@ -26,7 +26,7 @@ export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
                         key={tag}
                         role="link"
                         tabIndex={0}
-                        className="inline-flex items-center gap-1 border border-line px-2 py-0.5 text-xs text-text-muted cursor-pointer hover:border-text-mid hover:text-text-main"
+                        className="inline-flex items-center gap-1 border border-line px-2 py-0.5 text-xs text-text-muted cursor-pointer group-hover:border-accent group-hover:text-accent"
                         onClick={(e) => { e.stopPropagation(); e.preventDefault(); router.push(href) }}
                         onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); router.push(href) } }}
                     >
