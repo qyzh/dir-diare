@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     alternates: { canonical: '/n' },
 }
 
-const isUrl = (s: string) => /^https?:\/\//i.test(s)
+const isUrl = (s: string | undefined): s is string => /^https?:\/\//i.test(s ?? '')
 
 export const revalidate = 3600
 
