@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu, Cancel } from 'pixelarticons/react'
 
 interface Heading {
     id: string
@@ -82,23 +82,23 @@ export default function PostTOC() {
     if (headings.length < 2) return null
 
     return (
-        <div className="tag-toc-container">
+        <div className="mb-8">
             <button
-                className="toc-mobile-trigger"
+                className="lg:hidden flex items-center text-text-dim hover:text-text-main mb-2"
                 onClick={() => setIsOpen(true)}
                 aria-label="Open Table of Contents"
             >
                 <Menu />
             </button>
 
-            <div className={`tag-toc ${isOpen ? 'mobile-open' : ''}`}>
-                <div className="tag-toc-title">Contents</div>
+            <div className={isOpen ? 'fixed inset-0 z-50 bg-bg p-8 pt-16 flex flex-col gap-1 overflow-y-auto' : 'hidden lg:flex lg:flex-wrap lg:gap-x-4 lg:gap-y-1'}>
+                <div className="text-xs uppercase tracking-widest text-text-dim font-bold mb-2 lg:hidden">Contents</div>
                 {headings.map((heading) => (
                     <a
                         key={heading.id}
                         href={`#${heading.id}`}
                         onClick={(e) => handleClick(e, heading.id)}
-                        className={`tag-toc-item level-h${heading.level} ${activeId === heading.id ? 'active' : ''}`}
+                        className={`${heading.level === 3 ? 'pl-4' : ''} text-sm text-text-dim hover:text-text-main py-1 lg:py-0 ${activeId === heading.id ? 'text-accent' : ''}`}
                         title={heading.text}
                     >
                         {heading.text}
@@ -108,11 +108,11 @@ export default function PostTOC() {
 
             {isOpen && (
                 <button
-                    className="toc-close-btn"
+                    className="absolute top-4 right-4 flex items-center text-text-dim hover:text-text-main"
                     onClick={() => setIsOpen(false)}
                     aria-label="Close Table of Contents"
                 >
-                    <X size={16} style={{ marginRight: '0.6rem' }} />
+                    <Cancel width={16} height={16} className="mr-[0.6rem]" />
                     Close
                 </button>
             )}

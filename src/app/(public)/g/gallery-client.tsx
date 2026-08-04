@@ -12,8 +12,6 @@ function formatPhotoDate(iso: string): string {
     })
 }
 
-const delayClass = ['', 'reveal-delay-1', 'reveal-delay-2', 'reveal-delay-3', 'reveal-delay-4']
-
 interface GalleryClientProps {
     initialPhotos: UnsplashPhoto[]
     initialHasMore: boolean
@@ -47,24 +45,6 @@ export default function GalleryClient({ initialPhotos, initialHasMore }: Gallery
         }
     }, [page, hasMore])
 
-    // Scroll reveal for dynamically appended cards
-    useEffect(() => {
-        const els = document.querySelectorAll<HTMLElement>('.reveal:not(.visible)')
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((e) => {
-                    if (e.isIntersecting) {
-                        e.target.classList.add('visible')
-                        observer.unobserve(e.target)
-                    }
-                })
-            },
-            { threshold: 0.05 }
-        )
-        els.forEach((el) => observer.observe(el))
-        return () => observer.disconnect()
-    }, [photos])
-
     // Infinite scroll sentinel
     useEffect(() => {
         const sentinel = sentinelRef.current
@@ -84,7 +64,7 @@ export default function GalleryClient({ initialPhotos, initialHasMore }: Gallery
 
     return (
         <>
-            <div className="gallery-grid">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {photos.map((photo, i) => {
                     const location =
                         photo.location?.city && photo.location?.country
@@ -97,26 +77,26 @@ export default function GalleryClient({ initialPhotos, initialHasMore }: Gallery
                             href={photo.links.html}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={`gallery-card reveal ${delayClass[i % delayClass.length]}`}
+                            className="relative group overflow-hidden block border border-line bg-bg-card"
                             title={photo.alt_description ?? photo.description ?? 'Photo on Unsplash'}
                         >
-                            <div className="gallery-card-img-wrap">
+                            <div className="relative aspect-[4/3] overflow-hidden">
                                 <Image
                                     src={photo.urls.regular}
                                     alt={photo.alt_description ?? photo.description ?? 'Photo'}
                                     width={photo.width}
                                     height={photo.height}
-                                    className="gallery-card-img"
+                                    className="object-cover"
                                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                                     // First 3 cards are likely in viewport — prioritise them
                                     priority={i < 3}
                                 />
                             </div>
 
-                            <div className="gallery-card-overlay">
-                                <div className="gallery-card-meta">
+                            <div className="p-3 bg-bg-card">
+                                <div className="flex items-center justify-between text-xs text-text-dim mb-1">
                                     {location && (
-                                        <span className="gallery-card-location">
+                                        <span className="inline-flex items-center gap-1">
                                             <svg
                                                 xmlns="http://www.w3.org/2000/svg"
                                                 width="10"
@@ -130,19 +110,19 @@ export default function GalleryClient({ initialPhotos, initialHasMore }: Gallery
                                             {location}
                                         </span>
                                     )}
-                                    <span className="gallery-card-date">
+                                    <span className="text-text-muted">
                                         {formatPhotoDate(photo.created_at)}
                                     </span>
                                 </div>
 
                                 {(photo.description ?? photo.alt_description) && (
-                                    <p className="gallery-card-desc">
+                                    <p className="text-sm text-text-mid mt-1 line-clamp-2">
                                         {photo.description ?? photo.alt_description}
                                     </p>
                                 )}
 
-                                <div className="gallery-card-stats">
-                                    <span className="gallery-card-stat">
+                                <div className="flex gap-3 mt-2 text-xs text-text-dim">
+                                    <span className="inline-flex items-center gap-1">
                                         <svg
                                             xmlns="http://www.w3.org/2000/svg"
                                             width="10"
@@ -155,7 +135,7 @@ export default function GalleryClient({ initialPhotos, initialHasMore }: Gallery
                                         </svg>
                                         {(photo.views ?? 0).toLocaleString()}
                                     </span>
-                                    <span className="gallery-card-stat">
+                                    <span className="inline-flex items-center gap-1">
                                         <svg
                                             xmlns="http://www.w3.org/2000/svg"
                                             width="10"
@@ -176,18 +156,18 @@ export default function GalleryClient({ initialPhotos, initialHasMore }: Gallery
             </div>
 
             {/* Sentinel + loading indicator */}
-            <div ref={sentinelRef} className="gallery-sentinel" aria-hidden="true" />
+            <div ref={sentinelRef} className="h-px" aria-hidden="true" />
             {loading && (
-                <div className="gallery-loading" aria-label="Loading more photos">
-                    <span className="gallery-loading-dots">
-                        <span />
-                        <span />
-                        <span />
+                <div className="py-6 text-center text-sm text-text-muted" aria-label="Loading more photos">
+                    <span className="inline-flex gap-1">
+                        <span className="w-1 h-1 bg-line animate-pulse" />
+                        <span className="w-1 h-1 bg-line animate-pulse" />
+                        <span className="w-1 h-1 bg-line animate-pulse" />
                     </span>
                 </div>
             )}
             {!hasMore && photos.length > 0 && (
-                <p className="gallery-end">— end of gallery —</p>
+                <p className="py-8 text-center text-xs tracking-widest text-text-muted">— end of gallery —</p>
             )}
         </>
     )

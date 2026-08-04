@@ -1,6 +1,6 @@
 import './global.css'
 import type { Metadata } from 'next'
-import { Playfair_Display, Courier_Prime } from 'next/font/google'
+import { Pixelify_Sans, Courier_Prime } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import Providers from '@/components/providers'
@@ -19,11 +19,10 @@ export const metadata: Metadata = {
     },
 }
 
-const playfairDisplay = Playfair_Display({
+const pixelifySans = Pixelify_Sans({
     subsets: ['latin'],
-    weight: ['400', '500', '700'],
-    style: ['normal', 'italic'],
-    variable: '--font-playfair',
+    weight: ['400', '500'],
+    variable: '--font-pixel',
     display: 'swap',
 })
 
@@ -44,7 +43,7 @@ export default function RootLayout({
         <html
             lang="en"
             suppressHydrationWarning
-            className={`scroll-smooth ${playfairDisplay.variable} ${courierPrime.variable}`}
+            className={`scroll-smooth  ${pixelifySans.variable} ${courierPrime.variable}`}
         >
             <body className="antialiased" suppressHydrationWarning>
                 <Providers>{children}</Providers>

@@ -26,15 +26,15 @@ export default function PostCitation({ citation }: PostCitationProps) {
 
     return (
         <aside
-            className="journal-article-citation"
+            className="my-8 px-6 py-5 border border-line bg-bg-card"
             aria-label="Citation"
         >
-            <div className="journal-article-citation-rule" aria-hidden="true" />
+            <div className="h-px bg-line mb-4" aria-hidden="true" />
 
-            <p className="journal-article-citation-label">Source</p>
+            <p className="text-xs uppercase tracking-widest text-text-muted mb-2">Source</p>
 
             {bibLine.length > 1 && (
-                <p className="journal-article-citation-bib">{bibLine}</p>
+                <p className="text-sm text-text-mid leading-relaxed">{bibLine}</p>
             )}
 
             {citation.url && (
@@ -42,7 +42,7 @@ export default function PostCitation({ citation }: PostCitationProps) {
                     href={citation.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="journal-article-citation-url"
+                    className="inline-flex items-center gap-1.5 text-xs text-text-dim underline underline-offset-2 hover:text-accent break-all"
                 >
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -65,7 +65,7 @@ export default function PostCitation({ citation }: PostCitationProps) {
             )}
 
             {citation.note && (
-                <p className="journal-article-citation-note">{citation.note}</p>
+                <p className="text-xs text-text-muted mt-2 italic">{citation.note}</p>
             )}
         </aside>
     )

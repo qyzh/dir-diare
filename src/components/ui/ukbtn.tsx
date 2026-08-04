@@ -21,15 +21,15 @@ const UKButton: React.FC<UKButtonProps> = ({
     ...props
 }) => {
     const baseStyles =
-        'inline-flex items-center justify-center border transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#c4aa7e] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg)] disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98] font-mono tracking-widest uppercase'
+        'inline-flex items-center justify-center border transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98] font-mono tracking-widest uppercase'
 
     const variants = {
         primary:
-            'bg-[#c4aa7e] border-[#b09565] text-[#14120f] hover:bg-[#b09565]',
+            'bg-accent border-[#b09565] text-bg hover:bg-[#b09565]',
         secondary:
-            'bg-[var(--bg-card)] border-[var(--line)] text-[var(--text-main)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-bright)]',
+            'bg-bg-card border-line text-text-main hover:bg-bg-hover hover:text-text-bright',
         outline:
-            'bg-transparent border-[var(--line)] text-[var(--text-dim)] hover:border-[var(--text-muted)] hover:text-[var(--text-main)]',
+            'bg-transparent border-line text-text-dim hover:border-text-muted hover:text-text-main',
         error:
             'bg-[#2c1010] border-[#5c2020] text-[#c97070] hover:bg-[#3a1515] hover:border-[#7a2828]',
     }
