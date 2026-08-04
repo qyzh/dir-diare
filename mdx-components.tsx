@@ -86,7 +86,7 @@ const AttractiveImage = ({ src, alt, width, height, priority }: ImageProps) => {
 
     return (
         <figure className="my-8 mx-auto max-w-full">
-            <div className="border border-[var(--line)] p-2 rounded-md">
+            <div className="border border-line p-2 rounded-md">
                 {width && height ? (
                     <Image
                         src={normalizedSrc}
@@ -98,7 +98,7 @@ const AttractiveImage = ({ src, alt, width, height, priority }: ImageProps) => {
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 720px"
                     />
                 ) : (
-                    <div className="relative w-full" style={{ aspectRatio: '16/9' }}>
+                    <div className="relative w-full aspect-video">
                         <Image
                             src={normalizedSrc}
                             alt={alt || ''}
@@ -111,7 +111,7 @@ const AttractiveImage = ({ src, alt, width, height, priority }: ImageProps) => {
                 )}
             </div>
             {alt && (
-                <figcaption className="mt-2 text-center text-sm text-[var(--text-dim)] italic">
+                <figcaption className="mt-2 text-center text-sm text-text-dim italic">
                     {alt}
                 </figcaption>
             )}
@@ -119,14 +119,23 @@ const AttractiveImage = ({ src, alt, width, height, priority }: ImageProps) => {
     )
 }
 
+const MarkComponent = ({ color = 'yellow', ...props }: MarkProps) => {
+    const classNames: Record<string, string> = {
+        green: 'bg-emerald-400/20 text-text-bright px-[0.25em]',
+        yellow: 'bg-amber-400/20 text-text-bright px-[0.25em]',
+        red: 'bg-red-400/20 text-text-bright px-[0.25em]',
+    }
+    return <mark className={classNames[color]} {...props} />
+}
+
 const components = {
     h1: (props: HeadingProps) => (
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 400, color: 'var(--text-bright)', lineHeight: 1.2, margin: '2.5em 0 0.75em' }} {...props} />
+        <h1 className="font-serif text-[1.75rem] font-normal text-text-bright leading-[1.2] mt-[2.5em] mb-[0.75em]" {...props} />
     ),
     h2: (props: HeadingProps) => <h2 {...props} />,
     h3: (props: HeadingProps) => <h3 {...props} />,
     h4: (props: HeadingProps) => (
-        <h4 style={{ fontSize: '1rem', fontWeight: 500, color: 'var(--text-main)', margin: '1.5em 0 0.5em' }} {...props} />
+        <h4 className="text-base font-medium text-text-main mt-[1.5em] mb-[0.5em]" {...props} />
     ),
     p: ({ children, ...props }: ParagraphProps) => {
         const hasBlock = React.Children.toArray(children).some(
@@ -135,19 +144,19 @@ const components = {
         return hasBlock ? <div {...props}>{children}</div> : <p {...props}>{children}</p>;
     },
     ol: (props: ListProps) => (
-        <ol style={{ color: 'var(--text-main)', paddingLeft: '1.25rem', marginBottom: '1.5em' }} {...props} />
+        <ol className="text-text-main pl-5 mb-[1.5em]" {...props} />
     ),
     ul: (props: ListProps) => (
-        <ul style={{ color: 'var(--text-main)', paddingLeft: '1.25rem', marginBottom: '1.5em' }} {...props} />
+        <ul className="text-text-main pl-5 mb-[1.5em]" {...props} />
     ),
     li: (props: ListItemProps) => (
-        <li style={{ color: 'var(--text-main)', marginBottom: '0.375em' }} {...props} />
+        <li className="text-text-main mb-[0.375em]" {...props} />
     ),
     em: (props: ComponentPropsWithoutRef<'em'>) => (
-        <em style={{ fontFamily: 'var(--font-fell)', fontStyle: 'italic', color: 'var(--text-mid)' }} {...props} />
+        <em className="font-fell italic text-text-mid" {...props} />
     ),
     strong: (props: ComponentPropsWithoutRef<'strong'>) => (
-        <strong style={{ color: 'var(--text-bright)', fontWeight: 500 }} {...props} />
+        <strong className="text-text-bright font-medium" {...props} />
     ),
     a: ({ href, children, ...props }: AnchorProps) => {
         if (href?.startsWith('/')) {
@@ -174,55 +183,47 @@ const components = {
         )
         return (
             <code
-                style={{ fontFamily: 'var(--font-body)', fontSize: '0.875em', background: 'var(--bg-card)', border: '1px solid var(--line)', padding: '0.1em 0.4em', color: 'var(--text-mid)' }}
+                className="bg-bg-card px-[0.25em] py-[0.1em] text-sm"
                 dangerouslySetInnerHTML={{ __html: codeHTML }}
                 {...props}
             />
         )
     },
     pre: ({ children, ...props }: ComponentPropsWithoutRef<'pre'>) => (
-        <pre style={{ background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: '0.5rem', padding: '1rem', overflowX: 'auto', margin: '1.5em 0', fontSize: '0.875rem' }} {...props}>
+        <pre className="bg-bg-card border border-line rounded-lg p-4 overflow-x-auto my-[1.5em] text-sm" {...props}>
             {children}
         </pre>
     ),
     table: ({ children, ...props }: ComponentPropsWithoutRef<'table'>) => (
-        <div style={{ overflowX: 'auto', margin: '1.5em 0' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem', border: '1px solid var(--line)' }} {...props}>
+        <div className="overflow-x-auto my-[1.5em]">
+            <table className="w-full border-collapse text-sm border border-line" {...props}>
                 {children}
             </table>
         </div>
     ),
     th: ({ children, ...props }: ComponentPropsWithoutRef<'th'>) => (
-        <th style={{ padding: '0.6rem 0.75rem', background: 'var(--bg-card)', color: 'var(--text-mid)', fontWeight: 500, borderBottom: '1px solid var(--line)', textAlign: 'left' }} {...props}>
+        <th className="px-[0.75rem] py-[0.6rem] bg-bg-card text-text-mid font-medium border-b border-line text-left" {...props}>
             {children}
         </th>
     ),
     td: ({ children, ...props }: ComponentPropsWithoutRef<'td'>) => (
-        <td style={{ padding: '0.6rem 0.75rem', color: 'var(--text-main)', borderBottom: '1px solid var(--line)' }} {...props}>
+        <td className="px-[0.75rem] py-[0.6rem] text-text-main border-b border-line" {...props}>
             {children}
         </td>
     ),
     tr: ({ children, ...props }: ComponentPropsWithoutRef<'tr'>) => (
-        <tr style={{ borderBottom: '1px solid var(--line)' }} {...props}>
+        <tr className="border-b border-line" {...props}>
             {children}
         </tr>
     ),
     blockquote: ({ model = 'default', ...props }: BlockquoteProps) => {
-        const baseStyle: React.CSSProperties = {
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'flex-start',
-            textAlign: 'left'
+        const classNames: Record<string, string> = {
+            default: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-line text-text-dim italic',
+            minimal: 'flex flex-col justify-center items-start text-left my-6 mx-auto italic text-text-dim',
+            accent: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line border-t-2 border-t-text-mid bg-bg-card text-text-main',
+            bordered: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line bg-bg-card text-text-main rounded-[4px]',
         }
-
-        const styles: Record<string, React.CSSProperties> = {
-            default: { ...baseStyle, margin: '1.5rem auto', padding: '1rem', borderLeft: '2px solid var(--line)', color: 'var(--text-dim)', fontStyle: 'italic' },
-            minimal: { ...baseStyle, margin: '1.5rem auto', fontStyle: 'italic', color: 'var(--text-dim)' },
-            accent: { ...baseStyle, margin: '1.5rem auto', padding: '1.5rem', border: '1px solid var(--line)', borderTop: '2px solid var(--text-mid)', background: 'var(--bg-card)', color: 'var(--text-main)' },
-            bordered: { ...baseStyle, margin: '1.5rem auto', padding: '1.5rem', border: '1px solid var(--line)', background: 'var(--bg-card)', color: 'var(--text-main)', borderRadius: '4px' },
-        }
-        return <blockquote style={styles[model]} {...props} />
+        return <blockquote className={classNames[model]} {...props} />
     },
     Callout: ({ type = 'info', children, ...props }: CalloutProps) => (
         <UKCallout type={type} {...props}>
@@ -241,14 +242,8 @@ const components = {
             {children}
         </UKButton>
     ),
-    mark: ({ color = 'yellow', ...props }: MarkProps) => {
-        const colors: Record<string, React.CSSProperties> = {
-            green: { background: 'rgba(52,211,153,0.2)', color: 'var(--text-bright)', padding: '0 0.25em' },
-            yellow: { background: 'rgba(251,191,36,0.2)', color: 'var(--text-bright)', padding: '0 0.25em' },
-            red: { background: 'rgba(248,113,113,0.2)', color: 'var(--text-bright)', padding: '0 0.25em' },
-        }
-        return <mark style={colors[color]} {...props} />
-    },
+    mark: MarkComponent,
+    Mark: MarkComponent,
     TagUser: ({ children, ...props }: TagUserProps) => (
         <UKTagUser {...props}>{children}</UKTagUser>
     ),

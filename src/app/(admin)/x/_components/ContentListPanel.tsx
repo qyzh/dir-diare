@@ -16,22 +16,12 @@ function SkeletonRows() {
             {[80, 65, 90, 55, 75].map((w, i) => (
                 <div
                     key={i}
-                    style={{
-                        height: '56px',
-                        background: '#14120f',
-                        border: '1px solid #1a1814',
-                        display: 'flex',
-                        alignItems: 'center',
-                        padding: '0 12px',
-                        gap: '12px',
-                    }}
+                    className="flex h-14 items-center gap-3 border border-line bg-bg px-3"
                 >
                     <div
+                        className="h-2.5 rounded-[1px] bg-bg-hover"
                         style={{
-                            height: '10px',
                             width: `${w}%`,
-                            background: '#1e1b17',
-                            borderRadius: '1px',
                             animation: 'shimmer 1.5s ease-in-out infinite',
                             animationDelay: `${i * 0.1}s`,
                         }}
@@ -58,58 +48,23 @@ export default function ContentListPanel({
     children,
 }: ContentListPanelProps) {
     return (
-        <section
-            style={{
-                border: '1px solid #1e1b17',
-                background: '#0f0e0c',
-            }}
-        >
-            <div
-                style={{
-                    padding: '14px 18px',
-                    borderBottom: '1px solid #1a1814',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '12px',
-                }}
-            >
-                <h2
-                    style={{
-                        fontSize: '9px',
-                        letterSpacing: '0.2em',
-                        textTransform: 'uppercase',
-                        color: '#c4aa7e',
-                        fontFamily: 'monospace',
-                    }}
-                >
+        <section className="border border-line bg-bg-card">
+            <div className="flex items-center justify-between gap-3 border-b border-line px-[18px] py-[14px]">
+                <h2 className="font-mono text-[9px] tracking-[0.2em] uppercase text-accent">
                     {title}
                 </h2>
                 {actions}
             </div>
 
-            <div style={{ padding: '16px 18px' }}>
+            <div className="px-[18px] py-4">
                 {isLoading ? (
                     <SkeletonRows />
                 ) : error ? (
-                    <p
-                        style={{
-                            fontFamily: 'monospace',
-                            fontSize: '12px',
-                            color: '#9e4a3a',
-                        }}
-                    >
+                    <p className="font-mono text-xs text-[#9e4a3a]">
                         {error}
                     </p>
                 ) : isEmpty ? (
-                    <p
-                        style={{
-                            fontFamily: 'monospace',
-                            fontSize: '12px',
-                            color: '#3a3228',
-                            padding: '8px 0',
-                        }}
-                    >
+                    <p className="py-2 font-mono text-xs text-text-dim">
                         {emptyText}
                     </p>
                 ) : (

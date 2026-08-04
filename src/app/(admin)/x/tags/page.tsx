@@ -12,7 +12,7 @@ import type { Tag } from '@/lib/tags'
 function TagIcon({ name }: { name?: string }) {
     if (!name) return null
     const Icon = icons[name as keyof typeof icons]
-    return Icon ? <Icon size={14} className="text-[#6e6255]" /> : null
+    return Icon ? <Icon size={14} className="text-text-muted" /> : null
 }
 
 export default function TagsManagePage() {
@@ -61,21 +61,21 @@ export default function TagsManagePage() {
                     {tags.map((tag) => (
                         <div
                             key={tag._id}
-                            className="group flex items-center justify-between border border-[#1a1814] bg-[#0c0b09] px-4 py-3 hover:border-[#2a2520] transition-colors duration-150"
+                            className="group flex items-center justify-between border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150"
                         >
                             <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="text-[#3a3228] group-hover:text-[#6e6255] transition-colors duration-150">
+                                <span className="text-text-dim group-hover:text-text-muted transition-colors duration-150">
                                     <TagIcon name={tag.icon} />
                                 </span>
                                 <div className="min-w-0">
-                                    <span className="text-[#c8c0b4] font-mono text-[13px] group-hover:text-[#d6cfc5] transition-colors duration-150">
+                                    <span className="text-text-main font-mono text-[13px] group-hover:text-text-bright transition-colors duration-150">
                                         {tag.name}
                                     </span>
-                                    <span className="ml-2.5 text-[9px] text-[#2e2b25] font-mono tracking-[0.08em]">
+                                    <span className="ml-2.5 text-[9px] text-text-dim font-mono tracking-[0.08em]">
                                         /{tag.slug}
                                     </span>
                                     {tag.description && (
-                                        <p className="text-[10px] text-[#3a3228] font-mono mt-0.5 truncate">
+                                        <p className="text-[10px] text-text-dim font-mono mt-0.5 truncate">
                                             {tag.description}
                                         </p>
                                     )}
@@ -84,14 +84,14 @@ export default function TagsManagePage() {
                             <div className="flex items-center gap-1.5 ml-4 shrink-0">
                                 <Link
                                     href={`/x/tags/edit/${tag._id}`}
-                                    className="px-2.5 py-1 text-[10px] font-mono tracking-[0.08em] uppercase text-[#4a4038] border border-[#1e1b17] hover:text-[#c4aa7e] hover:border-[#2a2520] transition-all duration-150"
+                                    className="px-2.5 py-1 text-[10px] font-mono tracking-[0.08em] uppercase text-text-dim border border-line hover:text-accent hover:border-text-dim transition-all duration-150"
                                 >
                                     Edit
                                 </Link>
                                 <button
                                     onClick={() => deleteTag(tag)}
                                     disabled={rowBusy === tag._id}
-                                    className="px-2.5 py-1 text-[10px] font-mono tracking-[0.08em] uppercase text-[#4a4038] border border-[#1e1b17] hover:text-[#9e4a3a] hover:border-[#3a1a14] transition-all duration-150 disabled:opacity-30"
+                                    className="px-2.5 py-1 text-[10px] font-mono tracking-[0.08em] uppercase text-text-dim border border-line hover:text-[#9e4a3a] hover:border-[#3a1a14] transition-all duration-150 disabled:opacity-30"
                                 >
                                     Delete
                                 </button>

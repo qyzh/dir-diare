@@ -7,6 +7,7 @@ import {
     getDb,
     documentToObject,
 } from './db-helpers'
+import { unstable_cache } from 'next/cache'
 import type { WithId, Document } from 'mongodb'
 
 export interface PostCitation {
@@ -39,15 +40,21 @@ export async function getAllPosts(): Promise<Post[]> {
     return getAllDocuments<Post>(COLLECTION_NAME)
 }
 
-export async function getAllPublishedPosts(): Promise<Post[]> {
-    return getAllDocuments<Post>(COLLECTION_NAME, 'publishedAt', -1, {
-        status: 'published',
-    })
-}
+export const getAllPublishedPosts = unstable_cache(
+    async (): Promise<Post[]> =>
+        getAllDocuments<Post>(COLLECTION_NAME, 'publishedAt', -1, {
+            status: 'published',
+        }),
+    ['posts-list'],
+    { tags: ['posts'] },
+)
 
-export async function getPostBySlug(slug: string): Promise<Post | null> {
-    return getDocumentByField<Post>(COLLECTION_NAME, 'slug', slug)
-}
+export const getPostBySlug = unstable_cache(
+    async (slug: string): Promise<Post | null> =>
+        getDocumentByField<Post>(COLLECTION_NAME, 'slug', slug),
+    ['post-by-slug'],
+    { tags: ['posts'] },
+)
 
 export async function createPost(post: Omit<Post, '_id'>): Promise<Post> {
     const postWithDefaults = {

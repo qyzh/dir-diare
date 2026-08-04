@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import {
     getArtPostBySlug,
     updateArtPost,
@@ -51,6 +52,10 @@ export async function PUT(
             return createNotFoundResponse('Art Post not found')
         }
 
+        // Purge the list and the specific art post detail page
+        revalidateTag('artposts', 'default')
+        revalidatePath(`/l/${slug}`)
+
         return NextResponse.json(updatedArtPost)
     } catch (error) {
         return createErrorResponse(
@@ -77,6 +82,10 @@ export async function DELETE(
         if (!deleted) {
             return createNotFoundResponse('Art Post not found')
         }
+
+        // Purge the list and the now-deleted art post's cached page
+        revalidateTag('artposts', 'default')
+        revalidatePath(`/l/${slug}`)
 
         return new NextResponse(null, { status: 204 })
     } catch (error) {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { deletePost, getPostBySlug, updatePost } from '@/lib/posts'
 import {
     checkAuth,
@@ -62,6 +63,10 @@ export async function PUT(
             return createNotFoundResponse('Post not found')
         }
 
+        // Purge the list and the specific post detail page
+        revalidateTag('posts', 'default')
+        revalidatePath(`/w/${slug}`)
+
         return NextResponse.json({ success: true, post: updatedPost })
     } catch (error) {
         return createErrorResponse('Failed to update post', error as Error, 500)
@@ -84,6 +89,10 @@ export async function DELETE(
         if (!deleted) {
             return createNotFoundResponse('Post not found')
         }
+
+        // Purge the list and the now-deleted post's cached page
+        revalidateTag('posts', 'default')
+        revalidatePath(`/w/${slug}`)
 
         return new NextResponse(null, { status: 204 })
     } catch (error) {

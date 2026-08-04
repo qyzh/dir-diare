@@ -109,7 +109,7 @@ export default function CreateArtPostPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     <div className="space-y-6 lg:col-span-2">
-                        <section className="border border-[#2a2520] bg-[#0f0e0c] p-6">
+                        <section className="border border-line bg-bg-card p-6">
                             <div className="space-y-4">
                                 <div>
                                     <label className={labelClassName}>Title</label>
@@ -136,7 +136,7 @@ export default function CreateArtPostPage() {
                     </div>
 
                     <div className="space-y-6">
-                        <section className="border border-[#2a2520] bg-[#0f0e0c] p-6">
+                        <section className="border border-line bg-bg-card p-6">
                             <div className="space-y-4">
                                 <div>
                                     <label className={labelClassName}>Slug</label>
@@ -169,7 +169,7 @@ export default function CreateArtPostPage() {
                                         type="button"
                                         onClick={() => imageFileInputRef.current?.click()}
                                         disabled={isUploadingImage}
-                                        className="mt-2 text-xs text-[#8a7c6c] hover:text-[#c4aa7e] transition-colors font-mono disabled:opacity-60"
+                                        className="mt-2 text-xs text-text-mid hover:text-accent transition-colors font-mono disabled:opacity-60"
                                     >
                                         {isUploadingImage
                                             ? 'Uploading image...'
@@ -229,7 +229,7 @@ export default function CreateArtPostPage() {
                             <button
                                 type="button"
                                 onClick={() => router.push('/x/artposts')}
-                                className="text-sm text-[#6e6255] hover:text-[#c4aa7e] transition-colors font-mono"
+                                className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
                             >
                                 Cancel
                             </button>

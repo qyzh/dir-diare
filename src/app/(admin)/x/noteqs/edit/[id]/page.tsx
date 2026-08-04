@@ -78,10 +78,10 @@ export default function EditNoteQPage({
     return (
         <AdminShell title="Edit Note">
             {loading ? (
-                <p className="text-[#6e6255] font-mono">Loading note...</p>
+                <p className="text-text-muted font-mono">Loading note...</p>
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
-                    <section className="border border-[#2a2520] bg-[#0f0e0c] p-6">
+                    <section className="border border-line bg-bg-card p-6">
                         <div className="space-y-6">
                             <div>
                                 <label className={labelClassName}>Note Content</label>
@@ -134,7 +134,7 @@ export default function EditNoteQPage({
                         <button
                             type="button"
                             onClick={() => router.push('/x/noteqs')}
-                            className="text-sm text-[#6e6255] hover:text-[#c4aa7e] transition-colors font-mono"
+                            className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
                         >
                             Cancel
                         </button>

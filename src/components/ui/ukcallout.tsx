@@ -1,11 +1,11 @@
+import type { ComponentType, SVGProps } from 'react'
 import {
-    BadgeAlert,
-    AlertTriangle,
-    XCircle,
-    CheckCircle,
-    Flame,
-    type LucideIcon,
-} from 'lucide-react'
+    InfoBox,
+    WarningDiamond,
+    Cancel,
+    Check,
+    Fire,
+} from 'pixelarticons/react'
 
 type CalloutType = 'info' | 'warning' | 'error' | 'success' | 'important'
 
@@ -16,7 +16,7 @@ interface UKCalloutProps {
 }
 
 interface CalloutConfig {
-    icon: LucideIcon
+    icon: ComponentType<SVGProps<SVGSVGElement>>
     bgColor: string
     borderColor: string
     iconColor: string
@@ -25,39 +25,39 @@ interface CalloutConfig {
 
 const calloutConfig: Record<CalloutType, CalloutConfig> = {
     info: {
-        icon: BadgeAlert,
-        bgColor: 'bg-[var(--bg-card)]',
-        borderColor: 'border-[var(--line)]',
-        iconColor: 'text-[var(--text-mid)]',
-        textColor: 'text-[var(--text-main)]',
+        icon: InfoBox,
+        bgColor: 'bg-bg-card',
+        borderColor: 'border-line',
+        iconColor: 'text-text-mid',
+        textColor: 'text-text-main',
     },
     warning: {
-        icon: AlertTriangle,
-        bgColor: 'bg-[var(--bg-card)]',
-        borderColor: 'border-[var(--line)]',
-        iconColor: 'text-[#d7ba6d]',
-        textColor: 'text-[var(--text-main)]',
+        icon: WarningDiamond,
+        bgColor: 'bg-bg-card',
+        borderColor: 'border-line',
+        iconColor: 'text-accent',
+        textColor: 'text-text-main',
     },
     error: {
-        icon: XCircle,
-        bgColor: 'bg-[var(--bg-card)]',
-        borderColor: 'border-[var(--line)]',
+        icon: Cancel,
+        bgColor: 'bg-bg-card',
+        borderColor: 'border-line',
         iconColor: 'text-[#b05a48]',
-        textColor: 'text-[var(--text-main)]',
+        textColor: 'text-text-main',
     },
     success: {
-        icon: CheckCircle,
-        bgColor: 'bg-[var(--bg-card)]',
-        borderColor: 'border-[var(--line)]',
+        icon: Check,
+        bgColor: 'bg-bg-card',
+        borderColor: 'border-line',
         iconColor: 'text-[#798771]',
-        textColor: 'text-[var(--text-main)]',
+        textColor: 'text-text-main',
     },
     important: {
-        icon: Flame,
-        bgColor: 'bg-[var(--bg-card)]',
-        borderColor: 'border-[var(--text-muted)]',
-        iconColor: 'text-[var(--text-bright)]',
-        textColor: 'text-[var(--text-bright)]',
+        icon: Fire,
+        bgColor: 'bg-bg-card',
+        borderColor: 'border-text-muted',
+        iconColor: 'text-text-bright',
+        textColor: 'text-text-bright',
     },
 }
 
@@ -76,12 +76,9 @@ export default function UKCallout({
 
     return (
         <div
-            className={`my-6 flex border-l-2 border-y border-r ${borderColor} ${bgColor} rounded-sm ${className}`}
-            style={{ 
-                fontFamily: 'var(--font-body)',
-            }}
+            className={`my-6 flex border-l-2 border-y border-r ${borderColor} ${bgColor} rounded-sm font-body ${className}`}
         >
-            <div className={`flex items-start px-4 py-4 border-r border-[var(--line)] bg-[rgba(10,8,5,0.2)]`}>
+            <div className={`flex items-start px-4 py-4 border-r border-line bg-[rgba(10,8,5,0.2)]`}>
                 <Icon className={`w-5 h-5 shrink-0 ${iconColor} mt-[2px]`} />
             </div>
             <div
