@@ -47,18 +47,12 @@ export default async function TagPage({
 
     return (
         <main>
-            <div className="mb-8">
-                <Link href="/w" className="inline-flex items-center gap-1.5 text-sm text-text-dim hover:text-text-main mb-4">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M15 17h-2v-2h-2v-2H9v-2h2V9h2V7h2v10Z" />
-                    </svg>
-                    journal
-                </Link>
-                <h1 className="font-serif text-3xl text-text-main mb-1 flex items-center gap-2">
-                    {TagIcon && <TagIcon width={28} height={28} />}
-                    #{tagDoc.name}
-                </h1>
-                <p className="text-sm text-text-muted">
+            <section className="mb-4">
+                <h2 className="text-xl mb-1 flex items-center gap-1">
+                    {TagIcon && <TagIcon width={18} height={18} />}
+                    {tagDoc.name}
+                </h2>
+                <p className="text-sm text-neutral-500">
                     {tagDoc.description
                         ? tagDoc.description
                         : `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'} tagged with ${tagDoc.name}`}
@@ -68,38 +62,26 @@ export default async function TagPage({
                         {posts.length} {posts.length === 1 ? 'entry' : 'entries'}
                     </p>
                 )}
-            </div>
+            </section>
 
-            <div className="py-12 px-[var(--page-pad)]">
-                <div className="flex flex-col max-w-3xl mx-auto gap-px bg-line">
+            <div>
+                <div>
                     {posts.map((post) => (
                         <Link
                             key={post._id}
                             href={`/w/${post.slug}`}
-                            className="block bg-bg-card p-6 border border-line hover:bg-bg-hover transition-colors"
+                            className="group block py-4"
                         >
-                            <h2 className="font-serif text-xl text-text-main mb-2">{post.title}</h2>
-                            {post.summary && (
-                                <p className="text-sm text-text-mid">{post.summary}</p>
-                            )}
-                            <div className="flex items-center gap-4 mt-6">
+                            <div className="flex items-center gap-4 mt-2">
                                 <div className="flex items-center gap-1.5 text-[0.7rem] tracking-[0.1em] uppercase text-text-muted">
                                     <Calendar className="w-3.5 h-3.5" />
                                     <span>{formatDate(post.publishedAt, false, 'short')}</span>
                                 </div>
-                                {post.tags && post.tags.length > 0 && (
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                        {post.tags.map((t) => (
-                                            <span
-                                                key={t}
-                                                className={`inline-flex items-center gap-1 border border-line px-2 py-0.5 text-xs text-text-muted ${t === tagDoc.name ? 'text-accent border-accent' : ''}`}
-                                            >
-                                                {t}
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
                             </div>
+                            <h2 className="font-serif text-xl text-text-main mb-2">{post.title}</h2>
+                            {post.summary && (
+                                <p className="text-sm text-text-mid">{post.summary}</p>
+                            )}
                         </Link>
                     ))}
                     {posts.length === 0 && (
