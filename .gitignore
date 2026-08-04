@@ -40,12 +40,19 @@ next-env.d.ts
 # production
 /apidev/
 /docs/
+
+# AI
+#
 .agents/
 skills-lock.json
 .superpowers/
 .claude/
 .antigravitycli/
 .prettierrc
+AGENTS.md
+CLAUDE.md
+
+# dummy
 /content/dummy.mdx
 app/w/\[slug\]/post-page.tsx
 .worktrees/

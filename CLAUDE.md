@@ -93,6 +93,23 @@ NextAuth v4 with GitHub OAuth. A single hardcoded authorized user (`AUTHORIZED_U
 
 Post detail pages use ISR (`revalidate = 3600`) with `generateStaticParams` for known slugs and `dynamicParams = true` for new ones.
 
+### Knowledge Graph
+
+`graphify-out/` holds a navigable knowledge graph of this repo (snapshot at commit `8507611`, 2026-08-03):
+
+- `graph.html` — interactive visualization
+- `graph.json` — raw graph (nodes carry `community`, `source_file`)
+- `GRAPH_REPORT.md` — God Nodes, Surprising Connections, suggested questions
+- `.graphify_labels.json` — community ID → label map
+
+**Scale:** 576 nodes · 1048 edges · 78 communities.
+
+**Core hubs (choke points — touch with care):** `src/lib/posts`, `src/lib/api-helpers.ts` (`createErrorResponse` / `checkAuth` / `createNotFoundResponse`), `src/lib/tags`, `src/components/post-renderer.tsx`, `mdx-components.tsx`, `src/app/(admin)/x/_components/AdminShell`, `src/components/ui/ukbtn`.
+
+**Modules:** public pages → community 0; admin API + auth → 1; admin editors → 2; admin dashboard → 3; post detail pages (ISR) → 5; MDX component system → 6; gallery → 9; root layout/fonts → 11; site nav shell → 12.
+
+Query the graph: `/graphify query "<question>"`. Rebuild after large refactors: `/graphify .`. Edges carry an audit trail: `EXTRACTED` / `INFERRED` / `AMBIGUOUS`.
+
 ### External Integrations
 
 - **Spotify** (`src/lib/spotify.ts`): refresh-token flow; `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` env vars

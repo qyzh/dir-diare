@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { icons } from 'lucide-react'
+import { tagIcon } from '@/lib/tag-icons'
 import type { Tag } from '@/lib/tags'
 
 interface CardTagLinksProps {
@@ -19,19 +19,18 @@ export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
         >
             {tags.map((tag) => {
                 const meta = tagData.find((t) => t.name === tag)
-                const Icon = meta?.icon ? icons[meta.icon as keyof typeof icons] : null
+                const Icon = meta ? tagIcon(meta.icon) : null
                 const href = `/w/tags/${tag.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}`
                 return (
                     <span
                         key={tag}
                         role="link"
                         tabIndex={0}
-                        className="journal-card-tag"
-                        style={{ marginTop: 0, display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
+                        className="inline-flex items-center gap-1 border border-line px-2 py-0.5 text-xs text-text-muted cursor-pointer hover:border-text-mid hover:text-text-main"
                         onClick={(e) => { e.stopPropagation(); e.preventDefault(); router.push(href) }}
                         onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); router.push(href) } }}
                     >
-                        {Icon && <Icon size={11} />}
+                        {Icon && <Icon width={11} height={11} />}
                         {tag}
                     </span>
                 )

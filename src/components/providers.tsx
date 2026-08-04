@@ -8,7 +8,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         <SessionProvider>
             <ThemeProvider
                 attribute="class"
-                defaultTheme="light"
+                defaultTheme="dark"
                 enableSystem={false}
                 storageKey="dir-diare-theme"
             >

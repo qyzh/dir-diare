@@ -16,12 +16,11 @@ export const revalidate = 3600
 export default async function Page() {
     const posts = await getAllArtPosts()
     const [featured, ...rest] = posts
-    const delayClass = ['', 'reveal-delay-1', 'reveal-delay-2', 'reveal-delay-3', 'reveal-delay-4']
 
     return (
         <main>
-            <div className="page-header">
-                <Link href="/" className="page-back">
+            <div className="mb-8">
+                <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-text-dim hover:text-text-main mb-4">
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="14"
@@ -34,52 +33,52 @@ export default async function Page() {
                     </svg>
                     dir-diare
                 </Link>
-                <h1 className="page-title">Art</h1>
-                <p className="page-subtitle">Things crafted, worked on, or tried for fun.</p>
+                <h1 className="font-serif text-3xl text-text-main mb-1">Art</h1>
+                <p className="text-sm text-text-muted">Things crafted, worked on, or tried for fun.</p>
             </div>
 
-            <div className="art-list">
+            <div className="flex flex-col gap-6">
                 {posts.length > 0 ? (
-                    posts.map((post, i) => {
+                    posts.map((post) => {
                         const formattedDate = formatDate(post.publishedAt, false, 'long')
 
                         return (
                             <Link
                                 key={post._id}
                                 href={`/l/${post.slug}`}
-                                className={`art-card reveal ${delayClass[i % delayClass.length]}`}
+                                className="group relative overflow-hidden block border border-line bg-bg-card p-4"
                             >
-                                <div className="art-card-bg">
+                                <div className="relative w-full aspect-video mb-3 overflow-hidden bg-bg">
                                     {post.image ? (
-                                        <Image src={post.image} alt={post.title} fill className="art-card-image" sizes="(max-width: 768px) 100vw, 50vw" />
+                                        <Image src={post.image} alt={post.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
                                     ) : (
-                                        <div className="art-card-image-placeholder"></div>
+                                        <div className="w-full h-full bg-bg-hover"></div>
                                     )}
                                 </div>
-                                <div className="art-card-top">
-                                    <div className="art-card-logo">
+                                <div className="flex items-center justify-between mb-2 text-xs text-text-dim">
+                                    <div className="font-serif text-sm text-text-main">
                                         {post.author}
                                     </div>
-                                    <div className="art-card-date">
+                                    <div className="text-text-muted">
                                         {formattedDate}
                                     </div>
                                 </div>
-                                <div className="art-card-glass">
-                                    <div className="art-card-content">
-                                        <h2 className="art-card-title">{post.title}</h2>
+                                <div className="p-3">
+                                    <div>
+                                        <h2 className="font-serif text-xl text-text-bright">{post.title}</h2>
                                         {post.summary && (
-                                            <p className="art-card-summary">{post.summary}</p>
+                                            <p className="text-sm text-text-mid mt-1">{post.summary}</p>
                                         )}
                                     </div>
-                                    <div className="art-card-action">
-                                        <span className="art-card-btn">Learn more</span>
+                                    <div className="mt-3">
+                                        <span className="inline-block border border-accent px-4 py-1.5 text-xs uppercase tracking-widest text-accent">Learn more</span>
                                     </div>
                                 </div>
                             </Link>
                         )
                     })
                 ) : (
-                    <p className="art-list-empty">No art posts yet.</p>
+                    <p className="text-text-muted text-sm">No art posts yet.</p>
                 )}
             </div>
 
