@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import AdminSessionProvider from '@/components/admin-session-provider'
 
 export const metadata: Metadata = {
     title: {
@@ -14,7 +15,7 @@ export default function AdminLayout({
 }) {
     return (
         <div className="min-h-screen">
-            {children}
+            <AdminSessionProvider>{children}</AdminSessionProvider>
         </div>
     )
 }
