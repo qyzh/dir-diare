@@ -12,7 +12,6 @@
         "@mdx-js/react": "^3.1.1",
         "@next/mdx": "^16.1.1",
         "@tailwindcss/postcss": "^4.1.18",
-        "@types/node": "^25.6.0",
         "@types/react": "^19.2.8",
         "@vercel/analytics": "^2.0.1",
         "@vercel/speed-insights": "^2.0.0",
@@ -41,6 +40,7 @@
         "vaul": "^1.1.2"
     },
     "devDependencies": {
+        "@types/node": "^26.1.2",
         "@types/react-dom": "^19.2.3",
         "tailwindcss": "^4.1.18",
         "typescript": "^6.0.3"
