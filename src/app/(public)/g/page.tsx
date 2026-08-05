@@ -6,7 +6,7 @@ import type { UnsplashPhoto } from '@/types/unsplash'
 
 export const metadata: Metadata = {
     title: 'Gallery',
-    description: 'A visual archive — photographs uploaded to Unsplash.',
+    description: 'Photographs — a visual archive from Unsplash.',
     alternates: { canonical: '/g' },
 }
 
@@ -48,19 +48,6 @@ export default async function GalleryPage() {
     return (
         <main>
             <div className="mb-8">
-                <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-text-dim hover:text-text-main mb-4">
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="14"
-                        height="14"
-                        fill="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                    >
-                        <path d="M15 17h-2v-2h-2v-2H9v-2h2V9h2V7h2v10Z" />
-                    </svg>
-                    dir-diare
-                </Link>
                 <h1 className="font-serif text-3xl text-text-main mb-1">Gallery</h1>
                 <p className="text-sm text-text-muted">
                     Photographs — a visual archive from Unsplash.
@@ -73,8 +60,6 @@ export default async function GalleryPage() {
                 <div className="my-10 p-8 border border-line bg-bg-card">
                     <p className="text-sm text-text-muted">
                         No photos yet — check back later, or set up your{' '}
-                        <code>UNSPLASH_ACCESS_KEY</code> and{' '}
-                        <code>UNSPLASH_USERNAME</code> environment variables.
                     </p>
                 </div>
             )}
