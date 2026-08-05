@@ -4,27 +4,27 @@
 
 > "Notes on building things, reading things, and the slow accumulation of days."
 
-Welcome to **dir-diare**, a personal corner of the internet that blends a directory structure with the intimacy of a diary. It's a mental dump folder for code, art, music, and thoughts—raw, weird, and built with a unique retro-tech CLI aesthetic.
+Welcome to **dir-diare**, a personal corner of the internet that blends a directory structure with the intimacy of a diary. It's a mental dump folder for code, art, music, and thoughts—raw, weird, and built with a retro pixel-CLI aesthetic.
 
 ## Name Origin
 
-The name is a play on **"directory"** and **"diary"**. In programming, a directory (or `dir`) is where we store files; here, it's where I store thoughts, rants, and experiments. 
+The name is a play on **"directory"** and **"diary"**. In programming, a directory (or `dir`) is where we store files; here, it's where I store thoughts, rants, and experiments.
 
 ## Aesthetic & Design
 
-The project features a "warm worn-notebook" palette and a terminal-inspired interface:
-- **Typography**: Courier Prime (body/code) for that typewriter feel, paired with Playfair Display (headings) for a touch of elegance.
-- **Color Palette**: Dark, warm tones (`#14120f` background) with high-contrast but muted text scales.
-- **UI Components**: Custom `uk*`-prefixed components that mimic CLI elements and terminal windows.
+The project features a "pixel terminal" theme redesign:
+- **Typography**: Pixelify Sans (headings) paired with Courier Prime (body/code) for a retro terminal feel.
+- **Color Palette**: Dark tones (`#1e1e1e` background) with a warm gold accent (`#c4aa7e`) and muted text scales.
+- **UI Components**: Custom `uk*`-prefixed components (buttons, callouts, tag users, badges) that mimic CLI elements and terminal windows.
 
 ## Key Features
 
--   **Journal (`/w`)**: A space for articles, tutorials, and long-form thoughts on technology and life.
--   **Art Showcase (`/l`)**: A gallery for digital art and creative projects with high-quality rendering.
--   **NoteQ (`/n`)**: A collection of quick quotes, snippets, and interesting findings.
--   **Music Integration (`/m`)**: Real-time Spotify integration showing current or recently played tracks.
--   **Admin Dashboard (`/x`)**: A secure, password-protected panel for full CRUD operations of all content types.
--   **Community Interaction**: GitHub-powered comments (Giscus) integrated into journal posts.
+-   **Journal (`/w`)**: MDX articles and long-form thoughts on technology and life, with tags, syntax-highlighted code, and TOC.
+-   **Art Showcase (`/l`)**: A collection of things crafted or worked on, with per-post detail pages.
+-   **NoteQ (`/n`)**: Quick quotes and snippets, with clickable source links.
+-   **Gallery (`/g`)**: A visual archive of photographs, served from the user's Unsplash account.
+-   **Admin Dashboard (`/x`)**: A secure, GitHub OAuth-protected panel for full CRUD operations of posts, art posts, noteqs, and tags.
+-   **Kudos**: Readers can give kudos to journal posts.
 
 ## Tech Stack
 
@@ -34,17 +34,20 @@ Built for performance and a modern developer experience:
 -   **Styling**: [Tailwind CSS v4](https://tailwindcss.com) (Modern, ultra-fast CSS framework)
 -   **Database**: [MongoDB](https://www.mongodb.com/) (GridFS for large assets, server-side data fetching)
 -   **Authentication**: [NextAuth.js](https://next-auth.js.org/) (GitHub OAuth with restricted access)
--   **Animations**: [Framer Motion](https://www.framer.com/motion/) (Smooth "reveal" transitions and interactive elements)
--   **Typography**: Google Fonts (Courier Prime, Playfair Display)
+-   **MDX**: [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) with [sugar-high](https://github.com/huozhi/sugar-high) syntax highlighting
+-   **Icons**: [pixelarticons](https://pixelarticons.com/) and [lucide-react](https://lucide.dev/)
+-   **Typography**: Google Fonts (Pixelify Sans, Courier Prime)
 -   **Deployment**: [Vercel](https://vercel.com) (with Analytics and Speed Insights)
 
 ## Getting Started
 
 ### Prerequisites
 
--   **Node.js**: 20.x or higher
+-   **Node.js**: 24.x (managed via `pnpm@9.15.9`)
+-   **pnpm**: 9.x
 -   **MongoDB**: Local or Atlas instance
 -   **GitHub App**: For authentication
+-   **Unsplash account**: For the gallery (`/g`)
 
 ### Installation
 
@@ -56,10 +59,10 @@ git clone https://github.com/yourusername/dir-diare.git
 cd dir-diare
 
 # Install dependencies
-npm install
+pnpm install
 
 # Start the development server
-npm run dev
+pnpm dev
 ```
 
 ## Environment Setup
@@ -74,9 +77,8 @@ NEXTAUTH_SECRET=your_nextauth_secret
 NEXTAUTH_URL=http://localhost:3000
 
 # Optional integrations
-SPOTIFY_CLIENT_ID=your_spotify_id
-SPOTIFY_CLIENT_SECRET=your_spotify_secret
-SPOTIFY_REFRESH_TOKEN=your_spotify_refresh_token
+UNSPLASH_ACCESS_KEY=your_unsplash_access_key
+UNSPLASH_USERNAME=your_unsplash_username
 ```
 
 ## Development & Workflow
