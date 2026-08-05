@@ -20,6 +20,11 @@ export default async function Page() {
 
     return (
         <main>
+            <div className="mb-8">
+                <h1 className="font-serif text-3xl text-text-main mb-1">Journal</h1>
+                <p className="text-sm text-text-muted">
+                  Notes on building things, reading things, and the slow accumulation of days.                </p>
+            </div>
             <div>
                 <div>
                     {posts.map((post, i) => (

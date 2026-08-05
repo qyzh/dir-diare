@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import Footer from '@/components/footer'
 
 export const metadata: Metadata = {
-    title: 'Notes',
+    title: 'Quotes',
     description: 'Collection of quotes and notes from various sources.',
     alternates: { canonical: '/n' },
 }
@@ -18,6 +18,12 @@ export default async function Page() {
 
     return (
         <main>
+            <div className="mb-8">
+                <h1 className="font-serif text-3xl text-text-main mb-1">Quotes</h1>
+                <p className="text-sm text-text-muted">
+                  Collection of quotes and notes from various sources.
+                </p>
+            </div>
             <div>
                 {notes.map((note, i) => (
                     <div key={note._id} className="border-b border-neutral-700 pb-4 mb-8">

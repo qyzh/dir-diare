@@ -6,8 +6,8 @@ import { formatDate } from '@/lib/utils'
 import Image from 'next/image'
 
 export const metadata: Metadata = {
-    title: 'Art',
-    description: 'A collection of recent things crafted, worked on, or tried for fun.',
+    title: 'Projects',
+    description: 'Labs of things, experiments, and other creative works but random.',
     alternates: { canonical: '/l' },
 }
 
@@ -19,6 +19,12 @@ export default async function Page() {
 
     return (
         <main>
+            <div className="mb-8">
+                <h1 className="font-serif text-3xl text-text-main mb-1">Project</h1>
+                <p className="text-sm text-text-muted">
+                  Labs of things, experiments, and other creative works but random.
+                </p>
+            </div>
             <div className="flex flex-col gap-6">
                 {posts.length > 0 ? (
                     posts.map((post) => {
