@@ -143,3 +143,41 @@ export async function deleteDocumentByField(
     const result = await db.collection(collectionName).deleteOne(filter)
     return result.deletedCount === 1
 }
+
+interface CrudOptions {
+    /** add publishedAt/updatedAt timestamps on create, updatedAt on update */
+    timestamps?: boolean
+    /** default sort for getAll: field + order (-1 desc, 1 asc) */
+    sort?: { field: string; order: -1 | 1 }
+}
+
+/**
+ * Build the standard 5 CRUD functions for a collection.
+ * Collection-specific logic (computed fields, caching) stays in the domain module.
+ */
+export function makeCrud<T extends { _id: string }>(
+    collectionName: string,
+    options: CrudOptions = {}
+) {
+    const { timestamps = false, sort } = options
+    return {
+        getAll: (filter: Filter<Document> = {}) =>
+            getAllDocuments<T>(
+                collectionName,
+                sort?.field ?? 'publishedAt',
+                sort?.order ?? -1,
+                filter
+            ),
+        getByField: (fieldName: string, fieldValue: string | ObjectId) =>
+            getDocumentByField<T>(collectionName, fieldName, fieldValue),
+        create: (data: Omit<T, '_id'>) =>
+            createDocument<T>(collectionName, data, timestamps),
+        updateByField: (
+            fieldName: string,
+            fieldValue: string | ObjectId,
+            updates: Partial<T>
+        ) => updateDocumentByField<T>(collectionName, fieldName, fieldValue, updates, timestamps),
+        deleteByField: (fieldName: string, fieldValue: string | ObjectId) =>
+            deleteDocumentByField(collectionName, fieldName, fieldValue),
+    }
+}

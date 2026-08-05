@@ -45,7 +45,7 @@ export default async function Page() {
                 className="group py-4 block"
                             >
                                 <p className="text-sm text-neutral-400 mb-1">
-                                    {formatDate(post.publishedAt, false, 'short')}
+                                    {formatDate(post.publishedAt)}
                                 </p>
                                 <h2 className="text-2xl text-neutral-400 group-hover:text-accent">{post.title}</h2>
                                 {post.summary && (

@@ -28,7 +28,7 @@ export default async function Page() {
             <div className="flex flex-col gap-6">
                 {posts.length > 0 ? (
                     posts.map((post) => {
-                        const formattedDate = formatDate(post.publishedAt, false, 'long')
+                        const formattedDate = formatDate(post.publishedAt, 'long')
 
                         return (
                             <Link
