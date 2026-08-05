@@ -50,6 +50,7 @@ skills-lock.json
 .claude/
 .antigravitycli/
 .prettierrc
+.hermes/
 
 AGENTS.md
 CLAUDE.md
