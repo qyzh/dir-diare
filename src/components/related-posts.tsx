@@ -16,7 +16,7 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
             >
               <span className="truncate">{post.title}</span>
               <span className="flex-1 border-b border-dotted border-neutral-700 self-end min-w-4" aria-hidden="true" />
-              <span className="shrink-0">{formatDate(post.publishedAt, false, 'short')}</span>
+              <span className="shrink-0">{formatDate(post.publishedAt)}</span>
             </Link>
           </li>
         ))}

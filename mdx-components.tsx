@@ -132,8 +132,8 @@ const components = {
     h1: (props: HeadingProps) => (
         <h1 className="font-serif text-[1.75rem] font-normal text-text-bright leading-[1.2] mt-[2.5em] mb-[0.75em]" {...props} />
     ),
-    h2: (props: HeadingProps) => <h2 {...props} />,
-    h3: (props: HeadingProps) => <h3 {...props} />,
+    h2: (props: HeadingProps) => <h2 className="font-serif text-[1.375rem] font-normal text-text-bright leading-[1.3] mt-[2em] mb-[0.75em]" {...props} />,
+    h3: (props: HeadingProps) => <h3 className="font-serif text-[1.125rem] font-normal text-text-mid leading-[1.3] mt-[1.75em] mb-[0.6em]" {...props} />,
     h4: (props: HeadingProps) => (
         <h4 className="text-base font-medium text-text-main mt-[1.5em] mb-[0.5em]" {...props} />
     ),
@@ -141,7 +141,7 @@ const components = {
         const hasBlock = React.Children.toArray(children).some(
             (child) => React.isValidElement(child) && (child.type === AttractiveImage || child.type === 'figure' || child.type === 'div')
         );
-        return hasBlock ? <div {...props}>{children}</div> : <p {...props}>{children}</p>;
+        return hasBlock ? <div {...props}>{children}</div> : <p className="text-text-main leading-[1.7] my-[1.25em]" {...props}>{children}</p>;
     },
     ol: (props: ListProps) => (
         <ol className="text-text-main pl-5 mb-[1.5em]" {...props} />
@@ -218,8 +218,8 @@ const components = {
     ),
     blockquote: ({ model = 'default', ...props }: BlockquoteProps) => {
         const classNames: Record<string, string> = {
-            default: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-line text-text-dim italic',
-            minimal: 'flex flex-col justify-center items-start text-left my-6 mx-auto italic text-text-dim',
+            default: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-line text-text-main leading-[1.7] italic',
+            minimal: 'flex flex-col justify-center items-start text-left my-6 mx-auto text-text-main leading-[1.7] italic',
             accent: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line border-t-2 border-t-text-mid bg-bg-card text-text-main',
             bordered: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line bg-bg-card text-text-main rounded-[4px]',
         }

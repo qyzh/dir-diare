@@ -1,10 +1,4 @@
-import {
-    getAllDocuments,
-    getDocumentByField,
-    createDocument,
-    updateDocumentByField,
-    deleteDocumentByField,
-} from './db-helpers'
+import { makeCrud } from './db-helpers'
 
 export interface ArtPost {
     _id: string
@@ -19,36 +13,13 @@ export interface ArtPost {
     image?: string
 }
 
-const COLLECTION_NAME = 'dirart'
+const crud = makeCrud<ArtPost>('dirart', { timestamps: true })
 
-export async function getAllArtPosts(): Promise<ArtPost[]> {
-    return getAllDocuments<ArtPost>(COLLECTION_NAME)
-}
-
-export async function getArtPostBySlug(slug: string): Promise<ArtPost | null> {
-    return getDocumentByField<ArtPost>(COLLECTION_NAME, 'slug', slug)
-}
-
-export async function createArtPost(
-    post: Omit<ArtPost, '_id'>
-): Promise<ArtPost> {
-    return createDocument<ArtPost>(COLLECTION_NAME, post, true)
-}
-
-export async function updateArtPost(
-    slug: string,
-    post: Partial<ArtPost>
-): Promise<ArtPost | null> {
-    return updateDocumentByField<ArtPost>(
-        COLLECTION_NAME,
-        'slug',
-        slug,
-        post,
-        true
-    )
-}
-
-export async function deleteArtPost(slug: string): Promise<boolean> {
-    return deleteDocumentByField(COLLECTION_NAME, 'slug', slug)
-}
-
+export const getAllArtPosts = crud.getAll
+export const getArtPostBySlug = (slug: string) =>
+    crud.getByField('slug', slug)
+export const createArtPost = crud.create
+export const updateArtPost = (slug: string, post: Partial<ArtPost>) =>
+    crud.updateByField('slug', slug, post)
+export const deleteArtPost = (slug: string) =>
+    crud.deleteByField('slug', slug)

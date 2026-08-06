@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Menu, Cancel } from 'pixelarticons/react'
 
 interface Heading {
     id: string
@@ -12,7 +11,6 @@ interface Heading {
 export default function PostTOC() {
     const [headings, setHeadings] = useState<Heading[]>([])
     const [activeId, setActiveId] = useState<string>('')
-    const [isOpen, setIsOpen] = useState(false)
 
     useEffect(() => {
         // Small delay to ensure MDX has finished rendering and rehype-slug has applied IDs
@@ -49,73 +47,26 @@ export default function PostTOC() {
         return () => clearTimeout(timeoutId)
     }, [])
 
-    useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden'
-        } else {
-            document.body.style.overflow = 'auto'
-        }
-        return () => {
-            document.body.style.overflow = 'auto'
-        }
-    }, [isOpen])
-
-    const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-        e.preventDefault()
-        setIsOpen(false)
-        const el = document.getElementById(id)
-        if (el) {
-            const offset = 80
-            const bodyRect = document.body.getBoundingClientRect().top
-            const elementRect = el.getBoundingClientRect().top
-            const elementPosition = elementRect - bodyRect
-            const offsetPosition = elementPosition - offset
-
-            window.scrollTo({
-                top: offsetPosition,
-                behavior: 'smooth',
-            })
-            window.history.pushState(null, '', `#${id}`)
-        }
-    }
-
     if (headings.length < 2) return null
 
     return (
-        <div className="mb-8">
-            <button
-                className="lg:hidden flex items-center text-text-dim hover:text-text-main mb-2"
-                onClick={() => setIsOpen(true)}
-                aria-label="Open Table of Contents"
-            >
-                <Menu />
-            </button>
-
-            <div className={isOpen ? 'fixed inset-0 z-50 bg-bg p-8 pt-16 flex flex-col gap-1 overflow-y-auto' : 'hidden lg:flex lg:flex-wrap lg:gap-x-4 lg:gap-y-1'}>
-                <div className="text-xs uppercase tracking-widest text-text-dim font-bold mb-2 lg:hidden">Contents</div>
+        <details className="group mb-8 border-b border-neutral-800 pb-4">
+            <summary className="flex items-center justify-between cursor-pointer select-none text-sm font-serif uppercase tracking-widest text-text-dim hover:text-text-main">
+                Contents
+                <span className="transition-transform group-open:rotate-90 text-text-muted">▸</span>
+            </summary>
+            <nav aria-label="Table of contents" className="mt-3 flex flex-col gap-1">
                 {headings.map((heading) => (
                     <a
                         key={heading.id}
                         href={`#${heading.id}`}
-                        onClick={(e) => handleClick(e, heading.id)}
-                        className={`${heading.level === 3 ? 'pl-4' : ''} text-sm text-text-dim hover:text-text-main py-1 lg:py-0 ${activeId === heading.id ? 'text-accent' : ''}`}
+                        className={`${heading.level === 3 ? 'pl-4' : ''} text-sm text-text-dim hover:text-text-main py-1 border-l border-line hover:border-accent pl-2 -ml-0.5 transition-colors ${activeId === heading.id ? 'text-accent border-accent' : ''}`}
                         title={heading.text}
                     >
                         {heading.text}
                     </a>
                 ))}
-            </div>
-
-            {isOpen && (
-                <button
-                    className="absolute top-4 right-4 flex items-center text-text-dim hover:text-text-main"
-                    onClick={() => setIsOpen(false)}
-                    aria-label="Close Table of Contents"
-                >
-                    <Cancel width={16} height={16} className="mr-[0.6rem]" />
-                    Close
-                </button>
-            )}
-        </div>
+            </nav>
+        </details>
     )
 }

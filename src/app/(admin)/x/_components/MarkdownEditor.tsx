@@ -22,7 +22,6 @@ interface MarkdownEditorProps {
     autoSaveKey?: string
 }
 
-
 type ToolbarAction = {
     icon: LucideIcon
     title: string
@@ -89,6 +88,126 @@ const tabBtnClass =
 
 function wordCount(text: string) {
     return text.trim() ? text.trim().split(/\s+/).length : 0
+}
+
+/** Shared preview pane for both inline and focus modes. */
+function Preview({ value, className = '' }: { value: string; className?: string }) {
+    if (!value.trim()) {
+        return <span className="font-mono text-xs text-text-dim">Nothing to preview yet.</span>
+    }
+    return (
+        <div
+            className={`journal-article-body ${className}`}
+            style={{ '--article-ink': '#ddd4c9', '--article-ink-soft': '#b0a598', '--article-ink-muted': '#7a6e65', '--article-line': '#2c261f', '--article-accent': '#c4aa7e' } as React.CSSProperties}
+        >
+            <MdxPreview source={value} />
+        </div>
+    )
+}
+
+/** Top bar: tab switcher + image upload. Right slot varies by context. */
+function EditorHeader({
+    tab,
+    onTabChange,
+    isUploading,
+    onUploadOpen,
+    rightSlot,
+}: {
+    tab: 'write' | 'preview'
+    onTabChange: (t: 'write' | 'preview') => void
+    isUploading: boolean
+    onUploadOpen: () => void
+    rightSlot?: React.ReactNode
+}) {
+    return (
+        <div className="flex items-center border-b border-line bg-bg">
+            {(['write', 'preview'] as const).map((t) => (
+                <button
+                    key={t}
+                    type="button"
+                    onClick={() => onTabChange(t)}
+                    className={`${tabBtnClass} px-4 py-2 ${tab === t ? 'text-accent border-accent' : 'text-text-dim border-transparent'}`}
+                >
+                    {t}
+                </button>
+            ))}
+            <button
+                type="button"
+                onClick={onUploadOpen}
+                disabled={isUploading}
+                title={isUploading ? 'Uploading...' : 'Upload image'}
+                className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2.5 py-2 font-mono text-[9px] tracking-[0.08em] uppercase text-text-dim transition-colors duration-150 hover:text-text-mid disabled:opacity-50"
+            >
+                <ImageUp size={13} strokeWidth={1.75} />
+                {isUploading ? 'uploading...' : ''}
+            </button>
+            {rightSlot}
+        </div>
+    )
+}
+
+/** Markdown toolbar + MDX component toolbar. Shared by inline and focus modes. */
+function FormattingToolbar({
+    textareaRef,
+    savedSelectionRef,
+    onAction,
+    onMdxAction,
+    className = '',
+}: {
+    textareaRef: React.RefObject<HTMLTextAreaElement | null>
+    savedSelectionRef: React.RefObject<{ start: number; end: number } | null>
+    onAction: (action: (typeof TOOLBAR_ACTIONS)[number]) => void
+    onMdxAction: (action: MdxAction) => void
+    className?: string
+}) {
+    const saveSelection = () => {
+        const ta = textareaRef.current
+        if (ta) savedSelectionRef.current = { start: ta.selectionStart, end: ta.selectionEnd }
+    }
+    return (
+        <>
+            <div className={`flex flex-wrap items-center gap-px border-b border-line bg-bg px-2 py-1.5 ${className}`}>
+                {TOOLBAR_ACTIONS.map((action, i) => {
+                    const Icon = action.icon
+                    return (
+                        <button
+                            key={i}
+                            type="button"
+                            title={action.title}
+                            onClick={() => onAction(action)}
+                            className={`${iconBtnClass} p-[5px]`}
+                        >
+                            <Icon size={13} strokeWidth={1.75} />
+                        </button>
+                    )
+                })}
+            </div>
+            <div className={`flex flex-wrap items-center gap-px border-b border-line px-2 py-1 ${className}`}>
+                <span className="shrink-0 pr-1.5 font-mono text-[8px] tracking-[0.12em] uppercase text-line">mdx</span>
+                {['callout', 'button', 'quote', 'mark', 'tag'].map((group) => (
+                    <span key={group} className="mr-1.5 flex items-center gap-px">
+                        {MDX_ACTIONS.filter(a => a.group === group).map((action, i) => {
+                            const Icon = action.icon
+                            return (
+                                <button
+                                    key={i}
+                                    type="button"
+                                    title={action.title}
+                                    onMouseDown={saveSelection}
+                                    onClick={() => onMdxAction(action)}
+                                    className={`${iconBtnClass} p-[5px] opacity-60 hover:opacity-100`}
+                                    style={action.iconColor ? { color: action.iconColor } : undefined}
+                                >
+                                    <Icon size={13} strokeWidth={1.75} />
+                                </button>
+                            )
+                        })}
+                        <span className="mx-1 inline-block h-2.5 w-px shrink-0 bg-line" />
+                    </span>
+                ))}
+            </div>
+        </>
+    )
 }
 
 export default function MarkdownEditor({ value, onChange, rows = 24, required, placeholder, autoSaveKey }: MarkdownEditorProps) {
@@ -235,7 +354,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
             scheduleHistoryPush(next)
             return
         }
-        commitHistory(value)   // save pre-action state
+        commitHistory(value)
         const start = textarea.selectionStart
         const end = textarea.selectionEnd
         const before = value.slice(0, start)
@@ -276,7 +395,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
             }
         }
 
-        commitHistory(value)   // save pre-action state
+        commitHistory(value)
         const before = value.slice(0, start)
         const after  = value.slice(end)
         const next = `${before}${snippet}${after}`
@@ -296,7 +415,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
         const textarea = textareaRef.current
         if (!textarea) return
 
-        commitHistory(value)   // save pre-action state
+        commitHistory(value)
 
         const start = textarea.selectionStart
         const end = textarea.selectionEnd
@@ -385,101 +504,37 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
     const wc = wordCount(value)
     const charCount = value.length
 
-    const tabBtn = (t: 'write' | 'preview') =>
-        `${tabBtnClass} px-4 py-2 ${
-            tab === t ? 'text-accent border-accent' : 'text-text-dim border-transparent'
-        }`
+    const editorProps = {
+        textareaRef,
+        savedSelectionRef,
+        onAction: applyToolbarAction,
+        onMdxAction: insertMdxAction,
+    }
 
     return (
         <>
         <div className="flex flex-col border border-line bg-bg-card">
-            {/* Top bar: tabs + upload */}
-            <div className="flex items-center border-b border-line bg-bg">
-                {(['write', 'preview'] as const).map((t) => (
-                    <button
-                        key={t}
-                        type="button"
-                        onClick={() => setTab(t)}
-                        className={tabBtn(t)}
-                    >
-                        {t}
-                    </button>
-                ))}
-                <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isUploadingImage}
-                    title={isUploadingImage ? 'Uploading...' : 'Upload image'}
-                    className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2.5 py-2 font-mono text-[9px] tracking-[0.08em] uppercase text-text-dim transition-colors duration-150 hover:text-text-mid disabled:opacity-50"
-                >
-                    <ImageUp size={13} strokeWidth={1.75} />
-                    {isUploadingImage ? 'uploading...' : ''}
-                </button>
-                <div className="ml-auto flex items-center gap-0 pr-1">
-                    <span className="pr-3 font-mono text-[9px] tracking-[0.08em] text-line">
-                        markdown
-                    </span>
-                    <button
-                        type="button"
-                        title="Focus mode (Esc to exit)"
-                        onClick={() => setIsFocusMode(true)}
-                        className="mr-1 flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
-                    >
-                        <Maximize2 size={12} strokeWidth={1.75} />
-                    </button>
-                </div>
-            </div>
-
-            {/* Formatting toolbar — only in write mode */}
-            {tab === 'write' && (
-                <>
-                <div className="flex flex-wrap items-center gap-px border-b border-line bg-bg px-2 py-1.5">
-                    {TOOLBAR_ACTIONS.map((action, i) => {
-                        const Icon = action.icon
-                        return (
-                        <button
-                            key={i}
-                            type="button"
-                            title={action.title}
-                            onClick={() => applyToolbarAction(action)}
-                            className={`${iconBtnClass} p-[5px]`}
-                        >
-                            <Icon size={13} strokeWidth={1.75} />
-                        </button>
-                        )
-                    })}
-                </div>
-                {/* MDX component toolbar */}
-                <div className="flex flex-wrap items-center gap-px border-b border-line px-2 py-1">
-                    <span className="shrink-0 pr-1.5 font-mono text-[8px] tracking-[0.12em] uppercase text-line">mdx</span>
-                    {['callout', 'button', 'quote', 'mark', 'tag'].map((group) => (
-                        <span key={group} className="mr-1.5 flex items-center gap-px">
-                            {MDX_ACTIONS.filter(a => a.group === group).map((action, i) => {
-                                const Icon = action.icon
-                                return (
-                                <button
-                                    key={i}
-                                    type="button"
-                                    title={action.title}
-                                    onMouseDown={() => {
-                                        // Save selection before the button click blurs the textarea
-                                        const ta = textareaRef.current
-                                        if (ta) savedSelectionRef.current = { start: ta.selectionStart, end: ta.selectionEnd }
-                                    }}
-                                    onClick={() => insertMdxAction(action)}
-                                    className={`${iconBtnClass} p-[5px] opacity-60 hover:opacity-100`}
-                                    style={action.iconColor ? { color: action.iconColor } : undefined}
-                                >
-                                    <Icon size={13} strokeWidth={1.75} />
-                                </button>
-                                )
-                            })}
-                            <span className="mx-1 inline-block h-2.5 w-px shrink-0 bg-line" />
+            <EditorHeader
+                tab={tab}
+                onTabChange={setTab}
+                isUploading={isUploadingImage}
+                onUploadOpen={() => fileInputRef.current?.click()}
+                rightSlot={
+                    <div className="ml-auto flex items-center gap-0 pr-1">
+                        <span className="pr-3 font-mono text-[9px] tracking-[0.08em] text-line">
+                            markdown
                         </span>
-                    ))}
-                </div>
-                </>
-            )}
+                        <button
+                            type="button"
+                            title="Focus mode (Esc to exit)"
+                            onClick={() => setIsFocusMode(true)}
+                            className="mr-1 flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
+                        >
+                            <Maximize2 size={12} strokeWidth={1.75} />
+                        </button>
+                    </div>
+                }
+            />
 
             <input
                 ref={fileInputRef}
@@ -489,38 +544,33 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                 className="hidden"
             />
 
-            {/* Write */}
             {tab === 'write' && (
-                <textarea
-                    ref={textareaRef}
-                    value={value}
-                    onChange={(e) => {
-                        const v = e.target.value
-                        if (isUndoRedoRef.current) {
-                            isUndoRedoRef.current = false
-                        } else {
-                            scheduleHistoryPush(v)
-                        }
-                        onChange(v)
-                    }}
-                    onKeyDown={handleKeyDown}
-                    rows={rows}
-                    required={required}
-                    placeholder={placeholder}
-                    className="block w-full resize-y border-0 bg-transparent p-4 font-body text-[0.9rem] leading-[1.75] text-text-main caret-accent outline-none"
-                />
+                <>
+                    <FormattingToolbar {...editorProps} />
+                    <textarea
+                        ref={textareaRef}
+                        value={value}
+                        onChange={(e) => {
+                            const v = e.target.value
+                            if (isUndoRedoRef.current) {
+                                isUndoRedoRef.current = false
+                            } else {
+                                scheduleHistoryPush(v)
+                            }
+                            onChange(v)
+                        }}
+                        onKeyDown={handleKeyDown}
+                        rows={rows}
+                        required={required}
+                        placeholder={placeholder}
+                        className="block w-full resize-y border-0 bg-transparent p-4 font-body text-[0.9rem] leading-[1.75] text-text-main caret-accent outline-none"
+                    />
+                </>
             )}
 
-            {/* Preview */}
             {tab === 'preview' && (
                 <div className="px-6 py-5" style={{ minHeight: `${rows * 1.5}rem` }}>
-                    {value.trim() ? (
-                        <div className="journal-article-body" style={{ '--article-ink': '#ddd4c9', '--article-ink-soft': '#b0a598', '--article-ink-muted': '#7a6e65', '--article-line': '#2c261f', '--article-accent': '#c4aa7e' } as React.CSSProperties}>
-                            <MdxPreview source={value} />
-                        </div>
-                    ) : (
-                        <span className="font-mono text-xs text-text-dim">Nothing to preview yet.</span>
-                    )}
+                    <Preview value={value} />
                 </div>
             )}
 
@@ -538,14 +588,9 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                 <span className="font-mono text-[9px] tracking-[0.1em] text-line">
                     {charCount} chars
                 </span>
-                {/* Autosave indicator */}
                 {autoSaveStatus !== 'idle' && (
-                    <span className={`ml-auto flex items-center gap-[5px] font-mono text-[9px] tracking-[0.08em] transition-colors duration-[400ms] ${
-                        autoSaveStatus === 'saved' ? 'text-[#6db87a]' : 'text-text-muted'
-                    }`}>
-                        <span className={`inline-block h-[5px] w-[5px] rounded-full transition-colors duration-[400ms] ${
-                            autoSaveStatus === 'saved' ? 'bg-[#6db87a]' : 'bg-text-dim'
-                        }`} />
+                    <span className={`ml-auto flex items-center gap-[5px] font-mono text-[9px] tracking-[0.08em] transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'text-[#6db87a]' : 'text-text-muted'}`}>
+                        <span className={`inline-block h-[5px] w-[5px] rounded-full transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'bg-[#6db87a]' : 'bg-text-dim'}`} />
                         {autoSaveStatus === 'saved' ? 'autosaved' : 'saving...'}
                     </span>
                 )}
@@ -555,126 +600,60 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
         {/* Focus mode overlay — rendered via portal */}
         {isFocusMode && typeof document !== 'undefined' && createPortal(
             <div className="fixed inset-0 z-[9999] flex flex-col bg-bg">
-                {/* Focus mode top bar */}
-                <div className="flex shrink-0 items-center gap-1 border-b border-line bg-bg px-6 py-[10px]">
-                    {(['write', 'preview'] as const).map((t) => (
+                <EditorHeader
+                    tab={tab}
+                    onTabChange={setTab}
+                    isUploading={isUploadingImage}
+                    onUploadOpen={() => fileInputRef.current?.click()}
+                    rightSlot={
+                        <>
+                        <div className="flex-1" />
+                        <span className="mr-4 font-mono text-[9px] tracking-[0.1em] text-line">
+                            {wc} words · {charCount} chars
+                        </span>
                         <button
-                            key={t}
                             type="button"
-                            onClick={() => setTab(t)}
-                            className={tabBtn(t)}
+                            onClick={() => setIsFocusMode(false)}
+                            title="Exit focus mode (Esc)"
+                            className="flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
                         >
-                            {t}
+                            <Minimize2 size={12} strokeWidth={1.75} />
                         </button>
-                    ))}
-                    <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={isUploadingImage}
-                        title={isUploadingImage ? 'Uploading...' : 'Upload image'}
-                        className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2 py-1.5 font-mono text-[9px] tracking-[0.08em] uppercase text-text-dim transition-colors duration-150 hover:text-text-mid disabled:opacity-50"
-                    >
-                        <ImageUp size={13} strokeWidth={1.75} />
-                        {isUploadingImage ? 'uploading...' : ''}
-                    </button>
-                    <div className="flex-1" />
-                    <span className="mr-4 font-mono text-[9px] tracking-[0.1em] text-line">
-                        {wc} words · {charCount} chars
-                    </span>
-                    <button
-                        type="button"
-                        onClick={() => setIsFocusMode(false)}
-                        title="Exit focus mode (Esc)"
-                        className="flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
-                    >
-                        <Minimize2 size={12} strokeWidth={1.75} />
-                    </button>
-                </div>
-
-                {/* Focus mode toolbar */}
+                        </>
+                    }
+                />
                 {tab === 'write' && (
                     <>
-                    <div className="flex shrink-0 flex-wrap items-center gap-px border-b border-line bg-bg px-5 py-1.5">
-                        {TOOLBAR_ACTIONS.map((action, i) => {
-                            const Icon = action.icon
-                            return (
-                            <button
-                                key={i}
-                                type="button"
-                                title={action.title}
-                                onClick={() => applyToolbarAction(action)}
-                                className={`${iconBtnClass} p-[5px]`}
-                            >
-                                <Icon size={13} strokeWidth={1.75} />
-                            </button>
-                            )
-                        })}
-                    </div>
-                    {/* Focus mode MDX component toolbar */}
-                    <div className="flex shrink-0 flex-wrap items-center gap-px border-b border-line px-5 py-1">
-                        <span className="shrink-0 pr-1.5 font-mono text-[8px] tracking-[0.12em] uppercase text-line">mdx</span>
-                        {['callout', 'button', 'quote', 'mark', 'tag'].map((group) => (
-                            <span key={group} className="mr-1.5 flex items-center gap-px">
-                                {MDX_ACTIONS.filter(a => a.group === group).map((action, i) => {
-                                    const Icon = action.icon
-                                    return (
-                                    <button
-                                        key={i}
-                                        type="button"
-                                        title={action.title}
-                                        onMouseDown={() => {
-                                            const ta = textareaRef.current
-                                            if (ta) savedSelectionRef.current = { start: ta.selectionStart, end: ta.selectionEnd }
-                                        }}
-                                        onClick={() => insertMdxAction(action)}
-                                        className={`${iconBtnClass} p-[5px] opacity-60 hover:opacity-100`}
-                                        style={action.iconColor ? { color: action.iconColor } : undefined}
-                                    >
-                                        <Icon size={13} strokeWidth={1.75} />
-                                    </button>
-                                    )
-                                })}
-                                <span className="mx-1 inline-block h-2.5 w-px shrink-0 bg-line" />
-                            </span>
-                        ))}
-                    </div>
+                        <FormattingToolbar {...editorProps} className="shrink-0 px-5" />
+                        <div className="flex flex-1 justify-center overflow-auto">
+                            <textarea
+                                ref={textareaRef}
+                                autoFocus
+                                value={value}
+                                onChange={(e) => {
+                                    const v = e.target.value
+                                    if (isUndoRedoRef.current) {
+                                        isUndoRedoRef.current = false
+                                    } else {
+                                        scheduleHistoryPush(v)
+                                    }
+                                    onChange(v)
+                                }}
+                                onKeyDown={handleKeyDown}
+                                required={required}
+                                placeholder={placeholder}
+                                className="h-full w-full max-w-[740px] resize-none border-0 bg-transparent px-8 py-12 font-body text-base leading-[1.85] text-text-main caret-accent outline-none"
+                            />
+                        </div>
                     </>
                 )}
-
-                {/* Focus mode writing area */}
-                <div className="flex flex-1 justify-center overflow-auto">
-                    {tab === 'write' && (
-                        <textarea
-                            autoFocus
-                            value={value}
-                            onChange={(e) => {
-                                const v = e.target.value
-                                if (isUndoRedoRef.current) {
-                                    isUndoRedoRef.current = false
-                                } else {
-                                    scheduleHistoryPush(v)
-                                }
-                                onChange(v)
-                            }}
-                            onKeyDown={handleKeyDown}
-                            required={required}
-                            placeholder={placeholder}
-                            className="h-full w-full max-w-[740px] resize-none border-0 bg-transparent px-8 py-12 font-body text-base leading-[1.85] text-text-main caret-accent outline-none"
-                        />
-                    )}
-                    {tab === 'preview' && (
+                {tab === 'preview' && (
+                    <div className="flex flex-1 justify-center overflow-auto">
                         <div className="w-full max-w-[740px] px-8 py-12">
-                            {value.trim() ? (
-                                <div className="journal-article-body" style={{ '--article-ink': '#ddd4c9', '--article-ink-soft': '#b0a598', '--article-ink-muted': '#7a6e65', '--article-line': '#2c261f', '--article-accent': '#c4aa7e' } as React.CSSProperties}>
-                                    <MdxPreview source={value} />
-                                </div>
-                            ) : (
-                                <span className="font-mono text-xs text-text-dim">Nothing to preview yet.</span>
-                            )}
+                            <Preview value={value} />
                         </div>
-                    )}
-                </div>
-
+                    </div>
+                )}
                 {uploadError && (
                     <p className="mx-6 my-2 font-mono text-[11px] text-[#c07070]">
                         {uploadError}

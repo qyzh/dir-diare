@@ -6,6 +6,7 @@ import {
     deleteDocumentByField,
     getDb,
     documentToObject,
+    makeCrud,
 } from './db-helpers'
 import { unstable_cache } from 'next/cache'
 import type { WithId, Document } from 'mongodb'
@@ -36,9 +37,12 @@ export interface Post {
 
 const COLLECTION_NAME = 'dirpost'
 
-export async function getAllPosts(): Promise<Post[]> {
-    return getAllDocuments<Post>(COLLECTION_NAME)
-}
+const crud = makeCrud<Post>(COLLECTION_NAME, { timestamps: true })
+
+export const getAllPosts = crud.getAll
+export const updatePost = (slug: string, post: Partial<Post>) =>
+    crud.updateByField('slug', slug, post)
+export const deletePost = (slug: string) => crud.deleteByField('slug', slug)
 
 export const getAllPublishedPosts = unstable_cache(
     async (): Promise<Post[]> =>
@@ -62,17 +66,6 @@ export async function createPost(post: Omit<Post, '_id'>): Promise<Post> {
         status: post.status || 'draft',
     }
     return createDocument<Post>(COLLECTION_NAME, postWithDefaults, true)
-}
-
-export async function updatePost(
-    slug: string,
-    post: Partial<Post>
-): Promise<Post | null> {
-    return updateDocumentByField<Post>(COLLECTION_NAME, 'slug', slug, post, true)
-}
-
-export async function deletePost(slug: string): Promise<boolean> {
-    return deleteDocumentByField(COLLECTION_NAME, 'slug', slug)
 }
 
 export type RelatedPost = Pick<Post, '_id' | 'slug' | 'title' | 'summary' | 'publishedAt' | 'author' | 'tags'>

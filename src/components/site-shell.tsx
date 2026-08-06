@@ -8,14 +8,6 @@ const NAV_LINKS = [
     { label: 'About', href: '/about' },
 ]
 
-const SECTION_LABELS: Record<string, string> = {
-    '/w': 'Journal',
-    '/n': 'Quotes',
-    '/l': 'Projects',
-    '/g': 'Gallery',
-    '/about': 'About',
-}
-
 
 export default function SiteShell() {
 
