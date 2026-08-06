@@ -349,12 +349,12 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
         if (!textarea) {
             const suffix = value.endsWith('\n') ? '' : '\n'
             const next = `${value}${suffix}${snippet}\n`
-            commitHistory(value)   // save pre-action state
+            commitHistory(value)
             onChange(next)
             scheduleHistoryPush(next)
             return
         }
-        commitHistory(value)   // save pre-action state
+        commitHistory(value)
         const start = textarea.selectionStart
         const end = textarea.selectionEnd
         const before = value.slice(0, start)
@@ -395,7 +395,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
             }
         }
 
-        commitHistory(value)   // save pre-action state
+        commitHistory(value)
         const before = value.slice(0, start)
         const after  = value.slice(end)
         const next = `${before}${snippet}${after}`
@@ -415,7 +415,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
         const textarea = textareaRef.current
         if (!textarea) return
 
-        commitHistory(value)   // save pre-action state
+        commitHistory(value)
 
         const start = textarea.selectionStart
         const end = textarea.selectionEnd
@@ -627,6 +627,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
                         <FormattingToolbar {...editorProps} className="shrink-0 px-5" />
                         <div className="flex flex-1 justify-center overflow-auto">
                             <textarea
+                                ref={textareaRef}
                                 autoFocus
                                 value={value}
                                 onChange={(e) => {

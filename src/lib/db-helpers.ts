@@ -161,12 +161,11 @@ export function makeCrud<T extends { _id: string }>(
 ) {
     const { timestamps = false, sort } = options
     return {
-        getAll: (filter: Filter<Document> = {}) =>
+        getAll: () =>
             getAllDocuments<T>(
                 collectionName,
                 sort?.field ?? 'publishedAt',
-                sort?.order ?? -1,
-                filter
+                sort?.order ?? -1
             ),
         getByField: (fieldName: string, fieldValue: string | ObjectId) =>
             getDocumentByField<T>(collectionName, fieldName, fieldValue),
