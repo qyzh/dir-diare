@@ -5,6 +5,7 @@ import Footer from '@/components/footer'
 import type { Metadata } from 'next'
 import { ExternalLink } from 'pixelarticons/react'
 import { SITE_URL } from '@/lib/constants'
+import { Calendar } from 'pixelarticons/react'
 
 export const metadata: Metadata = {
     title: { absolute: 'Dir-diare' },
@@ -44,9 +45,13 @@ export default async function Page() {
                                 href={`/w/${post.slug}`}
                 className="group py-4 block"
                             >
-                                <p className="text-sm text-neutral-400 mb-1">
-                                    {formatDate(post.publishedAt)}
-                                </p>
+                               
+                            <span className="flex items-center justify-between gap-4 text-xs">
+                                <span className="flex items-center gap-1.5 leading-none tracking-[0.1em] text-neutral-500">
+                                    <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
+                                    <span>{formatDate(post.publishedAt)}</span>
+                                </span>
+</span>
                                 <h2 className="text-2xl text-neutral-400 group-hover:text-accent">{post.title}</h2>
                                 {post.summary && (
                                     <p className="text-sm text-neutral-500">{post.summary}</p>

@@ -26,11 +26,11 @@ export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
                         key={tag}
                         role="link"
                         tabIndex={0}
-                        className="inline-flex items-center gap-1 border border-line px-2 py-0.5 text-xs text-text-muted cursor-pointer group-hover:border-accent group-hover:text-accent"
+                        className="inline-flex items-center gap-1 border border-line px-2 py-0.5 leading-none text-xs text-text-muted cursor-pointer group-hover:border-accent group-hover:text-accent"
                         onClick={(e) => { e.stopPropagation(); e.preventDefault(); router.push(href) }}
                         onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); e.preventDefault(); router.push(href) } }}
                     >
-                        {Icon && <Icon width={11} height={11} />}
+                        {Icon && <Icon width={11} height={11} className="-translate-y-[0.5px]" />}
                         {tag}
                     </span>
                 )
