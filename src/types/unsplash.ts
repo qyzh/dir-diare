@@ -14,7 +14,6 @@ export interface UnsplashPhoto {
     }
     links: {
         html: string
-        download: string
     }
     location: {
         name: string | null

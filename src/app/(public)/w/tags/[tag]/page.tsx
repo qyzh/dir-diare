@@ -75,7 +75,7 @@ export default async function TagPage({
                             <div className="flex items-center gap-4 mt-2">
                                 <div className="flex items-center gap-1.5 text-[0.7rem] tracking-[0.1em] uppercase text-text-muted">
                                     <Calendar className="w-3.5 h-3.5" />
-                                    <span>{formatDate(post.publishedAt, false, 'short')}</span>
+                                    <span>{formatDate(post.publishedAt)}</span>
                                 </div>
                             </div>
                             <h2 className="font-serif text-xl text-text-main group-hover:text-accent mb-2">{post.title}</h2>

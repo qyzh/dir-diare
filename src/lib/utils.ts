@@ -1,29 +1,17 @@
 export function formatDate(
-    date: string | Date, 
-    includeRelative = false, 
-    format: 'short' | 'long' | 'month-date' | 'short-month-date' = 'short'
+    date: string | Date,
+    format: 'short' | 'long' = 'short'
 ) {
-    // Convert Date object to string if needed
     const dateString = typeof date === 'string' ? date : date.toISOString()
-    
-    if (!dateString.includes('T')) {
-        const fullDate = `${dateString}T00:00:00`
-        var targetDate = new Date(fullDate)
-    } else {
-        var targetDate = new Date(dateString)
-    }
+    const targetDate = dateString.includes('T')
+        ? new Date(dateString)
+        : new Date(`${dateString}T00:00:00`)
 
     const formatOptions: Intl.DateTimeFormatOptions = {
-        month: format === 'short' || format === 'short-month-date' ? 'short' : 'long',
+        month: format === 'short' ? 'short' : 'long',
         day: 'numeric',
-        year: format === 'month-date' || format === 'short-month-date' ? undefined : 'numeric',
+        year: 'numeric',
     }
 
-    let formattedDate = targetDate.toLocaleDateString('en-us', formatOptions)
-
-    if (!includeRelative) {
-        return formattedDate
-    }
-
-    return formattedDate
+    return targetDate.toLocaleDateString('en-us', formatOptions)
 }

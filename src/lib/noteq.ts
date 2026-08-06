@@ -1,10 +1,4 @@
-import {
-    getAllDocuments,
-    getDocumentByField,
-    createDocument,
-    updateDocumentByField,
-    deleteDocumentByField,
-} from './db-helpers'
+import { makeCrud } from './db-helpers'
 
 export interface noteQ {
     _id: string
@@ -14,28 +8,11 @@ export interface noteQ {
     source?: string
 }
 
-const COLLECTION_NAME = 'dirnote'
+const crud = makeCrud<noteQ>('dirnote', { sort: { field: '_id', order: -1 } })
 
-export async function getNoteQ(): Promise<noteQ[]> {
-    return getAllDocuments<noteQ>(COLLECTION_NAME, '_id', -1)
-}
-
-export async function createNoteQ(note: Omit<noteQ, '_id'>): Promise<noteQ> {
-    return createDocument<noteQ>(COLLECTION_NAME, note, false)
-}
-
-export async function getNoteQById(id: string): Promise<noteQ | null> {
-    return getDocumentByField<noteQ>(COLLECTION_NAME, '_id', id)
-}
-
-export async function updateNoteQ(
-    id: string,
-    note: Partial<noteQ>
-): Promise<noteQ | null> {
-    return updateDocumentByField<noteQ>(COLLECTION_NAME, '_id', id, note, false)
-}
-
-export async function deleteNoteQ(id: string): Promise<boolean> {
-    return deleteDocumentByField(COLLECTION_NAME, '_id', id)
-}
-
+export const getNoteQ = crud.getAll
+export const getNoteQById = (id: string) => crud.getByField('_id', id)
+export const createNoteQ = crud.create
+export const updateNoteQ = (id: string, note: Partial<noteQ>) =>
+    crud.updateByField('_id', id, note)
+export const deleteNoteQ = (id: string) => crud.deleteByField('_id', id)

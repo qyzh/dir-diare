@@ -37,7 +37,7 @@ export default async function Page() {
                             <span className="flex items-center justify-between gap-4 text-xs">
                                 <span className="flex items-center gap-1.5 tracking-[0.1em] text-neutral-500">
                                     <Calendar className="w-3.5 h-3.5" />
-                                    <span>{formatDate(post.publishedAt, false, 'short')}</span>
+                                    <span>{formatDate(post.publishedAt)}</span>
                                 </span>
                                 {post.tags && post.tags.length > 0 && (
                                     <CardTagLinks tags={post.tags} tagData={tagData} />
