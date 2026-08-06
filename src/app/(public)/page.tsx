@@ -47,8 +47,8 @@ export default async function Page() {
                             >
                                
                             <span className="flex items-center justify-between gap-4 text-xs">
-                                <span className="flex items-center gap-1.5 tracking-[0.1em] text-neutral-500">
-                                    <Calendar className="w-3.5 h-3.5" />
+                                <span className="flex items-center gap-1.5 leading-none tracking-[0.1em] text-neutral-500">
+                                    <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
                                     <span>{formatDate(post.publishedAt)}</span>
                                 </span>
 </span>
