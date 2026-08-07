@@ -3,6 +3,7 @@ import Link from 'next/link'
 const NAV_LINKS = [
     { label: 'Journal', href: '/w' },
     { label: 'Quotes', href: '/n' },
+    { label: 'Songs', href: '/m' },
     { label: 'Projects', href: '/l' },
     { label: 'Gallery', href: '/g' },
     { label: 'About', href: '/about' },
