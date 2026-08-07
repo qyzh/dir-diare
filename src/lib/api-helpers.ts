@@ -30,10 +30,11 @@ export function createErrorResponse(
     status: number = 500
 ) {
     console.error(message, error)
+    // Do not return internal error.message/stack to the client — it can leak
+    // host, connection and path details. Logs (above) capture them server-side.
     return new NextResponse(
         JSON.stringify({
             error: message,
-            details: error?.message,
         }),
         {
             status,
