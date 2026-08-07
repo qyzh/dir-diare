@@ -39,6 +39,18 @@ const NAV_ITEMS = [
         ),
     },
     {
+        href: '/x/songs',
+        label: 'Songs',
+        exact: false,
+        icon: (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+            </svg>
+        ),
+    },
+    {
         href: '/x/artposts',
         label: 'Art',
         exact: false,
@@ -65,6 +77,7 @@ const NAV_ITEMS = [
 const QUICK_CREATE = [
     { href: '/x/posts/create', label: 'Post' },
     { href: '/x/noteqs/create', label: 'Note' },
+    { href: '/x/songs/create', label: 'Song' },
     { href: '/x/artposts/create', label: 'Art' },
 ]
 
