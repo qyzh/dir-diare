@@ -12,10 +12,12 @@ export default async function sitemap() {
 
     const now = new Date().toISOString()
 
-    const staticRoutes = ['', '/about', '/w', '/n', '/l'].map((route) => ({
-        url: `${SITE_URL}${route}`,
-        lastModified: now,
-    }))
+    const staticRoutes = ['', '/about', '/w', '/n', '/l', '/m', '/g'].map(
+        (route) => ({
+            url: `${SITE_URL}${route}`,
+            lastModified: now,
+        })
+    )
 
     const writingRoutes = posts.map((post) => ({
         url: `${SITE_URL}/w/${post.slug}`,
