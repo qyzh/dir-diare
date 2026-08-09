@@ -6,7 +6,7 @@ import type { UnsplashPhoto } from '@/types/unsplash'
 
 export const metadata: Metadata = {
     title: 'Gallery',
-    description: 'Photographs — a visual archive from Unsplash.',
+    description: 'Photographs, a visual archive from Unsplash.',
     alternates: { canonical: '/g' },
 }
 
@@ -50,7 +50,7 @@ export default async function GalleryPage() {
             <div className="mb-8">
                 <h1 className="font-serif text-3xl text-text-main mb-1">Gallery</h1>
                 <p className="text-sm text-text-muted">
-                    Photographs — a visual archive from Unsplash.
+                    Photographs, a visual archive from Unsplash.
                 </p>
             </div>
 
@@ -59,7 +59,7 @@ export default async function GalleryPage() {
             ) : (
                 <div className="my-10 p-8 border border-line bg-bg-card">
                     <p className="text-sm text-text-muted">
-                        No photos yet — check back later, or set up your{' '}
+                        No photos yet. Check back later, or set up your{' '}
                     </p>
                 </div>
             )}
