@@ -17,7 +17,10 @@ export async function GET(
         const { id } = await params
         const imageId = parseImageObjectId(id)
         if (!imageId) {
-            return NextResponse.json({ error: 'Invalid image id' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Invalid image id' },
+                { status: 400 }
+            )
         }
 
         const fileDoc = await getImageFileById(imageId)
@@ -26,7 +29,9 @@ export async function GET(
         }
 
         const contentType =
-            fileDoc.contentType || fileDoc.metadata?.contentType || 'application/octet-stream'
+            fileDoc.contentType ||
+            fileDoc.metadata?.contentType ||
+            'application/octet-stream'
         const stream = await openImageDownloadStream(imageId)
         const body = Readable.toWeb(stream) as ReadableStream
 
@@ -34,6 +39,7 @@ export async function GET(
             status: 200,
             headers: {
                 'Content-Type': contentType,
+                'X-Content-Type-Options': 'nosniff',
                 'Cache-Control': 'public, max-age=31536000, immutable',
                 ...(typeof fileDoc.length === 'number'
                     ? { 'Content-Length': String(fileDoc.length) }

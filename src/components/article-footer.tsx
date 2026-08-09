@@ -48,9 +48,9 @@ export default async function ArticleFooter({
                                 <Link
                                     key={tag}
                                     href={`/w/tags/${tag.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}`}
-                                    className="border border-neutral-700 px-2 py-1 text-sm text-neutral-400 hover:text-neutral-200 hover:border-neutral-500 transition-colors duration-200 inline-flex items-center gap-[5px]"
+                                    className="border border-neutral-700 px-2 py-1 leading-none text-sm text-neutral-400 hover:text-neutral-200 hover:border-neutral-500 transition-colors duration-200 inline-flex items-center gap-[5px]"
                                 >
-                                    {Icon && <Icon width={12} height={12} />}
+                                    {Icon && <Icon width={12} height={12} className="-translate-y-[0.5px]" />}
                                     {tag}
                                 </Link>
                             )

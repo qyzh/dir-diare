@@ -50,6 +50,9 @@
 }
 
 :root {
+    /* Site palette is always dark; force native widgets (scrollbars, form
+       controls, autofill) to render dark regardless of OS preference */
+    color-scheme: dark;
     /* Syntax highlighting colors */
     --sh-class: #6c63ff;
     --sh-identifier: #2b2d42;
@@ -98,7 +101,8 @@ h4 {
 
 code,
 pre {
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-family:
+        'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 }
 
 /* ── Design System: dir-diare worn-notebook aesthetic ── */
@@ -120,5 +124,4 @@ pre {
 }
 
 .container {
-
 }

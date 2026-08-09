@@ -48,8 +48,8 @@ export default async function TagPage({
     return (
         <main>
             <section className="mb-4">
-                <h2 className="text-xl mb-1 flex items-center gap-1">
-                    {TagIcon && <TagIcon width={18} height={18} />}
+                <h2 className="text-xl mb-1 leading-none flex items-center gap-1">
+                    {TagIcon && <TagIcon width={18} height={18} className="-translate-y-px" />}
                     {tagDoc.name}
                 </h2>
                 <p className="text-sm text-neutral-500">
@@ -73,8 +73,8 @@ export default async function TagPage({
                             className="group block py-4"
                         >
                             <div className="flex items-center gap-4 mt-2">
-                                <div className="flex items-center gap-1.5 text-[0.7rem] tracking-[0.1em] uppercase text-text-muted">
-                                    <Calendar className="w-3.5 h-3.5" />
+                                <div className="flex items-center gap-1.5 leading-none text-[0.7rem] tracking-[0.1em] uppercase text-text-muted">
+                                    <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
                                     <span>{formatDate(post.publishedAt)}</span>
                                 </div>
                             </div>
