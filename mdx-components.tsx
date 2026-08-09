@@ -85,8 +85,8 @@ const AttractiveImage = ({ src, alt, width, height, priority }: ImageProps) => {
     const normalizedSrc = normalizeImageSrc(src)
 
     return (
-        <figure className="my-8 mx-auto max-w-full">
-            <div className="border border-line p-2 rounded-md">
+        <figure className="my-10 mx-auto max-w-full">
+            <div className="border border-line bg-bg-card p-2">
                 {width && height ? (
                     <Image
                         src={normalizedSrc}
@@ -94,7 +94,7 @@ const AttractiveImage = ({ src, alt, width, height, priority }: ImageProps) => {
                         width={width}
                         height={height}
                         priority={priority}
-                        className="w-full h-auto object-cover rounded-sm"
+                        className="w-full h-auto object-contain"
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 720px"
                     />
                 ) : (
@@ -104,14 +104,14 @@ const AttractiveImage = ({ src, alt, width, height, priority }: ImageProps) => {
                             alt={alt || ''}
                             fill
                             priority={priority}
-                            className="object-contain rounded-sm"
+                            className="object-contain"
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 720px"
                         />
                     </div>
                 )}
             </div>
             {alt && (
-                <figcaption className="mt-2 text-center text-sm text-text-dim italic">
+                <figcaption className="mt-2 text-center text-sm text-text-mid">
                     {alt}
                 </figcaption>
             )}
