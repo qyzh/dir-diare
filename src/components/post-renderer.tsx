@@ -1,5 +1,5 @@
 import { MDXRemote } from 'next-mdx-remote/rsc'
-import { useMDXComponents } from '../../mdx-components'
+import { useMDXComponents, DitherAttractiveImage } from '../../mdx-components'
 import { formatDate } from '@/lib/utils'
 import type { RelatedPost } from '@/lib/posts'
 import Image from 'next/image'
@@ -21,104 +21,115 @@ const components = useMDXComponents()
 // Raw HTML `<mark>` in MDX compiles to a literal `<mark>` element, bypassing the
 // custom components map. Rename to `<Mark>` so MDX routes it through `components.Mark`.
 function rehypeRenameMark() {
-  return (tree: any) => {
-    const walk = (node: any) => {
-      if (!node) return
-      if (
-        (node.type === 'mdxJsxTextElement' || node.type === 'mdxJsxFlowElement') &&
-        node.name === 'mark'
-      ) {
-        node.name = 'Mark'
-      }
-      if (node.children) node.children.forEach(walk)
+    return (tree: any) => {
+        const walk = (node: any) => {
+            if (!node) return
+            if (
+                (node.type === 'mdxJsxTextElement' ||
+                    node.type === 'mdxJsxFlowElement') &&
+                node.name === 'mark'
+            ) {
+                node.name = 'Mark'
+            }
+            if (node.children) node.children.forEach(walk)
+        }
+        walk(tree)
     }
-    walk(tree)
-  }
 }
 
 export default function PostRenderer({
-  post,
-  type,
-  relatedPosts,
+    post,
+    type,
+    relatedPosts,
 }: {
-  post: any
-  type: 'art' | 'writing'
-  relatedPosts?: RelatedPost[]
+    post: any
+    type: 'art' | 'writing'
+    relatedPosts?: RelatedPost[]
 }) {
-  const formattedDate = post.publishedAt
-    ? formatDate(post.publishedAt)
-    : 'Unknown date'
+    const formattedDate = post.publishedAt
+        ? formatDate(post.publishedAt)
+        : 'Unknown date'
 
-  const tags: string[] = Array.isArray(post.tags) ? post.tags : []
+    const tags: string[] = Array.isArray(post.tags) ? post.tags : []
 
-  const isArt = type === 'art'
-  const backHref = isArt ? '/l' : '/w'
-  const backLabel = isArt ? 'Art' : 'Journal'
+    const isArt = type === 'art'
+    const backHref = isArt ? '/l' : '/w'
+    const renderComponents = isArt
+        ? components
+        : { ...components, img: DitherAttractiveImage, Image: DitherAttractiveImage }
 
-  return (
-    <>
-      <ArticleProgress />
-      <main>
-          <PostTOC />
-          <PostJsonLd post={post} type={type} />
+    return (
+        <>
+            <ArticleProgress />
+            <main>
+                <PostTOC />
+                <PostJsonLd post={post} type={type} />
 
-          {/* Header */}
-          <header className="border-b border-neutral-800">
+                {/* Header */}
+                <header className="border-b border-neutral-800">
+                    <div className="py-4 text-xs text-neutral-400 gap-2 flex flex-wrap items-center">
+                        <time dateTime={post.publishedAt}>{formattedDate}</time>
+                        {post.updatedAt &&
+                            post.updatedAt !== post.publishedAt && (
+                                <>
+                                    <time dateTime={post.updatedAt}>
+                                        / Revised {formatDate(post.updatedAt)}
+                                    </time>
+                                </>
+                            )}
+                    </div>
 
-            <div className="py-4 text-xs text-neutral-400 gap-2 flex flex-wrap items-center">
-              <time dateTime={post.publishedAt}>{formattedDate}</time>
-              {post.updatedAt && post.updatedAt !== post.publishedAt && (
-                <>
-                  <time dateTime={post.updatedAt}>/ Revised {formatDate(post.updatedAt)}</time>
-                </>
-              )}
-            </div>
+                    <h1 className="text-4xl mb-2">
+                        {post.title || post.slug.replace(/-/g, ' ')}
+                    </h1>
 
-            <h1 className="text-4xl mb-2">
-              {post.title || post.slug.replace(/-/g, ' ')}
-            </h1>
+                    {post.summary && (
+                        <p className="py-4 italic">{post.summary}</p>
+                    )}
+                </header>
 
-            {post.summary && (
-              <p className="py-4 italic">{post.summary}</p>
-            )}
+                {/* Body */}
+                <div className="pt-8">
+                    <article className="journal-article-body">
+                        <MDXRemote
+                            source={post.content}
+                            components={renderComponents}
+                            options={{
+                                mdxOptions: {
+                                    remarkPlugins: [
+                                        remarkGfm,
+                                        remarkFrontmatter,
+                                    ],
+                                    rehypePlugins: [
+                                        rehypeSlug,
+                                        rehypeAutolinkHeadings,
+                                        rehypeRenameMark,
+                                    ],
+                                },
+                            }}
+                        />
+                    </article>
+                </div>
 
-          </header>
+                {/* Citation */}
+                {post.citation && <PostCitation citation={post.citation} />}
 
-          {/* Body */}
-          <div className="pt-8">
-            <article className="journal-article-body">
-              <MDXRemote
-                source={post.content}
-                components={components}
-                options={{
-                  mdxOptions: {
-                    remarkPlugins: [remarkGfm, remarkFrontmatter],
-                    rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings, rehypeRenameMark],
-                  },
-                }}
-              />
-            </article>
-          </div>
+                {/* Related Posts */}
+                {!isArt && relatedPosts && relatedPosts.length > 0 && (
+                    <RelatedPosts posts={relatedPosts} />
+                )}
 
-          {/* Citation */}
-          {post.citation && <PostCitation citation={post.citation} />}
-
-          {/* Related Posts */}
-          {!isArt && relatedPosts && relatedPosts.length > 0 && (
-            <RelatedPosts posts={relatedPosts} />
-          )}
-
-          {/* Footer */}
-          <ArticleFooter
-            backHref={backHref}
-            backLabel={isArt ? 'Back to Art' : 'back to journal'}
-            tags={tags}
-            publishedAt={formattedDate}
-            copyUrl={`${SITE_URL}/${isArt ? 'l' : 'w'}/${post.slug}`}
-            slug={isArt ? undefined : post.slug}
-            kudos={post.kudos ?? 0}
-          />
-      </main>
-    </>
-  )
+                {/* Footer */}
+                <ArticleFooter
+                    backHref={backHref}
+                    backLabel={isArt ? 'Back to Art' : 'back to journal'}
+                    tags={tags}
+                    publishedAt={formattedDate}
+                    copyUrl={`${SITE_URL}/${isArt ? 'l' : 'w'}/${post.slug}`}
+                    slug={isArt ? undefined : post.slug}
+                    kudos={post.kudos ?? 0}
+                />
+            </main>
+        </>
+    )
 }
