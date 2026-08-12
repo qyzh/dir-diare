@@ -1,5 +1,5 @@
 import { MDXRemote } from 'next-mdx-remote/rsc'
-import { useMDXComponents } from '../../mdx-components'
+import { useMDXComponents, DitherAttractiveImage } from '../../mdx-components'
 import { formatDate } from '@/lib/utils'
 import type { RelatedPost } from '@/lib/posts'
 import Image from 'next/image'
@@ -54,6 +54,9 @@ export default function PostRenderer({
 
     const isArt = type === 'art'
     const backHref = isArt ? '/l' : '/w'
+    const renderComponents = isArt
+        ? components
+        : { ...components, img: DitherAttractiveImage, Image: DitherAttractiveImage }
 
     return (
         <>
@@ -90,7 +93,7 @@ export default function PostRenderer({
                     <article className="journal-article-body">
                         <MDXRemote
                             source={post.content}
-                            components={components}
+                            components={renderComponents}
                             options={{
                                 mdxOptions: {
                                     remarkPlugins: [
