@@ -5,9 +5,15 @@ import { useRouter } from 'next/navigation'
 import AdminShell from '../../../_components/AdminShell'
 import MarkdownEditor from '../../../_components/MarkdownEditor'
 import UKButton from '@/components/ui/ukbtn'
-import { inputClassName, readOnlyInputClassName, labelClassName } from '../../../_components/formStyles'
+import {
+    inputClassName,
+    readOnlyInputClassName,
+    labelClassName,
+} from '../../../_components/formStyles'
 import TagPicker from '../../../_components/TagPicker'
 import CitationEditor from '../../../_components/CitationEditor'
+import FormActionBar from '../../../_components/ui/FormActionBar'
+import { useToast } from '../../../_components/ui/Toaster'
 import type { PostCitation } from '@/lib/posts'
 
 export default function EditPostPage({
@@ -24,12 +30,15 @@ export default function EditPostPage({
     const [author, setAuthor] = useState('')
     const [status, setPostStatus] = useState('draft')
     const [updatedAt, setUpdatedAt] = useState('')
-    const [citation, setCitation] = useState<PostCitation | undefined>(undefined)
+    const [citation, setCitation] = useState<PostCitation | undefined>(
+        undefined
+    )
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [submissionError, setSubmissionError] = useState<string | null>(null)
     const router = useRouter()
+    const { toast } = useToast()
 
     useEffect(() => {
         if (slug) {
@@ -85,22 +94,30 @@ export default function EditPostPage({
                 throw new Error('Failed to update post')
             }
 
+            toast('success', `“${title || 'Post'}” updated`)
             router.push('/x/posts')
         } catch (err) {
-            setSubmissionError(
+            const message =
                 err instanceof Error ? err.message : 'An unknown error occurred'
-            )
+            setSubmissionError(message)
+            toast('danger', message)
         } finally {
             setIsSubmitting(false)
         }
     }
 
     return (
-        <AdminShell title={isLoading ? 'Edit Post' : `Edit: ${title}`}>
+        <AdminShell
+            title={isLoading ? 'Edit Post' : `Edit: ${title}`}
+            backHref="/x/posts"
+            backLabel="Posts"
+        >
             {isLoading ? (
                 <p className="text-text-muted font-mono">Loading post...</p>
             ) : error ? (
-                <p className="text-sm text-red-500 font-mono">{error}</p>
+                <p className="text-sm text-danger font-mono border border-danger-line bg-danger-bg px-3 py-2">
+                    {error}
+                </p>
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -108,17 +125,23 @@ export default function EditPostPage({
                             <section className="border border-line bg-bg-card p-6">
                                 <div className="space-y-4">
                                     <div>
-                                        <label className={labelClassName}>Title</label>
+                                        <label className={labelClassName}>
+                                            Title
+                                        </label>
                                         <input
                                             type="text"
                                             value={title}
-                                            onChange={(e) => setTitle(e.target.value)}
+                                            onChange={(e) =>
+                                                setTitle(e.target.value)
+                                            }
                                             className={inputClassName}
                                             required
                                         />
                                     </div>
                                     <div>
-                                        <label className={labelClassName}>Content (Markdown)</label>
+                                        <label className={labelClassName}>
+                                            Content (Markdown)
+                                        </label>
                                         <MarkdownEditor
                                             value={content}
                                             onChange={setContent}
@@ -133,7 +156,9 @@ export default function EditPostPage({
                             <section className="border border-line bg-bg-card p-6">
                                 <div className="space-y-4">
                                     <div>
-                                        <label className={labelClassName}>Slug</label>
+                                        <label className={labelClassName}>
+                                            Slug
+                                        </label>
                                         <input
                                             type="text"
                                             value={slug}
@@ -142,67 +167,96 @@ export default function EditPostPage({
                                         />
                                     </div>
                                     <div>
-                                        <label className={labelClassName}>Status</label>
+                                        <label className={labelClassName}>
+                                            Status
+                                        </label>
                                         <select
                                             value={status}
                                             onChange={(e) =>
-                                                setPostStatus(e.target.value as 'draft' | 'published')
+                                                setPostStatus(
+                                                    e.target.value as
+                                                        'draft' | 'published'
+                                                )
                                             }
                                             className={inputClassName}
                                         >
                                             <option value="draft">Draft</option>
-                                            <option value="published">Published</option>
+                                            <option value="published">
+                                                Published
+                                            </option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label className={labelClassName}>Author</label>
+                                        <label className={labelClassName}>
+                                            Author
+                                        </label>
                                         <input
                                             type="text"
                                             value={author}
-                                            onChange={(e) => setAuthor(e.target.value)}
+                                            onChange={(e) =>
+                                                setAuthor(e.target.value)
+                                            }
                                             className={inputClassName}
                                         />
                                     </div>
-                                    <TagPicker selected={tags} onChange={setTags} />
-                                    <CitationEditor value={citation} onChange={setCitation} />
+                                    <TagPicker
+                                        selected={tags}
+                                        onChange={setTags}
+                                    />
+                                    <CitationEditor
+                                        value={citation}
+                                        onChange={setCitation}
+                                    />
                                     <div>
-                                        <label className={labelClassName}>Summary</label>
+                                        <label className={labelClassName}>
+                                            Summary
+                                        </label>
                                         <textarea
                                             rows={4}
                                             value={summary}
-                                            onChange={(e) => setSummary(e.target.value)}
+                                            onChange={(e) =>
+                                                setSummary(e.target.value)
+                                            }
                                             className={inputClassName}
                                         />
                                     </div>
                                     <div className="pt-2 border-t border-line">
                                         <p className="text-[10px] text-text-dim uppercase tracking-tighter font-mono">
-                                            Published: {new Date(publishedAt).toLocaleString()}
+                                            Published:{' '}
+                                            {new Date(
+                                                publishedAt
+                                            ).toLocaleString()}
                                         </p>
                                         <p className="text-[10px] text-text-dim uppercase tracking-tighter font-mono">
-                                            Updated: {new Date(updatedAt).toLocaleString()}
+                                            Updated:{' '}
+                                            {new Date(
+                                                updatedAt
+                                            ).toLocaleString()}
                                         </p>
                                     </div>
                                 </div>
                             </section>
-
-                            <div className="flex flex-col gap-3">
-                                <UKButton type="submit" disabled={isSubmitting}>
-                                    {isSubmitting ? 'Updating...' : 'Update Post'}
-                                </UKButton>
-                                <button
-                                    type="button"
-                                    onClick={() => router.push('/x/posts')}
-                                    className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
-                                >
-                                    Cancel
-                                </button>
-                            </div>
                         </div>
                     </div>
 
                     {submissionError && (
-                        <p className="text-sm text-red-500 font-mono">{submissionError}</p>
+                        <p className="text-sm text-danger font-mono border border-danger-line bg-danger-bg px-3 py-2">
+                            {submissionError}
+                        </p>
                     )}
+
+                    <FormActionBar>
+                        <button
+                            type="button"
+                            onClick={() => router.push('/x/posts')}
+                            className="font-mono text-sm text-text-muted transition-colors hover:text-accent"
+                        >
+                            Cancel
+                        </button>
+                        <UKButton type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? 'Updating...' : 'Update Post'}
+                        </UKButton>
+                    </FormActionBar>
                 </form>
             )}
         </AdminShell>

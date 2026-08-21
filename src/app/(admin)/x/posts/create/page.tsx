@@ -1,31 +1,39 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import AdminShell from '../../_components/AdminShell'
 import MarkdownEditor from '../../_components/MarkdownEditor'
 import UKButton from '@/components/ui/ukbtn'
-import { AUTHORIZED_USER } from '@/lib/constants'
 import { inputClassName, labelClassName } from '../../_components/formStyles'
 import TagPicker from '../../_components/TagPicker'
 import CitationEditor from '../../_components/CitationEditor'
+import FormActionBar from '../../_components/ui/FormActionBar'
+import SegmentedControl from '../../_components/ui/SegmentedControl'
+import { useToast } from '../../_components/ui/Toaster'
 import type { PostCitation } from '@/lib/posts'
+
+type PostStatus = 'draft' | 'published'
 
 export default function CreatePostPage() {
     const [title, setTitle] = useState('')
     const [tags, setTags] = useState<string[]>([])
     const [content, setContent] = useState('')
     const [summary, setSummary] = useState('')
-    const [author, setAuthor] = useState(AUTHORIZED_USER)
-    const [postStatus, setPostStatus] = useState('draft')
-    const [citation, setCitation] = useState<PostCitation | undefined>(undefined)
+    const summaryEditedRef = useRef(false)
+    const [postStatus, setPostStatus] = useState<PostStatus>('draft')
+    const [citation, setCitation] = useState<PostCitation | undefined>(
+        undefined
+    )
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const router = useRouter()
+    const { toast } = useToast()
 
     useEffect(() => {
-        const generatedSummary = content.substring(0, 100)
-        setSummary(generatedSummary)
+        if (!summaryEditedRef.current) {
+            setSummary(content.slice(0, 100))
+        }
     }, [content])
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -42,7 +50,6 @@ export default function CreatePostPage() {
                     tags,
                     content,
                     summary,
-                    author,
                     status: postStatus,
                     ...(citation ? { citation } : {}),
                 }),
@@ -52,36 +59,55 @@ export default function CreatePostPage() {
                 throw new Error('Failed to create post')
             }
 
+            toast('success', `“${title || 'Post'}” created`)
             router.push('/x/posts')
         } catch (err) {
-            setError(
+            const message =
                 err instanceof Error ? err.message : 'An unknown error occurred'
-            )
+            setError(message)
+            toast('danger', message)
         } finally {
             setIsLoading(false)
         }
     }
 
     return (
-        <AdminShell title="Create New Post">
+        <AdminShell
+            title="Create New Post"
+            backHref="/x/posts"
+            backLabel="Posts"
+        >
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     <div className="space-y-6 lg:col-span-2">
                         <section className="border border-line bg-bg-card p-6">
                             <div className="space-y-4">
                                 <div>
-                                    <label className={labelClassName}>Title</label>
+                                    <label
+                                        htmlFor="post-title"
+                                        className={labelClassName}
+                                    >
+                                        Title
+                                    </label>
                                     <input
+                                        id="post-title"
                                         type="text"
                                         value={title}
-                                        onChange={(e) => setTitle(e.target.value)}
+                                        onChange={(e) =>
+                                            setTitle(e.target.value)
+                                        }
                                         className={inputClassName}
                                         required
                                         placeholder="Post title..."
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Content (Markdown)</label>
+                                    <label
+                                        htmlFor="post-content"
+                                        className={labelClassName}
+                                    >
+                                        Content (Markdown)
+                                    </label>
                                     <MarkdownEditor
                                         value={content}
                                         onChange={setContent}
@@ -97,56 +123,69 @@ export default function CreatePostPage() {
                         <section className="border border-line bg-bg-card p-6">
                             <div className="space-y-4">
                                 <div>
-                                    <label className={labelClassName}>Status</label>
-                                    <select
+                                    <span className={labelClassName}>
+                                        Status
+                                    </span>
+                                    <SegmentedControl<PostStatus>
+                                        ariaLabel="Post status"
+                                        options={[
+                                            { value: 'draft', label: 'Draft' },
+                                            {
+                                                value: 'published',
+                                                label: 'Published',
+                                            },
+                                        ]}
                                         value={postStatus}
-                                        onChange={(e) => setPostStatus(e.target.value)}
-                                        className={inputClassName}
-                                    >
-                                        <option value="draft">Draft</option>
-                                        <option value="published">Published</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className={labelClassName}>Author</label>
-                                    <input
-                                        type="text"
-                                        value={author}
-                                        onChange={(e) => setAuthor(e.target.value)}
-                                        className={inputClassName}
+                                        onChange={setPostStatus}
                                     />
                                 </div>
                                 <TagPicker selected={tags} onChange={setTags} />
-                                <CitationEditor value={citation} onChange={setCitation} />
+                                <CitationEditor
+                                    value={citation}
+                                    onChange={setCitation}
+                                />
                                 <div>
-                                    <label className={labelClassName}>Summary</label>
+                                    <label
+                                        htmlFor="post-summary"
+                                        className={labelClassName}
+                                    >
+                                        Summary
+                                    </label>
                                     <textarea
+                                        id="post-summary"
                                         rows={4}
                                         value={summary}
-                                        onChange={(e) => setSummary(e.target.value)}
+                                        onChange={(e) => {
+                                            summaryEditedRef.current = true
+                                            setSummary(e.target.value)
+                                        }}
                                         className={inputClassName}
                                         placeholder="Brief summary..."
                                     />
                                 </div>
                             </div>
                         </section>
-
-                        <div className="flex flex-col gap-3">
-                            <UKButton type="submit" disabled={isLoading}>
-                                {isLoading ? 'Creating...' : 'Create Post'}
-                            </UKButton>
-                            <button
-                                type="button"
-                                onClick={() => router.push('/x/posts')}
-                                className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
-                            >
-                                Cancel
-                            </button>
-                        </div>
                     </div>
                 </div>
 
-                {error && <p className="text-sm text-red-500 font-mono">{error}</p>}
+                {error && (
+                    <p className="text-sm text-danger font-mono border border-danger-line bg-danger-bg px-3 py-2">
+                        {error}
+                    </p>
+                )}
+
+                <FormActionBar>
+                    <button
+                        type="button"
+                        onClick={() => router.push('/x/posts')}
+                        className="font-mono text-sm text-text-muted transition-colors hover:text-accent"
+                    >
+                        Cancel
+                    </button>
+                    <UKButton type="submit" disabled={isLoading}>
+                        {isLoading ? 'Creating…' : 'Create Post'}
+                    </UKButton>
+                </FormActionBar>
             </form>
         </AdminShell>
     )
