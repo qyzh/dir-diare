@@ -12,6 +12,7 @@ import FormActionBar from '../../_components/ui/FormActionBar'
 import SegmentedControl from '../../_components/ui/SegmentedControl'
 import { useToast } from '../../_components/ui/Toaster'
 import { FileText, Upload } from 'lucide-react'
+import { SUMMARY_PREVIEW_LENGTH } from '@/lib/constants'
 import type { PostCitation } from '@/lib/posts'
 
 type PostStatus = 'draft' | 'published'
@@ -33,7 +34,7 @@ export default function CreatePostPage() {
 
     useEffect(() => {
         if (!summaryEditedRef.current) {
-            setSummary(content.slice(0, 100))
+            setSummary(content.slice(0, SUMMARY_PREVIEW_LENGTH))
         }
     }, [content])
 

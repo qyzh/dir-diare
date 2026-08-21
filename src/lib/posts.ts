@@ -10,6 +10,7 @@ import {
 } from './db-helpers'
 import { unstable_cache } from 'next/cache'
 import type { WithId, Document } from 'mongodb'
+import { MAX_RELATED_POSTS } from './constants'
 
 export interface PostCitation {
     author?: string
@@ -96,7 +97,7 @@ export const getRelatedPosts = unstable_cache(
                 tags: 1,
             })
             .sort({ publishedAt: -1 })
-            .limit(3)
+            .limit(MAX_RELATED_POSTS)
             .toArray()
         return docs.map((doc) =>
             documentToObject<RelatedPost>(doc as WithId<Document>)
