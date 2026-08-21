@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useCallback } from 'react'
 import { Music } from 'lucide-react'
 import { Song } from '@/lib/song'
 import UKButton from '@/components/ui/ukbtn'
@@ -12,6 +12,7 @@ import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { inputClassName } from '../_components/formStyles'
 import { useAdminData } from '../_components/useAdminData'
 import { useContentActions } from '../_components/useContentActions'
+import { useSearchFilter } from '../_components/useSearchFilter'
 
 export default function SongsPage() {
     const {
@@ -20,18 +21,16 @@ export default function SongsPage() {
         error,
         refresh,
     } = useAdminData<Song>('/api/songs')
-    const [query, setQuery] = useState('')
     const actions = useContentActions(refresh)
-
-    const filtered = useMemo(() => {
-        if (!query.trim()) return songs
-        const q = query.trim().toLowerCase()
-        return songs.filter(
-            (s) =>
+    const { query, setQuery, filtered } = useSearchFilter(
+        songs,
+        useCallback(
+            (s: Song, q: string) =>
                 s.title.toLowerCase().includes(q) ||
-                s.singer.toLowerCase().includes(q)
+                s.singer.toLowerCase().includes(q),
+            []
         )
-    }, [query, songs])
+    )
 
     return (
         <AdminShell

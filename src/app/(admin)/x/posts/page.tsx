@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { FileText } from 'lucide-react'
 import { Post } from '@/lib/posts'
 import UKButton from '@/components/ui/ukbtn'
@@ -16,6 +16,7 @@ import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { inputClassName } from '../_components/formStyles'
 import { useAdminData } from '../_components/useAdminData'
 import { useContentActions } from '../_components/useContentActions'
+import { useSearchFilter } from '../_components/useSearchFilter'
 
 type Filter = 'all' | 'published' | 'draft'
 
@@ -27,23 +28,22 @@ export default function PostsManagePage() {
         refresh,
     } = useAdminData<Post>('/api/posts')
     const [filter, setFilter] = useState<Filter>('all')
-    const [query, setQuery] = useState('')
     const actions = useContentActions(refresh)
-
-    const filteredPosts = useMemo(() => {
-        let result = posts
-        if (filter !== 'all') result = result.filter((p) => p.status === filter)
-        if (query.trim()) {
-            const q = query.trim().toLowerCase()
-            result = result.filter(
-                (p) =>
-                    p.title.toLowerCase().includes(q) ||
-                    (p.summary ?? '').toLowerCase().includes(q) ||
-                    (p.tags ?? []).some((t) => t.toLowerCase().includes(q))
-            )
-        }
-        return result
-    }, [filter, query, posts])
+    const statusFiltered = useMemo(
+        () =>
+            filter === 'all' ? posts : posts.filter((p) => p.status === filter),
+        [filter, posts]
+    )
+    const { query, setQuery, filtered: filteredPosts } = useSearchFilter(
+        statusFiltered,
+        useCallback(
+            (p: Post, q: string) =>
+                p.title.toLowerCase().includes(q) ||
+                (p.summary ?? '').toLowerCase().includes(q) ||
+                (p.tags ?? []).some((t) => t.toLowerCase().includes(q)),
+            []
+        )
+    )
 
     const filterOptions: SegmentOption<Filter>[] = useMemo(
         () => [

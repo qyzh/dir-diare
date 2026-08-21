@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useCallback } from 'react'
 import { icons } from 'lucide-react'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
@@ -9,6 +9,7 @@ import ContentListPanel from '../_components/ContentListPanel'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { useAdminData } from '../_components/useAdminData'
 import { useContentActions } from '../_components/useContentActions'
+import { useSearchFilter } from '../_components/useSearchFilter'
 import type { Tag } from '@/lib/tags'
 
 function TagIcon({ name }: { name?: string }) {
@@ -24,19 +25,17 @@ export default function TagsManagePage() {
         error,
         refresh,
     } = useAdminData<Tag>('/api/tags')
-    const [query, setQuery] = useState('')
     const actions = useContentActions(refresh)
-
-    const filtered = useMemo(() => {
-        if (!query.trim()) return tags
-        const q = query.trim().toLowerCase()
-        return tags.filter(
-            (t) =>
+    const { query, setQuery, filtered } = useSearchFilter(
+        tags,
+        useCallback(
+            (t: Tag, q: string) =>
                 t.name.toLowerCase().includes(q) ||
                 t.slug.toLowerCase().includes(q) ||
-                (t.description ?? '').toLowerCase().includes(q)
+                (t.description ?? '').toLowerCase().includes(q),
+            []
         )
-    }, [query, tags])
+    )
 
     return (
         <AdminShell

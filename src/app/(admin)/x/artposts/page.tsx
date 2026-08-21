@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useCallback } from 'react'
 import { ArtPost } from '@/lib/artpost'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
@@ -11,6 +11,7 @@ import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { inputClassName } from '../_components/formStyles'
 import { useAdminData } from '../_components/useAdminData'
 import { useContentActions } from '../_components/useContentActions'
+import { useSearchFilter } from '../_components/useSearchFilter'
 
 export default function ArtPostsPage() {
     const {
@@ -19,18 +20,20 @@ export default function ArtPostsPage() {
         error,
         refresh,
     } = useAdminData<ArtPost>('/api/artposts')
-    const [query, setQuery] = useState('')
     const actions = useContentActions(refresh)
-
-    const filtered = useMemo(() => {
-        if (!query.trim()) return artPosts
-        const q = query.trim().toLowerCase()
-        return artPosts.filter(
-            (p) =>
+    const {
+        query,
+        setQuery,
+        filtered,
+    } = useSearchFilter(
+        artPosts,
+        useCallback(
+            (p: ArtPost, q: string) =>
                 p.title.toLowerCase().includes(q) ||
-                (p.summary ?? '').toLowerCase().includes(q)
+                (p.summary ?? '').toLowerCase().includes(q),
+            []
         )
-    }, [query, artPosts])
+    )
 
     return (
         <AdminShell

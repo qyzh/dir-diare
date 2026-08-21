@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useCallback } from 'react'
 import { MessageSquareQuote } from 'lucide-react'
 import { Note } from '@/lib/noteq'
 import UKButton from '@/components/ui/ukbtn'
@@ -12,6 +12,7 @@ import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { inputClassName } from '../_components/formStyles'
 import { useAdminData } from '../_components/useAdminData'
 import { useContentActions } from '../_components/useContentActions'
+import { useSearchFilter } from '../_components/useSearchFilter'
 
 export default function NoteQsPage() {
     const {
@@ -20,19 +21,17 @@ export default function NoteQsPage() {
         error,
         refresh,
     } = useAdminData<Note>('/api/noteqs')
-    const [query, setQuery] = useState('')
     const actions = useContentActions(refresh)
-
-    const filtered = useMemo(() => {
-        if (!query.trim()) return noteQs
-        const q = query.trim().toLowerCase()
-        return noteQs.filter(
-            (n) =>
+    const { query, setQuery, filtered } = useSearchFilter(
+        noteQs,
+        useCallback(
+            (n: Note, q: string) =>
                 n.note.toLowerCase().includes(q) ||
                 (n.author ?? '').toLowerCase().includes(q) ||
-                (n.source ?? '').toLowerCase().includes(q)
+                (n.source ?? '').toLowerCase().includes(q),
+            []
         )
-    }, [query, noteQs])
+    )
 
     return (
         <AdminShell
