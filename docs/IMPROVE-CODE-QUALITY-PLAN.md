@@ -22,7 +22,7 @@ Performance diagnostic baseline (high-perf-browser score 6/10 on `feature/admin-
 | 4 — Reduce complexity | software-design-philosophy | deferred: low ROI at current module count | TECH-DEBT.md | |
 | 5 — Draw the architecture boundary | clean-architecture | done | ARCHITECTURE.md | 2026-08-21 |
 | 6 — Lock in the habits | pragmatic-programmer | deferred: revisit after Phases 2–3 hold | TECH-DEBT.md | |
-| 7 — Make it survive production | release-it | pending | RELIABILITY.md | |
+| 7 — Make it survive production | release-it | done | RELIABILITY.md | 2026-08-21 |
 | 8 — Size for real load | system-design | skipped: personal scale <1k RPS | ARCHITECTURE.md + RELIABILITY.md | |
 | 9 — Get the data layer right | ddia-systems | skipped: single MongoDB without replicas; write-skew audit deferred | ARCHITECTURE.md | |
 | Optional — Domain language | domain-driven-design | skipped: domain terms already consistent (`Post`, `ArtPost`, `Song`, `Tag`) | ARCHITECTURE.md | |
@@ -43,10 +43,12 @@ Statuses: pending · in-progress · awaiting-evidence · done · deferred: <reas
 | 2026-08-21 | 2 | Fixed 5 audit smells: leaky `runAction` now fire-and-forget, 3 `window.confirm`→`ConfirmDialog`, dead `cancelRef` removed, Toaster unmount cleanup | Small high-signal fixes under net; remaining 3 smells deferred to Phase 3 |
 | 2026-08-21 | 3 | Replace Magic Number with `MAX_RELATED_POSTS`/`SUMMARY_PREVIEW_LENGTH`; Extract Shared Hook `useSearchFilter` for 5 list pages (Duplicate Code) | Two structure-only refactorings, tests green between each; `MarkdownEditor` god + half-migrated forms remain ticketed |
 | 2026-08-21 | 5 | Dependency Rule mapped: 4 violations logged in `ARCHITECTURE.md` Layer Map; no heavy rewrite — `unstable_cache` stays in `lib/*` behind logged `ports.ts` decision | Personal scale; framework leak is isolated, reversible, and mocked at the seam |
+| 2026-08-21 | 7 | Timeouts added: Unsplash 5s AbortController + MongoDB 5s/5s/10s; deep health `/api/health` with mongo ping + unsplash HEAD; breaker/bulkhead deferred | Personal scale, single-author degrades gracefully; breaker staying-open is the alert, not opening |
 
 ## Next Actions
-- [x] Phase 1 done — net green on `feature/quality-arch-perf`
+- [x] Phase 1 done — net green
 - [x] Phase 2 done — clarity conventions adopted, 5 audit smells fixed
-- [x] Phase 3 done — magic numbers + duplicated list filter refactored (structure-only); `MarkdownEditor` god + half-migrated forms remain ticketed
-- [x] Phase 5 done — boundary drawn in `ARCHITECTURE.md` (score 4/10 mid; 4 violations logged, no heavy rewrite)
-- [ ] Enter Phase 7 (release-it) — Integration-Point Audit for Unsplash + MongoDB: timeouts, breakers, health checks
+- [x] Phase 3 done — magic numbers + duplicated list filter refactored; `MarkdownEditor` god ticketed
+- [x] Phase 5 done — boundary drawn (4/10 mid, 4 violations logged)
+- [x] Phase 7 done — timeouts + deep health `/api/health` + deploy/release documented; breaker/bulkhead deferred (personal scale)
+- [ ] Close tracker — all phases `done`/`skipped`/`deferred`; carry open Debt Ledger rows into `TECH-DEBT.md`
