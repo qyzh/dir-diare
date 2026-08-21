@@ -6,7 +6,7 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
 
   return (
     <section className="border-y border-neutral-800 py-8 my-8">
-      <h3 className="text-lg mb-4">Related Posts : </h3>
+      <h3 className="text-lg mb-4 text-neutral-400">Related Posts : </h3>
       <ul className="list-disc pl-5 space-y-2">
         {posts.map((post) => (
           <li key={post.slug}>
