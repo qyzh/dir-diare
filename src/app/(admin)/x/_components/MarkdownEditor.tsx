@@ -1,14 +1,39 @@
 'use client'
-import { type ChangeEvent, useRef, useState, useCallback, useEffect } from 'react'
+import {
+    type ChangeEvent,
+    useRef,
+    useState,
+    useCallback,
+    useEffect,
+} from 'react'
 import { createPortal } from 'react-dom'
 import MdxPreview from './MdxPreview'
 import {
-    Bold, Italic, Heading2, Heading3, Code, FileCode2,
-    TextQuote, Minus, Link2, ImageUp,
-    Info, AlertTriangle, XCircle, CheckCircle2, Star,
-    MousePointerClick, Square, SquareDashed,
-    Quote, MessageSquareQuote, AlignLeft,
-    Highlighter, Tag, Maximize2, Minimize2,
+    Bold,
+    Italic,
+    Heading2,
+    Heading3,
+    Code,
+    FileCode2,
+    TextQuote,
+    Minus,
+    Link2,
+    ImageUp,
+    Info,
+    AlertTriangle,
+    XCircle,
+    CheckCircle2,
+    Star,
+    MousePointerClick,
+    Square,
+    SquareDashed,
+    Quote,
+    MessageSquareQuote,
+    AlignLeft,
+    Highlighter,
+    Tag,
+    Maximize2,
+    Minimize2,
     type LucideIcon,
 } from 'lucide-react'
 
@@ -34,15 +59,35 @@ type ToolbarAction = {
 }
 
 const TOOLBAR_ACTIONS: ToolbarAction[] = [
-    { icon: Bold,       title: 'Bold',         wrap: ['**', '**'], placeholder: 'bold text' },
-    { icon: Italic,     title: 'Italic',       wrap: ['*', '*'],   placeholder: 'italic text' },
-    { icon: Heading2,   title: 'Heading 2',    line: '## ',        placeholder: 'Heading' },
-    { icon: Heading3,   title: 'Heading 3',    line: '### ',       placeholder: 'Heading' },
-    { icon: Code,       title: 'Inline code',  wrap: ['`', '`'],   placeholder: 'code' },
-    { icon: FileCode2,  title: 'Code block',   block: '```\n',     placeholder: 'code' },
-    { icon: TextQuote,  title: 'Blockquote',   line: '> ',         placeholder: 'quote' },
-    { icon: Minus,      title: 'Divider',      insert: '\n\n---\n\n' },
-    { icon: Link2,      title: 'Link',         wrap: ['[', '](url)'], placeholder: 'link text' },
+    { icon: Bold, title: 'Bold', wrap: ['**', '**'], placeholder: 'bold text' },
+    {
+        icon: Italic,
+        title: 'Italic',
+        wrap: ['*', '*'],
+        placeholder: 'italic text',
+    },
+    { icon: Heading2, title: 'Heading 2', line: '## ', placeholder: 'Heading' },
+    {
+        icon: Heading3,
+        title: 'Heading 3',
+        line: '### ',
+        placeholder: 'Heading',
+    },
+    { icon: Code, title: 'Inline code', wrap: ['`', '`'], placeholder: 'code' },
+    {
+        icon: FileCode2,
+        title: 'Code block',
+        block: '```\n',
+        placeholder: 'code',
+    },
+    { icon: TextQuote, title: 'Blockquote', line: '> ', placeholder: 'quote' },
+    { icon: Minus, title: 'Divider', insert: '\n\n---\n\n' },
+    {
+        icon: Link2,
+        title: 'Link',
+        wrap: ['[', '](url)'],
+        placeholder: 'link text',
+    },
 ]
 
 type MdxAction = {
@@ -56,32 +101,119 @@ type MdxAction = {
 // MDX component snippet actions — each inserts a ready-to-use JSX snippet
 const MDX_ACTIONS: MdxAction[] = [
     // Callout variants
-    { group: 'callout', icon: Info,             iconColor: '#5b8dd9', title: 'Callout: info',      snippet: '\n<Callout type="info">\nYour info here.\n</Callout>\n' },
-    { group: 'callout', icon: AlertTriangle,    iconColor: '#d9a84e', title: 'Callout: warning',   snippet: '\n<Callout type="warning">\nYour warning here.\n</Callout>\n' },
-    { group: 'callout', icon: XCircle,          iconColor: '#c07070', title: 'Callout: error',     snippet: '\n<Callout type="error">\nYour error here.\n</Callout>\n' },
-    { group: 'callout', icon: CheckCircle2,     iconColor: '#6db87a', title: 'Callout: success',   snippet: '\n<Callout type="success">\nYour success here.\n</Callout>\n' },
-    { group: 'callout', icon: Star,             iconColor: '#c4aa7e', title: 'Callout: important', snippet: '\n<Callout type="important">\nYour note here.\n</Callout>\n' },
+    {
+        group: 'callout',
+        icon: Info,
+        iconColor: '#5b8dd9',
+        title: 'Callout: info',
+        snippet: '\n<Callout type="info">\nYour info here.\n</Callout>\n',
+    },
+    {
+        group: 'callout',
+        icon: AlertTriangle,
+        iconColor: '#d9a84e',
+        title: 'Callout: warning',
+        snippet: '\n<Callout type="warning">\nYour warning here.\n</Callout>\n',
+    },
+    {
+        group: 'callout',
+        icon: XCircle,
+        iconColor: '#c07070',
+        title: 'Callout: error',
+        snippet: '\n<Callout type="error">\nYour error here.\n</Callout>\n',
+    },
+    {
+        group: 'callout',
+        icon: CheckCircle2,
+        iconColor: '#6db87a',
+        title: 'Callout: success',
+        snippet: '\n<Callout type="success">\nYour success here.\n</Callout>\n',
+    },
+    {
+        group: 'callout',
+        icon: Star,
+        iconColor: '#c4aa7e',
+        title: 'Callout: important',
+        snippet: '\n<Callout type="important">\nYour note here.\n</Callout>\n',
+    },
     // Button variants
-    { group: 'button',  icon: MousePointerClick, title: 'Button: primary',    snippet: '\n<Button variant="primary">Label</Button>\n' },
-    { group: 'button',  icon: Square,            title: 'Button: secondary',  snippet: '\n<Button variant="secondary">Label</Button>\n' },
-    { group: 'button',  icon: SquareDashed,      title: 'Button: outline',    snippet: '\n<Button variant="outline">Label</Button>\n' },
+    {
+        group: 'button',
+        icon: MousePointerClick,
+        title: 'Button: primary',
+        snippet: '\n<Button variant="primary">Label</Button>\n',
+    },
+    {
+        group: 'button',
+        icon: Square,
+        title: 'Button: secondary',
+        snippet: '\n<Button variant="secondary">Label</Button>\n',
+    },
+    {
+        group: 'button',
+        icon: SquareDashed,
+        title: 'Button: outline',
+        snippet: '\n<Button variant="outline">Label</Button>\n',
+    },
     // Blockquote models
-    { group: 'quote',   icon: Quote,             title: 'Blockquote: accent',   snippet: '\n<blockquote model="accent">\nQuote text here.\n</blockquote>\n' },
-    { group: 'quote',   icon: MessageSquareQuote,title: 'Blockquote: bordered', snippet: '\n<blockquote model="bordered">\nQuote text here.\n</blockquote>\n' },
-    { group: 'quote',   icon: AlignLeft,         title: 'Blockquote: minimal',  snippet: '\n<blockquote model="minimal">\nQuote text here.\n</blockquote>\n' },
+    {
+        group: 'quote',
+        icon: Quote,
+        title: 'Blockquote: accent',
+        snippet:
+            '\n<blockquote model="accent">\nQuote text here.\n</blockquote>\n',
+    },
+    {
+        group: 'quote',
+        icon: MessageSquareQuote,
+        title: 'Blockquote: bordered',
+        snippet:
+            '\n<blockquote model="bordered">\nQuote text here.\n</blockquote>\n',
+    },
+    {
+        group: 'quote',
+        icon: AlignLeft,
+        title: 'Blockquote: minimal',
+        snippet:
+            '\n<blockquote model="minimal">\nQuote text here.\n</blockquote>\n',
+    },
     // Mark highlights
-    { group: 'mark',    icon: Highlighter, iconColor: '#c9a84e', title: 'Mark: yellow', snippet: '<mark color="yellow">highlighted</mark>' },
-    { group: 'mark',    icon: Highlighter, iconColor: '#6db87a', title: 'Mark: green',  snippet: '<mark color="green">highlighted</mark>' },
-    { group: 'mark',    icon: Highlighter, iconColor: '#c07070', title: 'Mark: red',    snippet: '<mark color="red">highlighted</mark>' },
+    {
+        group: 'mark',
+        icon: Highlighter,
+        iconColor: '#c9a84e',
+        title: 'Mark: yellow',
+        snippet: '<mark color="yellow">highlighted</mark>',
+    },
+    {
+        group: 'mark',
+        icon: Highlighter,
+        iconColor: '#6db87a',
+        title: 'Mark: green',
+        snippet: '<mark color="green">highlighted</mark>',
+    },
+    {
+        group: 'mark',
+        icon: Highlighter,
+        iconColor: '#c07070',
+        title: 'Mark: red',
+        snippet: '<mark color="red">highlighted</mark>',
+    },
     // TagUser
-    { group: 'tag',     icon: Tag,               title: 'TagUser', snippet: '<TagUser>username</TagUser>' },
+    {
+        group: 'tag',
+        icon: Tag,
+        title: 'TagUser',
+        snippet: '<TagUser>username</TagUser>',
+    },
 ]
 
 // Shared icon-button styling for toolbars (hover via CSS, not JS)
+// Minimum 32px hit area for thumb reach; enable keyboard focus ring
 const iconBtnClass =
-    'flex items-center justify-center cursor-pointer bg-transparent border border-transparent rounded-[3px] ' +
+    'flex min-h-[32px] min-w-[32px] items-center justify-center cursor-pointer bg-transparent border border-transparent rounded-[3px] ' +
     'text-text-muted transition-[color,border-color,background-color] duration-100 ' +
-    'hover:text-accent hover:border-line hover:bg-bg-hover'
+    'hover:text-accent hover:border-line hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60'
 
 const tabBtnClass =
     'cursor-pointer bg-transparent border-0 border-b-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors duration-150'
@@ -91,14 +223,32 @@ function wordCount(text: string) {
 }
 
 /** Shared preview pane for both inline and focus modes. */
-function Preview({ value, className = '' }: { value: string; className?: string }) {
+function Preview({
+    value,
+    className = '',
+}: {
+    value: string
+    className?: string
+}) {
     if (!value.trim()) {
-        return <span className="font-mono text-xs text-text-dim">Nothing to preview yet.</span>
+        return (
+            <span className="font-mono text-xs text-text-dim">
+                Nothing to preview yet.
+            </span>
+        )
     }
     return (
         <div
             className={`journal-article-body ${className}`}
-            style={{ '--article-ink': '#ddd4c9', '--article-ink-soft': '#b0a598', '--article-ink-muted': '#7a6e65', '--article-line': '#2c261f', '--article-accent': '#c4aa7e' } as React.CSSProperties}
+            style={
+                {
+                    '--article-ink': '#ddd4c9',
+                    '--article-ink-soft': '#b0a598',
+                    '--article-ink-muted': '#7a6e65',
+                    '--article-line': '#2c261f',
+                    '--article-accent': '#c4aa7e',
+                } as React.CSSProperties
+            }
         >
             <MdxPreview source={value} />
         </div>
@@ -162,11 +312,19 @@ function FormattingToolbar({
 }) {
     const saveSelection = () => {
         const ta = textareaRef.current
-        if (ta) savedSelectionRef.current = { start: ta.selectionStart, end: ta.selectionEnd }
+        if (ta)
+            savedSelectionRef.current = {
+                start: ta.selectionStart,
+                end: ta.selectionEnd,
+            }
     }
     return (
         <>
-            <div className={`flex flex-wrap items-center gap-px border-b border-line bg-bg px-2 py-1.5 ${className}`}>
+            {/* Formatting toolbar: horizontally scrollable on mobile so every
+                button stays reachable without wrapping into a wall. */}
+            <div
+                className={`flex overflow-x-auto flex-nowrap items-center gap-px border-b border-line bg-bg px-2 py-1.5 md:flex-wrap md:overflow-visible ${className}`}
+            >
                 {TOOLBAR_ACTIONS.map((action, i) => {
                     const Icon = action.icon
                     return (
@@ -175,33 +333,46 @@ function FormattingToolbar({
                             type="button"
                             title={action.title}
                             onClick={() => onAction(action)}
-                            className={`${iconBtnClass} p-[5px]`}
+                            className={`${iconBtnClass} shrink-0 p-2`}
                         >
-                            <Icon size={13} strokeWidth={1.75} />
+                            <Icon size={14} strokeWidth={1.75} />
                         </button>
                     )
                 })}
             </div>
-            <div className={`flex flex-wrap items-center gap-px border-b border-line px-2 py-1 ${className}`}>
-                <span className="shrink-0 pr-1.5 font-mono text-[8px] tracking-[0.12em] uppercase text-line">mdx</span>
+            <div
+                className={`flex overflow-x-auto flex-nowrap items-center gap-px border-b border-line bg-bg px-2 py-1 md:flex-wrap md:overflow-visible ${className}`}
+            >
+                <span className="shrink-0 pr-1.5 font-mono text-[8px] tracking-[0.12em] uppercase text-line">
+                    mdx
+                </span>
                 {['callout', 'button', 'quote', 'mark', 'tag'].map((group) => (
-                    <span key={group} className="mr-1.5 flex items-center gap-px">
-                        {MDX_ACTIONS.filter(a => a.group === group).map((action, i) => {
-                            const Icon = action.icon
-                            return (
-                                <button
-                                    key={i}
-                                    type="button"
-                                    title={action.title}
-                                    onMouseDown={saveSelection}
-                                    onClick={() => onMdxAction(action)}
-                                    className={`${iconBtnClass} p-[5px] opacity-60 hover:opacity-100`}
-                                    style={action.iconColor ? { color: action.iconColor } : undefined}
-                                >
-                                    <Icon size={13} strokeWidth={1.75} />
-                                </button>
-                            )
-                        })}
+                    <span
+                        key={group}
+                        className="mr-1.5 flex shrink-0 items-center gap-px"
+                    >
+                        {MDX_ACTIONS.filter((a) => a.group === group).map(
+                            (action, i) => {
+                                const Icon = action.icon
+                                return (
+                                    <button
+                                        key={i}
+                                        type="button"
+                                        title={action.title}
+                                        onMouseDown={saveSelection}
+                                        onClick={() => onMdxAction(action)}
+                                        className={`${iconBtnClass} shrink-0 p-2 opacity-60 hover:opacity-100`}
+                                        style={
+                                            action.iconColor
+                                                ? { color: action.iconColor }
+                                                : undefined
+                                        }
+                                    >
+                                        <Icon size={14} strokeWidth={1.75} />
+                                    </button>
+                                )
+                            }
+                        )}
                         <span className="mx-1 inline-block h-2.5 w-px shrink-0 bg-line" />
                     </span>
                 ))}
@@ -210,7 +381,14 @@ function FormattingToolbar({
     )
 }
 
-export default function MarkdownEditor({ value, onChange, rows = 24, required, placeholder, autoSaveKey }: MarkdownEditorProps) {
+export default function MarkdownEditor({
+    value,
+    onChange,
+    rows = 24,
+    required,
+    placeholder,
+    autoSaveKey,
+}: MarkdownEditorProps) {
     const [tab, setTab] = useState<'write' | 'preview'>('write')
     const [isFocusMode, setIsFocusMode] = useState(false)
     const [isUploadingImage, setIsUploadingImage] = useState(false)
@@ -218,15 +396,18 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
     const textareaRef = useRef<HTMLTextAreaElement | null>(null)
     const fileInputRef = useRef<HTMLInputElement | null>(null)
     // Preserve selection when toolbar buttons steal focus from the textarea
-    const savedSelectionRef = useRef<{ start: number; end: number } | null>(null)
+    const savedSelectionRef = useRef<{ start: number; end: number } | null>(
+        null
+    )
 
     // ── Autosave to localStorage ─────────────────────────────────────────────
     type AutoSaveStatus = 'idle' | 'pending' | 'saved'
     const [autoSaveStatus, setAutoSaveStatus] = useState<AutoSaveStatus>('idle')
     const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-    const autoSaveKeyResolved = typeof window !== 'undefined'
-        ? `md-autosave:${autoSaveKey ?? window.location.pathname}`
-        : null
+    const autoSaveKeyResolved =
+        typeof window !== 'undefined'
+            ? `md-autosave:${autoSaveKey ?? window.location.pathname}`
+            : null
 
     // Trigger autosave whenever value changes
     useEffect(() => {
@@ -235,7 +416,10 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
         if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current)
         autoSaveTimerRef.current = setTimeout(() => {
             try {
-                localStorage.setItem(autoSaveKeyResolved, JSON.stringify({ value, savedAt: Date.now() }))
+                localStorage.setItem(
+                    autoSaveKeyResolved,
+                    JSON.stringify({ value, savedAt: Date.now() })
+                )
                 setAutoSaveStatus('saved')
                 // Fade back to idle after 3s
                 setTimeout(() => setAutoSaveStatus('idle'), 3000)
@@ -246,13 +430,13 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
         return () => {
             if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current)
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [value])
 
     // ── Undo / redo history ──────────────────────────────────────────────────
     // React's controlled textarea wipes the native undo stack on every render,
     // so we maintain our own ring buffer.
-    const historyRef    = useRef<string[]>([value])
+    const historyRef = useRef<string[]>([value])
     const historyIdxRef = useRef<number>(0)
     const isUndoRedoRef = useRef<boolean>(false)
     const pendingPushRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -265,7 +449,7 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
         }
         const history = historyRef.current
         const idx = historyIdxRef.current
-        if (history[idx] === val) return            // no change
+        if (history[idx] === val) return // no change
         const next = history.slice(0, idx + 1)
         next.push(val)
         historyRef.current = next
@@ -319,18 +503,6 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
         onChange(next)
     }, [onChange])
 
-    const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-        const mod = e.ctrlKey || e.metaKey
-        if (!mod) return
-        if (e.key === 'z' && !e.shiftKey) {
-            e.preventDefault()
-            undo()
-        } else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) {
-            e.preventDefault()
-            redo()
-        }
-    }, [undo, redo])
-
     useEffect(() => {
         if (!isFocusMode) return
         const onKey = (e: KeyboardEvent) => {
@@ -344,139 +516,207 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
         }
     }, [isFocusMode])
 
-    const insertAtCursor = useCallback((snippet: string) => {
-        const textarea = textareaRef.current
-        if (!textarea) {
-            const suffix = value.endsWith('\n') ? '' : '\n'
-            const next = `${value}${suffix}${snippet}\n`
-            commitHistory(value)
-            onChange(next)
-            scheduleHistoryPush(next)
-            return
-        }
-        commitHistory(value)
-        const start = textarea.selectionStart
-        const end = textarea.selectionEnd
-        const before = value.slice(0, start)
-        const after = value.slice(end)
-        const next = `${before}${snippet}${after}`
-        onChange(next)
-        scheduleHistoryPush(next)
-        setTab('write')
-        const nextPos = start + snippet.length
-        requestAnimationFrame(() => {
-            textarea.focus()
-            textarea.setSelectionRange(nextPos, nextPos)
-        })
-    }, [value, onChange, commitHistory, scheduleHistoryPush])
-
-    // Build the snippet for an MDX action, injecting selected text when available
-    const insertMdxAction = useCallback((action: MdxAction) => {
-        const textarea = textareaRef.current
-        // Use the saved selection (set onMouseDown) so we capture it before blur
-        const sel = savedSelectionRef.current
-        const start = sel?.start ?? (textarea?.selectionStart ?? value.length)
-        const end   = sel?.end   ?? (textarea?.selectionEnd   ?? value.length)
-        const selected = value.slice(start, end).trim()
-
-        let snippet = action.snippet
-
-        if (selected) {
-            if (action.group === 'mark') {
-                snippet = snippet.replace(/>([^<]+)<\/mark>/, `>${selected}</mark>`)
-            } else if (action.group === 'tag') {
-                snippet = snippet.replace(/>([^<]+)<\/TagUser>/, `>${selected}</TagUser>`)
-            } else if (action.group === 'callout') {
-                snippet = snippet.replace(/\n[^\n]+\n(<\/Callout>)/, `\n${selected}\n$1`)
-            } else if (action.group === 'quote') {
-                snippet = snippet.replace(/\n[^\n]+\n(<\/blockquote>)/, `\n${selected}\n$1`)
-            } else if (action.group === 'button') {
-                snippet = snippet.replace(/>([^<]+)(<\/Button>)/, `>${selected}$2`)
+    const insertAtCursor = useCallback(
+        (snippet: string) => {
+            const textarea = textareaRef.current
+            if (!textarea) {
+                const suffix = value.endsWith('\n') ? '' : '\n'
+                const next = `${value}${suffix}${snippet}\n`
+                commitHistory(value)
+                onChange(next)
+                scheduleHistoryPush(next)
+                return
             }
-        }
-
-        commitHistory(value)
-        const before = value.slice(0, start)
-        const after  = value.slice(end)
-        const next = `${before}${snippet}${after}`
-        onChange(next)
-        scheduleHistoryPush(next)
-        savedSelectionRef.current = null
-        setTab('write')
-        const nextPos = start + snippet.length
-        requestAnimationFrame(() => {
-            if (!textarea) return
-            textarea.focus()
-            textarea.setSelectionRange(nextPos, nextPos)
-        })
-    }, [value, onChange, commitHistory, scheduleHistoryPush])
-
-    const applyToolbarAction = useCallback((action: typeof TOOLBAR_ACTIONS[number]) => {
-        const textarea = textareaRef.current
-        if (!textarea) return
-
-        commitHistory(value)
-
-        const start = textarea.selectionStart
-        const end = textarea.selectionEnd
-        const selected = value.slice(start, end)
-
-        if (action.insert) {
-            insertAtCursor(action.insert)
-            return
-        }
-
-        if (action.wrap) {
-            const [open, close] = action.wrap
-            const text = selected || action.placeholder || ''
-            const snippet = `${open}${text}${close}`
+            commitHistory(value)
+            const start = textarea.selectionStart
+            const end = textarea.selectionEnd
             const before = value.slice(0, start)
             const after = value.slice(end)
             const next = `${before}${snippet}${after}`
             onChange(next)
             scheduleHistoryPush(next)
+            setTab('write')
+            const nextPos = start + snippet.length
             requestAnimationFrame(() => {
                 textarea.focus()
-                textarea.setSelectionRange(start + open.length, start + open.length + text.length)
+                textarea.setSelectionRange(nextPos, nextPos)
             })
-            return
-        }
+        },
+        [value, onChange, commitHistory, scheduleHistoryPush]
+    )
 
-        if (action.line) {
-            const lineStart = value.lastIndexOf('\n', start - 1) + 1
-            const before = value.slice(0, lineStart)
-            const rest = value.slice(lineStart)
-            const text = selected || action.placeholder || ''
-            if (!selected) {
-                const snippet = `${action.line}${text}`
-                const next = `${before}${snippet}${rest.slice(0)}`
-                onChange(next)
-                scheduleHistoryPush(next)
-                requestAnimationFrame(() => {
-                    textarea.focus()
-                    const pos = lineStart + action.line!.length
-                    textarea.setSelectionRange(pos, pos + text.length)
-                })
-            } else {
-                const before2 = value.slice(0, start)
-                const after2 = value.slice(end)
-                const next = `${before2}${action.line}${selected}${after2}`
-                onChange(next)
-                scheduleHistoryPush(next)
-                requestAnimationFrame(() => {
-                    textarea.focus()
-                    textarea.setSelectionRange(start + action.line!.length, end + action.line!.length)
-                })
+    // Build the snippet for an MDX action, injecting selected text when available
+    const insertMdxAction = useCallback(
+        (action: MdxAction) => {
+            const textarea = textareaRef.current
+            // Use the saved selection (set onMouseDown) so we capture it before blur
+            const sel = savedSelectionRef.current
+            const start = sel?.start ?? textarea?.selectionStart ?? value.length
+            const end = sel?.end ?? textarea?.selectionEnd ?? value.length
+            const selected = value.slice(start, end).trim()
+
+            let snippet = action.snippet
+
+            if (selected) {
+                if (action.group === 'mark') {
+                    snippet = snippet.replace(
+                        />([^<]+)<\/mark>/,
+                        `>${selected}</mark>`
+                    )
+                } else if (action.group === 'tag') {
+                    snippet = snippet.replace(
+                        />([^<]+)<\/TagUser>/,
+                        `>${selected}</TagUser>`
+                    )
+                } else if (action.group === 'callout') {
+                    snippet = snippet.replace(
+                        /\n[^\n]+\n(<\/Callout>)/,
+                        `\n${selected}\n$1`
+                    )
+                } else if (action.group === 'quote') {
+                    snippet = snippet.replace(
+                        /\n[^\n]+\n(<\/blockquote>)/,
+                        `\n${selected}\n$1`
+                    )
+                } else if (action.group === 'button') {
+                    snippet = snippet.replace(
+                        />([^<]+)(<\/Button>)/,
+                        `>${selected}$2`
+                    )
+                }
             }
-            return
-        }
 
-        if (action.block) {
-            const text = selected || action.placeholder || ''
-            const snippet = `${action.block}${text}\n\`\`\``
-            insertAtCursor(snippet)
-        }
-    }, [value, onChange, insertAtCursor, commitHistory, scheduleHistoryPush])
+            commitHistory(value)
+            const before = value.slice(0, start)
+            const after = value.slice(end)
+            const next = `${before}${snippet}${after}`
+            onChange(next)
+            scheduleHistoryPush(next)
+            savedSelectionRef.current = null
+            setTab('write')
+            const nextPos = start + snippet.length
+            requestAnimationFrame(() => {
+                if (!textarea) return
+                textarea.focus()
+                textarea.setSelectionRange(nextPos, nextPos)
+            })
+        },
+        [value, onChange, commitHistory, scheduleHistoryPush]
+    )
+
+    const applyToolbarAction = useCallback(
+        (action: (typeof TOOLBAR_ACTIONS)[number]) => {
+            const textarea = textareaRef.current
+            if (!textarea) return
+
+            commitHistory(value)
+
+            const start = textarea.selectionStart
+            const end = textarea.selectionEnd
+            const selected = value.slice(start, end)
+
+            if (action.insert) {
+                insertAtCursor(action.insert)
+                return
+            }
+
+            if (action.wrap) {
+                const [open, close] = action.wrap
+                const text = selected || action.placeholder || ''
+                const snippet = `${open}${text}${close}`
+                const before = value.slice(0, start)
+                const after = value.slice(end)
+                const next = `${before}${snippet}${after}`
+                onChange(next)
+                scheduleHistoryPush(next)
+                requestAnimationFrame(() => {
+                    textarea.focus()
+                    textarea.setSelectionRange(
+                        start + open.length,
+                        start + open.length + text.length
+                    )
+                })
+                return
+            }
+
+            if (action.line) {
+                const lineStart = value.lastIndexOf('\n', start - 1) + 1
+                const before = value.slice(0, lineStart)
+                const rest = value.slice(lineStart)
+                const text = selected || action.placeholder || ''
+                if (!selected) {
+                    const snippet = `${action.line}${text}`
+                    const next = `${before}${snippet}${rest.slice(0)}`
+                    onChange(next)
+                    scheduleHistoryPush(next)
+                    requestAnimationFrame(() => {
+                        textarea.focus()
+                        const pos = lineStart + action.line!.length
+                        textarea.setSelectionRange(pos, pos + text.length)
+                    })
+                } else {
+                    const before2 = value.slice(0, start)
+                    const after2 = value.slice(end)
+                    const next = `${before2}${action.line}${selected}${after2}`
+                    onChange(next)
+                    scheduleHistoryPush(next)
+                    requestAnimationFrame(() => {
+                        textarea.focus()
+                        textarea.setSelectionRange(
+                            start + action.line!.length,
+                            end + action.line!.length
+                        )
+                    })
+                }
+                return
+            }
+
+            if (action.block) {
+                const text = selected || action.placeholder || ''
+                const snippet = `${action.block}${text}\n\`\`\``
+                insertAtCursor(snippet)
+            }
+        },
+        [value, onChange, insertAtCursor, commitHistory, scheduleHistoryPush]
+    )
+
+    const handleKeyDown = useCallback(
+        (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+            const mod = e.ctrlKey || e.metaKey
+            if (!mod) return
+            const key = e.key.toLowerCase()
+            if (key === 'z' && !e.shiftKey) {
+                e.preventDefault()
+                undo()
+                return
+            }
+            if (key === 'y' || (key === 'z' && e.shiftKey)) {
+                e.preventDefault()
+                redo()
+                return
+            }
+            // Formatting shortcuts (standard editor keys)
+            if (key === 'b') {
+                e.preventDefault()
+                const a = TOOLBAR_ACTIONS.find((x) => x.title === 'Bold')
+                if (a) applyToolbarAction(a)
+                return
+            }
+            if (key === 'i') {
+                e.preventDefault()
+                const a = TOOLBAR_ACTIONS.find((x) => x.title === 'Italic')
+                if (a) applyToolbarAction(a)
+                return
+            }
+            if (key === 'k') {
+                e.preventDefault()
+                const a = TOOLBAR_ACTIONS.find((x) => x.title === 'Link')
+                if (a) applyToolbarAction(a)
+                return
+            }
+        },
+        [undo, redo, applyToolbarAction]
+    )
 
     const uploadImage = async (file: File) => {
         setIsUploadingImage(true)
@@ -484,12 +724,18 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
         try {
             const formData = new FormData()
             formData.append('file', file)
-            const response = await fetch('/api/images', { method: 'POST', body: formData })
+            const response = await fetch('/api/images', {
+                method: 'POST',
+                body: formData,
+            })
             const payload = await response.json()
-            if (!response.ok) throw new Error(payload?.error || 'Failed to upload image')
+            if (!response.ok)
+                throw new Error(payload?.error || 'Failed to upload image')
             insertAtCursor(`\n\n![${file.name}](${payload.url})\n\n`)
         } catch (error) {
-            setUploadError(error instanceof Error ? error.message : 'Unknown upload error')
+            setUploadError(
+                error instanceof Error ? error.message : 'Unknown upload error'
+            )
         } finally {
             setIsUploadingImage(false)
             if (fileInputRef.current) fileInputRef.current.value = ''
@@ -513,155 +759,172 @@ export default function MarkdownEditor({ value, onChange, rows = 24, required, p
 
     return (
         <>
-        <div className="flex flex-col border border-line bg-bg-card">
-            <EditorHeader
-                tab={tab}
-                onTabChange={setTab}
-                isUploading={isUploadingImage}
-                onUploadOpen={() => fileInputRef.current?.click()}
-                rightSlot={
-                    <div className="ml-auto flex items-center gap-0 pr-1">
-                        <span className="pr-3 font-mono text-[9px] tracking-[0.08em] text-line">
-                            markdown
-                        </span>
-                        <button
-                            type="button"
-                            title="Focus mode (Esc to exit)"
-                            onClick={() => setIsFocusMode(true)}
-                            className="mr-1 flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
-                        >
-                            <Maximize2 size={12} strokeWidth={1.75} />
-                        </button>
-                    </div>
-                }
-            />
-
-            <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                onChange={handleFileChange}
-                className="hidden"
-            />
-
-            {tab === 'write' && (
-                <>
-                    <FormattingToolbar {...editorProps} />
-                    <textarea
-                        ref={textareaRef}
-                        value={value}
-                        onChange={(e) => {
-                            const v = e.target.value
-                            if (isUndoRedoRef.current) {
-                                isUndoRedoRef.current = false
-                            } else {
-                                scheduleHistoryPush(v)
-                            }
-                            onChange(v)
-                        }}
-                        onKeyDown={handleKeyDown}
-                        rows={rows}
-                        required={required}
-                        placeholder={placeholder}
-                        className="block w-full resize-y border-0 bg-transparent p-4 font-body text-[0.9rem] leading-[1.75] text-text-main caret-accent outline-none"
-                    />
-                </>
-            )}
-
-            {tab === 'preview' && (
-                <div className="px-6 py-5" style={{ minHeight: `${rows * 1.5}rem` }}>
-                    <Preview value={value} />
-                </div>
-            )}
-
-            {uploadError && (
-                <p className="mx-4 my-2 font-mono text-[11px] text-[#c07070]">
-                    {uploadError}
-                </p>
-            )}
-
-            {/* Status bar */}
-            <div className="flex items-center gap-4 border-t border-line bg-bg px-3 py-[5px]">
-                <span className="font-mono text-[9px] tracking-[0.1em] text-text-dim">
-                    {wc} {wc === 1 ? 'word' : 'words'}
-                </span>
-                <span className="font-mono text-[9px] tracking-[0.1em] text-line">
-                    {charCount} chars
-                </span>
-                {autoSaveStatus !== 'idle' && (
-                    <span className={`ml-auto flex items-center gap-[5px] font-mono text-[9px] tracking-[0.08em] transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'text-[#6db87a]' : 'text-text-muted'}`}>
-                        <span className={`inline-block h-[5px] w-[5px] rounded-full transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'bg-[#6db87a]' : 'bg-text-dim'}`} />
-                        {autoSaveStatus === 'saved' ? 'autosaved' : 'saving...'}
-                    </span>
-                )}
-            </div>
-        </div>
-
-        {/* Focus mode overlay — rendered via portal */}
-        {isFocusMode && typeof document !== 'undefined' && createPortal(
-            <div className="fixed inset-0 z-[9999] flex flex-col bg-bg">
+            <div className="flex flex-col border border-line bg-bg-card">
                 <EditorHeader
                     tab={tab}
                     onTabChange={setTab}
                     isUploading={isUploadingImage}
                     onUploadOpen={() => fileInputRef.current?.click()}
                     rightSlot={
-                        <>
-                        <div className="flex-1" />
-                        <span className="mr-4 font-mono text-[9px] tracking-[0.1em] text-line">
-                            {wc} words · {charCount} chars
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => setIsFocusMode(false)}
-                            title="Exit focus mode (Esc)"
-                            className="flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
-                        >
-                            <Minimize2 size={12} strokeWidth={1.75} />
-                        </button>
-                        </>
+                        <div className="ml-auto flex items-center gap-0 pr-1">
+                            <span className="pr-3 font-mono text-[9px] tracking-[0.08em] text-line">
+                                markdown
+                            </span>
+                            <button
+                                type="button"
+                                title="Focus mode (Esc to exit)"
+                                onClick={() => setIsFocusMode(true)}
+                                className="mr-1 flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
+                            >
+                                <Maximize2 size={12} strokeWidth={1.75} />
+                            </button>
+                        </div>
                     }
                 />
+
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={handleFileChange}
+                    className="hidden"
+                />
+
                 {tab === 'write' && (
                     <>
-                        <FormattingToolbar {...editorProps} className="shrink-0 px-5" />
-                        <div className="flex flex-1 justify-center overflow-auto">
-                            <textarea
-                                ref={textareaRef}
-                                autoFocus
-                                value={value}
-                                onChange={(e) => {
-                                    const v = e.target.value
-                                    if (isUndoRedoRef.current) {
-                                        isUndoRedoRef.current = false
-                                    } else {
-                                        scheduleHistoryPush(v)
-                                    }
-                                    onChange(v)
-                                }}
-                                onKeyDown={handleKeyDown}
-                                required={required}
-                                placeholder={placeholder}
-                                className="h-full w-full max-w-[740px] resize-none border-0 bg-transparent px-8 py-12 font-body text-base leading-[1.85] text-text-main caret-accent outline-none"
-                            />
-                        </div>
+                        <FormattingToolbar {...editorProps} />
+                        <textarea
+                            ref={textareaRef}
+                            value={value}
+                            onChange={(e) => {
+                                const v = e.target.value
+                                if (isUndoRedoRef.current) {
+                                    isUndoRedoRef.current = false
+                                } else {
+                                    scheduleHistoryPush(v)
+                                }
+                                onChange(v)
+                            }}
+                            onKeyDown={handleKeyDown}
+                            rows={rows}
+                            required={required}
+                            placeholder={placeholder}
+                            className="block w-full resize-y border-0 bg-transparent p-4 font-body text-base leading-[1.75] text-text-main caret-accent outline-none md:text-[0.9rem]"
+                        />
                     </>
                 )}
+
                 {tab === 'preview' && (
-                    <div className="flex flex-1 justify-center overflow-auto">
-                        <div className="w-full max-w-[740px] px-8 py-12">
-                            <Preview value={value} />
-                        </div>
+                    <div
+                        className="px-6 py-5"
+                        style={{ minHeight: `${rows * 1.5}rem` }}
+                    >
+                        <Preview value={value} />
                     </div>
                 )}
+
                 {uploadError && (
-                    <p className="mx-6 my-2 font-mono text-[11px] text-[#c07070]">
+                    <p className="mx-4 my-2 font-mono text-[11px] text-danger">
                         {uploadError}
                     </p>
                 )}
-            </div>,
-            document.body
-        )}
+
+                {/* Status bar */}
+                <div className="flex items-center gap-4 border-t border-line bg-bg px-3 py-[5px]">
+                    <span className="font-mono text-[9px] tracking-[0.1em] text-text-dim">
+                        {wc} {wc === 1 ? 'word' : 'words'}
+                    </span>
+                    <span className="font-mono text-[9px] tracking-[0.1em] text-line">
+                        {charCount} chars
+                    </span>
+                    {autoSaveStatus !== 'idle' && (
+                        <span
+                            className={`ml-auto flex items-center gap-[5px] font-mono text-[9px] tracking-[0.08em] transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'text-[#6db87a]' : 'text-text-muted'}`}
+                        >
+                            <span
+                                className={`inline-block h-[5px] w-[5px] rounded-full transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'bg-[#6db87a]' : 'bg-text-dim'}`}
+                            />
+                            {autoSaveStatus === 'saved'
+                                ? 'autosaved'
+                                : 'saving...'}
+                        </span>
+                    )}
+                </div>
+            </div>
+
+            {/* Focus mode overlay — rendered via portal */}
+            {isFocusMode &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                    <div className="fixed inset-0 z-[9999] flex flex-col bg-bg">
+                        <EditorHeader
+                            tab={tab}
+                            onTabChange={setTab}
+                            isUploading={isUploadingImage}
+                            onUploadOpen={() => fileInputRef.current?.click()}
+                            rightSlot={
+                                <>
+                                    <div className="flex-1" />
+                                    <span className="mr-4 font-mono text-[9px] tracking-[0.1em] text-line">
+                                        {wc} words · {charCount} chars
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsFocusMode(false)}
+                                        title="Exit focus mode (Esc)"
+                                        className="flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
+                                    >
+                                        <Minimize2
+                                            size={12}
+                                            strokeWidth={1.75}
+                                        />
+                                    </button>
+                                </>
+                            }
+                        />
+                        {tab === 'write' && (
+                            <>
+                                <FormattingToolbar
+                                    {...editorProps}
+                                    className="shrink-0 px-5"
+                                />
+                                <div className="flex flex-1 justify-center overflow-auto">
+                                    <textarea
+                                        ref={textareaRef}
+                                        autoFocus
+                                        value={value}
+                                        onChange={(e) => {
+                                            const v = e.target.value
+                                            if (isUndoRedoRef.current) {
+                                                isUndoRedoRef.current = false
+                                            } else {
+                                                scheduleHistoryPush(v)
+                                            }
+                                            onChange(v)
+                                        }}
+                                        onKeyDown={handleKeyDown}
+                                        required={required}
+                                        placeholder={placeholder}
+                                        className="h-full w-full max-w-[740px] resize-none border-0 bg-transparent px-8 py-12 font-body text-base leading-[1.85] text-text-main caret-accent outline-none"
+                                    />
+                                </div>
+                            </>
+                        )}
+                        {tab === 'preview' && (
+                            <div className="flex flex-1 justify-center overflow-auto">
+                                <div className="w-full max-w-[740px] px-8 py-12">
+                                    <Preview value={value} />
+                                </div>
+                            </div>
+                        )}
+                        {uploadError && (
+                            <p className="mx-6 my-2 font-mono text-[11px] text-danger">
+                                {uploadError}
+                            </p>
+                        )}
+                    </div>,
+                    document.body
+                )}
         </>
     )
 }

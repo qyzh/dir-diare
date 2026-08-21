@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation'
 import AdminShell from '../../../_components/AdminShell'
 import UKButton from '@/components/ui/ukbtn'
 import { inputClassName, labelClassName } from '../../../_components/formStyles'
+import FormActionBar from '../../../_components/ui/FormActionBar'
+import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
+import { useToast } from '../../../_components/ui/Toaster'
 
 export default function EditSongPage({
     params,
@@ -13,6 +16,7 @@ export default function EditSongPage({
 }) {
     const { id } = use(params)
     const router = useRouter()
+    const { toast } = useToast()
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [title, setTitle] = useState('')
     const [singer, setSinger] = useState('')
@@ -22,6 +26,8 @@ export default function EditSongPage({
     const [uploading, setUploading] = useState(false)
     const [loading, setLoading] = useState(true)
     const [submitting, setSubmitting] = useState(false)
+    const [isDeleting, setIsDeleting] = useState(false)
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
@@ -54,7 +60,10 @@ export default function EditSongPage({
         try {
             const formData = new FormData()
             formData.append('file', file)
-            const res = await fetch('/api/images', { method: 'POST', body: formData })
+            const res = await fetch('/api/images', {
+                method: 'POST',
+                body: formData,
+            })
             if (!res.ok) throw new Error('Image upload failed')
             const data = await res.json()
             setCover(data.url)
@@ -77,29 +86,36 @@ export default function EditSongPage({
                 body: JSON.stringify({ title, singer, lyric, cover, date }),
             })
             if (!res.ok) throw new Error('Failed to update song')
+            toast('success', `“${title || 'Song'}” updated`)
             router.push('/x/songs')
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unknown error')
+            const message = err instanceof Error ? err.message : 'Unknown error'
+            setError(message)
+            toast('danger', message)
         } finally {
             setSubmitting(false)
         }
     }
 
     const handleDelete = async () => {
-        if (!window.confirm('Delete this song?')) return
-        setSubmitting(true)
+        setIsDeleting(true)
         try {
             const res = await fetch(`/api/songs/${id}`, { method: 'DELETE' })
             if (!res.ok) throw new Error('Failed to delete song')
+            toast('success', `“${title || 'Song'}” deleted`)
             router.push('/x/songs')
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unknown error')
-            setSubmitting(false)
+            const message = err instanceof Error ? err.message : 'Unknown error'
+            setError(message)
+            toast('danger', message)
+        } finally {
+            setIsDeleting(false)
+            setShowDeleteConfirm(false)
         }
     }
 
     return (
-        <AdminShell title="Edit Song">
+        <AdminShell title="Edit Song" backHref="/x/songs" backLabel="Songs">
             {loading ? (
                 <p className="text-text-muted font-mono">Loading song...</p>
             ) : (
@@ -108,21 +124,29 @@ export default function EditSongPage({
                         <div className="space-y-6">
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div>
-                                    <label className={labelClassName}>Title</label>
+                                    <label className={labelClassName}>
+                                        Title
+                                    </label>
                                     <input
                                         className={inputClassName}
                                         value={title}
-                                        onChange={(e) => setTitle(e.target.value)}
+                                        onChange={(e) =>
+                                            setTitle(e.target.value)
+                                        }
                                         required
                                         placeholder="Song title"
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Singer</label>
+                                    <label className={labelClassName}>
+                                        Singer
+                                    </label>
                                     <input
                                         className={inputClassName}
                                         value={singer}
-                                        onChange={(e) => setSinger(e.target.value)}
+                                        onChange={(e) =>
+                                            setSinger(e.target.value)
+                                        }
                                         required
                                         placeholder="Artist"
                                     />
@@ -130,7 +154,9 @@ export default function EditSongPage({
                             </div>
 
                             <div>
-                                <label className={labelClassName}>Lyric that hit you</label>
+                                <label className={labelClassName}>
+                                    Lyric that hit you
+                                </label>
                                 <textarea
                                     className={inputClassName}
                                     rows={3}
@@ -141,19 +167,25 @@ export default function EditSongPage({
                             </div>
 
                             <div>
-                                <label className={labelClassName}>Cover URL / Upload</label>
+                                <label className={labelClassName}>
+                                    Cover URL / Upload
+                                </label>
                                 <div className="flex gap-2">
                                     <input
                                         className={inputClassName}
                                         value={cover}
-                                        onChange={(e) => setCover(e.target.value)}
+                                        onChange={(e) =>
+                                            setCover(e.target.value)
+                                        }
                                         placeholder="Paste image URL or upload below"
                                     />
                                     <UKButton
                                         type="button"
                                         variant="secondary"
                                         disabled={uploading}
-                                        onClick={() => fileInputRef.current?.click()}
+                                        onClick={() =>
+                                            fileInputRef.current?.click()
+                                        }
                                     >
                                         {uploading ? 'Uploading...' : 'Upload'}
                                     </UKButton>
@@ -187,28 +219,43 @@ export default function EditSongPage({
                         </div>
                     </section>
 
-                    {error && <p className="text-sm text-[#c97070] font-mono">{error}</p>}
+                    {error && (
+                        <p className="text-sm text-danger font-mono border border-danger-line bg-danger-bg px-3 py-2">
+                            {error}
+                        </p>
+                    )}
 
-                    <div className="flex items-center gap-4">
-                        <UKButton type="submit" disabled={submitting}>
-                            {submitting ? 'Saving...' : 'Save Changes'}
-                        </UKButton>
+                    <FormActionBar>
                         <button
                             type="button"
                             onClick={() => router.push('/x/songs')}
-                            className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
+                            className="font-mono text-sm text-text-muted transition-colors hover:text-accent"
                         >
                             Cancel
                         </button>
                         <button
                             type="button"
-                            onClick={handleDelete}
-                            disabled={submitting}
-                            className="ml-auto text-sm text-[#9e6b5a] hover:text-red-400 transition-colors font-mono"
+                            onClick={() => setShowDeleteConfirm(true)}
+                            disabled={submitting || isDeleting}
+                            className="font-mono text-sm text-danger hover:text-danger transition-colors disabled:opacity-60"
                         >
                             Delete
                         </button>
-                    </div>
+                        <UKButton
+                            type="submit"
+                            disabled={submitting || isDeleting}
+                        >
+                            {submitting ? 'Saving...' : 'Save Changes'}
+                        </UKButton>
+                    </FormActionBar>
+                    <ConfirmDialog
+                        open={showDeleteConfirm}
+                        loading={isDeleting}
+                        title="Delete this song?"
+                        description={`“${title || 'Song'} — ${singer || ''}” will be permanently removed. This cannot be undone.`}
+                        onConfirm={handleDelete}
+                        onCancel={() => setShowDeleteConfirm(false)}
+                    />
                 </form>
             )}
         </AdminShell>

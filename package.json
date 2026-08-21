@@ -4,7 +4,9 @@
     "scripts": {
         "dev": "next dev",
         "build": "next build",
-        "start": "next start"
+        "start": "next start",
+        "test": "vitest run",
+        "test:watch": "vitest"
     },
     "dependencies": {
         "@tailwindcss/postcss": "^4.1.18",
@@ -32,7 +34,8 @@
         "@types/react": "^19.2.8",
         "@types/react-dom": "^19.2.3",
         "tailwindcss": "^4.1.18",
-        "typescript": "^6.0.3"
+        "typescript": "^6.0.3",
+        "vitest": "^4.1.11"
     },
     "engines": {
         "node": "24.x"

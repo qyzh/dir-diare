@@ -9,7 +9,8 @@ export const metadata: Metadata = {
     alternates: { canonical: '/n' },
 }
 
-const isUrl = (s: string | undefined): s is string => /^https?:\/\//i.test(s ?? '')
+const isUrl = (s: string | undefined): s is string =>
+    /^https?:\/\//i.test(s ?? '')
 
 export const revalidate = 3600
 
@@ -19,14 +20,19 @@ export default async function Page() {
     return (
         <main>
             <div className="mb-8">
-                <h1 className="font-serif text-3xl text-text-main mb-1">Quotes</h1>
+                <h1 className="font-serif text-3xl text-text-main mb-1">
+                    Quotes
+                </h1>
                 <p className="text-sm text-text-muted">
-                  Collection of quotes and notes from various sources.
+                    Collection of quotes and notes from various sources.
                 </p>
             </div>
             <div>
                 {notes.map((note, i) => (
-                    <div key={note._id} className="border-b border-neutral-700 pb-4 mb-8">
+                    <div
+                        key={note._id}
+                        className="border-b border-dashed border-neutral-700 pb-4 mb-8"
+                    >
                         <div>
                             <p>{note.note}</p>
                             {(note.author || note.source) && (
@@ -41,7 +47,7 @@ export default async function Page() {
                                                         href={part}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="underline underline-offset-2 hover:text-text-main"
+                                                        className="hover:underline underline-offset-2 hover:text-accent"
                                                     >
                                                         {part}
                                                     </a>
@@ -56,9 +62,7 @@ export default async function Page() {
                     </div>
                 ))}
                 {notes.length === 0 && (
-                    <p className="text-text-muted text-sm">
-                        No notes yet.
-                    </p>
+                    <p className="text-text-muted text-sm">No notes yet.</p>
                 )}
             </div>
             <Footer />

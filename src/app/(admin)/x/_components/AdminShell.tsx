@@ -1,7 +1,10 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { ReactNode, useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
+import { ChevronLeft, Plus } from 'lucide-react'
 import AuthButton from './AuthButton'
 import AdminSidebar from './AdminSidebar'
 import UKButton from '@/components/ui/ukbtn'
@@ -10,8 +13,18 @@ import { AUTHORIZED_USER } from '@/lib/constants'
 interface AdminShellProps {
     title: string
     actions?: ReactNode
+    /** Optional back navigation shown left of the title (e.g. edit pages). */
+    backHref?: string
+    backLabel?: string
     children: ReactNode
 }
+
+const QUICK_CREATE = [
+    { href: '/x/posts/create', label: 'Post' },
+    { href: '/x/noteqs/create', label: 'Note' },
+    { href: '/x/songs/create', label: 'Song' },
+    { href: '/x/artposts/create', label: 'Art' },
+]
 
 function Skeleton() {
     return (
@@ -42,8 +55,16 @@ function Skeleton() {
     )
 }
 
-export default function AdminShell({ title, actions, children }: AdminShellProps) {
+export default function AdminShell({
+    title,
+    actions,
+    backHref,
+    backLabel,
+    children,
+}: AdminShellProps) {
     const { data: session, status } = useSession()
+    const pathname = usePathname()
+    const [quickCreateOpen, setQuickCreateOpen] = useState(false)
 
     if (status === 'loading') {
         return <Skeleton />
@@ -62,7 +83,9 @@ export default function AdminShell({ title, actions, children }: AdminShellProps
                     <p className="mb-5 font-mono text-xs leading-relaxed text-text-muted">
                         Authentication required.
                     </p>
-                    <UKButton onClick={() => signIn('github')}>Sign in with GitHub</UKButton>
+                    <UKButton onClick={() => signIn('github')}>
+                        Sign in with GitHub
+                    </UKButton>
                 </div>
             </div>
         )
@@ -76,6 +99,9 @@ export default function AdminShell({ title, actions, children }: AdminShellProps
         )
     }
 
+    // Hide the quick-create "+" on the create pages themselves
+    const isCreatePage = pathname.endsWith('/create')
+
     return (
         <div className="min-h-screen bg-bg text-text-main">
             <div className="flex min-h-screen w-full">
@@ -85,6 +111,16 @@ export default function AdminShell({ title, actions, children }: AdminShellProps
                     {/* Sticky header */}
                     <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-bg-card px-5 py-3.5 md:px-8">
                         <div className="flex items-center gap-3 min-w-0">
+                            {backHref && (
+                                <Link
+                                    href={backHref}
+                                    aria-label={`Back to ${backLabel ?? 'previous page'}`}
+                                    className="flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim transition-colors duration-150 hover:text-accent"
+                                >
+                                    <ChevronLeft size={14} strokeWidth={1.75} />
+                                    {backLabel}
+                                </Link>
+                            )}
                             <h1 className="truncate font-serif text-[17px] leading-tight text-accent">
                                 {title}
                             </h1>
@@ -92,6 +128,57 @@ export default function AdminShell({ title, actions, children }: AdminShellProps
 
                         <div className="flex items-center gap-2.5 flex-wrap shrink-0">
                             {actions}
+
+                            {/* Mobile quick-create */}
+                            {!isCreatePage && (
+                                <div className="relative md:hidden">
+                                    <button
+                                        type="button"
+                                        aria-label="Create new content"
+                                        aria-expanded={quickCreateOpen}
+                                        onClick={() =>
+                                            setQuickCreateOpen((v) => !v)
+                                        }
+                                        className="flex h-9 w-9 cursor-pointer items-center justify-center border border-line bg-bg text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
+                                    >
+                                        <Plus size={16} strokeWidth={1.75} />
+                                    </button>
+                                    {quickCreateOpen && (
+                                        <>
+                                            {/* click-away layer */}
+                                            <div
+                                                className="fixed inset-0 z-20"
+                                                onClick={() =>
+                                                    setQuickCreateOpen(false)
+                                                }
+                                            />
+                                            <div className="absolute right-0 z-30 mt-2 w-40 border border-line bg-bg-card py-1 shadow-lg shadow-black/40">
+                                                <p className="px-3 pb-1 pt-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-text-dim">
+                                                    New
+                                                </p>
+                                                {QUICK_CREATE.map((item) => (
+                                                    <Link
+                                                        key={item.href}
+                                                        href={item.href}
+                                                        onClick={() =>
+                                                            setQuickCreateOpen(
+                                                                false
+                                                            )
+                                                        }
+                                                        className="flex min-h-[36px] items-center gap-2 px-3 font-mono text-xs text-text-muted transition-colors duration-150 hover:bg-bg-hover hover:text-accent"
+                                                    >
+                                                        <span className="text-text-dim">
+                                                            +
+                                                        </span>
+                                                        {item.label}
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+
                             <AuthButton />
                         </div>
                     </header>

@@ -1,12 +1,14 @@
 import React, { MouseEventHandler } from 'react'
 
-interface UKButtonProps {
+interface UKButtonProps extends Omit<
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
+    'onClick'
+> {
     variant?: 'primary' | 'secondary' | 'outline' | 'error'
     size?: 'sm' | 'md' | 'lg'
     className?: string
     children: React.ReactNode
     onClick?: MouseEventHandler<HTMLButtonElement>
-    disabled?: boolean
     type?: 'button' | 'submit' | 'reset'
 }
 
@@ -25,17 +27,16 @@ const UKButton: React.FC<UKButtonProps> = ({
 
     const variants = {
         primary:
-            'bg-accent border-[#b09565] text-bg hover:bg-[#b09565]',
+            'bg-accent border-accent-strong text-bg hover:bg-accent-strong',
         secondary:
             'bg-bg-card border-line text-text-main hover:bg-bg-hover hover:text-text-bright',
         outline:
             'bg-transparent border-line text-text-dim hover:border-text-muted hover:text-text-main',
-        error:
-            'bg-[#2c1010] border-[#5c2020] text-[#c97070] hover:bg-[#3a1515] hover:border-[#7a2828]',
+        error: 'bg-danger-bg border-danger-line text-danger hover:bg-danger-hover-bg hover:border-danger-hover-line',
     }
 
     const sizes = {
-        sm: 'h-7 px-3 text-[0.65rem]',
+        sm: 'h-8 min-w-8 px-3 text-[0.65rem]',
         md: 'h-9 px-4 text-xs',
         lg: 'h-11 px-6 text-sm',
     }

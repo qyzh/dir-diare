@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation'
 import AdminShell from '../../../_components/AdminShell'
 import UKButton from '@/components/ui/ukbtn'
 import { inputClassName, labelClassName } from '../../../_components/formStyles'
+import FormActionBar from '../../../_components/ui/FormActionBar'
+import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
+import { useToast } from '../../../_components/ui/Toaster'
 
 export default function EditNoteQPage({
     params,
@@ -13,6 +16,7 @@ export default function EditNoteQPage({
 }) {
     const { id } = use(params)
     const router = useRouter()
+    const { toast } = useToast()
 
     const [date, setDate] = useState('')
     const [note, setNote] = useState('')
@@ -20,6 +24,8 @@ export default function EditNoteQPage({
     const [source, setSource] = useState('')
     const [loading, setLoading] = useState(true)
     const [submitting, setSubmitting] = useState(false)
+    const [isDeleting, setIsDeleting] = useState(false)
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
@@ -54,29 +60,36 @@ export default function EditNoteQPage({
                 body: JSON.stringify({ date, note, author, source }),
             })
             if (!res.ok) throw new Error('Failed to update note')
+            toast('success', 'Note updated')
             router.push('/x/noteqs')
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unknown error')
+            const message = err instanceof Error ? err.message : 'Unknown error'
+            setError(message)
+            toast('danger', message)
         } finally {
             setSubmitting(false)
         }
     }
 
     const handleDelete = async () => {
-        if (!window.confirm('Delete this note?')) return
-        setSubmitting(true)
+        setIsDeleting(true)
         try {
             const res = await fetch(`/api/noteqs/${id}`, { method: 'DELETE' })
             if (!res.ok) throw new Error('Failed to delete note')
+            toast('success', '“Note” deleted')
             router.push('/x/noteqs')
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unknown error')
-            setSubmitting(false)
+            const message = err instanceof Error ? err.message : 'Unknown error'
+            setError(message)
+            toast('danger', message)
+        } finally {
+            setIsDeleting(false)
+            setShowDeleteConfirm(false)
         }
     }
 
     return (
-        <AdminShell title="Edit Note">
+        <AdminShell title="Edit Note" backHref="/x/noteqs" backLabel="Notes">
             {loading ? (
                 <p className="text-text-muted font-mono">Loading note...</p>
             ) : (
@@ -84,7 +97,9 @@ export default function EditNoteQPage({
                     <section className="border border-line bg-bg-card p-6">
                         <div className="space-y-6">
                             <div>
-                                <label className={labelClassName}>Note Content</label>
+                                <label className={labelClassName}>
+                                    Note Content
+                                </label>
                                 <textarea
                                     className={inputClassName}
                                     rows={8}
@@ -96,19 +111,27 @@ export default function EditNoteQPage({
 
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div>
-                                    <label className={labelClassName}>Author</label>
+                                    <label className={labelClassName}>
+                                        Author
+                                    </label>
                                     <input
                                         className={inputClassName}
                                         value={author}
-                                        onChange={(e) => setAuthor(e.target.value)}
+                                        onChange={(e) =>
+                                            setAuthor(e.target.value)
+                                        }
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Source</label>
+                                    <label className={labelClassName}>
+                                        Source
+                                    </label>
                                     <input
                                         className={inputClassName}
                                         value={source}
-                                        onChange={(e) => setSource(e.target.value)}
+                                        onChange={(e) =>
+                                            setSource(e.target.value)
+                                        }
                                     />
                                 </div>
                             </div>
@@ -125,28 +148,43 @@ export default function EditNoteQPage({
                         </div>
                     </section>
 
-                    {error && <p className="text-sm text-[#b88a7a] font-mono">{error}</p>}
+                    {error && (
+                        <p className="text-sm text-danger font-mono border border-danger-line bg-danger-bg px-3 py-2">
+                            {error}
+                        </p>
+                    )}
 
-                    <div className="flex items-center gap-4">
-                        <UKButton type="submit" disabled={submitting}>
-                            {submitting ? 'Saving...' : 'Save Changes'}
-                        </UKButton>
+                    <FormActionBar>
                         <button
                             type="button"
                             onClick={() => router.push('/x/noteqs')}
-                            className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
+                            className="font-mono text-sm text-text-muted transition-colors hover:text-accent"
                         >
                             Cancel
                         </button>
                         <button
                             type="button"
-                            onClick={handleDelete}
-                            disabled={submitting}
-                            className="ml-auto text-sm text-[#9e6b5a] hover:text-red-400 transition-colors font-mono"
+                            onClick={() => setShowDeleteConfirm(true)}
+                            disabled={submitting || isDeleting}
+                            className="font-mono text-sm text-danger hover:text-danger transition-colors disabled:opacity-60"
                         >
                             Delete
                         </button>
-                    </div>
+                        <UKButton
+                            type="submit"
+                            disabled={submitting || isDeleting}
+                        >
+                            {submitting ? 'Saving...' : 'Save Changes'}
+                        </UKButton>
+                    </FormActionBar>
+                    <ConfirmDialog
+                        open={showDeleteConfirm}
+                        loading={isDeleting}
+                        title="Delete this note?"
+                        description={`“${note.slice(0, 60) || 'Note'}…” will be permanently removed. This cannot be undone.`}
+                        onConfirm={handleDelete}
+                        onCancel={() => setShowDeleteConfirm(false)}
+                    />
                 </form>
             )}
         </AdminShell>
