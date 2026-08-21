@@ -2,80 +2,99 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
+import { FileText } from 'lucide-react'
 import { Post } from '@/lib/posts'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
 import ContentListPanel from '../_components/ContentListPanel'
 import RowQuickActions from '../_components/RowQuickActions'
+import SegmentedControl, {
+    type SegmentOption,
+} from '../_components/ui/SegmentedControl'
+import StatusBadge from '../_components/ui/StatusBadge'
+import ConfirmDialog from '../_components/ui/ConfirmDialog'
+import { inputClassName } from '../_components/formStyles'
 import { useAdminData } from '../_components/useAdminData'
+import { useContentActions } from '../_components/useContentActions'
+
+type Filter = 'all' | 'published' | 'draft'
 
 export default function PostsManagePage() {
-    const { data: posts, isLoading, error, refresh } =
-        useAdminData<Post>('/api/posts')
-    const [filter, setFilter] = useState<'all' | 'published' | 'draft'>('all')
-    const [rowBusy, setRowBusy] = useState<string | null>(null)
-    const [actionError, setActionError] = useState<string | null>(null)
+    const {
+        data: posts,
+        isLoading,
+        error,
+        refresh,
+    } = useAdminData<Post>('/api/posts')
+    const [filter, setFilter] = useState<Filter>('all')
+    const [query, setQuery] = useState('')
+    const actions = useContentActions(refresh)
 
     const filteredPosts = useMemo(() => {
-        if (filter === 'all') return posts
-        return posts.filter((post) => post.status === filter)
-    }, [filter, posts])
-
-    const mutateStatus = async (post: Post, nextStatus: 'draft' | 'published') => {
-        setActionError(null)
-        setRowBusy(post._id)
-
-        try {
-            const response = await fetch(`/api/posts/${post.slug}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title: post.title,
-                    content: post.content,
-                    tags: post.tags || [],
-                    summary: post.summary || '',
-                    author: post.author,
-                    status: nextStatus,
-                }),
-            })
-
-            if (!response.ok) {
-                throw new Error('Failed to update post status')
-            }
-
-            await refresh()
-        } catch (err) {
-            setActionError(
-                err instanceof Error ? err.message : 'An unknown error occurred'
+        let result = posts
+        if (filter !== 'all') result = result.filter((p) => p.status === filter)
+        if (query.trim()) {
+            const q = query.trim().toLowerCase()
+            result = result.filter(
+                (p) =>
+                    p.title.toLowerCase().includes(q) ||
+                    (p.summary ?? '').toLowerCase().includes(q) ||
+                    (p.tags ?? []).some((t) => t.toLowerCase().includes(q))
             )
-        } finally {
-            setRowBusy(null)
         }
-    }
+        return result
+    }, [filter, query, posts])
 
-    const deletePost = async (post: Post) => {
-        if (!window.confirm('Delete this post?')) return
+    const filterOptions: SegmentOption<Filter>[] = useMemo(
+        () => [
+            { value: 'all', label: 'All', count: posts.length },
+            {
+                value: 'published',
+                label: 'Published',
+                count: posts.filter((p) => p.status === 'published').length,
+            },
+            {
+                value: 'draft',
+                label: 'Draft',
+                count: posts.filter((p) => p.status === 'draft').length,
+            },
+        ],
+        [posts]
+    )
 
-        setActionError(null)
-        setRowBusy(post._id)
-
-        try {
-            const response = await fetch(`/api/posts/${post.slug}`, {
-                method: 'DELETE',
-            })
-
-            if (!response.ok) {
-                throw new Error('Failed to delete post')
-            }
-
-            await refresh()
-        } catch (err) {
-            setActionError(
-                err instanceof Error ? err.message : 'An unknown error occurred'
+    const mutateStatus = async (
+        post: Post,
+        nextStatus: 'draft' | 'published'
+    ) => {
+        await actions
+            .runAction(
+                post._id,
+                async () => {
+                    const response = await fetch(`/api/posts/${post.slug}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            title: post.title,
+                            content: post.content,
+                            tags: post.tags || [],
+                            summary: post.summary || '',
+                            author: post.author,
+                            status: nextStatus,
+                        }),
+                    })
+                    if (!response.ok) {
+                        throw new Error(
+                            nextStatus === 'published'
+                                ? 'Failed to publish post'
+                                : 'Failed to move post to draft'
+                        )
+                    }
+                },
+                nextStatus === 'published'
+                    ? `“${post.title}” published`
+                    : `“${post.title}” moved to draft`
             )
-        } finally {
-            setRowBusy(null)
-        }
+            .catch(() => {}) // errors already surfaced via toast
     }
 
     return (
@@ -87,38 +106,44 @@ export default function PostsManagePage() {
                 </Link>
             }
         >
-            <div className="mb-5 flex flex-wrap gap-1.5">
-                {(['all', 'published', 'draft'] as const).map((value) => (
-                    <button
-                        key={value}
-                        onClick={() => setFilter(value)}
-                        className={`px-3 py-1.5 text-[10px] font-mono tracking-[0.1em] uppercase transition-all duration-150 border ${
-                            filter === value
-                                ? 'bg-bg-hover text-accent border-line'
-                                : 'text-text-dim border-transparent hover:text-text-mid hover:border-line'
-                        }`}
-                    >
-                        {value === 'all'
-                            ? `All (${posts.length})`
-                            : `${value[0].toUpperCase()}${value.slice(1)} (${
-                                  posts.filter((p) => p.status === value).length
-                              })`}
-                    </button>
-                ))}
+            <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <SegmentedControl
+                    ariaLabel="Filter posts by status"
+                    options={filterOptions}
+                    value={filter}
+                    onChange={(v: Filter) => setFilter(v)}
+                />
+                <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search title, summary, tag…"
+                    aria-label="Search posts"
+                    className={`${inputClassName} md:w-72`}
+                />
             </div>
 
-            {actionError && (
-                <p className="mb-4 text-[11px] text-[#9e4a3a] font-mono border border-[#3a1a14] bg-[#1a0e0c] px-3 py-2">
-                    {actionError}
-                </p>
-            )}
-
             <ContentListPanel
-                title="Posts"
+                title={`Posts${query.trim() ? ` · ${filteredPosts.length} match` : ''}`}
                 isLoading={isLoading}
                 error={error}
                 isEmpty={filteredPosts.length === 0}
-                emptyText="No posts for this filter."
+                emptyText={
+                    query.trim() || filter !== 'all'
+                        ? 'Nothing matches this filter.'
+                        : 'No posts yet.'
+                }
+                emptyIcon={FileText}
+                emptyAction={
+                    !query.trim() &&
+                    filter === 'all' && (
+                        <Link href="/x/posts/create">
+                            <UKButton variant="secondary">
+                                Write your first post
+                            </UKButton>
+                        </Link>
+                    )
+                }
             >
                 <div className="space-y-1.5">
                     {filteredPosts.map((post) => (
@@ -131,42 +156,70 @@ export default function PostsManagePage() {
                                     <h3 className="truncate text-[14px] text-text-main font-serif group-hover:text-text-bright transition-colors duration-150">
                                         {post.title}
                                     </h3>
-                                    <span
-                                        className={`shrink-0 border px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.18em] ${
-                                            post.status === 'published'
-                                                ? 'bg-[#0f1a0d] text-[#8a9e7e] border-[#1e2e1a]'
-                                                : 'bg-[#141210] text-[#6e6255] border-[#1e1b17]'
-                                        }`}
-                                    >
-                                        {post.status}
-                                    </span>
+                                    <StatusBadge status={post.status} />
                                 </div>
-                                {post.summary && (
-                                    <p className="text-[11px] text-text-dim font-mono line-clamp-1">
-                                        {post.summary}
-                                    </p>
-                                )}
+                                <p className="text-[11px] text-text-dim font-mono line-clamp-1">
+                                    {post.summary && (
+                                        <span>{post.summary}</span>
+                                    )}
+                                    <span className="ml-2 text-text-muted">
+                                        {new Date(
+                                            post.publishedAt
+                                        ).toLocaleDateString()}
+                                    </span>
+                                </p>
                             </div>
 
                             <RowQuickActions
                                 editHref={`/x/posts/edit/${post.slug}`}
-                                disabled={rowBusy === post._id}
+                                disabled={actions.rowBusy === post._id}
                                 onPublish={
                                     post.status === 'draft'
-                                        ? async () => mutateStatus(post, 'published')
+                                        ? () => mutateStatus(post, 'published')
                                         : undefined
                                 }
                                 onDraft={
                                     post.status === 'published'
-                                        ? async () => mutateStatus(post, 'draft')
+                                        ? () => mutateStatus(post, 'draft')
                                         : undefined
                                 }
-                                onDelete={async () => deletePost(post)}
+                                onDelete={() =>
+                                    actions.requestDelete({
+                                        id: post._id,
+                                        title: post.title,
+                                        noun: 'post',
+                                        run: async () => {
+                                            const response = await fetch(
+                                                `/api/posts/${post.slug}`,
+                                                { method: 'DELETE' }
+                                            )
+                                            if (!response.ok) {
+                                                throw new Error(
+                                                    'Failed to delete post'
+                                                )
+                                            }
+                                        },
+                                    })
+                                }
                             />
                         </article>
                     ))}
                 </div>
             </ContentListPanel>
+
+            <ConfirmDialog
+                open={!!actions.pendingDelete}
+                loading={actions.deleting}
+                title="Delete this post?"
+                description={
+                    <>
+                        “{actions.pendingDelete?.title}” will be permanently
+                        removed. This cannot be undone.
+                    </>
+                }
+                onConfirm={() => void actions.confirmDelete()}
+                onCancel={actions.cancelDelete}
+            />
         </AdminShell>
     )
 }

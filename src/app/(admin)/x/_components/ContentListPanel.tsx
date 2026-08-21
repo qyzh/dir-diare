@@ -1,4 +1,6 @@
 import { ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import EmptyState from './ui/EmptyState'
 
 interface ContentListPanelProps {
     title: string
@@ -7,6 +9,10 @@ interface ContentListPanelProps {
     isLoading: boolean
     isEmpty: boolean
     emptyText: string
+    /** Optional icon for the empty state */
+    emptyIcon?: LucideIcon
+    /** Optional CTA rendered inside the empty state */
+    emptyAction?: ReactNode
     children: ReactNode
 }
 
@@ -45,6 +51,8 @@ export default function ContentListPanel({
     isLoading,
     isEmpty,
     emptyText,
+    emptyIcon,
+    emptyAction,
     children,
 }: ContentListPanelProps) {
     return (
@@ -60,13 +68,13 @@ export default function ContentListPanel({
                 {isLoading ? (
                     <SkeletonRows />
                 ) : error ? (
-                    <p className="font-mono text-xs text-[#9e4a3a]">
-                        {error}
-                    </p>
+                    <p className="font-mono text-xs text-danger">{error}</p>
                 ) : isEmpty ? (
-                    <p className="py-2 font-mono text-xs text-text-dim">
-                        {emptyText}
-                    </p>
+                    <EmptyState
+                        icon={emptyIcon}
+                        message={emptyText}
+                        action={emptyAction}
+                    />
                 ) : (
                     children
                 )}
