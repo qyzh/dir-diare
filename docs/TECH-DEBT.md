@@ -21,7 +21,7 @@
 | Bare `text-[#...]` hex for feedback colors | `ContentListPanel.tsx`, `ukbtn.tsx`, `posts/page.tsx` before | Replace Magic Number with Symbolic Constant → `global.css` feedback tokens (`danger`/`success`) — done | done |
 | `MarkdownEditor.tsx` 700-line god with mixed concerns | `src/app/(admin)/x/_components/MarkdownEditor.tsx` | Extract Method / Break Out Method Object — `useHistory`, `useAutosave` — deferred to Phase 3 | open |
 | Magic `limit(3)` / `slice(0,100)` numbers | `src/lib/posts.ts:88`, `posts/create:26` | Replace Magic Number with Symbolic Constant (`MAX_RELATED_POSTS`, `SUMMARY_PREVIEW_LENGTH`) — done 2026-08-21 Phase 3 (structure-only) | done |
-| Duplicated list-page filter/search/mutate across 5 pages | `posts`, `artposts`, `noteqs`, `songs`, `tags` lists | Extract Shared Hook `useFilteredContent` — deferred to Phase 3 | open |
+| Duplicated list-page filter/search/mutate across 5 pages | `posts`, `artposts`, `noteqs`, `songs`, `tags` lists | Extract Shared Hook `useSearchFilter` — done 2026-08-21 Phase 3 (structure-only; 5 pages now share predicate hook) | done |
 
 ## Sprout / Wrap Register
 - No sprouts yet — Phase 1 pin covers existing code; future late-fee / upsert rules should use Sprout Method/Class off `lib/posts.ts` and be listed here until the host is covered.

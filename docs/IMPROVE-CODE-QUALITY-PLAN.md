@@ -18,7 +18,7 @@ Performance diagnostic baseline (high-perf-browser score 6/10 on `feature/admin-
 |---|---|---|---|---|
 | 1 — Build the safety net | working-with-legacy-code | done | TESTING.md + TECH-DEBT.md (GATE) | 2026-08-21 |
 | 2 — Make the code readable | clean-code | done | TECH-DEBT.md | 2026-08-21 |
-| 3 — Apply named refactorings | refactoring-patterns | pending | TECH-DEBT.md | |
+| 3 — Apply named refactorings | refactoring-patterns | done | TECH-DEBT.md | 2026-08-21 |
 | 4 — Reduce complexity | software-design-philosophy | deferred: low ROI at current module count | TECH-DEBT.md | |
 | 5 — Draw the architecture boundary | clean-architecture | pending | ARCHITECTURE.md | |
 | 6 — Lock in the habits | pragmatic-programmer | deferred: revisit after Phases 2–3 hold | TECH-DEBT.md | |
@@ -41,10 +41,11 @@ Statuses: pending · in-progress · awaiting-evidence · done · deferred: <reas
 | 2026-08-21 | 1 | No bugs silently fixed while characterizing; any future wrong value is pinned + ledgered | Change-algorithm discipline; callers may depend on quirk |
 | 2026-08-21 | 2 | Applied clarity naming: `noteQ` → `Note`; adopted conventions (≤20 lines, ≤2 args, CQS, magic→constant, prettier gate) in `TECH-DEBT.md` | Phase 2 scope 1,2,3,5 from audit; score 5.8→target 8+ |
 | 2026-08-21 | 2 | Fixed 5 audit smells: leaky `runAction` now fire-and-forget, 3 `window.confirm`→`ConfirmDialog`, dead `cancelRef` removed, Toaster unmount cleanup | Small high-signal fixes under net; remaining 3 smells deferred to Phase 3 |
+| 2026-08-21 | 3 | Replace Magic Number with `MAX_RELATED_POSTS`/`SUMMARY_PREVIEW_LENGTH`; Extract Shared Hook `useSearchFilter` for 5 list pages (Duplicate Code) | Two structure-only refactorings, tests green between each; `MarkdownEditor` god + half-migrated forms remain ticketed |
 
 ## Next Actions
 - [x] Phase 1 done — net green on `feature/quality-arch-perf`
-- [x] Phase 2 done — 8+ target; remaining Smell Inventory rows (700-line god, magic numbers, duplicated lists) deferred to Phase 3
-- [ ] Enter Phase 3 (refactoring-patterns) — structure-only transforms for marked smells, tests green between each
-- [ ] Phase 5: draw boundary in `ARCHITECTURE.md`
-- [ ] Phase 7: add Unsplash fetch timeout + DitherShader placeholder for LCP/INP 6→9
+- [x] Phase 2 done — clarity conventions adopted, 5 audit smells fixed
+- [x] Phase 3 done — magic numbers + duplicated list filter refactored (structure-only); `MarkdownEditor` god + half-migrated forms remain ticketed for next touch
+- [ ] Enter Phase 5 (clean-architecture) — draw boundary, log violations in `ARCHITECTURE.md`
+- [ ] Phase 7: survive production — Unsplash timeout + dither placeholder for LCP/INP 6→9
