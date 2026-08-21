@@ -4,6 +4,10 @@ export interface SegmentOption<T extends string> {
     value: T
     label: string
     count?: number
+    /** When active, use this semantic tone instead of the default accent. */
+    activeTone?: 'accent' | 'success' | 'neutral'
+    /** Optional leading icon for the segment. */
+    icon?: React.ReactNode
 }
 
 interface SegmentedControlProps<T extends string> {
@@ -33,6 +37,13 @@ export default function SegmentedControl<T extends string>({
         >
             {options.map((option) => {
                 const active = option.value === value
+                const tone = option.activeTone ?? 'accent'
+                const activeClass =
+                    tone === 'success'
+                        ? 'border border-success-line bg-success-bg text-success'
+                        : tone === 'neutral'
+                          ? 'border border-line bg-bg-hover text-text-mid'
+                          : 'border border-accent/40 bg-bg-hover text-accent'
                 return (
                     <button
                         key={option.value}
@@ -41,18 +52,19 @@ export default function SegmentedControl<T extends string>({
                         onClick={() => onChange(option.value)}
                         className={[
                             'flex min-h-[36px] cursor-pointer items-center gap-1.5 px-3.5 py-1.5',
-                            'font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150',
+                            'border font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150',
                             active
-                                ? 'bg-bg-hover text-accent'
-                                : 'text-text-dim hover:bg-bg hover:text-text-mid',
+                                ? activeClass
+                                : 'border-transparent text-text-dim hover:bg-bg hover:text-text-mid',
                         ].join(' ')}
                     >
+                        {option.icon}
                         {option.label}
                         {typeof option.count === 'number' && (
                             <span
                                 className={`text-[10px] tabular-nums ${
                                     active
-                                        ? 'text-accent/80'
+                                        ? 'text-current opacity-70'
                                         : 'text-text-muted'
                                 }`}
                             >

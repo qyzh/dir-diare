@@ -11,6 +11,7 @@ import CitationEditor from '../../_components/CitationEditor'
 import FormActionBar from '../../_components/ui/FormActionBar'
 import SegmentedControl from '../../_components/ui/SegmentedControl'
 import { useToast } from '../../_components/ui/Toaster'
+import { FileText, Upload } from 'lucide-react'
 import type { PostCitation } from '@/lib/posts'
 
 type PostStatus = 'draft' | 'published'
@@ -129,15 +130,37 @@ export default function CreatePostPage() {
                                     <SegmentedControl<PostStatus>
                                         ariaLabel="Post status"
                                         options={[
-                                            { value: 'draft', label: 'Draft' },
+                                            {
+                                                value: 'draft',
+                                                label: 'Draft',
+                                                activeTone: 'neutral',
+                                                icon: (
+                                                    <FileText
+                                                        size={12}
+                                                        strokeWidth={1.75}
+                                                    />
+                                                ),
+                                            },
                                             {
                                                 value: 'published',
                                                 label: 'Published',
+                                                activeTone: 'success',
+                                                icon: (
+                                                    <Upload
+                                                        size={12}
+                                                        strokeWidth={1.75}
+                                                    />
+                                                ),
                                             },
                                         ]}
                                         value={postStatus}
                                         onChange={setPostStatus}
                                     />
+                                    <p className="mt-2 font-mono text-[10px] leading-relaxed text-text-dim">
+                                        {postStatus === 'published'
+                                            ? 'Goes live immediately on /w.'
+                                            : 'Saved privately — publish when ready.'}
+                                    </p>
                                 </div>
                                 <TagPicker selected={tags} onChange={setTags} />
                                 <CitationEditor
@@ -182,8 +205,18 @@ export default function CreatePostPage() {
                     >
                         Cancel
                     </button>
-                    <UKButton type="submit" disabled={isLoading}>
-                        {isLoading ? 'Creating…' : 'Create Post'}
+                    <UKButton
+                        type="submit"
+                        disabled={isLoading}
+                        variant={
+                            postStatus === 'published' ? 'primary' : 'secondary'
+                        }
+                    >
+                        {isLoading
+                            ? 'Creating…'
+                            : postStatus === 'published'
+                              ? 'Publish post'
+                              : 'Save draft'}
                     </UKButton>
                 </FormActionBar>
             </form>

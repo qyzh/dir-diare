@@ -13,8 +13,12 @@ import {
 import TagPicker from '../../../_components/TagPicker'
 import CitationEditor from '../../../_components/CitationEditor'
 import FormActionBar from '../../../_components/ui/FormActionBar'
+import SegmentedControl from '../../../_components/ui/SegmentedControl'
 import { useToast } from '../../../_components/ui/Toaster'
+import { FileText, Upload } from 'lucide-react'
 import type { PostCitation } from '@/lib/posts'
+
+type PostStatus = 'draft' | 'published'
 
 export default function EditPostPage({
     params,
@@ -28,7 +32,7 @@ export default function EditPostPage({
     const [summary, setSummary] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
     const [author, setAuthor] = useState('')
-    const [status, setPostStatus] = useState('draft')
+    const [status, setPostStatus] = useState<PostStatus>('draft')
     const [updatedAt, setUpdatedAt] = useState('')
     const [citation, setCitation] = useState<PostCitation | undefined>(
         undefined
@@ -167,24 +171,43 @@ export default function EditPostPage({
                                         />
                                     </div>
                                     <div>
-                                        <label className={labelClassName}>
+                                        <span className={labelClassName}>
                                             Status
-                                        </label>
-                                        <select
+                                        </span>
+                                        <SegmentedControl<PostStatus>
+                                            ariaLabel="Post status"
+                                            options={[
+                                                {
+                                                    value: 'draft',
+                                                    label: 'Draft',
+                                                    activeTone: 'neutral',
+                                                    icon: (
+                                                        <FileText
+                                                            size={12}
+                                                            strokeWidth={1.75}
+                                                        />
+                                                    ),
+                                                },
+                                                {
+                                                    value: 'published',
+                                                    label: 'Published',
+                                                    activeTone: 'success',
+                                                    icon: (
+                                                        <Upload
+                                                            size={12}
+                                                            strokeWidth={1.75}
+                                                        />
+                                                    ),
+                                                },
+                                            ]}
                                             value={status}
-                                            onChange={(e) =>
-                                                setPostStatus(
-                                                    e.target.value as
-                                                        'draft' | 'published'
-                                                )
-                                            }
-                                            className={inputClassName}
-                                        >
-                                            <option value="draft">Draft</option>
-                                            <option value="published">
-                                                Published
-                                            </option>
-                                        </select>
+                                            onChange={setPostStatus}
+                                        />
+                                        <p className="mt-2 font-mono text-[10px] leading-relaxed text-text-dim">
+                                            {status === 'published'
+                                                ? 'Visible live on /w.'
+                                                : 'Saved privately — publish when ready.'}
+                                        </p>
                                     </div>
                                     <div>
                                         <label className={labelClassName}>
@@ -253,8 +276,18 @@ export default function EditPostPage({
                         >
                             Cancel
                         </button>
-                        <UKButton type="submit" disabled={isSubmitting}>
-                            {isSubmitting ? 'Updating...' : 'Update Post'}
+                        <UKButton
+                            type="submit"
+                            disabled={isSubmitting}
+                            variant={
+                                status === 'published' ? 'primary' : 'secondary'
+                            }
+                        >
+                            {isSubmitting
+                                ? 'Updating…'
+                                : status === 'published'
+                                  ? 'Publish changes'
+                                  : 'Save draft'}
                         </UKButton>
                     </FormActionBar>
                 </form>
