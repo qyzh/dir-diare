@@ -56,7 +56,11 @@ export default function PostRenderer({
     const backHref = isArt ? '/l' : '/w'
     const renderComponents = isArt
         ? components
-        : { ...components, img: DitherAttractiveImage, Image: DitherAttractiveImage }
+        : {
+              ...components,
+              img: DitherAttractiveImage,
+              Image: DitherAttractiveImage,
+          }
 
     return (
         <>
@@ -66,7 +70,7 @@ export default function PostRenderer({
                 <PostJsonLd post={post} type={type} />
 
                 {/* Header */}
-                <header className="border-b border-neutral-800">
+                <header className="border-b border-dashed border-neutral-700">
                     <div className="py-4 text-xs text-neutral-400 gap-2 flex flex-wrap items-center">
                         <time dateTime={post.publishedAt}>{formattedDate}</time>
                         {post.updatedAt &&

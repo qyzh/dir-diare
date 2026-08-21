@@ -1,29 +1,53 @@
-"use client"
+'use client'
 import { useState } from 'react'
-import Button from './ui/ukbtn'
-import { Copy } from 'pixelarticons/react'
+import { Copy, Check } from 'pixelarticons/react'
 
 export default function CopyUrlButton({ url }: { url: string }) {
-  const [copied, setCopied] = useState(false)
+    const [copied, setCopied] = useState(false)
 
-  const copyToClipboard = async () => {
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch (err) {
-      console.error('Failed to copy: ', err)
+    const copyToClipboard = async () => {
+        try {
+            await navigator.clipboard.writeText(url)
+            setCopied(true)
+            setTimeout(() => setCopied(false), 2000)
+        } catch (err) {
+            console.error('Failed to copy: ', err)
+        }
     }
-  }
-  return (
-    <Button
-      variant='primary'
-      size='sm'
-      onClick={copyToClipboard}
-      className="ml-2 px-2 py-1"
-    >
-      <Copy className="w-4 h-4" />
-      <span className='text-xs pl-0.5'>{copied ? 'Copied!' : ' '}</span>
-    </Button>
-  )
+
+    return (
+        <button
+            type="button"
+            onClick={copyToClipboard}
+            aria-label={
+                copied ? 'URL copied to clipboard' : 'Copy URL to clipboard'
+            }
+            className={[
+                'group inline-flex items-center gap-1.5',
+                'h-8 px-3',
+                'font-body text-[11px] tracking-wide',
+                'border border-dashed transition-colors duration-200',
+                'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500',
+                'cursor-pointer',
+                copied
+                    ? 'border-neutral-500 text-neutral-200'
+                    : 'border-neutral-700 text-neutral-400 hover:border-neutral-500 hover:text-neutral-200',
+            ].join(' ')}
+        >
+            {copied ? (
+                <Check
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 text-neutral-200 transition-all duration-200"
+                />
+            ) : (
+                <Copy
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 transition-all duration-200 text-neutral-400 group-hover:text-neutral-200"
+                />
+            )}
+            <span className="transition-colors duration-200">
+                {copied ? 'Copied!' : 'Copy'}
+            </span>
+        </button>
+    )
 }
