@@ -6,9 +6,15 @@ import AdminShell from '../../../_components/AdminShell'
 import UKButton from '@/components/ui/ukbtn'
 import { inputClassName, labelClassName } from '../../../_components/formStyles'
 import IconPicker from '../../../_components/IconPicker'
+import FormActionBar from '../../../_components/ui/FormActionBar'
+import { useToast } from '../../../_components/ui/Toaster'
 import type { Tag } from '@/lib/tags'
 
-export default function EditTagPage({ params }: { params: Promise<{ id: string }> }) {
+export default function EditTagPage({
+    params,
+}: {
+    params: Promise<{ id: string }>
+}) {
     const { id } = use(params)
     const [name, setName] = useState('')
     const [slug, setSlug] = useState('')
@@ -19,6 +25,7 @@ export default function EditTagPage({ params }: { params: Promise<{ id: string }
     const [error, setError] = useState<string | null>(null)
     const [submitError, setSubmitError] = useState<string | null>(null)
     const router = useRouter()
+    const { toast } = useToast()
 
     useEffect(() => {
         fetch('/api/tags')
@@ -55,22 +62,30 @@ export default function EditTagPage({ params }: { params: Promise<{ id: string }
                 const data = await res.json()
                 throw new Error(data.error || 'Failed to update tag')
             }
+            toast('success', `“${name || 'Tag'}” updated`)
             router.push('/x/tags')
         } catch (err) {
-            setSubmitError(err instanceof Error ? err.message : 'Unknown error')
+            const message = err instanceof Error ? err.message : 'Unknown error'
+            setSubmitError(message)
+            toast('danger', message)
         } finally {
             setIsSubmitting(false)
         }
     }
 
-    const previewSlug = name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
+    const previewSlug = name
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '')
 
     return (
-        <AdminShell title="Edit Tag">
+        <AdminShell title="Edit Tag" backHref="/x/tags" backLabel="Tags">
             {isLoading ? (
                 <p className="text-text-muted font-mono">Loading...</p>
             ) : error ? (
-                <p className="text-sm text-red-500 font-mono">{error}</p>
+                <p className="text-sm text-danger font-mono border border-danger-line bg-danger-bg px-3 py-2">
+                    {error}
+                </p>
             ) : (
                 <form onSubmit={handleSubmit} className="max-w-lg space-y-6">
                     <section className="border border-line bg-bg-card p-6 space-y-4">
@@ -87,13 +102,17 @@ export default function EditTagPage({ params }: { params: Promise<{ id: string }
                             <p className="mt-1.5 text-[11px] text-text-dim font-mono">
                                 slug: {previewSlug}
                                 {previewSlug !== slug && (
-                                    <span className="ml-2 text-[#c4aa7e]">(was: {slug})</span>
+                                    <span className="ml-2 text-[#c4aa7e]">
+                                        (was: {slug})
+                                    </span>
                                 )}
                             </p>
                         </div>
 
                         <div>
-                            <label className={labelClassName}>Description</label>
+                            <label className={labelClassName}>
+                                Description
+                            </label>
                             <textarea
                                 rows={3}
                                 value={description}
@@ -106,20 +125,24 @@ export default function EditTagPage({ params }: { params: Promise<{ id: string }
                         <IconPicker selected={icon} onChange={setIcon} />
                     </section>
 
-                    {submitError && <p className="text-sm text-red-500 font-mono">{submitError}</p>}
+                    {submitError && (
+                        <p className="text-sm text-danger font-mono border border-danger-line bg-danger-bg px-3 py-2">
+                            {submitError}
+                        </p>
+                    )}
 
-                    <div className="flex flex-col gap-3">
-                        <UKButton type="submit" disabled={isSubmitting}>
-                            {isSubmitting ? 'Updating...' : 'Update Tag'}
-                        </UKButton>
+                    <FormActionBar>
                         <button
                             type="button"
                             onClick={() => router.push('/x/tags')}
-                            className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
+                            className="font-mono text-sm text-text-muted transition-colors hover:text-accent"
                         >
                             Cancel
                         </button>
-                    </div>
+                        <UKButton type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? 'Updating...' : 'Update Tag'}
+                        </UKButton>
+                    </FormActionBar>
                 </form>
             )}
         </AdminShell>

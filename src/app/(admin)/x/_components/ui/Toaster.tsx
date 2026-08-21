@@ -1,0 +1,105 @@
+'use client'
+
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react'
+import { CheckCircle2, Info, XCircle } from 'lucide-react'
+
+type ToastKind = 'success' | 'danger' | 'info'
+
+interface ToastItem {
+    id: number
+    kind: ToastKind
+    message: string
+}
+
+interface ToastContextValue {
+    toast: (kind: ToastKind, message: string) => void
+}
+
+const ToastContext = createContext<ToastContextValue | null>(null)
+
+/** Access the admin toast system: `const { toast } = useToast()` */
+export function useToast(): ToastContextValue {
+    const ctx = useContext(ToastContext)
+    if (!ctx) throw new Error('useToast must be used inside <ToastProvider>')
+    return ctx
+}
+
+const KIND_STYLES: Record<ToastKind, { icon: typeof Info; color: string }> = {
+    success: { icon: CheckCircle2, color: 'text-success-bright' },
+    danger: { icon: XCircle, color: 'text-danger' },
+    info: { icon: Info, color: 'text-accent' },
+}
+
+export default function ToastProvider({ children }: { children: ReactNode }) {
+    const [items, setItems] = useState<ToastItem[]>([])
+    const timersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(
+        new Map()
+    )
+
+    const dismiss = useCallback((id: number) => {
+        setItems((prev) => prev.filter((t) => t.id !== id))
+        const timer = timersRef.current.get(id)
+        if (timer) {
+            clearTimeout(timer)
+            timersRef.current.delete(id)
+        }
+    }, [])
+
+    const toast = useCallback(
+        (kind: ToastKind, message: string) => {
+            const id = Date.now() + Math.random()
+            // keep at most 3 visible — drop oldest
+            setItems((prev) => [...prev.slice(-2), { id, kind, message }])
+            const timer = setTimeout(() => dismiss(id), 4000)
+            timersRef.current.set(id, timer)
+        },
+        [dismiss]
+    )
+
+    return (
+        <ToastContext.Provider value={{ toast }}>
+            {children}
+            {/* Viewport: top-center on mobile (clear of bottom nav),
+                bottom-right on desktop */}
+            <div
+                aria-live="polite"
+                className="pointer-events-none fixed inset-x-0 top-16 z-[200] flex flex-col items-center gap-2 px-4 md:inset-x-auto md:bottom-6 md:right-6 md:top-auto md:items-end"
+            >
+                {items.map((item) => {
+                    const { icon: Icon, color } = KIND_STYLES[item.kind]
+                    return (
+                        <div
+                            key={item.id}
+                            role="status"
+                            className="animate-toast-in pointer-events-auto flex w-full max-w-sm items-start gap-2.5 border border-line bg-bg-card px-4 py-3 shadow-lg shadow-black/30 md:w-auto"
+                        >
+                            <Icon
+                                size={15}
+                                strokeWidth={1.75}
+                                className={`${color} mt-px shrink-0`}
+                            />
+                            <p className="min-w-0 flex-1 break-words font-mono text-xs leading-relaxed text-text-main">
+                                {item.message}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => dismiss(item.id)}
+                                aria-label="Dismiss notification"
+                                className="-m-1 shrink-0 cursor-pointer p-1 text-text-dim transition-colors duration-150 hover:text-text-main"
+                            >
+                                <XCircle size={13} strokeWidth={1.75} />
+                            </button>
+                        </div>
+                    )
+                })}
+            </div>
+        </ToastContext.Provider>
+    )
+}
