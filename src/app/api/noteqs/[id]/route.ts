@@ -5,6 +5,7 @@ import {
     createErrorResponse,
     createNotFoundResponse,
 } from '@/lib/api-helpers'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function GET(
     request: NextRequest,
@@ -42,6 +43,8 @@ export async function PUT(
             return createNotFoundResponse('Note not found')
         }
 
+        revalidateTag('noteqs', 'default')
+        revalidatePath('/n')
         return NextResponse.json(updatedNoteQ)
     } catch (error) {
         return createErrorResponse('Failed to update note', error as Error, 500)
@@ -65,6 +68,8 @@ export async function DELETE(
             return createNotFoundResponse('Note not found')
         }
 
+        revalidateTag('noteqs', 'default')
+        revalidatePath('/n')
         return new NextResponse(null, { status: 204 })
     } catch (error) {
         return createErrorResponse('Failed to delete note', error as Error, 500)
