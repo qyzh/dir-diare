@@ -4,6 +4,7 @@ import {
     createContext,
     useCallback,
     useContext,
+    useEffect,
     useRef,
     useState,
     type ReactNode,
@@ -42,6 +43,14 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
     const timersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(
         new Map()
     )
+
+    useEffect(() => {
+        const timers = timersRef.current
+        return () => {
+            timers.forEach((timer) => clearTimeout(timer))
+            timers.clear()
+        }
+    }, [])
 
     const dismiss = useCallback((id: number) => {
         setItems((prev) => prev.filter((t) => t.id !== id))

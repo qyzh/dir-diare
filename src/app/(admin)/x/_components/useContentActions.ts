@@ -49,7 +49,6 @@ export function useContentActions(refresh: () => void | Promise<void>) {
                     'danger',
                     err instanceof Error ? err.message : 'Something went wrong'
                 )
-                throw err
             } finally {
                 setRowBusy(null)
             }

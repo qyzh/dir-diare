@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getNoteQById, updateNoteQ, deleteNoteQ, noteQ } from '@/lib/noteq'
+import { getNoteQById, updateNoteQ, deleteNoteQ, Note } from '@/lib/noteq'
 import {
     checkAuth,
     createErrorResponse,
@@ -37,7 +37,7 @@ export async function PUT(
     try {
         const { id } = await params
         const body = await request.json()
-        const updatedNoteQ = await updateNoteQ(id, body as Partial<noteQ>)
+        const updatedNoteQ = await updateNoteQ(id, body as Partial<Note>)
 
         if (!updatedNoteQ) {
             return createNotFoundResponse('Note not found')

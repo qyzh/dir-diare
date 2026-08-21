@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { TriangleAlert } from 'lucide-react'
 import UKButton from '@/components/ui/ukbtn'
@@ -33,8 +33,6 @@ export default function ConfirmDialog({
     onConfirm,
     onCancel,
 }: ConfirmDialogProps) {
-    const cancelRef = useRef<HTMLDivElement | null>(null)
-
     useEffect(() => {
         if (!open) return
         const onKey = (e: KeyboardEvent) => {
@@ -83,10 +81,7 @@ export default function ConfirmDialog({
                     </div>
                 </div>
 
-                <div
-                    className="flex justify-end gap-2 px-6 py-5"
-                    ref={cancelRef}
-                >
+                <div className="flex justify-end gap-2 px-6 py-5">
                     <UKButton
                         variant="outline"
                         onClick={onCancel}

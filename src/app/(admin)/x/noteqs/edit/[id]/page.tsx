@@ -6,6 +6,7 @@ import AdminShell from '../../../_components/AdminShell'
 import UKButton from '@/components/ui/ukbtn'
 import { inputClassName, labelClassName } from '../../../_components/formStyles'
 import FormActionBar from '../../../_components/ui/FormActionBar'
+import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
 import { useToast } from '../../../_components/ui/Toaster'
 
 export default function EditNoteQPage({
@@ -23,6 +24,8 @@ export default function EditNoteQPage({
     const [source, setSource] = useState('')
     const [loading, setLoading] = useState(true)
     const [submitting, setSubmitting] = useState(false)
+    const [isDeleting, setIsDeleting] = useState(false)
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
@@ -69,17 +72,19 @@ export default function EditNoteQPage({
     }
 
     const handleDelete = async () => {
-        if (!window.confirm('Delete this note?')) return
-        setSubmitting(true)
+        setIsDeleting(true)
         try {
             const res = await fetch(`/api/noteqs/${id}`, { method: 'DELETE' })
             if (!res.ok) throw new Error('Failed to delete note')
+            toast('success', '“Note” deleted')
             router.push('/x/noteqs')
         } catch (err) {
             const message = err instanceof Error ? err.message : 'Unknown error'
             setError(message)
             toast('danger', message)
-            setSubmitting(false)
+        } finally {
+            setIsDeleting(false)
+            setShowDeleteConfirm(false)
         }
     }
 
@@ -159,16 +164,27 @@ export default function EditNoteQPage({
                         </button>
                         <button
                             type="button"
-                            onClick={handleDelete}
-                            disabled={submitting}
-                            className="font-mono text-sm text-[#9e6b5a] hover:text-red-400 transition-colors disabled:opacity-60"
+                            onClick={() => setShowDeleteConfirm(true)}
+                            disabled={submitting || isDeleting}
+                            className="font-mono text-sm text-danger hover:text-danger transition-colors disabled:opacity-60"
                         >
                             Delete
                         </button>
-                        <UKButton type="submit" disabled={submitting}>
+                        <UKButton
+                            type="submit"
+                            disabled={submitting || isDeleting}
+                        >
                             {submitting ? 'Saving...' : 'Save Changes'}
                         </UKButton>
                     </FormActionBar>
+                    <ConfirmDialog
+                        open={showDeleteConfirm}
+                        loading={isDeleting}
+                        title="Delete this note?"
+                        description={`“${note.slice(0, 60) || 'Note'}…” will be permanently removed. This cannot be undone.`}
+                        onConfirm={handleDelete}
+                        onCancel={() => setShowDeleteConfirm(false)}
+                    />
                 </form>
             )}
         </AdminShell>

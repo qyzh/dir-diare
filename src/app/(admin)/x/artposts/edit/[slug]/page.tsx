@@ -7,6 +7,7 @@ import MarkdownEditor from '../../../_components/MarkdownEditor'
 import UKButton from '@/components/ui/ukbtn'
 import { inputClassName, labelClassName } from '../../../_components/formStyles'
 import FormActionBar from '../../../_components/ui/FormActionBar'
+import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
 import { useToast } from '../../../_components/ui/Toaster'
 
 export default function EditArtPostPage({
@@ -30,6 +31,8 @@ export default function EditArtPostPage({
     )
     const [isFetching, setIsFetching] = useState(true)
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isDeleting, setIsDeleting] = useState(false)
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const imageFileInputRef = useRef<HTMLInputElement | null>(null)
     const router = useRouter()
@@ -106,11 +109,7 @@ export default function EditArtPostPage({
     }
 
     const handleDelete = async () => {
-        if (!window.confirm('Are you sure you want to delete this art post?')) {
-            return
-        }
-
-        setIsSubmitting(true)
+        setIsDeleting(true)
         setError(null)
 
         try {
@@ -122,13 +121,16 @@ export default function EditArtPostPage({
                 throw new Error('Failed to delete art post')
             }
 
+            toast('success', `“${title || 'Art post'}” deleted`)
             router.push('/x/artposts')
         } catch (err) {
-            setError(
+            const message =
                 err instanceof Error ? err.message : 'An unknown error occurred'
-            )
+            setError(message)
+            toast('danger', message)
         } finally {
-            setIsSubmitting(false)
+            setIsDeleting(false)
+            setShowDeleteConfirm(false)
         }
     }
 
@@ -346,16 +348,27 @@ export default function EditArtPostPage({
                         </button>
                         <button
                             type="button"
-                            onClick={handleDelete}
-                            disabled={isSubmitting}
-                            className="font-mono text-sm text-[#9e6b5a] hover:text-red-400 transition-colors disabled:opacity-60"
+                            onClick={() => setShowDeleteConfirm(true)}
+                            disabled={isSubmitting || isDeleting}
+                            className="font-mono text-sm text-danger hover:text-danger transition-colors disabled:opacity-60"
                         >
                             Delete
                         </button>
-                        <UKButton type="submit" disabled={isSubmitting}>
+                        <UKButton
+                            type="submit"
+                            disabled={isSubmitting || isDeleting}
+                        >
                             {isSubmitting ? 'Updating...' : 'Update Art Post'}
                         </UKButton>
                     </FormActionBar>
+                    <ConfirmDialog
+                        open={showDeleteConfirm}
+                        loading={isDeleting}
+                        title="Delete this art post?"
+                        description={`“${title || slug}” will be permanently removed. This cannot be undone.`}
+                        onConfirm={handleDelete}
+                        onCancel={() => setShowDeleteConfirm(false)}
+                    />
                 </form>
             )}
         </AdminShell>

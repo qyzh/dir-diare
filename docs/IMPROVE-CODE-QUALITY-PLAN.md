@@ -17,7 +17,7 @@ Performance diagnostic baseline (high-perf-browser score 6/10 on `feature/admin-
 | Phase | Skill | Status | Artifact | Date |
 |---|---|---|---|---|
 | 1 — Build the safety net | working-with-legacy-code | done | TESTING.md + TECH-DEBT.md (GATE) | 2026-08-21 |
-| 2 — Make the code readable | clean-code | pending | TECH-DEBT.md | |
+| 2 — Make the code readable | clean-code | done | TECH-DEBT.md | 2026-08-21 |
 | 3 — Apply named refactorings | refactoring-patterns | pending | TECH-DEBT.md | |
 | 4 — Reduce complexity | software-design-philosophy | deferred: low ROI at current module count | TECH-DEBT.md | |
 | 5 — Draw the architecture boundary | clean-architecture | pending | ARCHITECTURE.md | |
@@ -39,10 +39,12 @@ Statuses: pending · in-progress · awaiting-evidence · done · deferred: <reas
 | 2026-08-21 | 0 | Feedback tokens `danger/success/warning` + `accent-strong` added to `src/app/global.css` @theme; hardcoded hex→tokens | Keeps palette while enabling consistent feedback colors |
 | 2026-08-21 | 1 | Safety net via import seam `src/lib/mongodb.ts` + link seam `next/cache` `unstable_cache→identity`; 5 characterization probes for `lib/posts.ts` green before any edit | Least-invasive seams; net gates all downstream phases |
 | 2026-08-21 | 1 | No bugs silently fixed while characterizing; any future wrong value is pinned + ledgered | Change-algorithm discipline; callers may depend on quirk |
+| 2026-08-21 | 2 | Applied clarity naming: `noteQ` → `Note`; adopted conventions (≤20 lines, ≤2 args, CQS, magic→constant, prettier gate) in `TECH-DEBT.md` | Phase 2 scope 1,2,3,5 from audit; score 5.8→target 8+ |
+| 2026-08-21 | 2 | Fixed 5 audit smells: leaky `runAction` now fire-and-forget, 3 `window.confirm`→`ConfirmDialog`, dead `cancelRef` removed, Toaster unmount cleanup | Small high-signal fixes under net; remaining 3 smells deferred to Phase 3 |
 
 ## Next Actions
 - [x] Phase 1 done — net green on `feature/quality-arch-perf`
-- [ ] Enter Phase 2 (clean-code) — apply clarity naming + fix 5 audit smells in order (owner: agent, due: next)
-- [ ] Phase 3: named refactorings for marked smells (structure-only commit, tests green)
+- [x] Phase 2 done — 8+ target; remaining Smell Inventory rows (700-line god, magic numbers, duplicated lists) deferred to Phase 3
+- [ ] Enter Phase 3 (refactoring-patterns) — structure-only transforms for marked smells, tests green between each
 - [ ] Phase 5: draw boundary in `ARCHITECTURE.md`
 - [ ] Phase 7: add Unsplash fetch timeout + DitherShader placeholder for LCP/INP 6→9

@@ -2,7 +2,7 @@
 
 import { Post } from '@/lib/posts'
 import { ArtPost } from '@/lib/artpost'
-import { noteQ } from '@/lib/noteq'
+import { Note } from '@/lib/noteq'
 import AdminShell from './_components/AdminShell'
 import AdminDashboardCards from './_components/AdminDashboardCards'
 import RecentContentList from './_components/RecentContentList'
@@ -11,7 +11,7 @@ import { useAdminData } from './_components/useAdminData'
 export default function AdminDashboard() {
     const posts = useAdminData<Post>('/api/posts')
     const artPosts = useAdminData<ArtPost>('/api/artposts')
-    const notes = useAdminData<noteQ>('/api/noteqs')
+    const notes = useAdminData<Note>('/api/noteqs')
 
     if (posts.error || artPosts.error || notes.error) {
         const message = posts.error || artPosts.error || notes.error

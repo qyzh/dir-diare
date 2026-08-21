@@ -66,35 +66,33 @@ export default function PostsManagePage() {
         post: Post,
         nextStatus: 'draft' | 'published'
     ) => {
-        await actions
-            .runAction(
-                post._id,
-                async () => {
-                    const response = await fetch(`/api/posts/${post.slug}`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            title: post.title,
-                            content: post.content,
-                            tags: post.tags || [],
-                            summary: post.summary || '',
-                            author: post.author,
-                            status: nextStatus,
-                        }),
-                    })
-                    if (!response.ok) {
-                        throw new Error(
-                            nextStatus === 'published'
-                                ? 'Failed to publish post'
-                                : 'Failed to move post to draft'
-                        )
-                    }
-                },
-                nextStatus === 'published'
-                    ? `“${post.title}” published`
-                    : `“${post.title}” moved to draft`
-            )
-            .catch(() => {}) // errors already surfaced via toast
+        await actions.runAction(
+            post._id,
+            async () => {
+                const response = await fetch(`/api/posts/${post.slug}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: post.title,
+                        content: post.content,
+                        tags: post.tags || [],
+                        summary: post.summary || '',
+                        author: post.author,
+                        status: nextStatus,
+                    }),
+                })
+                if (!response.ok) {
+                    throw new Error(
+                        nextStatus === 'published'
+                            ? 'Failed to publish post'
+                            : 'Failed to move post to draft'
+                    )
+                }
+            },
+            nextStatus === 'published'
+                ? `“${post.title}” published`
+                : `“${post.title}” moved to draft`
+        )
     }
 
     return (

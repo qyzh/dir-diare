@@ -6,6 +6,7 @@ import AdminShell from '../../../_components/AdminShell'
 import UKButton from '@/components/ui/ukbtn'
 import { inputClassName, labelClassName } from '../../../_components/formStyles'
 import FormActionBar from '../../../_components/ui/FormActionBar'
+import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
 import { useToast } from '../../../_components/ui/Toaster'
 
 export default function EditSongPage({
@@ -25,6 +26,8 @@ export default function EditSongPage({
     const [uploading, setUploading] = useState(false)
     const [loading, setLoading] = useState(true)
     const [submitting, setSubmitting] = useState(false)
+    const [isDeleting, setIsDeleting] = useState(false)
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
@@ -95,17 +98,19 @@ export default function EditSongPage({
     }
 
     const handleDelete = async () => {
-        if (!window.confirm('Delete this song?')) return
-        setSubmitting(true)
+        setIsDeleting(true)
         try {
             const res = await fetch(`/api/songs/${id}`, { method: 'DELETE' })
             if (!res.ok) throw new Error('Failed to delete song')
+            toast('success', `“${title || 'Song'}” deleted`)
             router.push('/x/songs')
         } catch (err) {
             const message = err instanceof Error ? err.message : 'Unknown error'
             setError(message)
             toast('danger', message)
-            setSubmitting(false)
+        } finally {
+            setIsDeleting(false)
+            setShowDeleteConfirm(false)
         }
     }
 
@@ -230,16 +235,27 @@ export default function EditSongPage({
                         </button>
                         <button
                             type="button"
-                            onClick={handleDelete}
-                            disabled={submitting}
-                            className="font-mono text-sm text-[#9e6b5a] hover:text-red-400 transition-colors disabled:opacity-60"
+                            onClick={() => setShowDeleteConfirm(true)}
+                            disabled={submitting || isDeleting}
+                            className="font-mono text-sm text-danger hover:text-danger transition-colors disabled:opacity-60"
                         >
                             Delete
                         </button>
-                        <UKButton type="submit" disabled={submitting}>
+                        <UKButton
+                            type="submit"
+                            disabled={submitting || isDeleting}
+                        >
                             {submitting ? 'Saving...' : 'Save Changes'}
                         </UKButton>
                     </FormActionBar>
+                    <ConfirmDialog
+                        open={showDeleteConfirm}
+                        loading={isDeleting}
+                        title="Delete this song?"
+                        description={`“${title || 'Song'} — ${singer || ''}” will be permanently removed. This cannot be undone.`}
+                        onConfirm={handleDelete}
+                        onCancel={() => setShowDeleteConfirm(false)}
+                    />
                 </form>
             )}
         </AdminShell>

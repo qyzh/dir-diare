@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { MessageSquareQuote } from 'lucide-react'
-import { noteQ } from '@/lib/noteq'
+import { Note } from '@/lib/noteq'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
 import ContentListPanel from '../_components/ContentListPanel'
@@ -19,7 +19,7 @@ export default function NoteQsPage() {
         isLoading,
         error,
         refresh,
-    } = useAdminData<noteQ>('/api/noteqs')
+    } = useAdminData<Note>('/api/noteqs')
     const [query, setQuery] = useState('')
     const actions = useContentActions(refresh)
 
