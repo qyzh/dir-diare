@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAllTags, createTag } from '@/lib/tags'
 import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function GET() {
     try {
@@ -18,9 +19,18 @@ export async function POST(request: NextRequest) {
     try {
         const body = await request.json()
         if (!body.name?.trim()) {
-            return NextResponse.json({ error: 'Name is required' }, { status: 400 })
+            return NextResponse.json(
+                { error: 'Name is required' },
+                { status: 400 }
+            )
         }
-        const tag = await createTag(body.name.trim(), body.description?.trim(), body.icon?.trim())
+        const tag = await createTag(
+            body.name.trim(),
+            body.description?.trim(),
+            body.icon?.trim()
+        )
+        revalidateTag('tags', 'default')
+        revalidatePath('/w')
         return NextResponse.json(tag, { status: 201 })
     } catch (error) {
         return createErrorResponse('Failed to create tag', error as Error, 500)

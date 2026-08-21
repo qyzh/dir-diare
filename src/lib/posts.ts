@@ -50,14 +50,14 @@ export const getAllPublishedPosts = unstable_cache(
             status: 'published',
         }),
     ['posts-list'],
-    { tags: ['posts'] },
+    { tags: ['posts'] }
 )
 
 export const getPostBySlug = unstable_cache(
     async (slug: string): Promise<Post | null> =>
         getDocumentByField<Post>(COLLECTION_NAME, 'slug', slug),
     ['post-by-slug'],
-    { tags: ['posts'] },
+    { tags: ['posts'] }
 )
 
 export async function createPost(post: Omit<Post, '_id'>): Promise<Post> {
@@ -68,24 +68,40 @@ export async function createPost(post: Omit<Post, '_id'>): Promise<Post> {
     return createDocument<Post>(COLLECTION_NAME, postWithDefaults, true)
 }
 
-export type RelatedPost = Pick<Post, '_id' | 'slug' | 'title' | 'summary' | 'publishedAt' | 'author' | 'tags'>
+export type RelatedPost = Pick<
+    Post,
+    '_id' | 'slug' | 'title' | 'summary' | 'publishedAt' | 'author' | 'tags'
+>
 
-export async function getRelatedPosts(
-    tags: string[] | undefined,
-    currentSlug: string
-): Promise<RelatedPost[]> {
-    if (!tags || tags.length === 0) return []
-    const db = await getDb()
-    const docs = await db
-        .collection(COLLECTION_NAME)
-        .find({
-            tags: { $in: tags },
-            slug: { $ne: currentSlug },
-            status: 'published',
-        })
-        .project({ slug: 1, title: 1, summary: 1, publishedAt: 1, author: 1, tags: 1 })
-        .sort({ publishedAt: -1 })
-        .limit(3)
-        .toArray()
-    return docs.map((doc) => documentToObject<RelatedPost>(doc as WithId<Document>))
-}
+export const getRelatedPosts = unstable_cache(
+    async (
+        tags: string[] | undefined,
+        currentSlug: string
+    ): Promise<RelatedPost[]> => {
+        if (!tags || tags.length === 0) return []
+        const db = await getDb()
+        const docs = await db
+            .collection(COLLECTION_NAME)
+            .find({
+                tags: { $in: tags },
+                slug: { $ne: currentSlug },
+                status: 'published',
+            })
+            .project({
+                slug: 1,
+                title: 1,
+                summary: 1,
+                publishedAt: 1,
+                author: 1,
+                tags: 1,
+            })
+            .sort({ publishedAt: -1 })
+            .limit(3)
+            .toArray()
+        return docs.map((doc) =>
+            documentToObject<RelatedPost>(doc as WithId<Document>)
+        )
+    },
+    ['related-posts'],
+    { tags: ['posts'] }
+)

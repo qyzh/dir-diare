@@ -1,4 +1,5 @@
-import { makeCrud } from './db-helpers'
+import { getAllDocuments, getDocumentByField, makeCrud } from './db-helpers'
+import { unstable_cache } from 'next/cache'
 
 export interface ArtPost {
     _id: string
@@ -15,11 +16,20 @@ export interface ArtPost {
 
 const crud = makeCrud<ArtPost>('dirart', { timestamps: true })
 
-export const getAllArtPosts = crud.getAll
-export const getArtPostBySlug = (slug: string) =>
-    crud.getByField('slug', slug)
+export const getAllArtPosts = unstable_cache(
+    async (): Promise<ArtPost[]> =>
+        getAllDocuments<ArtPost>('dirart', 'publishedAt', -1),
+    ['artposts-list'],
+    { tags: ['artposts'] }
+)
+
+export const getArtPostBySlug = unstable_cache(
+    async (slug: string): Promise<ArtPost | null> =>
+        getDocumentByField<ArtPost>('dirart', 'slug', slug),
+    ['artpost-by-slug'],
+    { tags: ['artposts'] }
+)
 export const createArtPost = crud.create
 export const updateArtPost = (slug: string, post: Partial<ArtPost>) =>
     crud.updateByField('slug', slug, post)
-export const deleteArtPost = (slug: string) =>
-    crud.deleteByField('slug', slug)
+export const deleteArtPost = (slug: string) => crud.deleteByField('slug', slug)
