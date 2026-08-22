@@ -153,7 +153,7 @@ const MarkComponent = ({ color = 'yellow', ...props }: MarkProps) => {
     return <mark className={classNames[color]} {...props} />
 }
 
-const BLOCKQUOTE_STYLES: Record<
+export const BLOCKQUOTE_STYLES: Record<
     NonNullable<BlockquoteProps['model']>,
     string
 > = {
@@ -166,7 +166,7 @@ const BLOCKQUOTE_STYLES: Record<
         'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line bg-bg-card text-text-main rounded-[4px]',
 }
 
-const Blockquote = ({
+export const Blockquote = ({
     model = 'default',
     className,
     children,
