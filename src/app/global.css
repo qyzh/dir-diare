@@ -155,5 +155,8 @@ pre {
     --page-pad: clamp(1.25rem, 5vw, 3rem);
 }
 
+.journal-article-body ul {
+    list-style: decimal-leading-zero;
+}
 .container {
 }
