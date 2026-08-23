@@ -158,12 +158,12 @@ export const BLOCKQUOTE_STYLES: Record<
     string
 > = {
     default:
-        'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-dashed border-line text-text-main leading-[1.7] italic',
+        'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-dashed border-accent text-text-main leading-[1.7] italic',
     minimal:
         'flex flex-col justify-center items-start text-left my-6 mx-auto text-text-main leading-[1.7] italic',
-    accent: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line border-t-2 border-t-text-mid bg-bg-card text-text-main',
+    accent: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 bg-bg-accent border-1 border border-accent',
     bordered:
-        'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line bg-bg-card text-text-main rounded-[4px]',
+        'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border-dashed border-neutral-800/70 hover:border-line border-1 bg-black/20 transition-all duration-300',
 }
 
 export const Blockquote = ({
