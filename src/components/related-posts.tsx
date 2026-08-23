@@ -7,7 +7,7 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
     if (posts.length === 0) return null
 
     return (
-        <section className="my-10" aria-labelledby="related-posts-heading">
+        <section className='mb-5' aria-labelledby="related-posts-heading">
             {/* Section header */}
             <div className="flex items-center gap-3 mb-5">
                 <span
@@ -32,7 +32,7 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
             </div>
 
             {/* Card grid */}
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <ul className="grid grid-cols-1 gap-3">
                 {posts.map((post, i) => (
                     <li key={post.slug}>
                         <Link
