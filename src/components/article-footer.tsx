@@ -35,7 +35,7 @@ export default async function ArticleFooter({
     const hasActions = slug || copyUrl
 
     return (
-        <footer className="mt-12 space-y-5" role="contentinfo">
+        <footer className="space-y-5" role="contentinfo">
             {/* Divider */}
             {(hasTags || hasActions) && (
                 <div className="flex items-center gap-3">

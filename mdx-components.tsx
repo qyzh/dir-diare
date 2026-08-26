@@ -153,6 +153,42 @@ const MarkComponent = ({ color = 'yellow', ...props }: MarkProps) => {
     return <mark className={classNames[color]} {...props} />
 }
 
+export const BLOCKQUOTE_STYLES: Record<
+    NonNullable<BlockquoteProps['model']>,
+    string
+> = {
+    default:
+        'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-dashed border-accent text-text-main leading-[1.7] italic',
+    minimal:
+        'flex flex-col justify-center items-start text-left my-6 mx-auto text-text-main leading-[1.7] italic',
+    accent: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 bg-bg-accent border-1 border border-accent',
+    bordered:
+        'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border-dashed border-neutral-800/70 hover:border-line border-1 bg-black/20 transition-all duration-300',
+}
+
+export const Blockquote = ({
+    model = 'default',
+    className,
+    children,
+    ...props
+}: BlockquoteProps & { 'data-model'?: string }) => {
+    const raw = (props as Record<string, unknown>)['data-model'] ?? model
+    const variant =
+        BLOCKQUOTE_STYLES[raw as keyof typeof BLOCKQUOTE_STYLES] ??
+        BLOCKQUOTE_STYLES.default
+    const { 'data-model': _dataModel, ...rest } = props as Record<
+        string,
+        unknown
+    >
+    void _dataModel
+    const mergedClass = className ? `${variant} ${className}` : variant
+    return (
+        <blockquote className={mergedClass} {...(rest as BlockquoteProps)}>
+            {children}
+        </blockquote>
+    )
+}
+
 const components = {
     h1: (props: HeadingProps) => (
         <h1
@@ -284,18 +320,9 @@ const components = {
             {children}
         </tr>
     ),
-    blockquote: ({ model = 'default', ...props }: BlockquoteProps) => {
-        const classNames: Record<string, string> = {
-            default:
-                'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-dashed border-line text-text-main leading-[1.7] italic',
-            minimal:
-                'flex flex-col justify-center items-start text-left my-6 mx-auto text-text-main leading-[1.7] italic',
-            accent: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line border-t-2 border-t-text-mid bg-bg-card text-text-main',
-            bordered:
-                'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line bg-bg-card text-text-main rounded-[4px]',
-        }
-        return <blockquote className={classNames[model]} {...props} />
-    },
+    blockquote: Blockquote,
+    Blockquote,
+    Quote: Blockquote,
     Callout: ({ type = 'info', children, ...props }: CalloutProps) => (
         <UKCallout type={type} {...props}>
             {children}

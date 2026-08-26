@@ -7,11 +7,34 @@ import remarkFrontmatter from 'remark-frontmatter'
 import rehypeSlug from 'rehype-slug'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 
-export async function serializeMdx(source: string): Promise<MDXRemoteSerializeResult> {
+function rehypeRenameMark() {
+    return (tree: any) => {
+        const walk = (node: any) => {
+            if (!node) return
+            if (
+                (node.type === 'mdxJsxTextElement' ||
+                    node.type === 'mdxJsxFlowElement') &&
+                node.name === 'mark'
+            ) {
+                node.name = 'Mark'
+            }
+            if (node.children) node.children.forEach(walk)
+        }
+        walk(tree)
+    }
+}
+
+export async function serializeMdx(
+    source: string
+): Promise<MDXRemoteSerializeResult> {
     return serialize(source, {
         mdxOptions: {
             remarkPlugins: [remarkGfm, remarkFrontmatter],
-            rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings],
+            rehypePlugins: [
+                rehypeSlug,
+                rehypeAutolinkHeadings,
+                rehypeRenameMark,
+            ],
         },
     })
 }
