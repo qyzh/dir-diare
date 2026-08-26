@@ -1,4 +1,5 @@
-import { makeCrud } from './db-helpers'
+import { getAllDocuments, getDocumentByField, makeCrud } from './db-helpers'
+import { unstable_cache } from 'next/cache'
 
 export interface Tag {
     _id: string
@@ -11,11 +12,24 @@ export interface Tag {
 
 const crud = makeCrud<Tag>('dirtags', { sort: { field: 'name', order: 1 } })
 
-export const getAllTags = crud.getAll
-export const getTagBySlug = (slug: string) => crud.getByField('slug', slug)
+export const getAllTags = unstable_cache(
+    async (): Promise<Tag[]> => getAllDocuments<Tag>('dirtags', 'name', 1),
+    ['tags-list'],
+    { tags: ['tags'] }
+)
+
+export const getTagBySlug = unstable_cache(
+    async (slug: string): Promise<Tag | null> =>
+        getDocumentByField<Tag>('dirtags', 'slug', slug),
+    ['tag-by-slug'],
+    { tags: ['tags'] }
+)
 
 function slugify(name: string): string {
-    return name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
+    return name
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '')
 }
 
 export async function createTag(
@@ -24,7 +38,13 @@ export async function createTag(
     icon?: string
 ): Promise<Tag> {
     const now = new Date().toISOString()
-    return crud.create({ name, slug: slugify(name), description, icon, createdAt: now })
+    return crud.create({
+        name,
+        slug: slugify(name),
+        description,
+        icon,
+        createdAt: now,
+    })
 }
 
 export async function updateTag(
@@ -33,7 +53,12 @@ export async function updateTag(
     description?: string,
     icon?: string
 ): Promise<Tag | null> {
-    return crud.updateByField('_id', id, { name, slug: slugify(name), description, icon })
+    return crud.updateByField('_id', id, {
+        name,
+        slug: slugify(name),
+        description,
+        icon,
+    })
 }
 
 export const deleteTag = (id: string) => crud.deleteByField('_id', id)

@@ -7,6 +7,8 @@ import MarkdownEditor from '../../_components/MarkdownEditor'
 import UKButton from '@/components/ui/ukbtn'
 import { AUTHORIZED_USER } from '@/lib/constants'
 import { inputClassName, labelClassName } from '../../_components/formStyles'
+import FormActionBar from '../../_components/ui/FormActionBar'
+import { useToast } from '../../_components/ui/Toaster'
 
 export default function CreateArtPostPage() {
     const [title, setTitle] = useState('')
@@ -18,11 +20,14 @@ export default function CreateArtPostPage() {
     const [image, setImage] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
     const [isUploadingImage, setIsUploadingImage] = useState(false)
-    const [imageUploadError, setImageUploadError] = useState<string | null>(null)
+    const [imageUploadError, setImageUploadError] = useState<string | null>(
+        null
+    )
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const imageFileInputRef = useRef<HTMLInputElement | null>(null)
     const router = useRouter()
+    const { toast } = useToast()
 
     useEffect(() => {
         const generatedSummary = content.substring(0, 100)
@@ -54,11 +59,13 @@ export default function CreateArtPostPage() {
                 throw new Error('Failed to create art post')
             }
 
+            toast('success', `“${title || 'Art post'}” created`)
             router.push('/x/artposts')
         } catch (err) {
-            setError(
+            const message =
                 err instanceof Error ? err.message : 'An unknown error occurred'
-            )
+            setError(message)
+            toast('danger', message)
         } finally {
             setIsLoading(false)
         }
@@ -105,25 +112,35 @@ export default function CreateArtPostPage() {
     }
 
     return (
-        <AdminShell title="Create New Art Post">
+        <AdminShell
+            title="Create New Art Post"
+            backHref="/x/artposts"
+            backLabel="Art"
+        >
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     <div className="space-y-6 lg:col-span-2">
                         <section className="border border-line bg-bg-card p-6">
                             <div className="space-y-4">
                                 <div>
-                                    <label className={labelClassName}>Title</label>
+                                    <label className={labelClassName}>
+                                        Title
+                                    </label>
                                     <input
                                         type="text"
                                         value={title}
-                                        onChange={(e) => setTitle(e.target.value)}
+                                        onChange={(e) =>
+                                            setTitle(e.target.value)
+                                        }
                                         className={inputClassName}
                                         required
                                         placeholder="Art title..."
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Content (Markdown)</label>
+                                    <label className={labelClassName}>
+                                        Content (Markdown)
+                                    </label>
                                     <MarkdownEditor
                                         value={content}
                                         onChange={setContent}
@@ -139,22 +156,30 @@ export default function CreateArtPostPage() {
                         <section className="border border-line bg-bg-card p-6">
                             <div className="space-y-4">
                                 <div>
-                                    <label className={labelClassName}>Slug</label>
+                                    <label className={labelClassName}>
+                                        Slug
+                                    </label>
                                     <input
                                         type="text"
                                         value={slug}
-                                        onChange={(e) => setSlug(e.target.value)}
+                                        onChange={(e) =>
+                                            setSlug(e.target.value)
+                                        }
                                         className={inputClassName}
                                         required
                                         placeholder="art-slug"
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Image URL</label>
+                                    <label className={labelClassName}>
+                                        Image URL
+                                    </label>
                                     <input
                                         type="text"
                                         value={image}
-                                        onChange={(e) => setImage(e.target.value)}
+                                        onChange={(e) =>
+                                            setImage(e.target.value)
+                                        }
                                         className={inputClassName}
                                         placeholder="/images/art/..."
                                     />
@@ -167,7 +192,9 @@ export default function CreateArtPostPage() {
                                     />
                                     <button
                                         type="button"
-                                        onClick={() => imageFileInputRef.current?.click()}
+                                        onClick={() =>
+                                            imageFileInputRef.current?.click()
+                                        }
                                         disabled={isUploadingImage}
                                         className="mt-2 text-xs text-text-mid hover:text-accent transition-colors font-mono disabled:opacity-60"
                                     >
@@ -182,62 +209,82 @@ export default function CreateArtPostPage() {
                                     )}
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Author</label>
+                                    <label className={labelClassName}>
+                                        Author
+                                    </label>
                                     <input
                                         type="text"
                                         value={author}
-                                        onChange={(e) => setAuthor(e.target.value)}
+                                        onChange={(e) =>
+                                            setAuthor(e.target.value)
+                                        }
                                         className={inputClassName}
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Tags</label>
+                                    <label className={labelClassName}>
+                                        Tags
+                                    </label>
                                     <input
                                         type="text"
                                         value={tags}
-                                        onChange={(e) => setTags(e.target.value)}
+                                        onChange={(e) =>
+                                            setTags(e.target.value)
+                                        }
                                         className={inputClassName}
                                         placeholder="digital, ink..."
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Published At</label>
+                                    <label className={labelClassName}>
+                                        Published At
+                                    </label>
                                     <input
                                         type="text"
                                         value={publishedAt}
-                                        onChange={(e) => setPublishedAt(e.target.value)}
+                                        onChange={(e) =>
+                                            setPublishedAt(e.target.value)
+                                        }
                                         className={inputClassName}
                                         placeholder="YYYY-MM-DDTHH:MM:SSZ"
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Summary</label>
+                                    <label className={labelClassName}>
+                                        Summary
+                                    </label>
                                     <textarea
                                         rows={4}
                                         value={summary}
-                                        onChange={(e) => setSummary(e.target.value)}
+                                        onChange={(e) =>
+                                            setSummary(e.target.value)
+                                        }
                                         className={inputClassName}
                                     />
                                 </div>
                             </div>
                         </section>
-
-                        <div className="flex flex-col gap-3">
-                            <UKButton type="submit" disabled={isLoading}>
-                                {isLoading ? 'Creating...' : 'Create Art Post'}
-                            </UKButton>
-                            <button
-                                type="button"
-                                onClick={() => router.push('/x/artposts')}
-                                className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
-                            >
-                                Cancel
-                            </button>
-                        </div>
                     </div>
                 </div>
 
-                {error && <p className="text-sm text-red-500 font-mono">{error}</p>}
+                {error && (
+                    <p className="text-sm text-danger font-mono border border-danger-line bg-danger-bg px-3 py-2">
+                        {error}
+                    </p>
+                )}
+
+                <FormActionBar>
+                    <button
+                        type="button"
+                        onClick={() => router.push('/x/artposts')}
+                        className="font-mono text-sm text-text-muted transition-colors hover:text-accent"
+                    >
+                        Cancel
+                    </button>
+                    <UKButton type="submit" disabled={isLoading}>
+                        {isLoading ? 'Creating...' : 'Create Art Post'}
+                    </UKButton>
+                </FormActionBar>
             </form>
         </AdminShell>
     )

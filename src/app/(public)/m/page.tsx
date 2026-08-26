@@ -34,7 +34,7 @@ export default async function Page() {
                         <section
                             key={g.date}
                             id={g.date}
-                            className="scroll-mt-24 border-b border-neutral-700 pb-6 mb-8"
+                            className="scroll-mt-24 border-b border-dashed border-neutral-700 pb-6 mb-8"
                         >
                             <time className="text-sm font-mono text-neutral-500">
                                 {g.date}
@@ -43,7 +43,7 @@ export default async function Page() {
                                 {g.songs.map((song) => (
                                     <article
                                         key={song._id}
-                                        className="flex gap-4"
+                                        className="flex group gap-4  hover:cursor-pointer"
                                     >
                                         {song.cover && (
                                             <Image
@@ -55,7 +55,7 @@ export default async function Page() {
                                             />
                                         )}
                                         <div>
-                                            <p className="font-serif text-lg text-text-main">
+                                            <p className="font-serif text-lg text-text-main group-hover:text-accent">
                                                 {song.title} — {song.singer}
                                             </p>
                                             {song.lyric && (

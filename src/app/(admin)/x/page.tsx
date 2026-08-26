@@ -2,7 +2,7 @@
 
 import { Post } from '@/lib/posts'
 import { ArtPost } from '@/lib/artpost'
-import { noteQ } from '@/lib/noteq'
+import { Note } from '@/lib/noteq'
 import AdminShell from './_components/AdminShell'
 import AdminDashboardCards from './_components/AdminDashboardCards'
 import RecentContentList from './_components/RecentContentList'
@@ -11,13 +11,13 @@ import { useAdminData } from './_components/useAdminData'
 export default function AdminDashboard() {
     const posts = useAdminData<Post>('/api/posts')
     const artPosts = useAdminData<ArtPost>('/api/artposts')
-    const notes = useAdminData<noteQ>('/api/noteqs')
+    const notes = useAdminData<Note>('/api/noteqs')
 
     if (posts.error || artPosts.error || notes.error) {
         const message = posts.error || artPosts.error || notes.error
         return (
             <AdminShell title="Admin Dashboard">
-                <p className="text-red-500 font-mono">{message}</p>
+                <p className="text-danger font-mono">{message}</p>
             </AdminShell>
         )
     }
@@ -45,7 +45,64 @@ export default function AdminDashboard() {
     return (
         <AdminShell title="Dashboard">
             {isLoading ? (
-                <p className="text-text-muted font-mono">Synchronizing data...</p>
+                <div
+                    className="space-y-8"
+                    aria-busy="true"
+                    aria-label="Loading dashboard"
+                >
+                    {/* Stat card skeletons */}
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-px bg-line">
+                        {['posts', 'notes', 'art'].map((key, i) => (
+                            <div
+                                key={key}
+                                className="bg-bg px-[22px] pt-6 pb-4"
+                            >
+                                <div
+                                    className="mb-3 h-2.5 w-14 bg-bg-hover"
+                                    style={{
+                                        animation: `shimmer 1.5s ease-in-out ${i * 0.15}s infinite`,
+                                    }}
+                                />
+                                <div
+                                    className="h-12 w-20 bg-bg-hover"
+                                    style={{
+                                        animation: `shimmer 1.5s ease-in-out ${i * 0.15 + 0.1}s infinite`,
+                                    }}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                    {/* Recent list skeletons */}
+                    <div className="grid gap-6 lg:grid-cols-3">
+                        {[0, 1, 2].map((col) => (
+                            <div
+                                key={col}
+                                className="border border-line bg-bg-card"
+                            >
+                                <div className="border-b border-line px-[18px] py-[14px]">
+                                    <div
+                                        className="h-2.5 w-24 bg-bg-hover"
+                                        style={{
+                                            animation: `shimmer 1.5s ease-in-out ${col * 0.2}s infinite`,
+                                        }}
+                                    />
+                                </div>
+                                <div className="space-y-3 px-[18px] py-4">
+                                    {[0, 1, 2].map((row) => (
+                                        <div
+                                            key={row}
+                                            className="h-3 bg-bg-hover"
+                                            style={{
+                                                width: `${85 - row * 18}%`,
+                                                animation: `shimmer 1.5s ease-in-out ${col * 0.2 + row * 0.08}s infinite`,
+                                            }}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
             ) : (
                 <div className="space-y-8">
                     <AdminDashboardCards

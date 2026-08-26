@@ -5,9 +5,12 @@ import { useRouter } from 'next/navigation'
 import AdminShell from '../../_components/AdminShell'
 import UKButton from '@/components/ui/ukbtn'
 import { inputClassName, labelClassName } from '../../_components/formStyles'
+import FormActionBar from '../../_components/ui/FormActionBar'
+import { useToast } from '../../_components/ui/Toaster'
 
 export default function CreateSongPage() {
     const router = useRouter()
+    const { toast } = useToast()
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [title, setTitle] = useState('')
     const [singer, setSinger] = useState('')
@@ -26,7 +29,10 @@ export default function CreateSongPage() {
         try {
             const formData = new FormData()
             formData.append('file', file)
-            const res = await fetch('/api/images', { method: 'POST', body: formData })
+            const res = await fetch('/api/images', {
+                method: 'POST',
+                body: formData,
+            })
             if (!res.ok) throw new Error('Image upload failed')
             const data = await res.json()
             setCover(data.url)
@@ -55,16 +61,19 @@ export default function CreateSongPage() {
                 }),
             })
             if (!res.ok) throw new Error('Failed to create song')
+            toast('success', `“${title || 'Song'}” created`)
             router.push('/x/songs')
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Unknown error')
+            const message = err instanceof Error ? err.message : 'Unknown error'
+            setError(message)
+            toast('danger', message)
         } finally {
             setSubmitting(false)
         }
     }
 
     return (
-        <AdminShell title="New Song">
+        <AdminShell title="New Song" backHref="/x/songs" backLabel="Songs">
             <form onSubmit={handleSubmit} className="space-y-6">
                 <section className="border border-line bg-bg-card p-6">
                     <div className="space-y-6">
@@ -92,7 +101,9 @@ export default function CreateSongPage() {
                         </div>
 
                         <div>
-                            <label className={labelClassName}>Lyric that hit you</label>
+                            <label className={labelClassName}>
+                                Lyric that hit you
+                            </label>
                             <textarea
                                 className={inputClassName}
                                 rows={3}
@@ -103,7 +114,9 @@ export default function CreateSongPage() {
                         </div>
 
                         <div>
-                            <label className={labelClassName}>Cover URL / Upload</label>
+                            <label className={labelClassName}>
+                                Cover URL / Upload
+                            </label>
                             <div className="flex gap-2">
                                 <input
                                     className={inputClassName}
@@ -115,7 +128,9 @@ export default function CreateSongPage() {
                                     type="button"
                                     variant="secondary"
                                     disabled={uploading}
-                                    onClick={() => fileInputRef.current?.click()}
+                                    onClick={() =>
+                                        fileInputRef.current?.click()
+                                    }
                                 >
                                     {uploading ? 'Uploading...' : 'Upload'}
                                 </UKButton>
@@ -149,20 +164,24 @@ export default function CreateSongPage() {
                     </div>
                 </section>
 
-                {error && <p className="text-sm text-[#c97070] font-mono">{error}</p>}
+                {error && (
+                    <p className="text-sm text-danger font-mono border border-danger-line bg-danger-bg px-3 py-2">
+                        {error}
+                    </p>
+                )}
 
-                <div className="flex items-center gap-4">
-                    <UKButton type="submit" disabled={submitting}>
-                        {submitting ? 'Creating...' : 'Create Song'}
-                    </UKButton>
+                <FormActionBar>
                     <button
                         type="button"
                         onClick={() => router.push('/x/songs')}
-                        className="text-sm text-text-muted hover:text-accent transition-colors font-mono"
+                        className="font-mono text-sm text-text-muted transition-colors hover:text-accent"
                     >
                         Cancel
                     </button>
-                </div>
+                    <UKButton type="submit" disabled={submitting}>
+                        {submitting ? 'Creating...' : 'Create Song'}
+                    </UKButton>
+                </FormActionBar>
             </form>
         </AdminShell>
     )

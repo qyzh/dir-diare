@@ -1,43 +1,36 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useCallback } from 'react'
+import { Music } from 'lucide-react'
 import { Song } from '@/lib/song'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
 import ContentListPanel from '../_components/ContentListPanel'
 import RowQuickActions from '../_components/RowQuickActions'
+import ConfirmDialog from '../_components/ui/ConfirmDialog'
+import { inputClassName } from '../_components/formStyles'
 import { useAdminData } from '../_components/useAdminData'
+import { useContentActions } from '../_components/useContentActions'
+import { useSearchFilter } from '../_components/useSearchFilter'
 
 export default function SongsPage() {
-    const { data: songs, isLoading, error, refresh } =
-        useAdminData<Song>('/api/songs')
-    const [rowBusy, setRowBusy] = useState<string | null>(null)
-    const [actionError, setActionError] = useState<string | null>(null)
-
-    const deleteSong = async (song: Song) => {
-        if (!window.confirm('Delete this song?')) return
-
-        setActionError(null)
-        setRowBusy(song._id)
-        try {
-            const response = await fetch(`/api/songs/${song._id}`, {
-                method: 'DELETE',
-            })
-
-            if (!response.ok) {
-                throw new Error('Failed to delete song')
-            }
-
-            await refresh()
-        } catch (err) {
-            setActionError(
-                err instanceof Error ? err.message : 'An unknown error occurred'
-            )
-        } finally {
-            setRowBusy(null)
-        }
-    }
+    const {
+        data: songs,
+        isLoading,
+        error,
+        refresh,
+    } = useAdminData<Song>('/api/songs')
+    const actions = useContentActions(refresh)
+    const { query, setQuery, filtered } = useSearchFilter(
+        songs,
+        useCallback(
+            (s: Song, q: string) =>
+                s.title.toLowerCase().includes(q) ||
+                s.singer.toLowerCase().includes(q),
+            []
+        )
+    )
 
     return (
         <AdminShell
@@ -48,20 +41,43 @@ export default function SongsPage() {
                 </Link>
             }
         >
-            {actionError && (
-                <p className="mb-4 text-[11px] text-[#9e4a3a] font-mono border border-[#3a1a14] bg-[#1a0e0c] px-3 py-2">
-                    {actionError}
+            <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-dim">
+                    {songs.length} song{songs.length === 1 ? '' : 's'}
                 </p>
-            )}
+                <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search title or singer…"
+                    aria-label="Search songs"
+                    className={`${inputClassName} md:w-72`}
+                />
+            </div>
+
             <ContentListPanel
-                title="Songs"
+                title={`Songs${query.trim() ? ` · ${filtered.length} match` : ''}`}
                 isLoading={isLoading}
                 error={error}
-                isEmpty={songs.length === 0}
-                emptyText="No songs yet."
+                isEmpty={filtered.length === 0}
+                emptyText={
+                    query.trim()
+                        ? 'Nothing matches this search.'
+                        : 'No songs yet.'
+                }
+                emptyIcon={Music}
+                emptyAction={
+                    !query.trim() && (
+                        <Link href="/x/songs/create">
+                            <UKButton variant="secondary">
+                                Add your first song
+                            </UKButton>
+                        </Link>
+                    )
+                }
             >
                 <div className="space-y-1.5">
-                    {songs.map((song) => (
+                    {filtered.map((song) => (
                         <article
                             key={song._id}
                             className="group flex items-center gap-4 border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150"
@@ -84,13 +100,44 @@ export default function SongsPage() {
                             </div>
                             <RowQuickActions
                                 editHref={`/x/songs/edit/${song._id}`}
-                                disabled={rowBusy === song._id}
-                                onDelete={async () => deleteSong(song)}
+                                disabled={actions.rowBusy === song._id}
+                                onDelete={() =>
+                                    actions.requestDelete({
+                                        id: song._id,
+                                        title: `${song.title} — ${song.singer}`,
+                                        noun: 'song',
+                                        run: async () => {
+                                            const response = await fetch(
+                                                `/api/songs/${song._id}`,
+                                                { method: 'DELETE' }
+                                            )
+                                            if (!response.ok) {
+                                                throw new Error(
+                                                    'Failed to delete song'
+                                                )
+                                            }
+                                        },
+                                    })
+                                }
                             />
                         </article>
                     ))}
                 </div>
             </ContentListPanel>
+
+            <ConfirmDialog
+                open={!!actions.pendingDelete}
+                loading={actions.deleting}
+                title="Delete this song?"
+                description={
+                    <>
+                        “{actions.pendingDelete?.title}” will be permanently
+                        removed. This cannot be undone.
+                    </>
+                }
+                onConfirm={() => void actions.confirmDelete()}
+                onCancel={actions.cancelDelete}
+            />
         </AdminShell>
     )
 }

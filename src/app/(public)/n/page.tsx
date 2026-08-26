@@ -1,7 +1,7 @@
-import Link from 'next/link'
 import { getNoteQ } from '@/lib/noteq'
 import type { Metadata } from 'next'
 import Footer from '@/components/footer'
+import type { Note } from '@/lib/noteq'
 
 export const metadata: Metadata = {
     title: 'Quotes',
@@ -9,56 +9,95 @@ export const metadata: Metadata = {
     alternates: { canonical: '/n' },
 }
 
-const isUrl = (s: string | undefined): s is string => /^https?:\/\//i.test(s ?? '')
-
 export const revalidate = 3600
+
+const isExternalUrl = (value: string | undefined): value is string =>
+    /^https?:\/\//i.test(value ?? '')
+
+function getAttributionParts(note: Note): string[] {
+    return [note.author, note.source].filter((v): v is string => Boolean(v))
+}
+
+function AttributionPart({
+    value,
+    isFirst,
+}: {
+    value: string
+    isFirst: boolean
+}) {
+    return (
+        <span>
+            {!isFirst && ' — '}
+            {isExternalUrl(value) ? (
+                <a
+                    href={value}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline underline-offset-2 hover:text-accent"
+                >
+                    {value}
+                </a>
+            ) : (
+                value
+            )}
+        </span>
+    )
+}
+
+function QuoteAttribution({ note }: { note: Note }) {
+    const parts = getAttributionParts(note)
+    if (parts.length === 0) return null
+
+    return (
+        <p className="text-sm text-neutral-500 mt-2">
+            {parts.map((part, index) => (
+                <AttributionPart
+                    key={`${part}-${index}`}
+                    value={part}
+                    isFirst={index === 0}
+                />
+            ))}
+        </p>
+    )
+}
+
+function QuoteItem({ note }: { note: Note }) {
+    return (
+        <article className="border-b border-dashed border-neutral-700 pb-4 mb-8">
+            <p>{note.note}</p>
+            <QuoteAttribution note={note} />
+        </article>
+    )
+}
+
+function EmptyState() {
+    return <p className="text-text-muted text-sm">No notes yet.</p>
+}
+
+function PageHeader() {
+    return (
+        <div className="mb-8">
+            <h1 className="font-serif text-3xl text-text-main mb-1">Quotes</h1>
+            <p className="text-sm text-text-muted">
+                Collection of quotes and notes from various sources.
+            </p>
+        </div>
+    )
+}
 
 export default async function Page() {
     const notes = await getNoteQ()
 
     return (
         <main>
-            <div className="mb-8">
-                <h1 className="font-serif text-3xl text-text-main mb-1">Quotes</h1>
-                <p className="text-sm text-text-muted">
-                  Collection of quotes and notes from various sources.
-                </p>
-            </div>
+            <PageHeader />
             <div>
-                {notes.map((note, i) => (
-                    <div key={note._id} className="border-b border-neutral-700 pb-4 mb-8">
-                        <div>
-                            <p>{note.note}</p>
-                            {(note.author || note.source) && (
-                                <p className="text-sm text-neutral-500 mt-2">
-                                    {[note.author, note.source]
-                                        .filter(Boolean)
-                                        .map((part, i) => (
-                                            <span key={i}>
-                                                {i > 0 && ' — '}
-                                                {isUrl(part) ? (
-                                                    <a
-                                                        href={part}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="underline underline-offset-2 hover:text-text-main"
-                                                    >
-                                                        {part}
-                                                    </a>
-                                                ) : (
-                                                    part
-                                                )}
-                                            </span>
-                                        ))}
-                                </p>
-                            )}
-                        </div>
-                    </div>
-                ))}
-                {notes.length === 0 && (
-                    <p className="text-text-muted text-sm">
-                        No notes yet.
-                    </p>
+                {notes.length === 0 ? (
+                    <EmptyState />
+                ) : (
+                    notes.map((note) => (
+                        <QuoteItem key={note._id} note={note} />
+                    ))
                 )}
             </div>
             <Footer />

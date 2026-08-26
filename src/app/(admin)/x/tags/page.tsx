@@ -1,12 +1,15 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useCallback } from 'react'
 import { icons } from 'lucide-react'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
 import ContentListPanel from '../_components/ContentListPanel'
+import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { useAdminData } from '../_components/useAdminData'
+import { useContentActions } from '../_components/useContentActions'
+import { useSearchFilter } from '../_components/useSearchFilter'
 import type { Tag } from '@/lib/tags'
 
 function TagIcon({ name }: { name?: string }) {
@@ -16,24 +19,23 @@ function TagIcon({ name }: { name?: string }) {
 }
 
 export default function TagsManagePage() {
-    const { data: tags, isLoading, error, refresh } = useAdminData<Tag>('/api/tags')
-    const [rowBusy, setRowBusy] = useState<string | null>(null)
-    const [actionError, setActionError] = useState<string | null>(null)
-
-    const deleteTag = async (tag: Tag) => {
-        if (!window.confirm(`Delete tag "${tag.name}"?`)) return
-        setActionError(null)
-        setRowBusy(tag._id)
-        try {
-            const res = await fetch(`/api/tags/${tag._id}`, { method: 'DELETE' })
-            if (!res.ok) throw new Error('Failed to delete tag')
-            await refresh()
-        } catch (err) {
-            setActionError(err instanceof Error ? err.message : 'Unknown error')
-        } finally {
-            setRowBusy(null)
-        }
-    }
+    const {
+        data: tags,
+        isLoading,
+        error,
+        refresh,
+    } = useAdminData<Tag>('/api/tags')
+    const actions = useContentActions(refresh)
+    const { query, setQuery, filtered } = useSearchFilter(
+        tags,
+        useCallback(
+            (t: Tag, q: string) =>
+                t.name.toLowerCase().includes(q) ||
+                t.slug.toLowerCase().includes(q) ||
+                (t.description ?? '').toLowerCase().includes(q),
+            []
+        )
+    )
 
     return (
         <AdminShell
@@ -44,24 +46,45 @@ export default function TagsManagePage() {
                 </Link>
             }
         >
-            {actionError && (
-                <p className="mb-4 text-[11px] text-[#9e4a3a] font-mono border border-[#3a1a14] bg-[#1a0e0c] px-3 py-2">
-                    {actionError}
+            <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-dim">
+                    {tags.length} tag{tags.length === 1 ? '' : 's'}
                 </p>
-            )}
+                <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search tags…"
+                    aria-label="Search tags"
+                    className="w-full bg-bg-card border border-line text-text-main font-mono px-3 py-2 text-sm focus:outline-none focus:border-accent transition-colors duration-150 placeholder:text-text-dim md:w-72"
+                />
+            </div>
 
             <ContentListPanel
-                title="Tags"
+                title={`Tags${query.trim() ? ` · ${filtered.length} match` : ''}`}
                 isLoading={isLoading}
                 error={error}
-                isEmpty={tags.length === 0}
-                emptyText="No tags yet."
+                isEmpty={filtered.length === 0}
+                emptyText={
+                    query.trim()
+                        ? 'Nothing matches this search.'
+                        : 'No tags yet.'
+                }
+                emptyAction={
+                    !query.trim() && (
+                        <Link href="/x/tags/create">
+                            <UKButton variant="secondary">
+                                Create your first tag
+                            </UKButton>
+                        </Link>
+                    )
+                }
             >
                 <div className="space-y-1.5">
-                    {tags.map((tag) => (
+                    {filtered.map((tag) => (
                         <div
                             key={tag._id}
-                            className="group flex items-center justify-between border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150"
+                            className="group flex flex-col justify-between gap-3 border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150 lg:flex-row lg:items-center"
                         >
                             <div className="flex items-center gap-2.5 min-w-0">
                                 <span className="text-text-dim group-hover:text-text-muted transition-colors duration-150">
@@ -81,17 +104,36 @@ export default function TagsManagePage() {
                                     )}
                                 </div>
                             </div>
-                            <div className="flex items-center gap-1.5 ml-4 shrink-0">
+                            <div className="flex items-center gap-1.5 shrink-0">
                                 <Link
                                     href={`/x/tags/edit/${tag._id}`}
-                                    className="px-2.5 py-1 text-[10px] font-mono tracking-[0.08em] uppercase text-text-dim border border-line hover:text-accent hover:border-text-dim transition-all duration-150"
+                                    aria-label={`Edit tag ${tag.name}`}
+                                    className="flex min-h-[32px] items-center px-2.5 py-1 text-[10px] font-mono tracking-[0.08em] uppercase text-text-dim border border-line hover:text-accent hover:border-text-dim transition-all duration-150"
                                 >
                                     Edit
                                 </Link>
                                 <button
-                                    onClick={() => deleteTag(tag)}
-                                    disabled={rowBusy === tag._id}
-                                    className="px-2.5 py-1 text-[10px] font-mono tracking-[0.08em] uppercase text-text-dim border border-line hover:text-[#9e4a3a] hover:border-[#3a1a14] transition-all duration-150 disabled:opacity-30"
+                                    onClick={() =>
+                                        actions.requestDelete({
+                                            id: tag._id,
+                                            title: tag.name,
+                                            noun: 'tag',
+                                            run: async () => {
+                                                const res = await fetch(
+                                                    `/api/tags/${tag._id}`,
+                                                    { method: 'DELETE' }
+                                                )
+                                                if (!res.ok) {
+                                                    throw new Error(
+                                                        'Failed to delete tag'
+                                                    )
+                                                }
+                                            },
+                                        })
+                                    }
+                                    disabled={actions.rowBusy === tag._id}
+                                    aria-label={`Delete tag ${tag.name}`}
+                                    className="flex min-h-[32px] cursor-pointer items-center px-2.5 py-1 text-[10px] font-mono tracking-[0.08em] uppercase text-danger border border-line hover:border-danger-line hover:bg-danger-bg transition-all duration-150 disabled:opacity-30"
                                 >
                                     Delete
                                 </button>
@@ -100,6 +142,20 @@ export default function TagsManagePage() {
                     ))}
                 </div>
             </ContentListPanel>
+
+            <ConfirmDialog
+                open={!!actions.pendingDelete}
+                loading={actions.deleting}
+                title="Delete this tag?"
+                description={
+                    <>
+                        Tag “{actions.pendingDelete?.title}” will be permanently
+                        removed. This cannot be undone.
+                    </>
+                }
+                onConfirm={() => void actions.confirmDelete()}
+                onCancel={actions.cancelDelete}
+            />
         </AdminShell>
     )
 }

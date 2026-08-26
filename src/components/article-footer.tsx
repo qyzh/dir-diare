@@ -3,8 +3,6 @@ import { tagIcon } from '@/lib/tag-icons'
 import CopyUrlButton from './copyurl'
 import KudosButton from './kudos-button'
 import { getAllTags } from '@/lib/tags'
-import { ArrowLeftBox } from 'pixelarticons/react'
-
 
 interface ArticleFooterProps {
     /** Optional published date string */
@@ -32,37 +30,85 @@ export default async function ArticleFooter({
     slug,
     kudos = 0,
 }: ArticleFooterProps) {
-    const year = new Date().getFullYear()
     const tagData = tags && tags.length > 0 ? await getAllTags() : []
+    const hasTags = tags && tags.length > 0
+    const hasActions = slug || copyUrl
 
     return (
-        <footer className="mt-10 pt-6" role="contentinfo">
-            <div>
-        <div className="flex justify-between items-center py-2">
-                {tags && tags.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                        {tags.map((tag) => {
-                            const meta = tagData.find((t) => t.name === tag)
-                            const Icon = meta ? tagIcon(meta.icon) : null
-                            return (
-                                <Link
-                                    key={tag}
-                                    href={`/w/tags/${tag.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}`}
-                                    className="border border-neutral-700 px-2 py-1 leading-none text-sm text-neutral-400 hover:text-neutral-200 hover:border-neutral-500 transition-colors duration-200 inline-flex items-center gap-[5px]"
-                                >
-                                    {Icon && <Icon width={12} height={12} className="-translate-y-[0.5px]" />}
-                                    {tag}
-                                </Link>
-                            )
-                        })}
-                    </div>
-                )}
-                    <div className="flex items-center gap-2">
-                        {slug && <KudosButton slug={slug} initialCount={kudos} />}
-                        {copyUrl && <CopyUrlButton url={copyUrl} />}
-                    </div>
+        <footer className="space-y-5" role="contentinfo">
+            {/* Divider */}
+            {(hasTags || hasActions) && (
+                <div className="flex items-center gap-3">
+                    <span
+                        className="font-serif text-xs tracking-widest text-text-muted select-none"
+                        aria-hidden="true"
+                    >
+                        ///
+                    </span>
+                    <span
+                        className="flex-1 border-t border-line border-dashed"
+                        aria-hidden="true"
+                    />
                 </div>
-            </div>
+            )}
+
+            {/* Tags + Actions row */}
+            {(hasTags || hasActions) && (
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    {/* Tag badges */}
+                    {hasTags && (
+                        <div
+                            className="flex flex-wrap gap-2"
+                            aria-label="Post tags"
+                        >
+                            {tags!.map((tag) => {
+                                const meta = tagData.find((t) => t.name === tag)
+                                const Icon = meta ? tagIcon(meta.icon) : null
+                                const tagSlug = tag
+                                    .toLowerCase()
+                                    .replace(/\s+/g, '-')
+                                    .replace(/[^a-z0-9-]/g, '')
+                                return (
+                                    <Link
+                                        key={tag}
+                                        href={`/w/tags/${tagSlug}`}
+                                        className={[
+                                            'group inline-flex items-center gap-1.5',
+                                            'px-2.5 py-1',
+                                            'font-body text-[11px] tracking-wide',
+                                            'border border-dashed border-neutral-700',
+                                            'text-neutral-400',
+                                            'hover:border-neutral-500 hover:text-neutral-200',
+                                            'transition-colors duration-200',
+                                            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500',
+                                        ].join(' ')}
+                                    >
+                                        {Icon && (
+                                            <Icon
+                                                width={11}
+                                                height={11}
+                                                className="opacity-50 group-hover:opacity-100 transition-opacity duration-150"
+                                                aria-hidden="true"
+                                            />
+                                        )}
+                                        <span>{tag}</span>
+                                    </Link>
+                                )
+                            })}
+                        </div>
+                    )}
+
+                    {/* Action buttons */}
+                    {hasActions && (
+                        <div className="flex items-center gap-2 ml-auto">
+                            {slug && (
+                                <KudosButton slug={slug} initialCount={kudos} />
+                            )}
+                            {copyUrl && <CopyUrlButton url={copyUrl} />}
+                        </div>
+                    )}
+                </div>
+            )}
         </footer>
     )
 }

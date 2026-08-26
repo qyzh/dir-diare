@@ -57,8 +57,7 @@ function normalizeImageSrc(src: string): string {
     }
 
     const canBeLocalUpload =
-        trimmed.startsWith('/api/images/') ||
-        trimmed.includes('/api/images/')
+        trimmed.startsWith('/api/images/') || trimmed.includes('/api/images/')
 
     if (!canBeLocalUpload) {
         return trimmed
@@ -67,8 +66,7 @@ function normalizeImageSrc(src: string): string {
     try {
         const parsed = new URL(trimmed)
         const isLocalhost =
-            parsed.hostname === 'localhost' ||
-            parsed.hostname === '127.0.0.1'
+            parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'
 
         if (isLocalhost && parsed.pathname.startsWith('/api/images/')) {
             return `${parsed.pathname}${parsed.search}${parsed.hash}`
@@ -155,14 +153,66 @@ const MarkComponent = ({ color = 'yellow', ...props }: MarkProps) => {
     return <mark className={classNames[color]} {...props} />
 }
 
+export const BLOCKQUOTE_STYLES: Record<
+    NonNullable<BlockquoteProps['model']>,
+    string
+> = {
+    default:
+        'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-dashed border-accent text-text-main leading-[1.7] italic',
+    minimal:
+        'flex flex-col justify-center items-start text-left my-6 mx-auto text-text-main leading-[1.7] italic',
+    accent: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 bg-bg-accent border-1 border border-accent',
+    bordered:
+        'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border-dashed border-neutral-800/70 hover:border-line border-1 bg-black/20 transition-all duration-300',
+}
+
+export const Blockquote = ({
+    model = 'default',
+    className,
+    children,
+    ...props
+}: BlockquoteProps & { 'data-model'?: string }) => {
+    const raw = (props as Record<string, unknown>)['data-model'] ?? model
+    const variant =
+        BLOCKQUOTE_STYLES[raw as keyof typeof BLOCKQUOTE_STYLES] ??
+        BLOCKQUOTE_STYLES.default
+    const { 'data-model': _dataModel, ...rest } = props as Record<
+        string,
+        unknown
+    >
+    void _dataModel
+    const mergedClass = className ? `${variant} ${className}` : variant
+    return (
+        <blockquote className={mergedClass} {...(rest as BlockquoteProps)}>
+            {children}
+        </blockquote>
+    )
+}
+
 const components = {
     h1: (props: HeadingProps) => (
-        <h1 className="font-serif text-[1.75rem] font-normal text-text-bright leading-[1.2] mt-[2.5em] mb-[0.75em]" {...props} />
+        <h1
+            className="font-serif text-[1.75rem] font-normal text-text-bright leading-[1.2] mt-[2.5em] mb-[0.75em]"
+            {...props}
+        />
     ),
-    h2: (props: HeadingProps) => <h2 className="font-serif text-[1.375rem] font-normal text-text-bright leading-[1.3] mt-[2em] mb-[0.75em]" {...props} />,
-    h3: (props: HeadingProps) => <h3 className="font-serif text-[1.125rem] font-normal text-text-mid leading-[1.3] mt-[1.75em] mb-[0.6em]" {...props} />,
+    h2: (props: HeadingProps) => (
+        <h2
+            className="font-serif text-[1.375rem] font-normal text-text-bright leading-[1.3] mt-[2em] mb-[0.75em]"
+            {...props}
+        />
+    ),
+    h3: (props: HeadingProps) => (
+        <h3
+            className="font-serif text-[1.125rem] font-normal text-text-mid leading-[1.3] mt-[1.75em] mb-[0.6em]"
+            {...props}
+        />
+    ),
     h4: (props: HeadingProps) => (
-        <h4 className="text-base font-medium text-text-main mt-[1.5em] mb-[0.5em]" {...props} />
+        <h4
+            className="text-base font-medium text-text-main mt-[1.5em] mb-[0.5em]"
+            {...props}
+        />
     ),
     p: ({ children, ...props }: ParagraphProps) => {
         const hasBlock = React.Children.toArray(children).some(
@@ -172,8 +222,14 @@ const components = {
                     child.type === DitherAttractiveImage ||
                     child.type === 'figure' ||
                     child.type === 'div')
-        );
-        return hasBlock ? <div {...props}>{children}</div> : <p className="text-text-main leading-[1.7] my-[1.25em]" {...props}>{children}</p>;
+        )
+        return hasBlock ? (
+            <div {...props}>{children}</div>
+        ) : (
+            <p className="text-text-main leading-[1.7] my-[1.25em]" {...props}>
+                {children}
+            </p>
+        )
     },
     ol: (props: ListProps) => (
         <ol className="text-text-main pl-5 mb-[1.5em]" {...props} />
@@ -199,7 +255,11 @@ const components = {
             )
         }
         if (href?.startsWith('#')) {
-            return <a href={href} {...props}>{children}</a>
+            return (
+                <a href={href} {...props}>
+                    {children}
+                </a>
+            )
         }
         return (
             <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
@@ -222,24 +282,36 @@ const components = {
         )
     },
     pre: ({ children, ...props }: ComponentPropsWithoutRef<'pre'>) => (
-        <pre className="bg-bg-card border border-line rounded-lg p-4 overflow-x-auto my-[1.5em] text-sm" {...props}>
+        <pre
+            className="bg-bg-card border border-line rounded-lg p-4 overflow-x-auto my-[1.5em] text-sm"
+            {...props}
+        >
             {children}
         </pre>
     ),
     table: ({ children, ...props }: ComponentPropsWithoutRef<'table'>) => (
         <div className="overflow-x-auto my-[1.5em]">
-            <table className="w-full border-collapse text-sm border border-line" {...props}>
+            <table
+                className="w-full border-collapse text-sm border border-line"
+                {...props}
+            >
                 {children}
             </table>
         </div>
     ),
     th: ({ children, ...props }: ComponentPropsWithoutRef<'th'>) => (
-        <th className="px-[0.75rem] py-[0.6rem] bg-bg-card text-text-mid font-medium border-b border-line text-left" {...props}>
+        <th
+            className="px-[0.75rem] py-[0.6rem] bg-bg-card text-text-mid font-medium border-b border-line text-left"
+            {...props}
+        >
             {children}
         </th>
     ),
     td: ({ children, ...props }: ComponentPropsWithoutRef<'td'>) => (
-        <td className="px-[0.75rem] py-[0.6rem] text-text-main border-b border-line" {...props}>
+        <td
+            className="px-[0.75rem] py-[0.6rem] text-text-main border-b border-line"
+            {...props}
+        >
             {children}
         </td>
     ),
@@ -248,15 +320,9 @@ const components = {
             {children}
         </tr>
     ),
-    blockquote: ({ model = 'default', ...props }: BlockquoteProps) => {
-        const classNames: Record<string, string> = {
-            default: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-line text-text-main leading-[1.7] italic',
-            minimal: 'flex flex-col justify-center items-start text-left my-6 mx-auto text-text-main leading-[1.7] italic',
-            accent: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line border-t-2 border-t-text-mid bg-bg-card text-text-main',
-            bordered: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border border-line bg-bg-card text-text-main rounded-[4px]',
-        }
-        return <blockquote className={classNames[model]} {...props} />
-    },
+    blockquote: Blockquote,
+    Blockquote,
+    Quote: Blockquote,
     Callout: ({ type = 'info', children, ...props }: CalloutProps) => (
         <UKCallout type={type} {...props}>
             {children}
@@ -270,7 +336,13 @@ const components = {
         onClick,
         ...props
     }: ButtonProps) => (
-        <UKButton variant={variant} size={size} className={className} onClick={onClick} {...props}>
+        <UKButton
+            variant={variant}
+            size={size}
+            className={className}
+            onClick={onClick}
+            {...props}
+        >
             {children}
         </UKButton>
     ),
