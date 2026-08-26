@@ -11,6 +11,7 @@
     --animate-toast-in: toast-in 200ms ease-out;
     /* Design tokens → utility namespace */
     --color-bg: #1e1e1e;
+    --color-bg-accent: #71644E;
     --color-bg-card: #262626;
     --color-bg-hover: #2e2e2e;
     --color-line: #3f3f3f;
@@ -154,5 +155,8 @@ pre {
     --page-pad: clamp(1.25rem, 5vw, 3rem);
 }
 
+.journal-article-body ul {
+    list-style: decimal-leading-zero;
+}
 .container {
 }

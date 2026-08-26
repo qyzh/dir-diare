@@ -155,27 +155,26 @@ const MDX_ACTIONS: MdxAction[] = [
         title: 'Button: outline',
         snippet: '\n<Button variant="outline">Label</Button>\n',
     },
-    // Blockquote models
     {
         group: 'quote',
         icon: Quote,
         title: 'Blockquote: accent',
         snippet:
-            '\n<blockquote model="accent">\nQuote text here.\n</blockquote>\n',
+            '\n<Blockquote model="accent">\nQuote text here.\n</Blockquote>\n',
     },
     {
         group: 'quote',
         icon: MessageSquareQuote,
         title: 'Blockquote: bordered',
         snippet:
-            '\n<blockquote model="bordered">\nQuote text here.\n</blockquote>\n',
+            '\n<Blockquote model="bordered">\nQuote text here.\n</Blockquote>\n',
     },
     {
         group: 'quote',
         icon: AlignLeft,
         title: 'Blockquote: minimal',
         snippet:
-            '\n<blockquote model="minimal">\nQuote text here.\n</blockquote>\n',
+            '\n<Blockquote model="minimal">\nQuote text here.\n</Blockquote>\n',
     },
     // Mark highlights
     {
@@ -575,7 +574,7 @@ export default function MarkdownEditor({
                     )
                 } else if (action.group === 'quote') {
                     snippet = snippet.replace(
-                        /\n[^\n]+\n(<\/blockquote>)/,
+                        /\n[^\n]+\n(<\/[Bb]lockquote>)/,
                         `\n${selected}\n$1`
                     )
                 } else if (action.group === 'button') {
