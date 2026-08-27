@@ -72,6 +72,22 @@
 
 /* ── transitions.dev motion tokens ── */
 :root {
+    --pulse-dur: 1000ms;
+    --pulse-count: 1;
+    --pulse-min: 0.5;
+    --reveal-dur: 400ms;
+    --reveal-blur: 2px;
+    --reveal-ease: ease-in-out;
+    --shimmer-dur: 2000ms;
+    --shimmer-base: #666666;
+    --shimmer-highlight: #c4aa7e;
+    --shimmer-band: 400%;
+    --shimmer-ease: linear;
+    --stagger-dur: 500ms;
+    --stagger-distance: 12px;
+    --stagger-stagger: 40ms;
+    --stagger-blur: 3px;
+    --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
     --duration-stagger: 40ms;
     --duration-micro: 80ms;
     --duration-quick: 150ms;
@@ -353,6 +369,122 @@
     }
 }
 
+/* t-stagger — texts reveal (staggered blurred rise) */
+.t-stagger-line {
+    display: block;
+    opacity: 0;
+    transform: translateY(var(--stagger-distance));
+    filter: blur(var(--stagger-blur));
+    transition:
+        opacity var(--stagger-dur) var(--stagger-ease),
+        transform var(--stagger-dur) var(--stagger-ease),
+        filter var(--stagger-dur) var(--stagger-ease);
+    will-change: transform, opacity, filter;
+}
+.t-stagger-line--2 {
+    transition-delay: var(--stagger-stagger);
+}
+.t-stagger-line--3 {
+    transition-delay: calc(var(--stagger-stagger) * 2);
+}
+.t-stagger-line--4 {
+    transition-delay: calc(var(--stagger-stagger) * 3);
+}
+.t-stagger.is-shown .t-stagger-line {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+}
+.t-stagger.is-hiding .t-stagger-line {
+    opacity: 0;
+    transform: translateY(0);
+    filter: blur(0);
+    transition:
+        opacity 200ms ease,
+        transform 0s linear,
+        filter 0s linear;
+    transition-delay: 0s;
+}
+
+/* t-skel — skeleton loader and reveal */
+.t-skel {
+    position: relative;
+}
+.t-skel-skeleton,
+.t-skel-content {
+    transition:
+        opacity var(--reveal-dur) var(--reveal-ease),
+        filter var(--reveal-dur) var(--reveal-ease);
+}
+.t-skel-skeleton {
+    opacity: 1;
+    filter: blur(0);
+}
+.t-skel-content {
+    opacity: 0;
+    filter: blur(var(--reveal-blur));
+}
+.t-skel.is-revealed .t-skel-skeleton {
+    opacity: 0;
+    filter: blur(var(--reveal-blur));
+}
+.t-skel.is-revealed .t-skel-content {
+    opacity: 1;
+    filter: blur(0);
+}
+.t-skel.is-resetting .t-skel-skeleton,
+.t-skel.is-resetting .t-skel-content {
+    transition: none !important;
+}
+.t-skel-skeleton.is-pulsing > * {
+    animation: t-skel-pulse var(--pulse-dur) ease-in-out var(--pulse-count);
+}
+@keyframes t-skel-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: var(--pulse-min);
+    }
+}
+
+/* t-shimmer — shimmer text (pure CSS, data-text duplicate) */
+.t-shimmer {
+    position: relative;
+    display: inline-block;
+    color: var(--shimmer-base);
+}
+.t-shimmer::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent 40%,
+        var(--shimmer-highlight) 50%,
+        transparent 60%,
+        transparent 100%
+    );
+    background-size: var(--shimmer-band) 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: t-shimmer var(--shimmer-dur) var(--shimmer-ease) infinite;
+}
+@keyframes t-shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: 0% 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .animate-toast-in {
         animation: none;
@@ -378,6 +510,19 @@
     .t-success-check svg path {
         animation: none !important;
         stroke-dashoffset: 0 !important;
+    }
+    .t-stagger-line {
+        transition: none !important;
+    }
+    .t-skel-skeleton,
+    .t-skel-content {
+        transition: none !important;
+    }
+    .t-skel-skeleton.is-pulsing > * {
+        animation: none !important;
+    }
+    .t-shimmer::before {
+        animation: none !important;
     }
 }
 

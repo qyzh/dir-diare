@@ -4,6 +4,8 @@ import type { Metadata } from 'next'
 import Footer from '@/components/footer'
 import SongsJsonLd from '@/components/songs-json-ld'
 import Image from 'next/image'
+import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import { TTilt } from '@/components/t-tilt'
 
 export const metadata: Metadata = {
     title: 'Favourite Songs',
@@ -22,12 +24,20 @@ export default async function Page() {
             <SongsJsonLd songs={songs} />
             <main>
                 <div className="mb-8">
-                    <h1 className="font-serif text-3xl text-text-main mb-1">
-                        Songs
-                    </h1>
-                    <p className="text-sm text-text-muted">
-                        Songs that hit me different, whenever they did.
-                    </p>
+                    <TStagger>
+                        <TStaggerLine
+                            index={1}
+                            className="font-serif text-3xl text-text-main mb-1"
+                        >
+                            Songs
+                        </TStaggerLine>
+                        <TStaggerLine
+                            index={2}
+                            className="text-sm text-text-muted font-normal"
+                        >
+                            Songs that hit me different, whenever they did.
+                        </TStaggerLine>
+                    </TStagger>
                 </div>
                 <div>
                     {groups.map((g) => (
@@ -46,13 +56,15 @@ export default async function Page() {
                                         className="flex group gap-4  hover:cursor-pointer"
                                     >
                                         {song.cover && (
-                                            <Image
-                                                src={song.cover}
-                                                alt=""
-                                                width={80}
-                                                height={80}
-                                                className="h-20 w-20 shrink-0 rounded object-cover"
-                                            />
+                                            <TTilt className="h-20 w-20 shrink-0">
+                                                <Image
+                                                    src={song.cover}
+                                                    alt=""
+                                                    width={80}
+                                                    height={80}
+                                                    className="h-20 w-20 rounded object-cover"
+                                                />
+                                            </TTilt>
                                         )}
                                         <div>
                                             <p className="font-serif text-lg text-text-main group-hover:text-accent">

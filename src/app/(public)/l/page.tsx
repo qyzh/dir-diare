@@ -4,10 +4,13 @@ import type { Metadata } from 'next'
 import Footer from '@/components/footer'
 import { formatDate } from '@/lib/utils'
 import Image from 'next/image'
+import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import { TTilt } from '@/components/t-tilt'
 
 export const metadata: Metadata = {
     title: 'Projects',
-    description: 'Labs of things, experiments, and other creative works but random.',
+    description:
+        'Labs of things, experiments, and other creative works but random.',
     alternates: { canonical: '/l' },
 }
 
@@ -20,46 +23,71 @@ export default async function Page() {
     return (
         <main>
             <div className="mb-8">
-                <h1 className="font-serif text-3xl text-text-main mb-1">Project</h1>
-                <p className="text-sm text-text-muted">
-                  Labs of things, experiments, and other creative works but random.
-                </p>
+                <TStagger>
+                    <TStaggerLine
+                        index={1}
+                        className="font-serif text-3xl text-text-main mb-1"
+                    >
+                        Project
+                    </TStaggerLine>
+                    <TStaggerLine
+                        index={2}
+                        className="text-sm text-text-muted font-normal"
+                    >
+                        Labs of things, experiments, and other creative works
+                        but random.
+                    </TStaggerLine>
+                </TStagger>
             </div>
             <div className="flex flex-col gap-6">
                 {posts.length > 0 ? (
                     posts.map((post) => {
-                        const formattedDate = formatDate(post.publishedAt, 'long')
+                        const formattedDate = formatDate(
+                            post.publishedAt,
+                            'long'
+                        )
 
                         return (
-                            <Link
-                                key={post._id}
-                                href={`/l/${post.slug}`}
-                                className="group relative overflow-hidden block border border-line bg-bg-card "
-                            >
-                                <div className="relative w-full aspect-video mb-3 overflow-hidden bg-bg">
-                                    {post.image ? (
-                                        <Image src={post.image} alt={post.title} fill className="object-cover grayscale-100 group-hover:grayscale-0 transition-all duration-300" sizes="(max-width: 768px) 100vw, 50vw" />
-                                    ) : (
-                                        <div className="w-full h-full bg-bg-hover"></div>
-                                    )}
-                                </div>
-                                <div className="flex items-center justify-between mb-2 px-4 text-xs text-text-muted">
-                                    <div className="font-serif text-sm text-text-main">
-                                        {post.author}
-                                    </div>
-                                    <div className="text-text-muted">
-                                        {formattedDate}
-                                    </div>
-                                </div>
-                                <div className="px-4 pb-8">
-                                    <div>
-                                        <h2 className="font-serif text-xl text-text-muted group-hover:text-accent transition-colors duration-200">{post.title}</h2>
-                                        {post.summary && (
-                                            <p className="text-sm text-text-muted mt-1">{post.summary}</p>
+                            <TTilt key={post._id} className="block">
+                                <Link
+                                    href={`/l/${post.slug}`}
+                                    className="group relative block overflow-hidden border border-line bg-bg-card"
+                                >
+                                    <div className="relative mb-3 aspect-video w-full overflow-hidden bg-bg">
+                                        {post.image ? (
+                                            <Image
+                                                src={post.image}
+                                                alt={post.title}
+                                                fill
+                                                className="object-cover grayscale transition-[filter,transform] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] group-hover:grayscale-0"
+                                                sizes="(max-width: 768px) 100vw, 50vw"
+                                            />
+                                        ) : (
+                                            <div className="h-full w-full bg-bg-hover" />
                                         )}
                                     </div>
-                                </div>
-                            </Link>
+                                    <div className="mb-2 flex items-center justify-between px-4 text-xs text-text-muted">
+                                        <div className="font-serif text-sm text-text-main">
+                                            {post.author}
+                                        </div>
+                                        <div className="text-text-muted">
+                                            {formattedDate}
+                                        </div>
+                                    </div>
+                                    <div className="px-4 pb-8">
+                                        <div>
+                                            <h2 className="font-serif text-xl text-text-muted transition-colors duration-[var(--duration-quick)] ease-[var(--ease-smooth-out)] group-hover:text-accent">
+                                                {post.title}
+                                            </h2>
+                                            {post.summary && (
+                                                <p className="text-sm text-text-muted mt-1">
+                                                    {post.summary}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </Link>
+                            </TTilt>
                         )
                     })
                 ) : (

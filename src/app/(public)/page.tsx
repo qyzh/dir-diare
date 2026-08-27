@@ -6,6 +6,7 @@ import type { Metadata } from 'next'
 import { ExternalLink } from 'pixelarticons/react'
 import { SITE_URL } from '@/lib/constants'
 import { Calendar } from 'pixelarticons/react'
+import { TStagger, TStaggerLine } from '@/components/t-stagger'
 
 export const metadata: Metadata = {
     title: { absolute: 'Dir-diare' },
@@ -27,19 +28,37 @@ export default async function Page() {
 
     return (
         <main>
-            {/* About */}
+            {/* About — texts reveal (18) */}
             <section id="about">
-                <p className="text-sm text-neutral-500">
-                    This is a personal space — part journal, part notebook, part
-                    archive. Written slowly, published irregularly
-                    <Link href="/about">
-                        <ExternalLink className="inline-block text-neutral-200 hover:text-accent pl-0.5 pb-1 size-4" />
-                    </Link>
-                </p>
+                <TStagger>
+                    <TStaggerLine
+                        index={1}
+                        className="text-sm text-neutral-500"
+                    >
+                        <span>
+                            This is a personal space — part journal, part
+                            notebook, part archive. Written slowly, published
+                            irregularly
+                            <Link href="/about">
+                                <ExternalLink className="inline-block text-neutral-200 hover:text-accent pl-0.5 pb-1 size-4" />
+                            </Link>
+                        </span>
+                    </TStaggerLine>
+                </TStagger>
             </section>
-            {/* Journal */}
+            {/* Journal — texts reveal */}
             <section id="journal">
-                <h2 className="text-xl py-6">Journal</h2>
+                <TStagger className="py-6">
+                    <TStaggerLine index={1} className="text-xl">
+                        Journal
+                    </TStaggerLine>
+                    <TStaggerLine
+                        index={2}
+                        className="text-sm text-neutral-500 font-normal"
+                    >
+                        Recent entries
+                    </TStaggerLine>
+                </TStagger>
                 {recent.length > 0 ? (
                     <div>
                         {recent.map((post, i) => (

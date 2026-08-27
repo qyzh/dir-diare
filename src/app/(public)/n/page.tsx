@@ -2,6 +2,7 @@ import { getNoteQ } from '@/lib/noteq'
 import type { Metadata } from 'next'
 import Footer from '@/components/footer'
 import type { Note } from '@/lib/noteq'
+import { TStagger, TStaggerLine } from '@/components/t-stagger'
 
 export const metadata: Metadata = {
     title: 'Quotes',
@@ -64,8 +65,14 @@ function QuoteAttribution({ note }: { note: Note }) {
 function QuoteItem({ note }: { note: Note }) {
     return (
         <article className="border-b border-dashed border-neutral-700 pb-4 mb-8">
-            <p>{note.note}</p>
-            <QuoteAttribution note={note} />
+            <TStagger>
+                <TStaggerLine index={1} className="text-text-main">
+                    {note.note}
+                </TStaggerLine>
+                <span className="t-stagger-line t-stagger-line--2 block mt-2">
+                    <QuoteAttribution note={note} />
+                </span>
+            </TStagger>
         </article>
     )
 }
@@ -77,10 +84,20 @@ function EmptyState() {
 function PageHeader() {
     return (
         <div className="mb-8">
-            <h1 className="font-serif text-3xl text-text-main mb-1">Quotes</h1>
-            <p className="text-sm text-text-muted">
-                Collection of quotes and notes from various sources.
-            </p>
+            <TStagger>
+                <TStaggerLine
+                    index={1}
+                    className="font-serif text-3xl text-text-main mb-1"
+                >
+                    Quotes
+                </TStaggerLine>
+                <TStaggerLine
+                    index={2}
+                    className="text-sm text-text-muted font-normal"
+                >
+                    Collection of quotes and notes from various sources.
+                </TStaggerLine>
+            </TStagger>
         </div>
     )
 }
