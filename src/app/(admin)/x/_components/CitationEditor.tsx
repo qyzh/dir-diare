@@ -22,11 +22,14 @@ function hasCitationData(c: PostCitation): boolean {
     return Object.values(c).some((v) => v && v.trim() !== '')
 }
 
-export default function CitationEditor({ value, onChange }: CitationEditorProps) {
+export default function CitationEditor({
+    value,
+    onChange,
+}: CitationEditorProps) {
     const [enabled, setEnabled] = useState(!!value && hasCitationData(value))
     const [local, setLocal] = useState<PostCitation>(value ?? EMPTY_CITATION)
+    const [toggleInit, setToggleInit] = useState(false)
 
-    // Sync when parent provides an initial value (e.g. edit page load)
     useEffect(() => {
         if (value && hasCitationData(value)) {
             setEnabled(true)
@@ -35,12 +38,10 @@ export default function CitationEditor({ value, onChange }: CitationEditorProps)
     }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
     const toggle = (checked: boolean) => {
+        if (!toggleInit) setToggleInit(true)
         setEnabled(checked)
-        if (!checked) {
-            onChange(undefined)
-        } else {
-            onChange(hasCitationData(local) ? local : undefined)
-        }
+        if (!checked) onChange(undefined)
+        else onChange(hasCitationData(local) ? local : undefined)
     }
 
     const update = (field: keyof PostCitation, val: string) => {
@@ -51,36 +52,33 @@ export default function CitationEditor({ value, onChange }: CitationEditorProps)
 
     return (
         <div className="border border-line bg-bg">
-            {/* Header toggle */}
-            <label className="flex cursor-pointer items-center gap-3 px-4 py-3 select-none">
-                <div className="relative flex-shrink-0">
-                    <input
-                        type="checkbox"
-                        checked={enabled}
-                        onChange={(e) => toggle(e.target.checked)}
-                        className="sr-only peer"
+            {/* Header toggle — t-toggle double-bounce */}
+            <div className="flex items-center gap-3 px-4 py-3">
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enabled}
+                    aria-label="Enable citation"
+                    data-on={enabled ? 'true' : 'false'}
+                    className={`t-toggle relative inline-flex h-4 w-7 shrink-0 cursor-pointer items-center border ${toggleInit ? 'is-init' : ''} ${enabled ? 'border-accent bg-bg' : 'border-line bg-bg-hover'}`}
+                    onClick={() => toggle(!enabled)}
+                >
+                    <span
+                        className="t-toggle-thumb absolute left-0.5 h-3 w-3"
+                        style={{ background: enabled ? '#c4aa7e' : '#666666' }}
+                        aria-hidden="true"
                     />
-                    <div className="w-7 h-4 bg-bg-hover border border-line peer-checked:border-accent transition-colors duration-150 relative">
-                        <div
-                            className={`absolute top-0.5 h-3 w-3 transition-all duration-150 ${
-                                enabled
-                                    ? 'left-[calc(100%-14px)] bg-accent'
-                                    : 'left-0.5 bg-text-muted'
-                            }`}
-                        />
-                    </div>
-                </div>
-                <span className="text-[9px] uppercase tracking-[0.18em] text-text-dim font-mono">
+                </button>
+                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                     Citation
                 </span>
                 {enabled && (
-                    <span className="ml-auto text-[8px] tracking-wider font-mono text-accent uppercase">
+                    <span className="ml-auto font-mono text-[8px] uppercase tracking-wider text-accent">
                         Active
                     </span>
                 )}
-            </label>
+            </div>
 
-            {/* Fields */}
             {enabled && (
                 <div className="border-t border-line px-4 pb-4 pt-3 space-y-3">
                     <Field
