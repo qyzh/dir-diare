@@ -3,6 +3,7 @@ import Footer from '@/components/footer'
 import GalleryClient from './gallery-client'
 import type { Metadata } from 'next'
 import type { UnsplashPhoto } from '@/types/unsplash'
+import { TStagger, TStaggerLine } from '@/components/t-stagger'
 
 export const metadata: Metadata = {
     title: 'Gallery',
@@ -14,12 +15,17 @@ export const revalidate = 3600
 
 const PER_PAGE = 12
 
-async function getFirstPage(): Promise<{ photos: UnsplashPhoto[]; hasMore: boolean }> {
+async function getFirstPage(): Promise<{
+    photos: UnsplashPhoto[]
+    hasMore: boolean
+}> {
     const accessKey = process.env.UNSPLASH_ACCESS_KEY
     const username = process.env.UNSPLASH_USERNAME
 
     if (!accessKey || !username) {
-        console.warn('[gallery] UNSPLASH_ACCESS_KEY or UNSPLASH_USERNAME not set')
+        console.warn(
+            '[gallery] UNSPLASH_ACCESS_KEY or UNSPLASH_USERNAME not set'
+        )
         return { photos: [], hasMore: false }
     }
 
@@ -34,7 +40,11 @@ async function getFirstPage(): Promise<{ photos: UnsplashPhoto[]; hasMore: boole
     )
 
     if (!res.ok) {
-        console.error('[gallery] Unsplash API error:', res.status, res.statusText)
+        console.error(
+            '[gallery] Unsplash API error:',
+            res.status,
+            res.statusText
+        )
         return { photos: [], hasMore: false }
     }
 
@@ -48,14 +58,27 @@ export default async function GalleryPage() {
     return (
         <main>
             <div className="mb-8">
-                <h1 className="font-serif text-3xl text-text-main mb-1">Gallery</h1>
-                <p className="text-sm text-text-muted">
-                    Photographs, a visual archive from Unsplash.
-                </p>
+                <TStagger>
+                    <TStaggerLine
+                        index={1}
+                        className="font-serif text-3xl text-text-main mb-1"
+                    >
+                        Gallery
+                    </TStaggerLine>
+                    <TStaggerLine
+                        index={2}
+                        className="text-sm text-text-muted font-normal"
+                    >
+                        Photographs, a visual archive from Unsplash.
+                    </TStaggerLine>
+                </TStagger>
             </div>
 
             {photos.length > 0 ? (
-                <GalleryClient initialPhotos={photos} initialHasMore={hasMore} />
+                <GalleryClient
+                    initialPhotos={photos}
+                    initialHasMore={hasMore}
+                />
             ) : (
                 <div className="my-10 p-8 border border-line bg-bg-card">
                     <p className="text-sm text-text-muted">

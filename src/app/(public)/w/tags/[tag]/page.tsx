@@ -7,6 +7,7 @@ import Footer from '@/components/footer'
 import { tagIcon } from '@/lib/tag-icons'
 import { Calendar } from 'pixelarticons/react'
 import type { Metadata } from 'next'
+import { TStagger, TStaggerLine } from '@/components/t-stagger'
 
 export async function generateMetadata({
     params,
@@ -48,18 +49,35 @@ export default async function TagPage({
     return (
         <main>
             <section className="mb-4">
-                <h2 className="text-xl mb-1 leading-none flex items-center gap-1">
-                    {TagIcon && <TagIcon width={18} height={18} className="-translate-y-px" />}
-                    {tagDoc.name}
-                </h2>
-                <p className="text-sm text-neutral-500">
-                    {tagDoc.description
-                        ? tagDoc.description
-                        : `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'} tagged with ${tagDoc.name}`}
-                </p>
+                <TStagger>
+                    <TStaggerLine
+                        index={1}
+                        className="text-xl mb-1 leading-none flex items-center gap-1"
+                    >
+                        <span className="flex items-center gap-1">
+                            {TagIcon && (
+                                <TagIcon
+                                    width={18}
+                                    height={18}
+                                    className="-translate-y-px"
+                                />
+                            )}
+                            {tagDoc.name}
+                        </span>
+                    </TStaggerLine>
+                    <TStaggerLine
+                        index={2}
+                        className="text-sm text-neutral-500 font-normal block"
+                    >
+                        {tagDoc.description
+                            ? tagDoc.description
+                            : `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'} tagged with ${tagDoc.name}`}
+                    </TStaggerLine>
+                </TStagger>
                 {tagDoc.description && (
                     <p className="text-sm text-text-muted mt-1 opacity-60">
-                        {posts.length} {posts.length === 1 ? 'entry' : 'entries'}
+                        {posts.length}{' '}
+                        {posts.length === 1 ? 'entry' : 'entries'}
                     </p>
                 )}
             </section>
@@ -78,9 +96,13 @@ export default async function TagPage({
                                     <span>{formatDate(post.publishedAt)}</span>
                                 </div>
                             </div>
-                            <h2 className="font-serif text-xl text-text-main group-hover:text-accent mb-2">{post.title}</h2>
+                            <h2 className="font-serif text-xl text-text-main group-hover:text-accent mb-2">
+                                {post.title}
+                            </h2>
                             {post.summary && (
-                                <p className="text-sm text-text-mid">{post.summary}</p>
+                                <p className="text-sm text-text-mid">
+                                    {post.summary}
+                                </p>
                             )}
                         </Link>
                     ))}

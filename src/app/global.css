@@ -11,7 +11,7 @@
     --animate-toast-in: toast-in 200ms ease-out;
     /* Design tokens → utility namespace */
     --color-bg: #1e1e1e;
-    --color-bg-accent: #71644E;
+    --color-bg-accent: #71644e;
     --color-bg-card: #262626;
     --color-bg-hover: #2e2e2e;
     --color-line: #3f3f3f;
@@ -70,9 +70,459 @@
     }
 }
 
+/* ── transitions.dev motion tokens ── */
+:root {
+    --pulse-dur: 1000ms;
+    --pulse-count: 1;
+    --pulse-min: 0.5;
+    --reveal-dur: 400ms;
+    --reveal-blur: 2px;
+    --reveal-ease: ease-in-out;
+    --shimmer-dur: 2000ms;
+    --shimmer-base: #666666;
+    --shimmer-highlight: #c4aa7e;
+    --shimmer-band: 400%;
+    --shimmer-ease: linear;
+    --stagger-dur: 500ms;
+    --stagger-distance: 12px;
+    --stagger-stagger: 40ms;
+    --stagger-blur: 3px;
+    --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-stagger: 40ms;
+    --duration-micro: 80ms;
+    --duration-quick: 150ms;
+    --duration-fast: 250ms;
+    --duration-medium: 350ms;
+    --duration-slow: 400ms;
+    --duration-very-slow: 500ms;
+    --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: ease-in-out;
+    --ease-out: ease-out;
+    --ease-linear: linear;
+    --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+    --ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1);
+    --distance-micro: 4px;
+    --distance-small: 6px;
+    --distance-base: 8px;
+    --distance-medium: 12px;
+    --distance-large: 30px;
+    --scale-large: 0.96;
+    --scale-medium: 0.97;
+    --scale-small: 0.98;
+    --scale-tiny: 0.99;
+    --blur-small: 2px;
+    --blur-medium: 3px;
+    --blur-large: 8px;
+    --tabs-dur: 250ms;
+    --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --tabs-bar-bg: #262626;
+    --tabs-pill-bg: #2e2e2e;
+    --tabs-text-muted: #868686;
+    --tabs-text-active: #c4aa7e;
+    --toggle-dur: 350ms;
+    --toggle-travel: 14px;
+    --toggle-ov1: 1px;
+    --toggle-ov2: 0px;
+    --toggle-ease: cubic-bezier(0.34, 1.35, 0.64, 1);
+    --toast-open: 350ms;
+    --toast-close: 250ms;
+    --toast-distance: 16px;
+    --toast-blur: 2px;
+    --toast-scale: 0.97;
+    --toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --tilt-perspective: 1000px;
+    --tilt-return: 1000ms;
+    --tilt-return-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --tilt-follow: 400ms;
+    --tilt-follow-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --tilt-glare-opacity: 0.22;
+    --tilt-glare-fade: 300ms;
+    --tilt-glare-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --check-opacity-dur: 500ms;
+    --check-rotate-dur: 500ms;
+    --check-rotate-from: 80deg;
+    --check-bob-dur: 500ms;
+    --check-y-amount: 12px;
+    --check-blur-dur: 500ms;
+    --check-blur-from: 10px;
+    --check-path-dur: 500ms;
+    --check-path-delay: 80ms;
+    --check-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --check-ease-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
+    --check-ease-path: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* t-tabs — segmented control sliding pill */
+.t-tabs {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: var(--tabs-bar-bg);
+    border: 1px solid #3f3f3f;
+}
+.t-tab {
+    position: relative;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    min-height: 36px;
+    padding: 6px 14px;
+    color: var(--tabs-text-muted);
+    cursor: pointer;
+    z-index: 1;
+    transition: color var(--tabs-dur) var(--tabs-ease);
+    font-family: var(--font-courier-prime), monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.t-tab[aria-selected='true'] {
+    color: var(--tabs-text-active);
+}
+.t-tabs-pill {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    height: calc(100% - 6px);
+    width: 0;
+    background: var(--tabs-pill-bg);
+    border: 1px solid rgba(196, 170, 126, 0.35);
+    transform: translateX(0);
+    transition:
+        transform var(--tabs-dur) var(--tabs-ease),
+        width var(--tabs-dur) var(--tabs-ease);
+    will-change: transform, width;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* t-toggle — double-bounce thumb */
+.t-toggle {
+    transition: background var(--duration-quick) var(--ease-smooth-out);
+}
+.t-toggle-thumb {
+    translate: 0 0;
+    will-change: translate;
+}
+.t-toggle[data-on='true'] .t-toggle-thumb {
+    translate: var(--toggle-travel) 0;
+}
+.t-toggle.is-init[data-on='true'] .t-toggle-thumb {
+    animation: t-toggle-on var(--toggle-dur) var(--toggle-ease) both;
+}
+.t-toggle.is-init[data-on='false'] .t-toggle-thumb {
+    animation: t-toggle-off var(--toggle-dur) var(--toggle-ease) both;
+}
+@keyframes t-toggle-on {
+    0% {
+        translate: 0 0;
+    }
+    55% {
+        translate: calc(var(--toggle-travel) + var(--toggle-ov1)) 0;
+    }
+    80% {
+        translate: calc(var(--toggle-travel) - var(--toggle-ov2)) 0;
+    }
+    100% {
+        translate: var(--toggle-travel) 0;
+    }
+}
+@keyframes t-toggle-off {
+    0% {
+        translate: var(--toggle-travel) 0;
+    }
+    55% {
+        translate: calc(0px - var(--toggle-ov1)) 0;
+    }
+    80% {
+        translate: var(--toggle-ov2) 0;
+    }
+    100% {
+        translate: 0 0;
+    }
+}
+
+/* t-tilt — card hover tilt */
+.t-tilt {
+    touch-action: none;
+}
+.t-tilt-card {
+    position: relative;
+    overflow: hidden;
+    transform: perspective(var(--tilt-perspective))
+        rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform var(--tilt-return) var(--tilt-return-ease);
+    will-change: transform;
+}
+.t-tilt-card.is-tilting {
+    transition: transform var(--tilt-follow) var(--tilt-follow-ease);
+}
+.t-tilt-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: screen;
+    background:
+        radial-gradient(
+            circle 120px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+            rgba(196, 170, 126, 0.28),
+            rgba(196, 170, 126, 0.06) 42%,
+            rgba(196, 170, 126, 0) 72%
+        ),
+        radial-gradient(
+            circle 240px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+            rgba(255, 255, 255, 0.08),
+            rgba(255, 255, 255, 0) 78%
+        );
+    transition: opacity var(--tilt-glare-fade) var(--tilt-glare-ease);
+}
+.t-tilt.is-hover .t-tilt-glare {
+    opacity: var(--tilt-glare-opacity);
+}
+
+/* t-toast — rise + blur */
+.t-toast {
+    opacity: 0;
+    transform: translateY(var(--toast-distance)) scale(var(--toast-scale));
+    filter: blur(var(--toast-blur));
+    will-change: transform, opacity, filter;
+    transition:
+        opacity var(--toast-close) var(--toast-ease),
+        transform var(--toast-close) var(--toast-ease),
+        filter var(--toast-close) var(--toast-ease);
+}
+.t-toast.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+    transition:
+        opacity var(--toast-open) var(--toast-ease),
+        transform var(--toast-open) var(--toast-ease),
+        filter var(--toast-open) var(--toast-ease);
+}
+
+/* t-success-check — fade + rotate + bob + blur */
+.t-success-check {
+    display: inline-block;
+    transform-origin: center;
+    opacity: 0;
+    will-change: transform, opacity, filter;
+}
+.t-success-check svg {
+    display: block;
+    overflow: visible;
+}
+.t-success-check svg path {
+    stroke-dasharray: 22;
+    stroke-dashoffset: 22;
+}
+.t-success-check[data-state='in'] {
+    animation:
+        t-check-fade var(--check-opacity-dur) var(--ease-smooth-out) forwards,
+        t-check-rotate var(--check-rotate-dur) var(--ease-smooth-out) forwards,
+        t-check-blur var(--check-blur-dur) var(--ease-smooth-out) forwards,
+        t-check-bob var(--check-bob-dur) var(--check-ease-bob) forwards;
+}
+.t-success-check[data-state='in'] svg path {
+    animation: t-check-draw var(--check-path-dur) var(--check-ease-path)
+        var(--check-path-delay) forwards;
+}
+@keyframes t-check-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes t-check-rotate {
+    from {
+        transform: rotate(var(--check-rotate-from));
+    }
+    to {
+        transform: rotate(0deg);
+    }
+}
+@keyframes t-check-blur {
+    from {
+        filter: blur(var(--check-blur-from));
+    }
+    to {
+        filter: blur(0);
+    }
+}
+@keyframes t-check-bob {
+    from {
+        translate: 0 var(--check-y-amount);
+    }
+    to {
+        translate: 0 0;
+    }
+}
+@keyframes t-check-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* t-stagger — texts reveal (staggered blurred rise) */
+.t-stagger-line {
+    display: block;
+    opacity: 0;
+    transform: translateY(var(--stagger-distance));
+    filter: blur(var(--stagger-blur));
+    transition:
+        opacity var(--stagger-dur) var(--stagger-ease),
+        transform var(--stagger-dur) var(--stagger-ease),
+        filter var(--stagger-dur) var(--stagger-ease);
+    will-change: transform, opacity, filter;
+}
+.t-stagger-line--2 {
+    transition-delay: var(--stagger-stagger);
+}
+.t-stagger-line--3 {
+    transition-delay: calc(var(--stagger-stagger) * 2);
+}
+.t-stagger-line--4 {
+    transition-delay: calc(var(--stagger-stagger) * 3);
+}
+.t-stagger.is-shown .t-stagger-line {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+}
+.t-stagger.is-hiding .t-stagger-line {
+    opacity: 0;
+    transform: translateY(0);
+    filter: blur(0);
+    transition:
+        opacity 200ms ease,
+        transform 0s linear,
+        filter 0s linear;
+    transition-delay: 0s;
+}
+
+/* t-skel — skeleton loader and reveal */
+.t-skel {
+    position: relative;
+}
+.t-skel-skeleton,
+.t-skel-content {
+    transition:
+        opacity var(--reveal-dur) var(--reveal-ease),
+        filter var(--reveal-dur) var(--reveal-ease);
+}
+.t-skel-skeleton {
+    opacity: 1;
+    filter: blur(0);
+}
+.t-skel-content {
+    opacity: 0;
+    filter: blur(var(--reveal-blur));
+}
+.t-skel.is-revealed .t-skel-skeleton {
+    opacity: 0;
+    filter: blur(var(--reveal-blur));
+}
+.t-skel.is-revealed .t-skel-content {
+    opacity: 1;
+    filter: blur(0);
+}
+.t-skel.is-resetting .t-skel-skeleton,
+.t-skel.is-resetting .t-skel-content {
+    transition: none !important;
+}
+.t-skel-skeleton.is-pulsing > * {
+    animation: t-skel-pulse var(--pulse-dur) ease-in-out var(--pulse-count);
+}
+@keyframes t-skel-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: var(--pulse-min);
+    }
+}
+
+/* t-shimmer — shimmer text (pure CSS, data-text duplicate) */
+.t-shimmer {
+    position: relative;
+    display: inline-block;
+    color: var(--shimmer-base);
+}
+.t-shimmer::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent 40%,
+        var(--shimmer-highlight) 50%,
+        transparent 60%,
+        transparent 100%
+    );
+    background-size: var(--shimmer-band) 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: t-shimmer var(--shimmer-dur) var(--shimmer-ease) infinite;
+}
+@keyframes t-shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: 0% 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .animate-toast-in {
         animation: none;
+    }
+    .t-tabs-pill,
+    .t-tab {
+        transition: none !important;
+    }
+    .t-toggle-thumb {
+        animation: none !important;
+    }
+    .t-tilt-card {
+        transform: none !important;
+        transition: none !important;
+    }
+    .t-toast {
+        transition: none !important;
+    }
+    .t-success-check {
+        animation: none !important;
+        opacity: 1;
+    }
+    .t-success-check svg path {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+    }
+    .t-stagger-line {
+        transition: none !important;
+    }
+    .t-skel-skeleton,
+    .t-skel-content {
+        transition: none !important;
+    }
+    .t-skel-skeleton.is-pulsing > * {
+        animation: none !important;
+    }
+    .t-shimmer::before {
+        animation: none !important;
     }
 }
 

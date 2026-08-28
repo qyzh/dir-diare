@@ -2,6 +2,8 @@ import { getNoteQ } from '@/lib/noteq'
 import type { Metadata } from 'next'
 import Footer from '@/components/footer'
 import type { Note } from '@/lib/noteq'
+import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import { Notes } from 'pixelarticons/react'
 
 export const metadata: Metadata = {
     title: 'Quotes',
@@ -26,19 +28,23 @@ function AttributionPart({
     isFirst: boolean
 }) {
     return (
-        <span>
-            {!isFirst && ' — '}
+        <span className="inline">
+            {!isFirst && (
+                <span className="text-text-muted/60 mx-1.5" aria-hidden>
+                    —
+                </span>
+            )}
             {isExternalUrl(value) ? (
                 <a
                     href={value}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:underline underline-offset-2 hover:text-accent"
+                    className="hover:text-accent hover:underline underline-offset-2 decoration-line transition-colors duration-[var(--duration-fast)] break-all"
                 >
                     {value}
                 </a>
             ) : (
-                value
+                <span>{value}</span>
             )}
         </span>
     )
@@ -49,38 +55,96 @@ function QuoteAttribution({ note }: { note: Note }) {
     if (parts.length === 0) return null
 
     return (
-        <p className="text-sm text-neutral-500 mt-2">
-            {parts.map((part, index) => (
-                <AttributionPart
-                    key={`${part}-${index}`}
-                    value={part}
-                    isFirst={index === 0}
-                />
-            ))}
-        </p>
+        <cite className="not-italic flex flex-wrap items-center text-xs font-mono tracking-wide text-text-muted">
+            <span
+                className="h-px w-6 bg-line shrink-0 mr-2.5 hidden sm:block"
+                aria-hidden
+            />
+            <span className="flex flex-wrap items-center gap-y-1">
+                {parts.map((part, index) => (
+                    <AttributionPart
+                        key={`${part}-${index}`}
+                        value={part}
+                        isFirst={index === 0}
+                    />
+                ))}
+            </span>
+        </cite>
     )
 }
 
-function QuoteItem({ note }: { note: Note }) {
+function QuoteItem({ note, index }: { note: Note; index: number }) {
+    const num = String(index + 1).padStart(2, '0')
+
     return (
-        <article className="border-b border-dashed border-neutral-700 pb-4 mb-8">
-            <p>{note.note}</p>
-            <QuoteAttribution note={note} />
+        <article className="group border-b border-dashed border-line pb-7 mb-7 last:border-0 last:mb-0 last:pb-0 -mx-2 px-2 hover:bg-bg-card transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]">
+            <div className="flex gap-3 sm:gap-4">
+                <span className="hidden sm:block font-mono text-xs tracking-widest text-text-muted/50 pt-[6px] select-none tabular-nums shrink-0 w-7 text-right">
+                    {num}
+                </span>
+                <div className="flex-1 min-w-0">
+                    <blockquote className="font-body text-[15px] sm:text-[16px] leading-[1.75] text-text-main text-pretty">
+                        <span
+                            className="text-accent/35 font-serif text-xl leading-none mr-1 select-none"
+                            aria-hidden
+                        >
+                            “
+                        </span>
+                        <span className="text-text-main">{note.note}</span>
+                        <span
+                            className="text-accent/35 font-serif text-xl leading-none ml-0.5 select-none"
+                            aria-hidden
+                        >
+                            ”
+                        </span>
+                    </blockquote>
+                    <footer className="mt-3">
+                        <QuoteAttribution note={note} />
+                    </footer>
+                </div>
+            </div>
         </article>
     )
 }
 
 function EmptyState() {
-    return <p className="text-text-muted text-sm">No notes yet.</p>
+    return (
+        <div className="border border-dashed border-line bg-bg-card/50 px-6 py-10 text-center">
+            <Notes className="w-6 h-6 mx-auto text-text-muted mb-3 opacity-60" />
+            <p className="font-serif text-text-main text-sm">No notes yet.</p>
+            <p className="text-xs font-mono text-text-muted mt-1">
+                Quotes will appear here once collected.
+            </p>
+        </div>
+    )
 }
 
-function PageHeader() {
+function PageHeader({ count }: { count: number }) {
     return (
         <div className="mb-8">
-            <h1 className="font-serif text-3xl text-text-main mb-1">Quotes</h1>
-            <p className="text-sm text-text-muted">
-                Collection of quotes and notes from various sources.
-            </p>
+            <TStagger>
+                <TStaggerLine
+                    index={1}
+                    className="font-serif text-3xl text-text-main mb-1"
+                >
+                    Quotes
+                </TStaggerLine>
+                <TStaggerLine
+                    index={2}
+                    className="text-sm text-text-muted font-normal leading-relaxed block"
+                >
+                    Collection of quotes and notes from various sources.
+                </TStaggerLine>
+                {count > 0 && (
+                    <TStaggerLine
+                        index={3}
+                        className="text-xs font-mono tracking-[0.08em] text-text-dim mt-2 block"
+                    >
+                        {count} {count === 1 ? 'quote' : 'quotes'} · slow
+                        collected
+                    </TStaggerLine>
+                )}
+            </TStagger>
         </div>
     )
 }
@@ -90,14 +154,16 @@ export default async function Page() {
 
     return (
         <main>
-            <PageHeader />
+            <PageHeader count={notes.length} />
             <div>
                 {notes.length === 0 ? (
                     <EmptyState />
                 ) : (
-                    notes.map((note) => (
-                        <QuoteItem key={note._id} note={note} />
-                    ))
+                    <div className="sm:divide-none">
+                        {notes.map((note, i) => (
+                            <QuoteItem key={note._id} note={note} index={i} />
+                        ))}
+                    </div>
                 )}
             </div>
             <Footer />
