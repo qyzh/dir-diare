@@ -1,5 +1,8 @@
 import { getAllDocuments, getDocumentByField, makeCrud } from './db-helpers'
 import { unstable_cache } from 'next/cache'
+import { toTagSlug } from './tag-slug'
+
+export { toTagSlug } from './tag-slug'
 
 export interface Tag {
     _id: string
@@ -26,10 +29,7 @@ export const getTagBySlug = unstable_cache(
 )
 
 function slugify(name: string): string {
-    return name
-        .toLowerCase()
-        .replace(/\s+/g, '-')
-        .replace(/[^a-z0-9-]/g, '')
+    return toTagSlug(name)
 }
 
 export async function createTag(

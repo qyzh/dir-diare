@@ -83,17 +83,42 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
             >
                 {items.map((item) => {
                     const { icon: Icon, color } = KIND_STYLES[item.kind]
+                    const isSuccess = item.kind === 'success'
                     return (
                         <div
                             key={item.id}
                             role="status"
-                            className="animate-toast-in pointer-events-auto flex w-full max-w-sm items-start gap-2.5 border border-line bg-bg-card px-4 py-3 shadow-lg shadow-black/30 md:w-auto"
+                            className="t-toast is-open pointer-events-auto flex w-full max-w-sm items-start gap-2.5 border border-line bg-bg-card px-4 py-3 shadow-lg shadow-black/30 md:w-auto"
                         >
-                            <Icon
-                                size={15}
-                                strokeWidth={1.75}
-                                className={`${color} mt-px shrink-0`}
-                            />
+                            {isSuccess ? (
+                                <span
+                                    className="t-success-check mt-px shrink-0"
+                                    data-state="in"
+                                    aria-hidden="true"
+                                >
+                                    <svg
+                                        width="15"
+                                        height="15"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.75"
+                                        className={color}
+                                    >
+                                        <path
+                                            d="M20 6L9 17l-5-5"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        />
+                                    </svg>
+                                </span>
+                            ) : (
+                                <Icon
+                                    size={15}
+                                    strokeWidth={1.75}
+                                    className={`${color} mt-px shrink-0`}
+                                />
+                            )}
                             <p className="min-w-0 flex-1 break-words font-mono text-xs leading-relaxed text-text-main">
                                 {item.message}
                             </p>
@@ -101,7 +126,7 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
                                 type="button"
                                 onClick={() => dismiss(item.id)}
                                 aria-label="Dismiss notification"
-                                className="-m-1 shrink-0 cursor-pointer p-1 text-text-dim transition-colors duration-150 hover:text-text-main"
+                                className="-m-1 shrink-0 cursor-pointer p-1 text-text-dim transition-colors duration-[var(--duration-quick)] ease-[var(--ease-smooth-out)] hover:text-text-main"
                             >
                                 <XCircle size={13} strokeWidth={1.75} />
                             </button>

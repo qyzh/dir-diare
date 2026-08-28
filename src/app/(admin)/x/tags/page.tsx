@@ -2,7 +2,15 @@
 
 import Link from 'next/link'
 import { useCallback } from 'react'
-import { icons } from 'lucide-react'
+import {
+    icons,
+    Search,
+    Hash,
+    Tag as TagIconLucide,
+    Layers,
+    X,
+    Sparkles,
+} from 'lucide-react'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
 import ContentListPanel from '../_components/ContentListPanel'
@@ -15,7 +23,9 @@ import type { Tag } from '@/lib/tags'
 function TagIcon({ name }: { name?: string }) {
     if (!name) return null
     const Icon = icons[name as keyof typeof icons]
-    return Icon ? <Icon size={14} className="text-text-muted" /> : null
+    return Icon ? (
+        <Icon size={14} className="text-text-mid" aria-hidden="true" />
+    ) : null
 }
 
 export default function TagsManagePage() {
@@ -41,23 +51,104 @@ export default function TagsManagePage() {
         <AdminShell
             title="Manage Tags"
             actions={
-                <Link href="/x/tags/create">
-                    <UKButton variant="primary">New Tag</UKButton>
+                <Link href="/x/tags/create" aria-label="Create new tag">
+                    <UKButton variant="primary" className="min-h-[44px]">
+                        New Tag
+                    </UKButton>
                 </Link>
             }
         >
-            <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-dim">
-                    {tags.length} tag{tags.length === 1 ? '' : 's'}
-                </p>
-                <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search tags…"
-                    aria-label="Search tags"
-                    className="w-full bg-bg-card border border-line text-text-main font-mono px-3 py-2 text-sm focus:outline-none focus:border-accent transition-colors duration-150 placeholder:text-text-dim md:w-72"
-                />
+            <style>{`
+                @keyframes reveal-up { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: translateY(0) } }
+                @media (prefers-reduced-motion: reduce) { [data-reveal] { animation: none !important; } }
+            `}</style>
+
+            {/* Header meta — editorial, stays within dark OLED system */}
+            <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div className="min-w-0">
+                    <div className="mb-2 flex items-center gap-2">
+                        <span
+                            className="inline-flex h-5 items-center gap-1.5 border border-accent/20 bg-accent/10 px-2 font-mono text-[8px] uppercase tracking-[0.16em] text-accent"
+                            aria-hidden="true"
+                        >
+                            <Sparkles size={10} strokeWidth={1.75} />
+                            Taxonomy
+                        </span>
+                        <span
+                            className="hidden h-px w-6 bg-line md:block"
+                            aria-hidden="true"
+                        />
+                        <span className="font-mono text-[9px] tracking-[0.14em] text-text-mid uppercase">
+                            — Tags
+                        </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 border border-line bg-bg px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] text-text-main">
+                            <Layers
+                                size={12}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                            />
+                            <span className="tabular-nums">{tags.length}</span>{' '}
+                            tag{tags.length === 1 ? '' : 's'} total
+                        </span>
+                        {query.trim() && (
+                            <span
+                                className="inline-flex items-center gap-1.5 border border-accent/20 bg-accent/10 px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] text-accent"
+                                aria-live="polite"
+                            >
+                                <Hash
+                                    size={12}
+                                    strokeWidth={1.75}
+                                    aria-hidden="true"
+                                />
+                                {filtered.length} match
+                                {filtered.length === 1 ? '' : 'es'}
+                            </span>
+                        )}
+                    </div>
+                    <p className="mt-2 max-w-[52ch] font-mono text-[11px] leading-relaxed text-text-mid">
+                        Organise writing with a tight taxonomy — shown on{' '}
+                        <span className="text-text-main">/w</span> filters and
+                        inside posts.
+                    </p>
+                </div>
+
+                {/* Search — 44px touch target, icon, clear affordance, focus ring */}
+                <div className="relative w-full shrink-0 md:w-80">
+                    <label htmlFor="tag-search" className="sr-only">
+                        Search tags
+                    </label>
+                    <Search
+                        size={14}
+                        strokeWidth={1.75}
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+                        aria-hidden="true"
+                    />
+                    <input
+                        id="tag-search"
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Search name, slug, description…"
+                        aria-label="Search tags"
+                        className="h-11 w-full border border-line bg-bg-card pl-9 pr-9 font-mono text-sm text-text-main placeholder:text-text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 transition-colors duration-200"
+                    />
+                    {query && (
+                        <button
+                            type="button"
+                            onClick={() => setQuery('')}
+                            aria-label="Clear search"
+                            className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center text-text-muted transition-colors duration-150 hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
+                        >
+                            <X
+                                size={14}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                            />
+                        </button>
+                    )}
+                </div>
             </div>
 
             <ContentListPanel
@@ -72,43 +163,74 @@ export default function TagsManagePage() {
                 }
                 emptyAction={
                     !query.trim() && (
-                        <Link href="/x/tags/create">
-                            <UKButton variant="secondary">
+                        <Link
+                            href="/x/tags/create"
+                            aria-label="Create your first tag"
+                        >
+                            <UKButton
+                                variant="secondary"
+                                className="min-h-[44px]"
+                            >
                                 Create your first tag
                             </UKButton>
                         </Link>
                     )
                 }
             >
-                <div className="space-y-1.5">
-                    {filtered.map((tag) => (
+                <div className="grid grid-cols-1 gap-2">
+                    {filtered.map((tag, idx) => (
                         <div
                             key={tag._id}
-                            className="group flex flex-col justify-between gap-3 border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150 lg:flex-row lg:items-center"
+                            data-reveal
+                            className="group flex flex-col gap-3 border border-line bg-bg px-4 py-3 transition-colors duration-200 hover:border-text-dim focus-within:border-accent focus-within:ring-1 focus-within:ring-accent/40 active:scale-[0.995] lg:flex-row lg:items-center lg:justify-between"
+                            style={{
+                                animation:
+                                    'reveal-up 280ms cubic-bezier(0.16,1,0.3,1) both',
+                                animationDelay: `${Math.min(idx * 30, 240)}ms`,
+                            }}
                         >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="text-text-dim group-hover:text-text-muted transition-colors duration-150">
+                            <div className="flex min-w-0 items-start gap-3">
+                                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center border border-line bg-bg-card text-text-dim transition-colors duration-200 group-hover:border-accent/30 group-hover:text-accent">
                                     <TagIcon name={tag.icon} />
+                                    {!tag.icon && (
+                                        <TagIconLucide
+                                            size={14}
+                                            strokeWidth={1.75}
+                                            className="text-text-mid"
+                                            aria-hidden="true"
+                                        />
+                                    )}
                                 </span>
-                                <div className="min-w-0">
-                                    <span className="text-text-main font-mono text-[13px] group-hover:text-text-bright transition-colors duration-150">
-                                        {tag.name}
-                                    </span>
-                                    <span className="ml-2.5 text-[9px] text-text-dim font-mono tracking-[0.08em]">
-                                        /{tag.slug}
-                                    </span>
-                                    {tag.description && (
-                                        <p className="text-[10px] text-text-dim font-mono mt-0.5 truncate">
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                                        <span className="max-w-[20ch] truncate font-mono text-[13px] font-medium tracking-[-0.01em] text-text-main group-hover:text-text-bright transition-colors duration-200">
+                                            {tag.name}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 rounded-sm border border-line bg-bg-card px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] text-text-mid">
+                                            <Hash
+                                                size={10}
+                                                strokeWidth={1.75}
+                                                aria-hidden="true"
+                                            />
+                                            /{tag.slug}
+                                        </span>
+                                    </div>
+                                    {tag.description ? (
+                                        <p className="mt-1 line-clamp-2 font-mono text-[11px] leading-relaxed text-text-mid">
                                             {tag.description}
+                                        </p>
+                                    ) : (
+                                        <p className="mt-1 font-mono text-[10px] italic tracking-[0.04em] text-text-muted">
+                                            No description
                                         </p>
                                     )}
                                 </div>
                             </div>
-                            <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="flex shrink-0 items-center gap-2 self-stretch lg:self-auto">
                                 <Link
                                     href={`/x/tags/edit/${tag._id}`}
                                     aria-label={`Edit tag ${tag.name}`}
-                                    className="flex min-h-[32px] items-center px-2.5 py-1 text-[10px] font-mono tracking-[0.08em] uppercase text-text-dim border border-line hover:text-accent hover:border-text-dim transition-all duration-150"
+                                    className="inline-flex min-h-[44px] min-w-[64px] cursor-pointer items-center justify-center border border-line bg-bg-card px-4 font-mono text-[10px] tracking-[0.08em] uppercase text-text-mid transition-colors duration-200 hover:border-text-dim hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 focus-visible:border-accent active:scale-[0.97]"
                                 >
                                     Edit
                                 </Link>
@@ -123,19 +245,21 @@ export default function TagsManagePage() {
                                                     `/api/tags/${tag._id}`,
                                                     { method: 'DELETE' }
                                                 )
-                                                if (!res.ok) {
+                                                if (!res.ok)
                                                     throw new Error(
                                                         'Failed to delete tag'
                                                     )
-                                                }
                                             },
                                         })
                                     }
                                     disabled={actions.rowBusy === tag._id}
                                     aria-label={`Delete tag ${tag.name}`}
-                                    className="flex min-h-[32px] cursor-pointer items-center px-2.5 py-1 text-[10px] font-mono tracking-[0.08em] uppercase text-danger border border-line hover:border-danger-line hover:bg-danger-bg transition-all duration-150 disabled:opacity-30"
+                                    aria-busy={actions.rowBusy === tag._id}
+                                    className="inline-flex min-h-[44px] min-w-[72px] cursor-pointer items-center justify-center border border-line bg-bg-card px-4 font-mono text-[10px] tracking-[0.08em] uppercase text-danger transition-colors duration-200 hover:border-danger-line hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-danger/60 focus-visible:border-danger-line active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
                                 >
-                                    Delete
+                                    {actions.rowBusy === tag._id
+                                        ? 'Deleting…'
+                                        : 'Delete'}
                                 </button>
                             </div>
                         </div>

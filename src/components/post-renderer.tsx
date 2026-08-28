@@ -15,6 +15,7 @@ import PostJsonLd from './post-json-ld'
 import PostTOC from './post-toc'
 import PostCitation from './post-citation'
 import { SITE_URL } from '@/lib/constants'
+import { TStagger, TStaggerLine } from '@/components/t-stagger'
 
 const components = useMDXComponents()
 
@@ -69,7 +70,7 @@ export default function PostRenderer({
                 <PostTOC />
                 <PostJsonLd post={post} type={type} />
 
-                {/* Header */}
+                {/* Header — texts reveal (18) */}
                 <header className="border-b border-dashed border-neutral-700">
                     <div className="py-4 text-xs text-neutral-400 gap-2 flex flex-wrap items-center">
                         <time dateTime={post.publishedAt}>{formattedDate}</time>
@@ -83,13 +84,19 @@ export default function PostRenderer({
                             )}
                     </div>
 
-                    <h1 className="text-4xl mb-2">
-                        {post.title || post.slug.replace(/-/g, ' ')}
-                    </h1>
-
-                    {post.summary && (
-                        <p className="py-4 italic">{post.summary}</p>
-                    )}
+                    <TStagger>
+                        <TStaggerLine index={1} className="text-4xl mb-2 block">
+                            {post.title || post.slug.replace(/-/g, ' ')}
+                        </TStaggerLine>
+                        {post.summary && (
+                            <TStaggerLine
+                                index={2}
+                                className="py-4 italic block font-normal text-base"
+                            >
+                                {post.summary}
+                            </TStaggerLine>
+                        )}
+                    </TStagger>
                 </header>
 
                 {/* Body */}

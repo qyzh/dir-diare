@@ -1,12 +1,12 @@
 'use client'
 
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+
 export interface SegmentOption<T extends string> {
     value: T
     label: string
     count?: number
-    /** When active, use this semantic tone instead of the default accent. */
     activeTone?: 'accent' | 'success' | 'neutral'
-    /** Optional leading icon for the segment. */
     icon?: React.ReactNode
 }
 
@@ -18,10 +18,6 @@ interface SegmentedControlProps<T extends string> {
     className?: string
 }
 
-/**
- * Tap-friendly segmented filter control. Wraps on narrow screens so every
- * option stays reachable; 36px minimum touch height.
- */
 export default function SegmentedControl<T extends string>({
     options,
     value,
@@ -29,45 +25,109 @@ export default function SegmentedControl<T extends string>({
     ariaLabel,
     className = '',
 }: SegmentedControlProps<T>) {
+    const barRef = useRef<HTMLDivElement>(null)
+    const pillRef = useRef<HTMLSpanElement>(null)
+    const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
+    const [mounted, setMounted] = useState(false)
+
+    const activeIndex = options.findIndex((o) => o.value === value)
+
+    const moveTo = (tab: HTMLButtonElement | null, animate: boolean) => {
+        const pill = pillRef.current
+        if (!pill || !tab) return
+        if (!animate) {
+            const prev = pill.style.transition
+            pill.style.transition = 'none'
+            pill.style.transform = `translateX(${tab.offsetLeft}px)`
+            pill.style.width = `${tab.offsetWidth}px`
+            void pill.offsetWidth
+            pill.style.transition = prev
+        } else {
+            pill.style.transform = `translateX(${tab.offsetLeft}px)`
+            pill.style.width = `${tab.offsetWidth}px`
+        }
+    }
+
+    useLayoutEffect(() => {
+        const tab = tabRefs.current.get(value)
+        if (tab) moveTo(tab, false)
+        setMounted(true)
+    }, [value, options])
+
+    useEffect(() => {
+        const onResize = () => {
+            const tab = tabRefs.current.get(value)
+            if (tab) moveTo(tab, false)
+        }
+        window.addEventListener('resize', onResize)
+        return () => window.removeEventListener('resize', onResize)
+    }, [value])
+
+    const activeOption = options.find((o) => o.value === value)
+    const tone = activeOption?.activeTone ?? 'accent'
+    const toneVars = (
+        tone === 'success'
+            ? {
+                  '--tabs-text-active': '#6db87a',
+                  '--tabs-pill-bg': '#0f1a0d',
+                  '--tabs-pill-border': '#1e2e1a',
+              }
+            : tone === 'neutral'
+              ? {
+                    '--tabs-text-active': '#a3a3a3',
+                    '--tabs-pill-bg': '#2e2e2e',
+                    '--tabs-pill-border': '#3f3f3f',
+                }
+              : {
+                    '--tabs-text-active': '#c4aa7e',
+                    '--tabs-pill-bg': '#2e2e2e',
+                    '--tabs-pill-border': 'rgba(196,170,126,0.35)',
+                }
+    ) as React.CSSProperties
+
     return (
         <div
+            ref={barRef}
             role="group"
             aria-label={ariaLabel}
-            className={`inline-flex flex-wrap items-center border border-line bg-bg-card ${className}`}
+            className={`t-tabs ${className}`}
+            style={toneVars}
         >
+            <span
+                ref={pillRef}
+                className="t-tabs-pill"
+                aria-hidden="true"
+                style={{
+                    opacity: mounted ? 1 : 0,
+                    borderColor: (toneVars as Record<string, string>)[
+                        '--tabs-pill-border'
+                    ],
+                    background: (toneVars as Record<string, string>)[
+                        '--tabs-pill-bg'
+                    ],
+                }}
+            />
             {options.map((option) => {
                 const active = option.value === value
-                const tone = option.activeTone ?? 'accent'
-                const activeClass =
-                    tone === 'success'
-                        ? 'border border-success-line bg-success-bg text-success'
-                        : tone === 'neutral'
-                          ? 'border border-line bg-bg-hover text-text-mid'
-                          : 'border border-accent/40 bg-bg-hover text-accent'
                 return (
                     <button
                         key={option.value}
+                        ref={(el) => {
+                            if (el) tabRefs.current.set(option.value, el)
+                            else tabRefs.current.delete(option.value)
+                        }}
                         type="button"
+                        role="tab"
+                        aria-selected={active}
                         aria-pressed={active}
+                        data-active={active}
                         onClick={() => onChange(option.value)}
-                        className={[
-                            'flex min-h-[36px] cursor-pointer items-center gap-1.5 px-3.5 py-1.5',
-                            'border font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150',
-                            active
-                                ? activeClass
-                                : 'border-transparent text-text-dim hover:bg-bg hover:text-text-mid',
-                        ].join(' ')}
+                        className="t-tab inline-flex items-center gap-1.5"
                     >
                         {option.icon}
                         {option.label}
                         {typeof option.count === 'number' && (
-                            <span
-                                className={`text-[10px] tabular-nums ${
-                                    active
-                                        ? 'text-current opacity-70'
-                                        : 'text-text-muted'
-                                }`}
-                            >
+                            <span className="text-[10px] tabular-nums opacity-70">
                                 {option.count}
                             </span>
                         )}
