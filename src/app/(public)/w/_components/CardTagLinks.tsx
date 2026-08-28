@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import { tagIcon } from '@/lib/tag-icons'
+import { toTagSlug } from '@/lib/tag-slug'
+import { tagBadgeBaseClass } from '@/lib/tag-badge'
 import type { Tag } from '@/lib/tags'
 
 interface CardTagLinksProps {
@@ -19,17 +21,14 @@ export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
         >
             {tags.map((tag) => {
                 const meta = tagData.find((t) => t.name === tag)
-                const Icon = meta ? tagIcon(meta.icon) : null
-                const href = `/w/tags/${tag
-                    .toLowerCase()
-                    .replace(/\s+/g, '-')
-                    .replace(/[^a-z0-9-]/g, '')}`
+                const Icon = tagIcon(meta?.icon)
+                const href = `/w/tags/${toTagSlug(tag)}`
                 return (
                     <span
                         key={tag}
                         role="link"
                         tabIndex={0}
-                        className="inline-flex items-center gap-1 border border-dashed border-line px-2 py-0.5 leading-none text-xs text-text-muted cursor-pointer group-hover:border-accent group-hover:text-accent"
+                        className={`${tagBadgeBaseClass} group/tag cursor-pointer`}
                         onClick={(e) => {
                             e.stopPropagation()
                             e.preventDefault()
@@ -43,14 +42,13 @@ export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
                             }
                         }}
                     >
-                        {Icon && (
-                            <Icon
-                                width={11}
-                                height={11}
-                                className="-translate-y-[0.5px]"
-                            />
-                        )}
-                        {tag}
+                        <Icon
+                            width={11}
+                            height={11}
+                            className="shrink-0 block opacity-60 group-hover/tag:opacity-100 group-hover:opacity-100 transition-opacity duration-150"
+                            aria-hidden="true"
+                        />
+                        <span className="leading-none -translate-y-[0.5px]">{tag}</span>
                     </span>
                 )
             })}
