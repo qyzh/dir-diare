@@ -1,0 +1,133 @@
+# Agent Rules — dir-diare
+
+> Applied to **all coding agents** (Claude Code, OpenAI Codex, OpenCode, Hermes subagents) operating in this repository.  
+> See `CLAUDE.md` for Claude Code-specific instructions.
+
+## 1. Branch & Merge Protocol
+
+**All merges between `main`, `dev`, and any other branch must use a Pull Request.** This is non-negotiable.
+
+```
+NO direct git push       → to any branch
+NO direct git merge      → onto main or dev
+YES:  git push           → to a feature branch
+YES:  gh pr create       → open a PR
+YES:  gh pr merge        → merge only via PR
+```
+
+### Branch Topology
+
+| Branch | Source | Target | Notes |
+|---|---|---|---|
+| `main` | `dev` | — | Production; protected |
+| `dev` | `feature/*` | — | Integration; protected |
+| `feature/x` | `dev` | `dev` | Use a descriptive name |
+| `hotfix/x` | `main` | `main` + `dev` | Urgent fixes only |
+
+> The `dev` → `main` sync is a **versioned release** and follows: `chore(release): vX.Y.Z — <summary>` (e.g. `chore(release): v1.5.0 — next 16.3, nav active state`). See §2.1.
+
+## 2. Commit & PR Message Convention
+
+Follow [Conventional Commits](https://www.conventionalcommits.org/).
+
+```
+<type>(scope): <subject>
+
+<body — wrap at 100 chars, imperative mood>
+
+<Refs #123 | Fixes #123 | Closes #123>
+```
+
+| Type | Use for |
+|---|---|
+| `feat` | New feature |
+| `fix` | Bug fix |
+| `chore` | Tooling, config, deps (no runtime change) |
+| `docs` | Doc-only changes |
+| `style` | Whitespace, formatting, missing semicolons |
+| `refactor` | Restructure, no functional change |
+| `perf` | Performance improvement |
+| `test` | Add/fix tests |
+| `build` | Build system or dep changes |
+| `ci` | CI/CD changes |
+| `merge` | Branch synchronization |
+
+**Rules:**
+- Subject line is lowercase, ≤ 72 chars, no trailing `.`
+- Reference the PR number: `feat(parser): handle nested arrays (#164)`
+- For a `dev` → `main` sync, title is `chore(release): vX.Y.Z — <summary>` per §2.1 (squash-merge, then tag `vX.Y.Z`)
+
+### 2.1 Release Versioning (dev → main)
+
+**Version lives in two places (must stay in sync):**
+- `package.json:version` — e.g. `"version": "1.5.0"`
+- git tag `vX.Y.Z` — created on the merge commit of the `dev` → `main` PR (`git tag vX.Y.Z && git push origin vX.Y.Z`)
+
+**Strict SemVer (`MAJOR.MINOR.PATCH`):**
+
+| Bump | When | Example |
+|---|---|---|
+| `MAJOR` `X.0.0` | Breaking change (API/DB/schema, requires migration) | `1.4.9` → `2.0.0` |
+| `MINOR` `X.Y.0` | New feature, non-breaking (`feat`, `refactor` with user-visible change) | `1.4.9` → `1.5.0` |
+| `PATCH` `X.Y.Z` | Bug fix / chore / deps / docs only (`fix`, `chore`, `ci`) | `1.5.0` → `1.5.1` |
+
+**dev → main PR procedure:**
+
+```
+1. Bump version: edit package.json:version → X.Y.Z
+2. git log origin/main..origin/dev --oneline  # review commits since last release
+3. Decide bump by highest change: breaking → MAJOR, else feat → MINOR, else PATCH
+4. PR base=main head=dev title=chore(release): vX.Y.Z — <human summary>
+   body must list: version, SemVer reason, included PRs (#190, #191, #188 etc.)
+5. Merge with --merge (preserve merge commit) OR --squash (single release commit)
+   Recommended: --merge for traceability
+6. Tag: git checkout main && git pull && git tag vX.Y.Z -m "release vX.Y.Z" && git push origin vX.Y.Z
+7. (Optional) Create GitHub Release from tag with changelog
+```
+
+**Commit history naming:**
+
+```
+main:  b08d26d merge: sync dev with main — remove Claude Code (#190)  # old style
+main:  chore(release): v1.5.0 — next 16.3, nav active state, claude removal (#192)  # new style ✓
+dev:   feat scopes per Conventional Commits (unchanged)
+```
+
+Tags give `git log --oneline --decorate` and `gh release list` clear history; `package.json:version` is source for `npm`/`Vercel` and `next.config` if needed.
+
+PR descriptions must populate `.github/PULL_REQUEST_TEMPLATE.md` fully (Description, Related Issues, Type of Change, Testing, Checklist — all boxes green before merge).
+
+## 3. Code Style
+
+Matches `.prettierrc` in `package.json`:
+```json
+{
+  "trailingComma": "es5",
+  "tabWidth": 4,
+  "semi": false,
+  "singleQuote": true
+}
+```
+
+- 4-space indentation
+- No semicolons
+- Single quotes (double only for strings containing single quotes)
+- `import`/function ordering: external deps → internal modules → relative imports
+
+## 4. Quality Gates (agent must verify before declaring done)
+
+```bash
+pnpm install        # ensure deps are ready
+pnpm run build      # Next.js build must pass
+npx tsc --noEmit    # no type errors
+pnpm prettier --check .   # style compliance
+```
+
+If lint or `next lint` is configured, run it too. Fix all errors introduced by your changes.
+
+## 5. AI Agent Specific Rules
+
+- **Never** add `Co-authored-by: Claude` or similar trailer — a pre-commit hook blocks this and will fail the commit.
+- Do not commit `.env`, `.env.local`, `node_modules/`, or any generated/`.next` artifacts.
+- Do not modify `.github/workflows/*` secrets or inject tokens.
+- When in doubt, open a PR in "draft" mode and request review rather than guessing.
