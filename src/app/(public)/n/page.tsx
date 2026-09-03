@@ -77,7 +77,7 @@ function QuoteItem({ note, index }: { note: Note; index: number }) {
     const num = String(index + 1).padStart(2, '0')
 
     return (
-        <article className="group border-b border-dashed border-line pb-7 mb-7 last:border-0 last:mb-0 last:pb-0 -mx-2 px-2 hover:bg-bg-card transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]">
+        <article className="group border-b border-dashed border-line pb-7 pt-7 last:border-0 last:mb-0 last:pb-0 -mx-2 px-2 hover:bg-bg-card transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]">
             <div className="flex gap-3 sm:gap-4">
                 <span className="hidden sm:block font-mono text-xs tracking-widest text-text-muted/50 pt-[6px] select-none tabular-nums shrink-0 w-7 text-right">
                     {num}
@@ -90,7 +90,9 @@ function QuoteItem({ note, index }: { note: Note; index: number }) {
                         >
                             “
                         </span>
-                        <span className="text-text-main">{note.note}</span>
+                        <span className="text-text-main group-hover:text-accent transition-colors">
+                            {note.note}
+                        </span>
                         <span
                             className="text-accent/35 font-serif text-xl leading-none ml-0.5 select-none"
                             aria-hidden
