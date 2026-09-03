@@ -19,7 +19,8 @@ export async function generateMetadata({
         }
     }
 
-    const description = post.summary || `Read ${post.title} by ${post.author || 'qyzh'}`
+    const description =
+        post.summary || `Read ${post.title} by ${post.author || 'qyzh'}`
     const ogImage = `${SITE_URL}/og?title=${encodeURIComponent(post.title)}`
 
     return {
@@ -59,7 +60,9 @@ export default async function Page({
 
     const relatedPosts = await getRelatedPosts(post.tags, post.slug)
 
-    return <PostRenderer post={post} type="writing" relatedPosts={relatedPosts} />
+    return (
+        <PostRenderer post={post} type="writing" relatedPosts={relatedPosts} />
+    )
 }
 
 export async function generateStaticParams() {
@@ -79,4 +82,3 @@ export async function generateStaticParams() {
 export const dynamicParams = true
 
 export const revalidate = 86400
-

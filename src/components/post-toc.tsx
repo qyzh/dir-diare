@@ -15,7 +15,11 @@ export default function PostTOC() {
     useEffect(() => {
         // Small delay to ensure MDX has finished rendering and rehype-slug has applied IDs
         const timeoutId = setTimeout(() => {
-            const elements = Array.from(document.querySelectorAll('.journal-article-body h2, .journal-article-body h3'))
+            const elements = Array.from(
+                document.querySelectorAll(
+                    '.journal-article-body h2, .journal-article-body h3'
+                )
+            )
             const extractedHeadings: Heading[] = elements.map((el) => ({
                 id: el.id,
                 text: el.textContent || '',
@@ -53,9 +57,14 @@ export default function PostTOC() {
         <details className="group mb-8 border-b border-neutral-800 pb-4">
             <summary className="flex items-center justify-between cursor-pointer select-none text-sm font-serif uppercase tracking-widest text-text-dim hover:text-text-main">
                 Contents
-                <span className="transition-transform group-open:rotate-90 text-text-muted">▸</span>
+                <span className="transition-transform group-open:rotate-90 text-text-muted">
+                    ▸
+                </span>
             </summary>
-            <nav aria-label="Table of contents" className="mt-3 flex flex-col gap-1">
+            <nav
+                aria-label="Table of contents"
+                className="mt-3 flex flex-col gap-1"
+            >
                 {headings.map((heading) => (
                     <a
                         key={heading.id}

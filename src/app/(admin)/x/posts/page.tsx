@@ -34,7 +34,11 @@ export default function PostsManagePage() {
             filter === 'all' ? posts : posts.filter((p) => p.status === filter),
         [filter, posts]
     )
-    const { query, setQuery, filtered: filteredPosts } = useSearchFilter(
+    const {
+        query,
+        setQuery,
+        filtered: filteredPosts,
+    } = useSearchFilter(
         statusFiltered,
         useCallback(
             (p: Post, q: string) =>

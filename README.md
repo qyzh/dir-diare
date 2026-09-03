@@ -13,41 +13,42 @@ The name is a play on **"directory"** and **"diary"**. In programming, a directo
 ## Aesthetic & Design
 
 The project features a "pixel terminal" theme redesign:
+
 - **Typography**: Pixelify Sans (headings) paired with Courier Prime (body/code) for a retro terminal feel.
 - **Color Palette**: Dark tones (`#1e1e1e` background) with a warm gold accent (`#c4aa7e`) and muted text scales.
 - **UI Components**: Custom `uk*`-prefixed components (buttons, callouts, tag users, badges) that mimic CLI elements and terminal windows.
 
 ## Key Features
 
--   **Journal (`/w`)**: MDX articles and long-form thoughts on technology and life, with tags, syntax-highlighted code, and TOC.
--   **Art Showcase (`/l`)**: A collection of things crafted or worked on, with per-post detail pages.
--   **NoteQ (`/n`)**: Quick quotes and snippets, with clickable source links.
--   **Gallery (`/g`)**: A visual archive of photographs, served from the user's Unsplash account.
--   **Admin Dashboard (`/x`)**: A secure, GitHub OAuth-protected panel for full CRUD operations of posts, art posts, noteqs, and tags.
--   **Kudos**: Readers can give kudos to journal posts.
+- **Journal (`/w`)**: MDX articles and long-form thoughts on technology and life, with tags, syntax-highlighted code, and TOC.
+- **Art Showcase (`/l`)**: A collection of things crafted or worked on, with per-post detail pages.
+- **NoteQ (`/n`)**: Quick quotes and snippets, with clickable source links.
+- **Gallery (`/g`)**: A visual archive of photographs, served from the user's Unsplash account.
+- **Admin Dashboard (`/x`)**: A secure, GitHub OAuth-protected panel for full CRUD operations of posts, art posts, noteqs, and tags.
+- **Kudos**: Readers can give kudos to journal posts.
 
 ## Tech Stack
 
 Built for performance and a modern developer experience:
 
--   **Framework**: [Next.js 16](https://nextjs.org/) (App Router, ISR, Server Components)
--   **Styling**: [Tailwind CSS v4](https://tailwindcss.com) (Modern, ultra-fast CSS framework)
--   **Database**: [MongoDB](https://www.mongodb.com/) (GridFS for large assets, server-side data fetching)
--   **Authentication**: [NextAuth.js](https://next-auth.js.org/) (GitHub OAuth with restricted access)
--   **MDX**: [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) with [sugar-high](https://github.com/huozhi/sugar-high) syntax highlighting
--   **Icons**: [pixelarticons](https://pixelarticons.com/) and [lucide-react](https://lucide.dev/)
--   **Typography**: Google Fonts (Pixelify Sans, Courier Prime)
--   **Deployment**: [Vercel](https://vercel.com) (with Analytics and Speed Insights)
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Router, ISR, Server Components)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com) (Modern, ultra-fast CSS framework)
+- **Database**: [MongoDB](https://www.mongodb.com/) (GridFS for large assets, server-side data fetching)
+- **Authentication**: [NextAuth.js](https://next-auth.js.org/) (GitHub OAuth with restricted access)
+- **MDX**: [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) with [sugar-high](https://github.com/huozhi/sugar-high) syntax highlighting
+- **Icons**: [pixelarticons](https://pixelarticons.com/) and [lucide-react](https://lucide.dev/)
+- **Typography**: Google Fonts (Pixelify Sans, Courier Prime)
+- **Deployment**: [Vercel](https://vercel.com) (with Analytics and Speed Insights)
 
 ## Getting Started
 
 ### Prerequisites
 
--   **Node.js**: 24.x (managed via `pnpm@9.15.9`)
--   **pnpm**: 9.x
--   **MongoDB**: Local or Atlas instance
--   **GitHub App**: For authentication
--   **Unsplash account**: For the gallery (`/g`)
+- **Node.js**: 24.x (managed via `pnpm@9.15.9`)
+- **pnpm**: 9.x
+- **MongoDB**: Local or Atlas instance
+- **GitHub App**: For authentication
+- **Unsplash account**: For the gallery (`/g`)
 
 ### Installation
 
@@ -85,10 +86,10 @@ UNSPLASH_USERNAME=your_unsplash_username
 
 This project follows a structured branch and release workflow:
 
--   **`main`**: Production-ready code only.
--   **`dev`**: Integration branch for new features and fixes.
--   **`feat/*`**: Feature branches (from `dev`).
--   **`fix/*`**: Bug fix branches (from `dev`).
+- **`main`**: Production-ready code only.
+- **`dev`**: Integration branch for new features and fixes.
+- **`feat/*`**: Feature branches (from `dev`).
+- **`fix/*`**: Bug fix branches (from `dev`).
 
 ### Release Cycle
 

@@ -17,12 +17,12 @@ YES:  gh pr merge        → merge only via PR
 
 ### Branch Topology
 
-| Branch | Source | Target | Notes |
-|---|---|---|---|
-| `main` | `dev` | — | Production; protected |
-| `dev` | `feature/*` | — | Integration; protected |
-| `feature/x` | `dev` | `dev` | Use a descriptive name |
-| `hotfix/x` | `main` | `main` + `dev` | Urgent fixes only |
+| Branch      | Source      | Target         | Notes                  |
+| ----------- | ----------- | -------------- | ---------------------- |
+| `main`      | `dev`       | —              | Production; protected  |
+| `dev`       | `feature/*` | —              | Integration; protected |
+| `feature/x` | `dev`       | `dev`          | Use a descriptive name |
+| `hotfix/x`  | `main`      | `main` + `dev` | Urgent fixes only      |
 
 > The `dev` → `main` sync is a **versioned release** and follows: `chore(release): vX.Y.Z — <summary>` (e.g. `chore(release): v1.5.0 — next 16.3, nav active state`). See §2.1.
 
@@ -38,21 +38,22 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/).
 <Refs #123 | Fixes #123 | Closes #123>
 ```
 
-| Type | Use for |
-|---|---|
-| `feat` | New feature |
-| `fix` | Bug fix |
-| `chore` | Tooling, config, deps (no runtime change) |
-| `docs` | Doc-only changes |
-| `style` | Whitespace, formatting, missing semicolons |
-| `refactor` | Restructure, no functional change |
-| `perf` | Performance improvement |
-| `test` | Add/fix tests |
-| `build` | Build system or dep changes |
-| `ci` | CI/CD changes |
-| `merge` | Branch synchronization |
+| Type       | Use for                                    |
+| ---------- | ------------------------------------------ |
+| `feat`     | New feature                                |
+| `fix`      | Bug fix                                    |
+| `chore`    | Tooling, config, deps (no runtime change)  |
+| `docs`     | Doc-only changes                           |
+| `style`    | Whitespace, formatting, missing semicolons |
+| `refactor` | Restructure, no functional change          |
+| `perf`     | Performance improvement                    |
+| `test`     | Add/fix tests                              |
+| `build`    | Build system or dep changes                |
+| `ci`       | CI/CD changes                              |
+| `merge`    | Branch synchronization                     |
 
 **Rules:**
+
 - Subject line is lowercase, ≤ 72 chars, no trailing `.`
 - Reference the PR number: `feat(parser): handle nested arrays (#164)`
 - For a `dev` → `main` sync, title is `chore(release): vX.Y.Z — <summary>` per §2.1 (squash-merge, then tag `vX.Y.Z`)
@@ -60,16 +61,17 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/).
 ### 2.1 Release Versioning (dev → main)
 
 **Version lives in two places (must stay in sync):**
+
 - `package.json:version` — e.g. `"version": "1.5.0"`
 - git tag `vX.Y.Z` — created on the merge commit of the `dev` → `main` PR (`git tag vX.Y.Z && git push origin vX.Y.Z`)
 
 **Strict SemVer (`MAJOR.MINOR.PATCH`):**
 
-| Bump | When | Example |
-|---|---|---|
-| `MAJOR` `X.0.0` | Breaking change (API/DB/schema, requires migration) | `1.4.9` → `2.0.0` |
+| Bump            | When                                                                    | Example           |
+| --------------- | ----------------------------------------------------------------------- | ----------------- |
+| `MAJOR` `X.0.0` | Breaking change (API/DB/schema, requires migration)                     | `1.4.9` → `2.0.0` |
 | `MINOR` `X.Y.0` | New feature, non-breaking (`feat`, `refactor` with user-visible change) | `1.4.9` → `1.5.0` |
-| `PATCH` `X.Y.Z` | Bug fix / chore / deps / docs only (`fix`, `chore`, `ci`) | `1.5.0` → `1.5.1` |
+| `PATCH` `X.Y.Z` | Bug fix / chore / deps / docs only (`fix`, `chore`, `ci`)               | `1.5.0` → `1.5.1` |
 
 **dev → main PR procedure:**
 
@@ -95,17 +97,21 @@ dev:   feat scopes per Conventional Commits (unchanged)
 
 Tags give `git log --oneline --decorate` and `gh release list` clear history; `package.json:version` is source for `npm`/`Vercel` and `next.config` if needed.
 
-PR descriptions must populate `.github/PULL_REQUEST_TEMPLATE.md` fully (Description, Related Issues, Type of Change, Testing, Checklist — all boxes green before merge).
+PR descriptions are branch-aware:
+
+- **Target `dev` or `main`** (incl. `feature/*` → `dev` and `dev` → `main`): must fully populate the default template `.github/PULL_REQUEST_TEMPLATE.md` (Description, Related Issues, Type of Change, Testing, Screenshots, Checklist — all boxes green before merge). `dev` → `main` release PRs additionally list version, SemVer reason, and included PRs per §2.1 step 4.
+- **Other bases** (feature ↔ feature, etc.): may use the lightweight template `.github/PULL_REQUEST_TEMPLATE/simple.md` (Summary / Changes / Testing) and follow what changed — no need to fill unrelated sections.
 
 ## 3. Code Style
 
 Matches `.prettierrc` in `package.json`:
+
 ```json
 {
-  "trailingComma": "es5",
-  "tabWidth": 4,
-  "semi": false,
-  "singleQuote": true
+    "trailingComma": "es5",
+    "tabWidth": 4,
+    "semi": false,
+    "singleQuote": true
 }
 ```
 
@@ -120,10 +126,18 @@ Matches `.prettierrc` in `package.json`:
 pnpm install        # ensure deps are ready
 pnpm run build      # Next.js build must pass
 npx tsc --noEmit    # no type errors
-pnpm prettier --check .   # style compliance
 ```
 
 If lint or `next lint` is configured, run it too. Fix all errors introduced by your changes.
+
+**Prettier (branch-gated):** style compliance `pnpm prettier --check .` (or `pnpm dlx prettier --check .` if prettier is not installed) is **only required on `dev` or `main`** — i.e. when `git branch --show-current` is `dev`/`main` or the PR base is `dev`/`main`. Feature branches may skip the check; run `pnpm dlx prettier --write .` before opening a PR to `dev` to normalize.
+
+```bash
+# branch-gated check (use in CI and locally)
+if [[ "$(git branch --show-current)" == "dev" || "$(git branch --show-current)" == "main" ]]; then
+    pnpm dlx prettier --check .
+fi
+```
 
 ## 5. AI Agent Specific Rules
 

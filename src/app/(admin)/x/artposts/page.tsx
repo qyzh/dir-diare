@@ -21,11 +21,7 @@ export default function ArtPostsPage() {
         refresh,
     } = useAdminData<ArtPost>('/api/artposts')
     const actions = useContentActions(refresh)
-    const {
-        query,
-        setQuery,
-        filtered,
-    } = useSearchFilter(
+    const { query, setQuery, filtered } = useSearchFilter(
         artPosts,
         useCallback(
             (p: ArtPost, q: string) =>

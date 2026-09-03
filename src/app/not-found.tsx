@@ -18,7 +18,10 @@ export default function NotFound() {
                 don&apos;t have the necessary access.
             </p>
 
-            <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-text-dim hover:text-text-main mb-0">
+            <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 text-sm text-text-dim hover:text-text-main mb-0"
+            >
                 <svg
                     width="12"
                     height="12"
@@ -27,7 +30,11 @@ export default function NotFound() {
                     stroke="currentColor"
                     strokeWidth="1.5"
                 >
-                    <path d="M9 6H3M3 6L6 3M3 6L6 9" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                        d="M9 6H3M3 6L6 3M3 6L6 9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
                 </svg>
                 ./root
             </Link>

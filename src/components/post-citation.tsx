@@ -31,10 +31,14 @@ export default function PostCitation({ citation }: PostCitationProps) {
         >
             <div className="h-px bg-line mb-4" aria-hidden="true" />
 
-            <p className="text-xs uppercase tracking-widest text-text-muted mb-2">Source</p>
+            <p className="text-xs uppercase tracking-widest text-text-muted mb-2">
+                Source
+            </p>
 
             {bibLine.length > 1 && (
-                <p className="text-sm text-text-mid leading-relaxed">{bibLine}</p>
+                <p className="text-sm text-text-mid leading-relaxed">
+                    {bibLine}
+                </p>
             )}
 
             {citation.url && (
@@ -65,7 +69,9 @@ export default function PostCitation({ citation }: PostCitationProps) {
             )}
 
             {citation.note && (
-                <p className="text-xs text-text-muted mt-2 italic">{citation.note}</p>
+                <p className="text-xs text-text-muted mt-2 italic">
+                    {citation.note}
+                </p>
             )}
         </aside>
     )

@@ -1,7 +1,14 @@
+<!--
+  FULL TEMPLATE — use when base is `dev` or `main`
+  For PRs not targeting dev/main (feature ↔ feature), pick the Simple template:
+  .github/PULL_REQUEST_TEMPLATE/simple.md via the template chooser.
+-->
+
 ## Description
 
 ## Related Issues
- Link to any related issues here (e.g., Fixes #123)
+
+Link to any related issues here (e.g., Fixes #123)
 
 ## Type of Change
 
@@ -13,12 +20,15 @@
 - [ ] Code refactoring (no functional changes)
 
 ## Testing
+
 Describe how you tested your changes
 
 ## Screenshots (if applicable)
- Add screenshots to help explain your changes
+
+Add screenshots to help explain your changes
 
 ## Checklist
+
 - [ ] My code follows the style guidelines of this project
 - [ ] I have performed a self-review of my own code
 - [ ] I have commented my code, particularly in hard-to-understand areas

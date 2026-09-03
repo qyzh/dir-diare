@@ -36,11 +36,16 @@ export default function TagPicker({ selected, onChange }: TagPickerProps) {
         <div>
             <label className={labelClassName}>Tags</label>
             {loading ? (
-                <p className="text-xs text-text-dim font-mono">Loading tags...</p>
+                <p className="text-xs text-text-dim font-mono">
+                    Loading tags...
+                </p>
             ) : tags.length === 0 ? (
                 <p className="text-xs text-text-dim font-mono">
                     No tags yet.{' '}
-                    <a href="/x/tags/create" className="text-accent hover:underline">
+                    <a
+                        href="/x/tags/create"
+                        className="text-accent hover:underline"
+                    >
                         Create one
                     </a>
                 </p>
@@ -48,7 +53,9 @@ export default function TagPicker({ selected, onChange }: TagPickerProps) {
                 <div className="flex flex-wrap gap-2 mt-1">
                     {tags.map((tag) => {
                         const active = selected.includes(tag.name)
-                        const Icon = tag.icon ? icons[tag.icon as keyof typeof icons] : null
+                        const Icon = tag.icon
+                            ? icons[tag.icon as keyof typeof icons]
+                            : null
                         return (
                             <button
                                 key={tag._id}
