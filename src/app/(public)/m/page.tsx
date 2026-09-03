@@ -128,7 +128,7 @@ export default async function Page() {
                                                         </span>
                                                     </div>
                                                     {song.lyric && (
-                                                        <p className="mt-1.5 text-[13px] leading-[1.6] text-neutral-400 italic line-clamp-2 max-w-[54ch]">
+                                                        <p className="mt-1.5 text-[13px] leading-[1.7] text-neutral-400 group-hover:text-accent italic max-w-[58ch] whitespace-pre-wrap break-words">
                                                             &ldquo;{song.lyric}
                                                             &rdquo;
                                                         </p>
