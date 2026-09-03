@@ -81,6 +81,10 @@ export async function POST(request: NextRequest) {
             { status: 201 }
         )
     } catch (error) {
-        return createErrorResponse('Failed to upload image', error as Error, 500)
+        return createErrorResponse(
+            'Failed to upload image',
+            error as Error,
+            500
+        )
     }
 }

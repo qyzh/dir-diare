@@ -117,7 +117,11 @@ export async function updateDocumentByField<T extends { _id: string }>(
 
     const result = await db
         .collection(collectionName)
-        .findOneAndUpdate(filter, { $set: updateData }, { returnDocument: 'after' })
+        .findOneAndUpdate(
+            filter,
+            { $set: updateData },
+            { returnDocument: 'after' }
+        )
 
     if (result) {
         return documentToObject<T>(result)
@@ -175,7 +179,14 @@ export function makeCrud<T extends { _id: string }>(
             fieldName: string,
             fieldValue: string | ObjectId,
             updates: Partial<T>
-        ) => updateDocumentByField<T>(collectionName, fieldName, fieldValue, updates, timestamps),
+        ) =>
+            updateDocumentByField<T>(
+                collectionName,
+                fieldName,
+                fieldValue,
+                updates,
+                timestamps
+            ),
         deleteByField: (fieldName: string, fieldValue: string | ObjectId) =>
             deleteDocumentByField(collectionName, fieldName, fieldValue),
     }

@@ -78,7 +78,9 @@ export default function UKCallout({
         <div
             className={`my-6 flex border-l-2 border-y border-r ${borderColor} ${bgColor} rounded-sm font-body ${className}`}
         >
-            <div className={`flex items-start px-4 py-4 border-r border-line bg-[rgba(10,8,5,0.2)]`}>
+            <div
+                className={`flex items-start px-4 py-4 border-r border-line bg-[rgba(10,8,5,0.2)]`}
+            >
                 <Icon className={`w-5 h-5 shrink-0 ${iconColor} mt-[2px]`} />
             </div>
             <div

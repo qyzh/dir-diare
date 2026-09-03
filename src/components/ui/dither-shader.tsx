@@ -161,9 +161,21 @@ export const DitherShader: React.FC<DitherShaderProps> = ({
 
                     if (a < 10) continue
 
-                    r = clamp((r - 128) * contrast + 128 + brightness * 255, 0, 255)
-                    g = clamp((g - 128) * contrast + 128 + brightness * 255, 0, 255)
-                    b = clamp((b - 128) * contrast + 128 + brightness * 255, 0, 255)
+                    r = clamp(
+                        (r - 128) * contrast + 128 + brightness * 255,
+                        0,
+                        255
+                    )
+                    g = clamp(
+                        (g - 128) * contrast + 128 + brightness * 255,
+                        0,
+                        255
+                    )
+                    b = clamp(
+                        (b - 128) * contrast + 128 + brightness * 255,
+                        0,
+                        255
+                    )
 
                     const luminance = getLuminance(r, g, b) / 255
 
@@ -179,8 +191,10 @@ export const DitherShader: React.FC<DitherShaderProps> = ({
                         case 'halftone': {
                             const angle = Math.PI / 4
                             const scale = gridSize * 2
-                            const rotX = x * Math.cos(angle) + y * Math.sin(angle)
-                            const rotY = -x * Math.sin(angle) + y * Math.cos(angle)
+                            const rotX =
+                                x * Math.cos(angle) + y * Math.sin(angle)
+                            const rotY =
+                                -x * Math.sin(angle) + y * Math.cos(angle)
                             const pattern =
                                 (Math.sin(rotX / scale) +
                                     Math.sin(rotY / scale) +
@@ -192,9 +206,7 @@ export const DitherShader: React.FC<DitherShaderProps> = ({
                         case 'noise': {
                             const noiseVal =
                                 Math.sin(
-                                    x * 12.9898 +
-                                        y * 78.233 +
-                                        time * 100
+                                    x * 12.9898 + y * 78.233 + time * 100
                                 ) * 43758.5453
                             ditherThreshold = noiseVal - Math.floor(noiseVal)
                             break
@@ -237,15 +249,13 @@ export const DitherShader: React.FC<DitherShaderProps> = ({
                         }
                         case 'custom': {
                             if (parsedCustomPalette.length === 2) {
-                                const shouldBeDark =
-                                    luminance < ditherThreshold
+                                const shouldBeDark = luminance < ditherThreshold
                                 outputColor = shouldBeDark
                                     ? parsedCustomPalette[0]
                                     : parsedCustomPalette[1]
                             } else {
                                 const adjustedLuminance =
-                                    luminance +
-                                    (ditherThreshold - 0.5) * 0.5
+                                    luminance + (ditherThreshold - 0.5) * 0.5
                                 const paletteIndex = Math.floor(
                                     clamp(adjustedLuminance, 0, 1) *
                                         (parsedCustomPalette.length - 1)
@@ -257,9 +267,21 @@ export const DitherShader: React.FC<DitherShaderProps> = ({
                         case 'original':
                         default: {
                             const ditherAmount = ditherThreshold - 0.5
-                            const adjustedR = clamp(r + ditherAmount * 64, 0, 255)
-                            const adjustedG = clamp(g + ditherAmount * 64, 0, 255)
-                            const adjustedB = clamp(b + ditherAmount * 64, 0, 255)
+                            const adjustedR = clamp(
+                                r + ditherAmount * 64,
+                                0,
+                                255
+                            )
+                            const adjustedG = clamp(
+                                g + ditherAmount * 64,
+                                0,
+                                255
+                            )
+                            const adjustedB = clamp(
+                                b + ditherAmount * 64,
+                                0,
+                                255
+                            )
 
                             const levels = 4
                             outputColor = [
@@ -283,12 +305,7 @@ export const DitherShader: React.FC<DitherShaderProps> = ({
                     }
 
                     ctx.fillStyle = `rgb(${outputColor[0]}, ${outputColor[1]}, ${outputColor[2]})`
-                    ctx.fillRect(
-                        x,
-                        y,
-                        effectivePixelSize,
-                        effectivePixelSize
-                    )
+                    ctx.fillRect(x, y, effectivePixelSize, effectivePixelSize)
                 }
             }
         },
@@ -448,7 +465,10 @@ export const DitherShader: React.FC<DitherShaderProps> = ({
     }, [src, dimensions, objectFit, animated, animationSpeed, applyDithering])
 
     return (
-        <div ref={containerRef} className={cn('relative h-full w-full', className)}>
+        <div
+            ref={containerRef}
+            className={cn('relative h-full w-full', className)}
+        >
             {failed ? (
                 <img
                     src={src}

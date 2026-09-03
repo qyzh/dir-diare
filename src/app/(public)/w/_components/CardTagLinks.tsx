@@ -48,7 +48,9 @@ export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
                             className="shrink-0 block opacity-60 group-hover/tag:opacity-100 group-hover:opacity-100 transition-opacity duration-150"
                             aria-hidden="true"
                         />
-                        <span className="leading-none -translate-y-[0.5px]">{tag}</span>
+                        <span className="leading-none -translate-y-[0.5px]">
+                            {tag}
+                        </span>
                     </span>
                 )
             })}

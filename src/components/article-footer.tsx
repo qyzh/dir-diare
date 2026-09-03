@@ -54,9 +54,7 @@ export default async function ArticleFooter({
             {/* Tags + Actions row */}
             {(hasTags || hasActions) && (
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                    {hasTags && (
-                        <ArticleTags tags={tags!} tagData={tagData} />
-                    )}
+                    {hasTags && <ArticleTags tags={tags!} tagData={tagData} />}
 
                     {/* Action buttons */}
                     {hasActions && (

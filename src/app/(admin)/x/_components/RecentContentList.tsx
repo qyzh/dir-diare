@@ -42,16 +42,16 @@ export default function RecentContentList({
                         <div
                             key={item.id}
                             className={`group flex items-center gap-3 px-[18px] py-[10px] ${
-                                i < items.length - 1 ? 'border-b border-line' : ''
+                                i < items.length - 1
+                                    ? 'border-b border-line'
+                                    : ''
                             }`}
                         >
                             <span className="w-4 shrink-0 text-right font-mono text-[9px] tracking-[0.05em] text-text-dim">
                                 {String(i + 1).padStart(2, '0')}
                             </span>
 
-                            <p
-                                className="truncate flex-1 min-w-0 font-serif text-[13px] text-text-mid group-hover:text-text-main transition-colors duration-150"
-                            >
+                            <p className="truncate flex-1 min-w-0 font-serif text-[13px] text-text-mid group-hover:text-text-main transition-colors duration-150">
                                 {item.label}
                             </p>
 

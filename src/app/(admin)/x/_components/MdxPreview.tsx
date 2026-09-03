@@ -8,7 +8,9 @@ import { serializeMdx } from './mdxActions'
 const DEBOUNCE_MS = 600
 
 export default function MdxPreview({ source }: { source: string }) {
-    const [mdxSource, setMdxSource] = useState<MDXRemoteSerializeResult | null>(null)
+    const [mdxSource, setMdxSource] = useState<MDXRemoteSerializeResult | null>(
+        null
+    )
     const [error, setError] = useState<string | null>(null)
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const components = useMDXComponents()
@@ -28,7 +30,9 @@ export default function MdxPreview({ source }: { source: string }) {
                 setMdxSource(result)
                 setError(null)
             } catch (err) {
-                setError(err instanceof Error ? err.message : 'MDX compile error')
+                setError(
+                    err instanceof Error ? err.message : 'MDX compile error'
+                )
             }
         }, DEBOUNCE_MS)
 

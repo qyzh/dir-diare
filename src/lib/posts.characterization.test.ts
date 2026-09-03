@@ -80,11 +80,9 @@ describe('characterization: lib/posts — pin current behavior', () => {
         ]
         // Setup chain: find → project → sort → limit → toArray
         const limitToArray = vi.fn().mockResolvedValue(fakeDocs)
-        const sortToLimit = vi
-            .fn()
-            .mockReturnValue({
-                limit: vi.fn().mockReturnValue({ toArray: limitToArray }),
-            })
+        const sortToLimit = vi.fn().mockReturnValue({
+            limit: vi.fn().mockReturnValue({ toArray: limitToArray }),
+        })
         const projectToSort = vi.fn().mockReturnValue({ sort: sortToLimit })
         const findToProject = vi
             .fn()

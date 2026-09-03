@@ -7,7 +7,7 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
     if (posts.length === 0) return null
 
     return (
-        <section className='mb-5' aria-labelledby="related-posts-heading">
+        <section className="mb-5" aria-labelledby="related-posts-heading">
             {/* Section header */}
             <div className="flex items-center gap-3 mb-5">
                 <span

@@ -27,7 +27,11 @@ export async function GET(
 
         return NextResponse.json(post)
     } catch (error) {
-        return createErrorResponse('Failed to fetch art post', error as Error, 500)
+        return createErrorResponse(
+            'Failed to fetch art post',
+            error as Error,
+            500
+        )
     }
 }
 
