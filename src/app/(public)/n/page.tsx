@@ -124,7 +124,7 @@ function EmptyState() {
 function PageHeader({ count }: { count: number }) {
     return (
         <div className="mb-8">
-            <TStagger>
+            <TStagger delay={80}>
                 <TStaggerLine
                     index={1}
                     className="font-serif text-3xl text-text-main mb-1"
@@ -157,17 +157,25 @@ export default async function Page() {
     return (
         <main>
             <PageHeader count={notes.length} />
-            <div>
-                {notes.length === 0 ? (
-                    <EmptyState />
-                ) : (
-                    <div className="sm:divide-none">
-                        {notes.map((note, i) => (
-                            <QuoteItem key={note._id} note={note} index={i} />
-                        ))}
+            <TStagger delay={200}>
+                <TStaggerLine index={1} className="block">
+                    <div>
+                        {notes.length === 0 ? (
+                            <EmptyState />
+                        ) : (
+                            <div className="sm:divide-none">
+                                {notes.map((note, i) => (
+                                    <QuoteItem
+                                        key={note._id}
+                                        note={note}
+                                        index={i}
+                                    />
+                                ))}
+                            </div>
+                        )}
                     </div>
-                )}
-            </div>
+                </TStaggerLine>
+            </TStagger>
             <Footer />
         </main>
     )
