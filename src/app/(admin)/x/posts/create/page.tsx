@@ -38,9 +38,9 @@ export default function CreatePostPage() {
     const [summary, setSummary] = useState('')
     const summaryEditedRef = useRef(false)
     const [postStatus, setPostStatus] = useState<PostStatus>('draft')
-    const [citation, setCitation] = useState<PostCitation | undefined>(
-        undefined
-    )
+    const [citation, setCitation] = useState<
+        PostCitation | PostCitation[] | undefined
+    >(undefined)
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [titleFocused, setTitleFocused] = useState(false)

@@ -41,4 +41,75 @@ describe('UKCite component', () => {
         expect(html).toContain('href="#my-ref"')
         expect(html).toContain('id="cite-ref-my-ref"')
     })
+
+    it('renders numbered citation with n prop and target #citation-N', () => {
+        const html = renderToStaticMarkup(<UKCite n={2} />)
+        expect(html).toContain('href="#citation-2"')
+        expect(html).toContain('id="cite-ref-2"')
+        expect(html).toContain('[2]')
+        expect(html).toContain('aria-label="Citation reference: 2"')
+    })
+
+    it('combines n prop with page reference', () => {
+        const html = renderToStaticMarkup(<UKCite n={3} p="p. 88" />)
+        expect(html).toContain('href="#citation-3"')
+        expect(html).toContain('id="cite-ref-3"')
+        expect(html).toContain('[3: p. 88]')
+    })
+})
+
+describe('normalizeCitations helper', () => {
+    it('handles undefined, null, and empty objects', async () => {
+        const { normalizeCitations } = await import('@/lib/citations')
+        expect(normalizeCitations(undefined)).toEqual([])
+        expect(normalizeCitations(null)).toEqual([])
+        expect(normalizeCitations({ author: '', title: '   ' })).toEqual([])
+    })
+
+    it('wraps a single citation in an array', async () => {
+        const { normalizeCitations } = await import('@/lib/citations')
+        const single = { author: 'Alice', title: 'Adventures' }
+        expect(normalizeCitations(single)).toEqual([single])
+    })
+
+    it('filters out blank entries from a citation array', async () => {
+        const { normalizeCitations } = await import('@/lib/citations')
+        const arr = [
+            { author: 'Alice', title: 'Book 1' },
+            { author: '', title: '' },
+            { author: 'Bob', title: 'Book 2' },
+        ]
+        expect(normalizeCitations(arr)).toEqual([
+            { author: 'Alice', title: 'Book 1' },
+            { author: 'Bob', title: 'Book 2' },
+        ])
+    })
+})
+
+describe('PostCitation component', () => {
+    it('renders multiple numbered citations when array is provided', async () => {
+        const PostCitation = (await import('@/components/post-citation'))
+            .default
+        const html = renderToStaticMarkup(
+            <PostCitation
+                citation={[
+                    { author: 'Jane Doe', title: 'First Source', year: '2023' },
+                    {
+                        author: 'John Smith',
+                        title: 'Second Source',
+                        year: '2024',
+                    },
+                ]}
+            />
+        )
+        expect(html).toContain('id="citation"')
+        expect(html).toContain('id="citation-1"')
+        expect(html).toContain('id="citation-2"')
+        expect(html).toContain('[1]')
+        expect(html).toContain('[2]')
+        expect(html).toContain('Jane Doe')
+        expect(html).toContain('John Smith')
+        expect(html).toContain('href="#cite-ref-1"')
+        expect(html).toContain('href="#cite-ref-2"')
+    })
 })

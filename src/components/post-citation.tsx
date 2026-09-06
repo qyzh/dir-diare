@@ -1,90 +1,134 @@
-import type { PostCitation } from '@/lib/posts'
+import type { PostCitation } from '@/lib/citations'
+import { normalizeCitations } from '@/lib/citations'
 
 interface PostCitationProps {
-    citation: PostCitation
-}
-
-function hasCitationData(c: PostCitation): boolean {
-    return Object.values(c).some((v) => v && v.trim() !== '')
+    citation: PostCitation | PostCitation[]
 }
 
 /**
  * Renders a citation block at the end of a post article.
- * Only displayed when the post's citation object contains at least one non-empty field.
+ * Supports single citation or multiple sources in a numbered bibliographic list.
  * Styled to match the existing article aesthetic — muted, typographic, and unobtrusive.
  */
 export default function PostCitation({ citation }: PostCitationProps) {
-    if (!hasCitationData(citation)) return null
+    const citations = normalizeCitations(citation)
+    if (citations.length === 0) return null
 
-    // Build the bibliographic line
-    const parts: string[] = []
-    if (citation.author) parts.push(citation.author)
-    if (citation.title) parts.push(`"${citation.title}"`)
-    if (citation.publisher) parts.push(citation.publisher)
-    if (citation.year) parts.push(citation.year)
-    const bibLine = parts.join('. ') + (parts.length > 0 ? '.' : '')
+    const isSingle = citations.length === 1
 
     return (
         <aside
             id="citation"
             className="my-8 px-6 py-5 border border-line bg-bg-card scroll-mt-24 target:border-accent target:ring-1 target:ring-accent/40 target:bg-bg-accent/5 transition-all duration-300"
-            aria-label="Citation"
+            aria-label={isSingle ? 'Citation' : 'Sources and Citations'}
         >
             <div className="h-px bg-line mb-4" aria-hidden="true" />
 
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-3">
                 <p className="text-xs uppercase tracking-widest text-text-muted">
-                    Source
+                    {isSingle ? 'Source' : 'Sources & References'}
                 </p>
-                <a
-                    href="#cite-ref-citation"
-                    className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-dim hover:text-accent inline-flex items-center gap-1 transition-colors no-underline"
-                    title="Jump back to manuscript reference"
-                    aria-label="Back to manuscript reference"
-                >
-                    <span>↩</span>
-                    <span>Back to text</span>
-                </a>
+                {isSingle && (
+                    <a
+                        href="#cite-ref-1"
+                        className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-dim hover:text-accent inline-flex items-center gap-1 transition-colors no-underline"
+                        title="Jump back to manuscript reference"
+                        aria-label="Back to manuscript reference"
+                    >
+                        <span>↩</span>
+                        <span>Back to text</span>
+                    </a>
+                )}
             </div>
 
-            {bibLine.length > 1 && (
-                <p className="text-sm text-text-mid leading-relaxed">
-                    {bibLine}
-                </p>
-            )}
+            <ol
+                className={`space-y-4 ${isSingle ? 'list-none pl-0' : 'list-none pl-0'}`}
+            >
+                {citations.map((c, index) => {
+                    const itemNum = index + 1
+                    const itemId = `citation-${itemNum}`
+                    const backRefId = `cite-ref-${itemNum}`
 
-            {citation.url && (
-                <a
-                    href={citation.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-text-dim underline underline-offset-2 hover:text-accent break-all"
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="10"
-                        height="10"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                    >
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                        <polyline points="15 3 21 3 21 9" />
-                        <line x1="10" y1="14" x2="21" y2="3" />
-                    </svg>
-                    {citation.url}
-                </a>
-            )}
+                    const parts: string[] = []
+                    if (c.author) parts.push(c.author)
+                    if (c.title) parts.push(`"${c.title}"`)
+                    if (c.publisher) parts.push(c.publisher)
+                    if (c.year) parts.push(c.year)
+                    const bibLine =
+                        parts.join('. ') + (parts.length > 0 ? '.' : '')
 
-            {citation.note && (
-                <p className="text-xs text-text-muted mt-2 italic">
-                    {citation.note}
-                </p>
-            )}
+                    return (
+                        <li
+                            key={index}
+                            id={itemId}
+                            className="scroll-mt-24 target:border-accent target:ring-1 target:ring-accent/40 target:bg-bg-accent/10 p-2 -mx-2 rounded transition-all duration-200"
+                        >
+                            <div className="flex items-start gap-2.5">
+                                {!isSingle && (
+                                    <span className="font-mono text-xs text-accent select-none shrink-0 pt-0.5 font-medium">
+                                        [{itemNum}]
+                                    </span>
+                                )}
+                                <div className="flex-1 min-w-0">
+                                    {bibLine.length > 1 && (
+                                        <p className="text-sm text-text-mid leading-relaxed">
+                                            {bibLine}
+                                        </p>
+                                    )}
+
+                                    {c.url && (
+                                        <a
+                                            href={c.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1.5 text-xs text-text-dim underline underline-offset-2 hover:text-accent break-all mt-1"
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="10"
+                                                height="10"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                aria-hidden="true"
+                                            >
+                                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                                <polyline points="15 3 21 3 21 9" />
+                                                <line
+                                                    x1="10"
+                                                    y1="14"
+                                                    x2="21"
+                                                    y2="3"
+                                                />
+                                            </svg>
+                                            {c.url}
+                                        </a>
+                                    )}
+
+                                    {c.note && (
+                                        <p className="text-xs text-text-muted mt-1.5 italic">
+                                            {c.note}
+                                        </p>
+                                    )}
+                                </div>
+                                {!isSingle && (
+                                    <a
+                                        href={`#${backRefId}`}
+                                        className="font-mono text-[9px] uppercase tracking-[0.12em] text-text-dim hover:text-accent inline-flex items-center gap-0.5 shrink-0 pt-0.5 transition-colors no-underline"
+                                        title={`Back to reference [${itemNum}]`}
+                                        aria-label={`Back to reference ${itemNum}`}
+                                    >
+                                        <span>↩</span>
+                                    </a>
+                                )}
+                            </div>
+                        </li>
+                    )
+                })}
+            </ol>
         </aside>
     )
 }
