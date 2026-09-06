@@ -32,6 +32,7 @@ import {
     AlignLeft,
     Highlighter,
     Tag,
+    BookMarked,
     Maximize2,
     Minimize2,
     type LucideIcon,
@@ -205,6 +206,14 @@ const MDX_ACTIONS: MdxAction[] = [
         title: 'TagUser',
         snippet: '<TagUser>username</TagUser>',
     },
+    // Citation
+    {
+        group: 'cite',
+        icon: BookMarked,
+        iconColor: '#c4aa7e',
+        title: 'Citation: in-text reference pointer (<Cite />)',
+        snippet: '<Cite />',
+    },
 ]
 
 // Shared icon-button styling for toolbars (hover via CSS, not JS)
@@ -345,36 +354,43 @@ function FormattingToolbar({
                 <span className="shrink-0 pr-1.5 font-mono text-[8px] tracking-[0.12em] uppercase text-line">
                     mdx
                 </span>
-                {['callout', 'button', 'quote', 'mark', 'tag'].map((group) => (
-                    <span
-                        key={group}
-                        className="mr-1.5 flex shrink-0 items-center gap-px"
-                    >
-                        {MDX_ACTIONS.filter((a) => a.group === group).map(
-                            (action, i) => {
-                                const Icon = action.icon
-                                return (
-                                    <button
-                                        key={i}
-                                        type="button"
-                                        title={action.title}
-                                        onMouseDown={saveSelection}
-                                        onClick={() => onMdxAction(action)}
-                                        className={`${iconBtnClass} shrink-0 p-2 opacity-60 hover:opacity-100`}
-                                        style={
-                                            action.iconColor
-                                                ? { color: action.iconColor }
-                                                : undefined
-                                        }
-                                    >
-                                        <Icon size={14} strokeWidth={1.75} />
-                                    </button>
-                                )
-                            }
-                        )}
-                        <span className="mx-1 inline-block h-2.5 w-px shrink-0 bg-line" />
-                    </span>
-                ))}
+                {['callout', 'button', 'quote', 'mark', 'tag', 'cite'].map(
+                    (group) => (
+                        <span
+                            key={group}
+                            className="mr-1.5 flex shrink-0 items-center gap-px"
+                        >
+                            {MDX_ACTIONS.filter((a) => a.group === group).map(
+                                (action, i) => {
+                                    const Icon = action.icon
+                                    return (
+                                        <button
+                                            key={i}
+                                            type="button"
+                                            title={action.title}
+                                            onMouseDown={saveSelection}
+                                            onClick={() => onMdxAction(action)}
+                                            className={`${iconBtnClass} shrink-0 p-2 opacity-60 hover:opacity-100`}
+                                            style={
+                                                action.iconColor
+                                                    ? {
+                                                          color: action.iconColor,
+                                                      }
+                                                    : undefined
+                                            }
+                                        >
+                                            <Icon
+                                                size={14}
+                                                strokeWidth={1.75}
+                                            />
+                                        </button>
+                                    )
+                                }
+                            )}
+                            <span className="mx-1 inline-block h-2.5 w-px shrink-0 bg-line" />
+                        </span>
+                    )
+                )}
             </div>
         </>
     )
@@ -582,6 +598,8 @@ export default function MarkdownEditor({
                         />([^<]+)(<\/Button>)/,
                         `>${selected}$2`
                     )
+                } else if (action.group === 'cite') {
+                    snippet = `<Cite>${selected}</Cite>`
                 }
             }
 

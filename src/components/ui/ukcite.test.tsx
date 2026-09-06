@@ -1,0 +1,115 @@
+import { describe, it, expect } from 'vitest'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import UKCite from './ukcite'
+
+describe('UKCite component', () => {
+    it('renders default citation pointer with #citation target and [1] label', () => {
+        const html = renderToStaticMarkup(<UKCite />)
+        expect(html).toContain('href="#citation"')
+        expect(html).toContain('id="cite-ref-citation"')
+        expect(html).toContain('[1]')
+        expect(html).toContain('aria-label="Citation reference: 1"')
+    })
+
+    it('renders custom label and targetId', () => {
+        const html = renderToStaticMarkup(
+            <UKCite label="2" targetId="source-alpha" />
+        )
+        expect(html).toContain('href="#source-alpha"')
+        expect(html).toContain('id="cite-ref-source-alpha"')
+        expect(html).toContain('[2]')
+        expect(html).toContain('aria-label="Citation reference: 2"')
+    })
+
+    it('renders pinpoint page reference when p or page is provided', () => {
+        const html = renderToStaticMarkup(<UKCite p="p. 42" />)
+        expect(html).toContain('[1: p. 42]')
+        expect(html).toContain('aria-label="Citation reference: 1: p. 42"')
+    })
+
+    it('renders custom children as display text', () => {
+        const html = renderToStaticMarkup(
+            <UKCite targetId="citation">Source</UKCite>
+        )
+        expect(html).toContain('href="#citation"')
+        expect(html).toContain('[Source]')
+    })
+
+    it('strips leading hash from targetId when constructing refId', () => {
+        const html = renderToStaticMarkup(<UKCite targetId="#my-ref" />)
+        expect(html).toContain('href="#my-ref"')
+        expect(html).toContain('id="cite-ref-my-ref"')
+    })
+
+    it('renders numbered citation with n prop and target #citation-N', () => {
+        const html = renderToStaticMarkup(<UKCite n={2} />)
+        expect(html).toContain('href="#citation-2"')
+        expect(html).toContain('id="cite-ref-2"')
+        expect(html).toContain('[2]')
+        expect(html).toContain('aria-label="Citation reference: 2"')
+    })
+
+    it('combines n prop with page reference', () => {
+        const html = renderToStaticMarkup(<UKCite n={3} p="p. 88" />)
+        expect(html).toContain('href="#citation-3"')
+        expect(html).toContain('id="cite-ref-3"')
+        expect(html).toContain('[3: p. 88]')
+    })
+})
+
+describe('normalizeCitations helper', () => {
+    it('handles undefined, null, and empty objects', async () => {
+        const { normalizeCitations } = await import('@/lib/citations')
+        expect(normalizeCitations(undefined)).toEqual([])
+        expect(normalizeCitations(null)).toEqual([])
+        expect(normalizeCitations({ author: '', title: '   ' })).toEqual([])
+    })
+
+    it('wraps a single citation in an array', async () => {
+        const { normalizeCitations } = await import('@/lib/citations')
+        const single = { author: 'Alice', title: 'Adventures' }
+        expect(normalizeCitations(single)).toEqual([single])
+    })
+
+    it('filters out blank entries from a citation array', async () => {
+        const { normalizeCitations } = await import('@/lib/citations')
+        const arr = [
+            { author: 'Alice', title: 'Book 1' },
+            { author: '', title: '' },
+            { author: 'Bob', title: 'Book 2' },
+        ]
+        expect(normalizeCitations(arr)).toEqual([
+            { author: 'Alice', title: 'Book 1' },
+            { author: 'Bob', title: 'Book 2' },
+        ])
+    })
+})
+
+describe('PostCitation component', () => {
+    it('renders multiple numbered citations when array is provided', async () => {
+        const PostCitation = (await import('@/components/post-citation'))
+            .default
+        const html = renderToStaticMarkup(
+            <PostCitation
+                citation={[
+                    { author: 'Jane Doe', title: 'First Source', year: '2023' },
+                    {
+                        author: 'John Smith',
+                        title: 'Second Source',
+                        year: '2024',
+                    },
+                ]}
+            />
+        )
+        expect(html).toContain('id="citation"')
+        expect(html).toContain('id="citation-1"')
+        expect(html).toContain('id="citation-2"')
+        expect(html).toContain('[1]')
+        expect(html).toContain('[2]')
+        expect(html).toContain('Jane Doe')
+        expect(html).toContain('John Smith')
+        expect(html).toContain('href="#cite-ref-1"')
+        expect(html).toContain('href="#cite-ref-2"')
+    })
+})

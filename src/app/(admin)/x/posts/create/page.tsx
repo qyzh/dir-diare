@@ -38,9 +38,9 @@ export default function CreatePostPage() {
     const [summary, setSummary] = useState('')
     const summaryEditedRef = useRef(false)
     const [postStatus, setPostStatus] = useState<PostStatus>('draft')
-    const [citation, setCitation] = useState<PostCitation | undefined>(
-        undefined
-    )
+    const [citation, setCitation] = useState<
+        PostCitation | PostCitation[] | undefined
+    >(undefined)
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [titleFocused, setTitleFocused] = useState(false)
@@ -335,7 +335,7 @@ export default function CreatePostPage() {
                                             rows={22}
                                             placeholder="Write your story…
 
-Tip: select text then hit a toolbar chip — callouts, quotes, marks and TagUser wrap the selection."
+Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser and Cite wrap the selection."
                                         />
                                     </div>
                                     <p className="mt-2 font-mono text-[9px] leading-relaxed tracking-[0.06em] text-text-muted md:hidden">

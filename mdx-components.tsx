@@ -4,6 +4,7 @@ import { highlight } from 'sugar-high'
 import UKCallout from '@/components/ui/ukcallout'
 import UKButton from '@/components/ui/ukbtn'
 import UKTagUser from '@/components/ui/uktaguser'
+import UKCite from '@/components/ui/ukcite'
 import Image from 'next/image'
 import DitherShader from '@/components/ui/dither-shader'
 
@@ -351,6 +352,8 @@ const components = {
     TagUser: ({ children, ...props }: TagUserProps) => (
         <UKTagUser {...props}>{children}</UKTagUser>
     ),
+    Cite: UKCite,
+    Citation: UKCite,
     img: AttractiveImage,
     Image: AttractiveImage,
 }
@@ -363,4 +366,4 @@ export function useMDXComponents(): MDXProvidedComponents {
     return components
 }
 
-export { DitherAttractiveImage }
+export { DitherAttractiveImage, UKCite }
