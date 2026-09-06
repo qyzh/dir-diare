@@ -335,7 +335,7 @@ export default function CreatePostPage() {
                                             rows={22}
                                             placeholder="Write your story…
 
-Tip: select text then hit a toolbar chip — callouts, quotes, marks and TagUser wrap the selection."
+Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser and Cite wrap the selection."
                                         />
                                     </div>
                                     <p className="mt-2 font-mono text-[9px] leading-relaxed tracking-[0.06em] text-text-muted md:hidden">

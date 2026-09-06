@@ -26,14 +26,26 @@ export default function PostCitation({ citation }: PostCitationProps) {
 
     return (
         <aside
-            className="my-8 px-6 py-5 border border-line bg-bg-card"
+            id="citation"
+            className="my-8 px-6 py-5 border border-line bg-bg-card scroll-mt-24 target:border-accent target:ring-1 target:ring-accent/40 target:bg-bg-accent/5 transition-all duration-300"
             aria-label="Citation"
         >
             <div className="h-px bg-line mb-4" aria-hidden="true" />
 
-            <p className="text-xs uppercase tracking-widest text-text-muted mb-2">
-                Source
-            </p>
+            <div className="flex items-center justify-between mb-2">
+                <p className="text-xs uppercase tracking-widest text-text-muted">
+                    Source
+                </p>
+                <a
+                    href="#cite-ref-citation"
+                    className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-dim hover:text-accent inline-flex items-center gap-1 transition-colors no-underline"
+                    title="Jump back to manuscript reference"
+                    aria-label="Back to manuscript reference"
+                >
+                    <span>↩</span>
+                    <span>Back to text</span>
+                </a>
+            </div>
 
             {bibLine.length > 1 && (
                 <p className="text-sm text-text-mid leading-relaxed">

@@ -29,6 +29,15 @@ export default function CitationEditor({
     const [enabled, setEnabled] = useState(!!value && hasCitationData(value))
     const [local, setLocal] = useState<PostCitation>(value ?? EMPTY_CITATION)
     const [toggleInit, setToggleInit] = useState(false)
+    const [copied, setCopied] = useState(false)
+
+    const copyCiteSnippet = () => {
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+            navigator.clipboard.writeText('<Cite />')
+            setCopied(true)
+            setTimeout(() => setCopied(false), 2000)
+        }
+    }
 
     useEffect(() => {
         if (value && hasCitationData(value)) {
@@ -81,6 +90,27 @@ export default function CitationEditor({
 
             {enabled && (
                 <div className="border-t border-line px-4 pb-4 pt-3 space-y-3">
+                    <div className="flex items-center justify-between gap-2 border border-line bg-bg-card/60 px-3 py-2">
+                        <div className="min-w-0">
+                            <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-text-dim">
+                                Manuscript Reference
+                            </p>
+                            <p className="font-mono text-[10px] text-text-muted">
+                                Insert{' '}
+                                <code className="text-accent">
+                                    &lt;Cite /&gt;
+                                </code>{' '}
+                                in text
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={copyCiteSnippet}
+                            className="shrink-0 font-mono text-[8px] uppercase tracking-wider text-text-dim hover:text-accent px-2 py-1 border border-line bg-bg hover:border-accent transition-colors cursor-pointer"
+                        >
+                            {copied ? 'Copied' : 'Copy'}
+                        </button>
+                    </div>
                     <Field
                         label="Author"
                         value={local.author ?? ''}
