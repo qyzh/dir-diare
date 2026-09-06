@@ -16,9 +16,9 @@ const CONTENT_TYPES = ['writing', 'art', 'notes', 'music']
 export default function Page() {
     return (
         <main>
-            {/* ── Identity block — texts reveal (18) */}
+            {/* ── Identity block — synced with shell (shell owns 0/40ms → page starts at 80ms) */}
             <section>
-                <TStagger>
+                <TStagger delay={80}>
                     <TStaggerLine
                         index={1}
                         className="text-sm text-neutral-500 mb-2 block"
@@ -37,21 +37,25 @@ export default function Page() {
                     </TStaggerLine>
                 </TStagger>
 
-                <div className="flex flex-wrap gap-1.5">
-                    {CONTENT_TYPES.map((type) => (
-                        <span
-                            key={type}
-                            className="font-body text-[9px] tracking-[0.18em] uppercase text-text-dim border border-line px-3 py-[5px]"
-                        >
-                            {type}
-                        </span>
-                    ))}
-                </div>
+                <TStagger delay={160}>
+                    <TStaggerLine index={1} className="block">
+                        <div className="flex flex-wrap gap-1.5">
+                            {CONTENT_TYPES.map((type) => (
+                                <span
+                                    key={type}
+                                    className="font-body text-[9px] tracking-[0.18em] uppercase text-text-dim border border-line px-3 py-[5px]"
+                                >
+                                    {type}
+                                </span>
+                            ))}
+                        </div>
+                    </TStaggerLine>
+                </TStagger>
             </section>
 
-            {/* ── Name origin — texts reveal */}
+            {/* ── Name origin — continues cascade (2 lines * 40ms after identity) */}
             <section className="pt-4">
-                <TStagger className="mb-4">
+                <TStagger delay={160} className="mb-4">
                     <TStaggerLine
                         index={1}
                         className="font-serif text-2xl text-text-main block"
@@ -60,67 +64,77 @@ export default function Page() {
                     </TStaggerLine>
                 </TStagger>
 
-                <p className="text-neutral-500">
-                    It started with the classic <em>dear diary</em> idea. Sweet,
-                    right? But then I thought — nah, too plain. Needs more
-                    nerd... and maybe a bit more toilet humour.
-                </p>
+                <TStagger delay={200}>
+                    <TStaggerLine index={1} className="block">
+                        <p className="text-neutral-500">
+                            It started with the classic <em>dear diary</em>{' '}
+                            idea. Sweet, right? But then I thought — nah, too
+                            plain. Needs more nerd... and maybe a bit more
+                            toilet humour.
+                        </p>
 
-                <p className="font-body text-[10px] tracking-[0.15em] uppercase text-text-muted mb-3">
-                    So came{' '}
-                    <strong className="text-text-bright not-italic">
-                        dir-diare
-                    </strong>
-                    :
-                </p>
+                        <p className="font-body text-[10px] tracking-[0.15em] uppercase text-text-muted mb-3">
+                            So came{' '}
+                            <strong className="text-text-bright not-italic">
+                                dir-diare
+                            </strong>
+                            :
+                        </p>
+                    </TStaggerLine>
+                    <TStaggerLine index={2} className="block">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-line border border-line mb-8">
+                            {/* DIR */}
+                            <TTilt className="bg-bg-card">
+                                <div className="bg-bg-card py-[22px] px-6">
+                                    <p className="font-body text-[9px] tracking-[0.2em] uppercase text-text-muted mb-[10px]">
+                                        <span className="text-text-dim">
+                                            01
+                                        </span>
+                                        {'  '}/ dir
+                                    </p>
+                                    <p className="font-serif text-[1.375rem] not-italic text-text-bright mb-3 leading-[1.2]">
+                                        directory
+                                    </p>
+                                    <p className="text-sm text-text-mid leading-[1.75]">
+                                        Short for <em>directory</em> in
+                                        programming — where we dump files. In
+                                        this case, it&apos;s where I dump
+                                        thoughts, rants, ideas, and brain-farts.
+                                    </p>
+                                </div>
+                            </TTilt>
 
-                {/* Concept cards — card tilt (19) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-line border border-line mb-8">
-                    {/* DIR */}
-                    <TTilt className="bg-bg-card">
-                        <div className="bg-bg-card py-[22px] px-6">
-                            <p className="font-body text-[9px] tracking-[0.2em] uppercase text-text-muted mb-[10px]">
-                                <span className="text-text-dim">01</span>
-                                {'  '}/ dir
-                            </p>
-                            <p className="font-serif text-[1.375rem] not-italic text-text-bright mb-3 leading-[1.2]">
-                                directory
-                            </p>
-                            <p className="text-sm text-text-mid leading-[1.75]">
-                                Short for <em>directory</em> in programming —
-                                where we dump files. In this case, it&apos;s
-                                where I dump thoughts, rants, ideas, and
-                                brain-farts.
-                            </p>
+                            {/* DIARE */}
+                            <TTilt className="bg-bg-card">
+                                <div className="bg-bg-card py-[22px] px-6">
+                                    <p className="font-body text-[9px] tracking-[0.2em] uppercase text-text-muted mb-[10px]">
+                                        <span className="text-text-dim">
+                                            02
+                                        </span>
+                                        {'  '}/ diare
+                                    </p>
+                                    <p className="font-serif text-[1.375rem] not-italic text-text-bright mb-3 leading-[1.2]">
+                                        diary × diarrhoea
+                                    </p>
+                                    <p className="text-sm text-text-mid leading-[1.75]">
+                                        A cheeky twist on &quot;diary&quot; that
+                                        literally means <em>diarrhoea</em> in
+                                        Indonesian. My thoughts rush out in...
+                                        uncontrollable bursts. (Also: I actually
+                                        get it from milk.)
+                                    </p>
+                                </div>
+                            </TTilt>
                         </div>
-                    </TTilt>
-
-                    {/* DIARE */}
-                    <TTilt className="bg-bg-card">
-                        <div className="bg-bg-card py-[22px] px-6">
-                            <p className="font-body text-[9px] tracking-[0.2em] uppercase text-text-muted mb-[10px]">
-                                <span className="text-text-dim">02</span>
-                                {'  '}/ diare
-                            </p>
-                            <p className="font-serif text-[1.375rem] not-italic text-text-bright mb-3 leading-[1.2]">
-                                diary × diarrhoea
-                            </p>
-                            <p className="text-sm text-text-mid leading-[1.75]">
-                                A cheeky twist on &quot;diary&quot; that
-                                literally means <em>diarrhoea</em> in
-                                Indonesian. My thoughts rush out in...
-                                uncontrollable bursts. (Also: I actually get it
-                                from milk.)
-                            </p>
-                        </div>
-                    </TTilt>
-                </div>
-
-                <p className="text-neutral-500">
-                    So yeah — this is my mental dump folder. Raw, weird, and
-                    sometimes mildly alarming. Read at your own risk, and maybe
-                    bring some digital tissues.
-                </p>
+                    </TStaggerLine>
+                    <TStaggerLine index={3} className="block">
+                        <p className="text-neutral-500">
+                            So yeah — this is my mental dump folder. Raw, weird,
+                            and sometimes mildly alarming. Read at your own
+                            risk, and maybe bring some digital tissues.
+                        </p>
+                    </TStaggerLine>
+                </TStagger>
             </section>
 
             <Footer />

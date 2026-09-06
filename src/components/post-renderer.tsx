@@ -84,7 +84,7 @@ export default function PostRenderer({
                             )}
                     </div>
 
-                    <TStagger>
+                    <TStagger delay={80}>
                         <TStaggerLine index={1} className="text-4xl mb-2 block">
                             {post.title || post.slug.replace(/-/g, ' ')}
                         </TStaggerLine>
@@ -99,47 +99,55 @@ export default function PostRenderer({
                     </TStagger>
                 </header>
 
-                {/* Body */}
-                <div className="pt-8">
-                    <article className="journal-article-body">
-                        <MDXRemote
-                            source={post.content}
-                            components={renderComponents}
-                            options={{
-                                mdxOptions: {
-                                    remarkPlugins: [
-                                        remarkGfm,
-                                        remarkFrontmatter,
-                                    ],
-                                    rehypePlugins: [
-                                        rehypeSlug,
-                                        rehypeAutolinkHeadings,
-                                        rehypeRenameMark,
-                                    ],
-                                },
-                            }}
+                {/* Body — continues cascade (header 2 lines at 80ms → body 160ms) */}
+                <TStagger delay={160}>
+                    <TStaggerLine index={1} className="block">
+                        <div className="pt-8">
+                            <article className="journal-article-body">
+                                <MDXRemote
+                                    source={post.content}
+                                    components={renderComponents}
+                                    options={{
+                                        mdxOptions: {
+                                            remarkPlugins: [
+                                                remarkGfm,
+                                                remarkFrontmatter,
+                                            ],
+                                            rehypePlugins: [
+                                                rehypeSlug,
+                                                rehypeAutolinkHeadings,
+                                                rehypeRenameMark,
+                                            ],
+                                        },
+                                    }}
+                                />
+                            </article>
+                        </div>
+                    </TStaggerLine>
+                    {post.citation && (
+                        <TStaggerLine index={2} className="block">
+                            <PostCitation citation={post.citation} />
+                        </TStaggerLine>
+                    )}
+                    {!isArt && relatedPosts && relatedPosts.length > 0 && (
+                        <TStaggerLine index={3} className="block">
+                            <RelatedPosts posts={relatedPosts} />
+                        </TStaggerLine>
+                    )}
+                    <TStaggerLine index={4} className="block">
+                        <ArticleFooter
+                            backHref={backHref}
+                            backLabel={
+                                isArt ? 'Back to Art' : 'back to journal'
+                            }
+                            tags={tags}
+                            publishedAt={formattedDate}
+                            copyUrl={`${SITE_URL}/${isArt ? 'l' : 'w'}/${post.slug}`}
+                            slug={isArt ? undefined : post.slug}
+                            kudos={post.kudos ?? 0}
                         />
-                    </article>
-                </div>
-
-                {/* Citation */}
-                {post.citation && <PostCitation citation={post.citation} />}
-
-                {/* Related Posts */}
-                {!isArt && relatedPosts && relatedPosts.length > 0 && (
-                    <RelatedPosts posts={relatedPosts} />
-                )}
-
-                {/* Footer */}
-                <ArticleFooter
-                    backHref={backHref}
-                    backLabel={isArt ? 'Back to Art' : 'back to journal'}
-                    tags={tags}
-                    publishedAt={formattedDate}
-                    copyUrl={`${SITE_URL}/${isArt ? 'l' : 'w'}/${post.slug}`}
-                    slug={isArt ? undefined : post.slug}
-                    kudos={post.kudos ?? 0}
-                />
+                    </TStaggerLine>
+                </TStagger>
             </main>
         </>
     )

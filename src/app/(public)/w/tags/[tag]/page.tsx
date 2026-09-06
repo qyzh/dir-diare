@@ -49,7 +49,7 @@ export default async function TagPage({
     return (
         <main>
             <section className="mb-4">
-                <TStagger>
+                <TStagger delay={80}>
                     <TStaggerLine
                         index={1}
                         className="text-xl mb-1 leading-none flex items-center gap-1"
@@ -82,37 +82,41 @@ export default async function TagPage({
                 )}
             </section>
 
-            <div>
-                <div>
-                    {posts.map((post) => (
-                        <Link
-                            key={post._id}
-                            href={`/w/${post.slug}`}
-                            className="group block py-4"
-                        >
-                            <div className="flex items-center gap-4 mt-2">
-                                <div className="flex items-center gap-1.5 leading-none text-[0.7rem] tracking-[0.1em] uppercase text-text-muted">
-                                    <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
-                                    <span>{formatDate(post.publishedAt)}</span>
+            <TStagger delay={160}>
+                <TStaggerLine index={1} className="block">
+                    <div>
+                        {posts.map((post) => (
+                            <Link
+                                key={post._id}
+                                href={`/w/${post.slug}`}
+                                className="group block py-4"
+                            >
+                                <div className="flex items-center gap-4 mt-2">
+                                    <div className="flex items-center gap-1.5 leading-none text-[0.7rem] tracking-[0.1em] uppercase text-text-muted">
+                                        <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
+                                        <span>
+                                            {formatDate(post.publishedAt)}
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
-                            <h2 className="font-serif text-xl text-text-main group-hover:text-accent mb-2">
-                                {post.title}
-                            </h2>
-                            {post.summary && (
-                                <p className="text-sm text-text-mid">
-                                    {post.summary}
-                                </p>
-                            )}
-                        </Link>
-                    ))}
-                    {posts.length === 0 && (
-                        <p className="text-text-muted text-sm p-7 bg-bg">
-                            No posts with this tag yet.
-                        </p>
-                    )}
-                </div>
-            </div>
+                                <h2 className="font-serif text-xl text-text-main group-hover:text-accent mb-2">
+                                    {post.title}
+                                </h2>
+                                {post.summary && (
+                                    <p className="text-sm text-text-mid">
+                                        {post.summary}
+                                    </p>
+                                )}
+                            </Link>
+                        ))}
+                        {posts.length === 0 && (
+                            <p className="text-text-muted text-sm p-7 bg-bg">
+                                No posts with this tag yet.
+                            </p>
+                        )}
+                    </div>
+                </TStaggerLine>
+            </TStagger>
 
             <Footer />
         </main>
