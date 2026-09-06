@@ -44,7 +44,7 @@ export default function RootLayout({
             lang="en"
             suppressHydrationWarning
             data-scroll-behavior="smooth"
-            className={`scroll-smooth  ${pixelifySans.variable} ${courierPrime.variable}`}
+            className={`scroll-smooth bg-bg ${pixelifySans.variable} ${courierPrime.variable}`}
         >
             <body className="antialiased" suppressHydrationWarning>
                 <Providers>{children}</Providers>
