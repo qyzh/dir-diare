@@ -4,7 +4,7 @@ import { TStagger, TStaggerLine } from '@/components/t-stagger'
 export default function UnauthorizedPage() {
     return (
         <div className="container mx-auto px-4 py-8 text-center">
-            <TStagger>
+            <TStagger delay={80}>
                 <TStaggerLine
                     index={1}
                     className="text-4xl font-bold mb-4 block"

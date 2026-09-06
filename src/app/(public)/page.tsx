@@ -28,9 +28,9 @@ export default async function Page() {
 
     return (
         <main>
-            {/* About — texts reveal (18) */}
+            {/* About — synced with shell (shell owns 0/40ms → page starts at 80ms) */}
             <section id="about">
-                <TStagger>
+                <TStagger delay={80}>
                     <TStaggerLine
                         index={1}
                         className="text-sm text-neutral-500"
@@ -46,9 +46,9 @@ export default async function Page() {
                     </TStaggerLine>
                 </TStagger>
             </section>
-            {/* Journal — texts reveal */}
+            {/* Journal — continues cascade after about (1 line * 40ms) */}
             <section id="journal">
-                <TStagger className="py-6">
+                <TStagger delay={120} className="py-6">
                     <TStaggerLine index={1} className="text-xl">
                         Journal
                     </TStaggerLine>
@@ -59,36 +59,44 @@ export default async function Page() {
                         Recent entries
                     </TStaggerLine>
                 </TStagger>
-                {recent.length > 0 ? (
-                    <div>
-                        {recent.map((post, i) => (
-                            <Link
-                                key={post._id}
-                                href={`/w/${post.slug}`}
-                                className="group py-4 block"
-                            >
-                                <span className="flex items-center justify-between gap-4 text-xs">
-                                    <span className="flex items-center gap-1.5 leading-none tracking-[0.1em] text-neutral-500">
-                                        <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
-                                        <span>
-                                            {formatDate(post.publishedAt)}
+                <TStagger delay={200}>
+                    <TStaggerLine index={1} className="block">
+                        {recent.length > 0 ? (
+                            <div>
+                                {recent.map((post) => (
+                                    <Link
+                                        key={post._id}
+                                        href={`/w/${post.slug}`}
+                                        className="group py-4 block"
+                                    >
+                                        <span className="flex items-center justify-between gap-4 text-xs">
+                                            <span className="flex items-center gap-1.5 leading-none tracking-[0.1em] text-neutral-500">
+                                                <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
+                                                <span>
+                                                    {formatDate(
+                                                        post.publishedAt
+                                                    )}
+                                                </span>
+                                            </span>
                                         </span>
-                                    </span>
-                                </span>
-                                <h2 className="text-2xl text-neutral-400 group-hover:text-accent">
-                                    {post.title}
-                                </h2>
-                                {post.summary && (
-                                    <p className="text-sm text-neutral-500">
-                                        {post.summary}
-                                    </p>
-                                )}
-                            </Link>
-                        ))}
-                    </div>
-                ) : (
-                    <p className="text-text-muted text-sm">No entries yet.</p>
-                )}
+                                        <h2 className="text-2xl text-neutral-400 group-hover:text-accent">
+                                            {post.title}
+                                        </h2>
+                                        {post.summary && (
+                                            <p className="text-sm text-neutral-500">
+                                                {post.summary}
+                                            </p>
+                                        )}
+                                    </Link>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-text-muted text-sm">
+                                No entries yet.
+                            </p>
+                        )}
+                    </TStaggerLine>
+                </TStagger>
             </section>
             <Footer />
         </main>

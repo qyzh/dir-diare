@@ -58,7 +58,7 @@ export default async function GalleryPage() {
     return (
         <main>
             <div className="mb-8">
-                <TStagger>
+                <TStagger delay={80}>
                     <TStaggerLine
                         index={1}
                         className="font-serif text-3xl text-text-main mb-1"
@@ -74,18 +74,23 @@ export default async function GalleryPage() {
                 </TStagger>
             </div>
 
-            {photos.length > 0 ? (
-                <GalleryClient
-                    initialPhotos={photos}
-                    initialHasMore={hasMore}
-                />
-            ) : (
-                <div className="my-10 p-8 border border-line bg-bg-card">
-                    <p className="text-sm text-text-muted">
-                        No photos yet. Check back later, or set up your{' '}
-                    </p>
-                </div>
-            )}
+            <TStagger delay={160}>
+                <TStaggerLine index={1} className="block">
+                    {photos.length > 0 ? (
+                        <GalleryClient
+                            initialPhotos={photos}
+                            initialHasMore={hasMore}
+                        />
+                    ) : (
+                        <div className="my-10 p-8 border border-line bg-bg-card">
+                            <p className="text-sm text-text-muted">
+                                No photos yet. Check back later, or set up
+                                your{' '}
+                            </p>
+                        </div>
+                    )}
+                </TStaggerLine>
+            </TStagger>
 
             <Footer />
         </main>
