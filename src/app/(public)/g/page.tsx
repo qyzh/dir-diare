@@ -4,6 +4,7 @@ import GalleryClient from './gallery-client'
 import type { Metadata } from 'next'
 import type { UnsplashPhoto } from '@/types/unsplash'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import Image from 'next/image'
 
 export const metadata: Metadata = {
     title: 'Gallery',
@@ -61,9 +62,17 @@ export default async function GalleryPage() {
                 <TStagger delay={80}>
                     <TStaggerLine
                         index={1}
-                        className="font-serif text-3xl text-text-main mb-1"
+                        className="font-serif text-3xl text-text-main mb-1 flex items-center gap-3"
                     >
-                        Gallery
+                        <Image
+                            src="/images/dircrystal.png"
+                            alt=""
+                            width={28}
+                            height={33}
+                            className="h-7 w-7 object-contain shrink-0 -translate-y-px"
+                            aria-hidden
+                        />
+                        <span>Gallery</span>
                     </TStaggerLine>
                     <TStaggerLine
                         index={2}

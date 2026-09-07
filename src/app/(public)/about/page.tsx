@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Footer from '@/components/footer'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import { TTilt } from '@/components/t-tilt'
+import Image from 'next/image'
 
 export const metadata: Metadata = {
     title: 'About',
@@ -58,9 +59,17 @@ export default function Page() {
                 <TStagger delay={160} className="mb-4">
                     <TStaggerLine
                         index={1}
-                        className="font-serif text-2xl text-text-main block"
+                        className="font-serif text-2xl text-text-main flex items-center gap-3"
                     >
-                        Why the name dir-diare?
+                        <Image
+                            src="/images/dirheart.png"
+                            alt=""
+                            width={32}
+                            height={31}
+                            className="h-6 w-6 object-contain shrink-0 -translate-y-px"
+                            aria-hidden
+                        />
+                        <span>Why the name dir-diare?</span>
                     </TStaggerLine>
                 </TStagger>
 

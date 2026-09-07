@@ -4,6 +4,7 @@ import Footer from '@/components/footer'
 import type { Note } from '@/lib/noteq'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import { Notes } from 'pixelarticons/react'
+import Image from 'next/image'
 
 export const metadata: Metadata = {
     title: 'Quotes',
@@ -127,9 +128,17 @@ function PageHeader({ count }: { count: number }) {
             <TStagger delay={80}>
                 <TStaggerLine
                     index={1}
-                    className="font-serif text-3xl text-text-main mb-1"
+                    className="font-serif text-3xl text-text-main mb-1 flex items-center gap-3"
                 >
-                    Quotes
+                    <Image
+                        src="/images/dirpen.png"
+                        alt=""
+                        width={32}
+                        height={34}
+                        className="h-7 w-7 object-contain shrink-0 -translate-y-px"
+                        aria-hidden
+                    />
+                    <span>Quotes</span>
                 </TStaggerLine>
                 <TStaggerLine
                     index={2}

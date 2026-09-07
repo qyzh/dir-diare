@@ -26,9 +26,17 @@ export default async function Page() {
                 <TStagger delay={80}>
                     <TStaggerLine
                         index={1}
-                        className="font-serif text-3xl text-text-main mb-1"
+                        className="font-serif text-3xl text-text-main mb-1 flex items-center gap-3"
                     >
-                        Project
+                        <Image
+                            src="/images/dircrystal.png"
+                            alt=""
+                            width={28}
+                            height={33}
+                            className="h-7 w-7 object-contain shrink-0 -translate-y-px"
+                            aria-hidden
+                        />
+                        <span>Project</span>
                     </TStaggerLine>
                     <TStaggerLine
                         index={2}
