@@ -32,6 +32,7 @@ export default async function Page() {
                         index={1}
                         className="font-serif text-3xl text-text-main mb-1 flex items-center gap-3"
                     >
+                        <span>Journal</span>
                         <Image
                             src="/images/dirpen.png"
                             alt=""
@@ -40,7 +41,6 @@ export default async function Page() {
                             className="h-7 w-7 object-contain shrink-0 -translate-y-px"
                             aria-hidden
                         />
-                        <span>Journal</span>
                     </TStaggerLine>
                     <TStaggerLine
                         index={2}

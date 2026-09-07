@@ -64,15 +64,15 @@ export default async function GalleryPage() {
                         index={1}
                         className="font-serif text-3xl text-text-main mb-1 flex items-center gap-3"
                     >
+                        <span>Gallery</span>
                         <Image
-                            src="/images/dircrystal.png"
+                            src="/images/dirframe.png"
                             alt=""
-                            width={28}
-                            height={33}
-                            className="h-7 w-7 object-contain shrink-0 -translate-y-px"
+                            width={46}
+                            height={35}
+                            className="h-7 w-8 object-contain shrink-0 -translate-y-px"
                             aria-hidden
                         />
-                        <span>Gallery</span>
                     </TStaggerLine>
                     <TStaggerLine
                         index={2}

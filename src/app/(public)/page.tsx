@@ -54,21 +54,15 @@ export default async function Page() {
                         index={1}
                         className="text-xl flex items-center gap-2.5"
                     >
+                        <span>Journal</span>
                         <Image
-                            src="/images/dirpen.png"
+                            src="/images/dircrystal.png"
                             alt=""
-                            width={32}
-                            height={34}
+                            width={28}
+                            height={33}
                             className="h-6 w-6 object-contain shrink-0 -translate-y-px"
                             aria-hidden
                         />
-                        <span>Journal</span>
-                    </TStaggerLine>
-                    <TStaggerLine
-                        index={2}
-                        className="text-sm text-neutral-500 font-normal"
-                    >
-                        Recent entries
                     </TStaggerLine>
                 </TStagger>
                 <TStagger delay={200}>

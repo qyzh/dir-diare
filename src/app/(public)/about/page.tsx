@@ -61,6 +61,7 @@ export default function Page() {
                         index={1}
                         className="font-serif text-2xl text-text-main flex items-center gap-3"
                     >
+                        <span>Why the name dir-diare?</span>
                         <Image
                             src="/images/dirheart.png"
                             alt=""
@@ -69,7 +70,6 @@ export default function Page() {
                             className="h-6 w-6 object-contain shrink-0 -translate-y-px"
                             aria-hidden
                         />
-                        <span>Why the name dir-diare?</span>
                     </TStaggerLine>
                 </TStagger>
 
