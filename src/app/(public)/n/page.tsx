@@ -128,17 +128,19 @@ function PageHeader({ count }: { count: number }) {
             <TStagger delay={80}>
                 <TStaggerLine
                     index={1}
-                    className="font-serif text-3xl text-text-main mb-1 flex items-center gap-3"
+                    className="font-serif text-3xl text-text-main mb-1"
                 >
-                    <span>Quotes</span>
-                    <Image
-                        src="/images/dirscroll.png"
-                        alt=""
-                        width={32}
-                        height={35}
-                        className="h-7 w-7 object-contain shrink-0 -translate-y-px"
-                        aria-hidden
-                    />
+                    <span className="inline-flex items-center gap-3">
+                        <span>Quotes</span>
+                        <Image
+                            src="/images/dirscroll.png"
+                            alt=""
+                            width={32}
+                            height={35}
+                            className="h-7 w-7 object-contain shrink-0 -translate-y-px"
+                            aria-hidden
+                        />
+                    </span>
                 </TStaggerLine>
                 <TStaggerLine
                     index={2}

@@ -59,17 +59,19 @@ export default function Page() {
                 <TStagger delay={160} className="mb-4">
                     <TStaggerLine
                         index={1}
-                        className="font-serif text-2xl text-text-main flex items-center gap-3"
+                        className="font-serif text-2xl text-text-main"
                     >
-                        <span>Why the name dir-diare?</span>
-                        <Image
-                            src="/images/dirheart.png"
-                            alt=""
-                            width={32}
-                            height={31}
-                            className="h-6 w-6 object-contain shrink-0 -translate-y-px"
-                            aria-hidden
-                        />
+                        <span className="inline-flex items-center gap-3">
+                            <span>Why the name dir-diare?</span>
+                            <Image
+                                src="/images/dirheart.png"
+                                alt=""
+                                width={32}
+                                height={31}
+                                className="h-6 w-6 object-contain shrink-0 -translate-y-px"
+                                aria-hidden
+                            />
+                        </span>
                     </TStaggerLine>
                 </TStagger>
 

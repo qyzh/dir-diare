@@ -62,17 +62,19 @@ export default async function GalleryPage() {
                 <TStagger delay={80}>
                     <TStaggerLine
                         index={1}
-                        className="font-serif text-3xl text-text-main mb-1 flex items-center gap-3"
+                        className="font-serif text-3xl text-text-main mb-1"
                     >
-                        <span>Gallery</span>
-                        <Image
-                            src="/images/dirframe.png"
-                            alt=""
-                            width={46}
-                            height={35}
-                            className="h-7 w-8 object-contain shrink-0 -translate-y-px"
-                            aria-hidden
-                        />
+                        <span className="inline-flex items-center gap-3">
+                            <span>Gallery</span>
+                            <Image
+                                src="/images/dirframe.png"
+                                alt=""
+                                width={46}
+                                height={35}
+                                className="h-7 w-8 object-contain shrink-0 -translate-y-px"
+                                aria-hidden
+                            />
+                        </span>
                     </TStaggerLine>
                     <TStaggerLine
                         index={2}

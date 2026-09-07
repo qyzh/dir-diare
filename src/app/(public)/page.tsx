@@ -50,19 +50,18 @@ export default async function Page() {
             {/* Journal — continues cascade after about (1 line * 40ms) */}
             <section id="journal">
                 <TStagger delay={120} className="py-6">
-                    <TStaggerLine
-                        index={1}
-                        className="text-xl flex items-center gap-2.5"
-                    >
-                        <span>Journal</span>
-                        <Image
-                            src="/images/dircrystal.png"
-                            alt=""
-                            width={28}
-                            height={33}
-                            className="h-6 w-6 object-contain shrink-0 -translate-y-px"
-                            aria-hidden
-                        />
+                    <TStaggerLine index={1} className="text-xl">
+                        <span className="inline-flex items-center gap-2.5">
+                            <span>Journal</span>
+                            <Image
+                                src="/images/dircrystal.png"
+                                alt=""
+                                width={28}
+                                height={33}
+                                className="h-6 w-6 object-contain shrink-0 -translate-y-px"
+                                aria-hidden
+                            />
+                        </span>
                     </TStaggerLine>
                 </TStagger>
                 <TStagger delay={200}>
