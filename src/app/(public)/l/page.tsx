@@ -28,7 +28,17 @@ export default async function Page() {
                         index={1}
                         className="font-serif text-3xl text-text-main mb-1"
                     >
-                        Project
+                        <span className="inline-flex items-center gap-3">
+                            <span>Project</span>
+                            <Image
+                                src="/images/dirhammer.png"
+                                alt=""
+                                width={27}
+                                height={39}
+                                className="h-10 w-10 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
+                                aria-hidden
+                            />
+                        </span>
                     </TStaggerLine>
                     <TStaggerLine
                         index={2}

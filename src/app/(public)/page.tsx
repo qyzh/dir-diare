@@ -7,6 +7,7 @@ import { ExternalLink } from 'pixelarticons/react'
 import { SITE_URL } from '@/lib/constants'
 import { Calendar } from 'pixelarticons/react'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import Image from 'next/image'
 
 export const metadata: Metadata = {
     title: { absolute: 'Dir-diare' },
@@ -50,13 +51,17 @@ export default async function Page() {
             <section id="journal">
                 <TStagger delay={120} className="py-6">
                     <TStaggerLine index={1} className="text-xl">
-                        Journal
-                    </TStaggerLine>
-                    <TStaggerLine
-                        index={2}
-                        className="text-sm text-neutral-500 font-normal"
-                    >
-                        Recent entries
+                        <span className="inline-flex items-center gap-2.5">
+                            <span>Journal</span>
+                            <Image
+                                src="/images/dircrystal.png"
+                                alt=""
+                                width={28}
+                                height={33}
+                                className="h-9 w-9 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
+                                aria-hidden
+                            />
+                        </span>
                     </TStaggerLine>
                 </TStagger>
                 <TStagger delay={200}>
