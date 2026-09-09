@@ -60,9 +60,6 @@ export default async function Page() {
             </section>
             {/* Journal — continues cascade after about (1 line * 40ms) */}
             <section id="journal">
-                <TStagger delay={120} className="py-6">
-                    <TStaggerLine index={1} className="text-xl"></TStaggerLine>
-                </TStagger>
                 <TStagger delay={200}>
                     <TStaggerLine index={1} className="block">
                         {recent.length > 0 ? (
