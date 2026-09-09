@@ -34,25 +34,10 @@ export default async function Page() {
                 <TStagger delay={80}>
                     <TStaggerLine
                         index={1}
-                        className="text-sm text-neutral-500"
+                        className="font-serif text-3xl text-text-main mb-1"
                     >
-                        <span>
-                            This is a personal space — part journal, part
-                            notebook, part archive. Written slowly, published
-                            irregularly
-                            <Link href="/about">
-                                <ExternalLink className="inline-block text-neutral-200 hover:text-accent pl-0.5 pb-1 size-4" />
-                            </Link>
-                        </span>
-                    </TStaggerLine>
-                </TStagger>
-            </section>
-            {/* Journal — continues cascade after about (1 line * 40ms) */}
-            <section id="journal">
-                <TStagger delay={120} className="py-6">
-                    <TStaggerLine index={1} className="text-xl">
-                        <span className="inline-flex items-center gap-2.5">
-                            <span>Journal</span>
+                        <div className="inline-flex items-center gap-3">
+                            <span>Dir-diare</span>
                             <Image
                                 src="/images/dircrystal.png"
                                 alt=""
@@ -61,8 +46,22 @@ export default async function Page() {
                                 className="h-9 w-9 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
                                 aria-hidden
                             />
-                        </span>
+                        </div>
+                        <div className="text-sm text-text-muted font-normal">
+                            This is a personal space — part journal, part
+                            notebook, part archive. Written slowly, published
+                            irregularly
+                            <Link href="/about">
+                                <ExternalLink className="inline-block text-neutral-200 hover:text-accent pl-0.5 pb-1 size-4" />
+                            </Link>
+                        </div>
                     </TStaggerLine>
+                </TStagger>
+            </section>
+            {/* Journal — continues cascade after about (1 line * 40ms) */}
+            <section id="journal">
+                <TStagger delay={120} className="py-6">
+                    <TStaggerLine index={1} className="text-xl"></TStaggerLine>
                 </TStagger>
                 <TStagger delay={200}>
                     <TStaggerLine index={1} className="block">
