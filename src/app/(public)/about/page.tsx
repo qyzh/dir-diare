@@ -68,7 +68,7 @@ export default function Page() {
                                 alt=""
                                 width={32}
                                 height={31}
-                                className="h-6 w-6 object-contain shrink-0 -translate-y-px"
+                                className="h-9 w-9 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
                                 aria-hidden
                             />
                         </span>

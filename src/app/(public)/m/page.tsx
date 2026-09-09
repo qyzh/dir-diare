@@ -62,7 +62,7 @@ export default async function Page() {
                                     alt=""
                                     width={41}
                                     height={29}
-                                    className="h-7 w-7 object-contain shrink-0 -translate-y-px"
+                                    className="h-10 w-10 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
                                     aria-hidden
                                 />
                             </span>

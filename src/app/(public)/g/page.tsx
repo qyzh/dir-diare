@@ -71,7 +71,7 @@ export default async function GalleryPage() {
                                 alt=""
                                 width={46}
                                 height={35}
-                                className="h-7 w-8 object-contain shrink-0 -translate-y-px"
+                                className="h-10 w-10 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
                                 aria-hidden
                             />
                         </span>
