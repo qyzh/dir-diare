@@ -64,10 +64,10 @@ export default function Page() {
                         <span className="inline-flex items-center gap-3">
                             <span>Why the name dir-diare?</span>
                             <Image
-                                src="/images/dirheart.png"
+                                src="/images/dirabout.png"
                                 alt=""
                                 width={32}
-                                height={31}
+                                height={32}
                                 className="h-9 w-9 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
                                 aria-hidden
                             />
