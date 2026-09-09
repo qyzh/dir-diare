@@ -7,6 +7,7 @@ import Footer from '@/components/footer'
 import { Calendar } from 'pixelarticons/react'
 import CardTagLinks from './_components/CardTagLinks'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import Image from 'next/image'
 
 export const metadata: Metadata = {
     title: 'Journal',
@@ -31,7 +32,17 @@ export default async function Page() {
                         index={1}
                         className="font-serif text-3xl text-text-main mb-1"
                     >
-                        Journal
+                        <span className="inline-flex items-center gap-3">
+                            <span>Journal</span>
+                            <Image
+                                src="/images/dirpen.png"
+                                alt=""
+                                width={32}
+                                height={34}
+                                className="h-10 w-10 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
+                                aria-hidden
+                            />
+                        </span>
                     </TStaggerLine>
                     <TStaggerLine
                         index={2}

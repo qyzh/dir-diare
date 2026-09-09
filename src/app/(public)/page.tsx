@@ -7,6 +7,7 @@ import { ExternalLink } from 'pixelarticons/react'
 import { SITE_URL } from '@/lib/constants'
 import { Calendar } from 'pixelarticons/react'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import Image from 'next/image'
 
 export const metadata: Metadata = {
     title: { absolute: 'Dir-diare' },
@@ -33,32 +34,32 @@ export default async function Page() {
                 <TStagger delay={80}>
                     <TStaggerLine
                         index={1}
-                        className="text-sm text-neutral-500"
+                        className="font-serif text-3xl text-text-main mb-1"
                     >
-                        <span>
+                        <div className="inline-flex items-center gap-3">
+                            <span>Dir-diare</span>
+                            <Image
+                                src="/images/dircrystal.png"
+                                alt=""
+                                width={28}
+                                height={33}
+                                className="h-9 w-9 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
+                                aria-hidden
+                            />
+                        </div>
+                        <div className="text-sm text-text-muted font-normal">
                             This is a personal space — part journal, part
                             notebook, part archive. Written slowly, published
                             irregularly
                             <Link href="/about">
                                 <ExternalLink className="inline-block text-neutral-200 hover:text-accent pl-0.5 pb-1 size-4" />
                             </Link>
-                        </span>
+                        </div>
                     </TStaggerLine>
                 </TStagger>
             </section>
             {/* Journal — continues cascade after about (1 line * 40ms) */}
             <section id="journal">
-                <TStagger delay={120} className="py-6">
-                    <TStaggerLine index={1} className="text-xl">
-                        Journal
-                    </TStaggerLine>
-                    <TStaggerLine
-                        index={2}
-                        className="text-sm text-neutral-500 font-normal"
-                    >
-                        Recent entries
-                    </TStaggerLine>
-                </TStagger>
                 <TStagger delay={200}>
                     <TStaggerLine index={1} className="block">
                         {recent.length > 0 ? (

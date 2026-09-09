@@ -55,7 +55,17 @@ export default async function Page() {
                             index={1}
                             className="font-serif text-3xl text-text-main mb-1"
                         >
-                            Songs
+                            <span className="inline-flex items-center gap-3">
+                                <span>Songs</span>
+                                <Image
+                                    src="/images/dirhorn.png"
+                                    alt=""
+                                    width={41}
+                                    height={29}
+                                    className="h-10 w-10 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
+                                    aria-hidden
+                                />
+                            </span>
                         </TStaggerLine>
                         <TStaggerLine
                             index={2}
