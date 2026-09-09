@@ -20,14 +20,24 @@ export default function Page() {
             {/* ── Identity block — synced with shell (shell owns 0/40ms → page starts at 80ms) */}
             <section>
                 <TStagger delay={80}>
+                    <TStaggerLine index={1} className="pb-4">
+                        <Image
+                            src="/images/dirabout.png"
+                            alt=""
+                            width={32}
+                            height={32}
+                            className="h-9 w-9 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
+                            aria-hidden
+                        />
+                    </TStaggerLine>
                     <TStaggerLine
-                        index={1}
+                        index={2}
                         className="text-sm text-neutral-500 mb-2 block"
                     >
                         $ whoami
                     </TStaggerLine>
                     <TStaggerLine
-                        index={2}
+                        index={3}
                         className="text-lg text-neutral-200 tracking-tight mb-4 block"
                     >
                         <span>
@@ -63,14 +73,6 @@ export default function Page() {
                     >
                         <span className="inline-flex items-center gap-3">
                             <span>Why the name dir-diare?</span>
-                            <Image
-                                src="/images/dirabout.png"
-                                alt=""
-                                width={32}
-                                height={32}
-                                className="h-9 w-9 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
-                                aria-hidden
-                            />
                         </span>
                     </TStaggerLine>
                 </TStagger>
