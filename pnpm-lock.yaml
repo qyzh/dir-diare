@@ -7,6 +7,12 @@ settings:
 importers:
     .:
         dependencies:
+            '@hugeicons/core-free-icons':
+                specifier: ^4.3.2
+                version: 4.3.2
+            '@hugeicons/react':
+                specifier: ^1.1.10
+                version: 1.1.10(react@19.2.8)
             '@tailwindcss/postcss':
                 specifier: ^4.1.18
                 version: 4.3.3
@@ -19,9 +25,6 @@ importers:
             autoprefixer:
                 specifier: ^10.4.23
                 version: 10.5.4(postcss@8.5.26)
-            lucide-react:
-                specifier: ^1.37.0
-                version: 1.37.0(react@19.2.8)
             mongodb:
                 specifier: ^7.6.0
                 version: 7.6.0
@@ -37,9 +40,6 @@ importers:
             next-themes:
                 specifier: ^0.4.6
                 version: 0.4.6(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-            pixelarticons:
-                specifier: ^2.4.1
-                version: 2.4.1(react@19.2.8)
             postcss:
                 specifier: ^8.5.26
                 version: 8.5.26
@@ -118,6 +118,20 @@ packages:
             {
                 integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==,
             }
+
+    '@hugeicons/core-free-icons@4.3.2':
+        resolution:
+            {
+                integrity: sha512-31uDdIq71YcVxeltjcS/tsmYFt4VjmgyNTZfG1bY6mbeFmsYL6Nwz9PdDZetGtGPZOAEVg0bHoQFOoPWDC51bg==,
+            }
+
+    '@hugeicons/react@1.1.10':
+        resolution:
+            {
+                integrity: sha512-9tAsd92yMVVGP+E+d8cM+wc0VnXuYZHNbWQi7TOe8k2neawmhiaFmVFbzyruejhOMa197/LbgvSED32ayUo3ZA==,
+            }
+        peerDependencies:
+            react: '>=16.0.0'
 
     '@img/colour@1.1.0':
         resolution:
@@ -1824,14 +1838,6 @@ packages:
             }
         engines: { node: '>=10' }
 
-    lucide-react@1.37.0:
-        resolution:
-            {
-                integrity: sha512-LPsB4rD1TD6wZu1djKOf9vUnS1jTNaHbolXebXDgiTdb6jeA1agIJhJsIybCmjKmQClcOaal1o1OaiYahEftyQ==,
-            }
-        peerDependencies:
-            react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
-
     magic-string@0.30.21:
         resolution:
             {
@@ -2356,15 +2362,6 @@ packages:
                 integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==,
             }
         engines: { node: '>=12' }
-
-    pixelarticons@2.4.1:
-        resolution:
-            {
-                integrity: sha512-NIiwuEmBrFT6YG5PdMnOPRsGm0rbz4TiH0P5sgftjrQugxgdF+xtZPgGrgAOL76KUMJ04kk5Bq2lVLnmBg7IPw==,
-            }
-        hasBin: true
-        peerDependencies:
-            react: '>=16'
 
     postcss-value-parser@4.2.0:
         resolution:
@@ -2947,6 +2944,12 @@ snapshots:
         dependencies:
             tslib: 2.8.1
         optional: true
+
+    '@hugeicons/core-free-icons@4.3.2': {}
+
+    '@hugeicons/react@1.1.10(react@19.2.8)':
+        dependencies:
+            react: 19.2.8
 
     '@img/colour@1.1.0':
         optional: true
@@ -3770,10 +3773,6 @@ snapshots:
         dependencies:
             yallist: 4.0.0
 
-    lucide-react@1.37.0(react@19.2.8):
-        dependencies:
-            react: 19.2.8
-
     magic-string@0.30.21:
         dependencies:
             '@jridgewell/sourcemap-codec': 1.5.5
@@ -4337,10 +4336,6 @@ snapshots:
     picomatch@4.0.5: {}
 
     picomatch@4.0.7: {}
-
-    pixelarticons@2.4.1(react@19.2.8):
-        dependencies:
-            react: 19.2.8
 
     postcss-value-parser@4.2.0: {}
 

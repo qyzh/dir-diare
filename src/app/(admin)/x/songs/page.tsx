@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useCallback } from 'react'
-import { Music } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { MusicNote01Icon } from '@hugeicons/core-free-icons'
 import { Song } from '@/lib/song'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
@@ -65,7 +66,7 @@ export default function SongsPage() {
                         ? 'Nothing matches this search.'
                         : 'No songs yet.'
                 }
-                emptyIcon={Music}
+                emptyIcon={MusicNote01Icon}
                 emptyAction={
                     !query.trim() && (
                         <Link href="/x/songs/create">

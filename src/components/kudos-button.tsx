@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { Heart } from 'pixelarticons/react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { FavouriteIcon } from '@hugeicons/core-free-icons'
 
 export default function KudosButton({
     slug,
@@ -82,10 +83,11 @@ export default function KudosButton({
                     : 'border-dashed border-neutral-700 text-neutral-400 hover:border-neutral-500 hover:text-neutral-200 cursor-pointer',
             ].join(' ')}
         >
-            <Heart
-                aria-hidden="true"
+            <HugeiconsIcon
+                icon={FavouriteIcon}
+                size={14}
                 className={[
-                    'w-3.5 h-3.5 transition-all duration-200',
+                    'transition-all duration-200',
                     sent
                         ? 'text-neutral-200'
                         : 'text-neutral-400 group-hover:text-neutral-200',

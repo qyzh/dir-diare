@@ -3,7 +3,8 @@ import type { Metadata } from 'next'
 import Footer from '@/components/footer'
 import type { Note } from '@/lib/noteq'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
-import { Notes } from 'pixelarticons/react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Note01Icon } from '@hugeicons/core-free-icons'
 import Image from 'next/image'
 
 export const metadata: Metadata = {
@@ -113,7 +114,11 @@ function QuoteItem({ note, index }: { note: Note; index: number }) {
 function EmptyState() {
     return (
         <div className="border border-dashed border-line bg-bg-card/50 px-6 py-10 text-center">
-            <Notes className="w-6 h-6 mx-auto text-text-muted mb-3 opacity-60" />
+            <HugeiconsIcon
+                icon={Note01Icon}
+                size={24}
+                className="mx-auto text-text-muted mb-3 opacity-60"
+            />
             <p className="font-serif text-text-main text-sm">No notes yet.</p>
             <p className="text-xs font-mono text-text-muted mt-1">
                 Quotes will appear here once collected.

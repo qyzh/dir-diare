@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Pencil } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PencilEdit01Icon } from '@hugeicons/core-free-icons'
 
 interface RecentContentItem {
     id: string
@@ -60,7 +61,10 @@ export default function RecentContentList({
                                 aria-label={`Edit ${item.label}`}
                                 className="shrink-0 text-text-dim hover:text-accent transition-colors duration-150"
                             >
-                                <Pencil size={12} />
+                                <HugeiconsIcon
+                                    icon={PencilEdit01Icon}
+                                    size={12}
+                                />
                             </Link>
                         </div>
                     ))}

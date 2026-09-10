@@ -9,20 +9,21 @@ import { inputClassName, labelClassName } from '../../../_components/formStyles'
 import FormActionBar from '../../../_components/ui/FormActionBar'
 import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
 import { useToast } from '../../../_components/ui/Toaster'
+import { HugeiconsIcon } from '@hugeicons/react'
 import {
-    PenLine,
-    Sparkles,
-    Hash,
-    AlignLeft,
-    Layers,
-    ArrowUpRight,
-    ImageIcon,
-    Upload,
-    Link2,
-    Trash2,
-    Eye,
-    Clock3,
-} from 'lucide-react'
+    AlignLeftIcon,
+    ArrowUpRight01Icon,
+    Clock01Icon,
+    Delete02Icon,
+    HashIcon,
+    Image01Icon,
+    Layers01Icon,
+    Link02Icon,
+    PenTool01Icon,
+    SparklesIcon,
+    Upload01Icon,
+    ViewIcon,
+} from '@hugeicons/core-free-icons'
 
 function wordCount(text: string) {
     return text.trim() ? text.trim().split(/\s+/).length : 0
@@ -257,7 +258,7 @@ export default function EditArtPostPage({
                     <div className="min-w-0 flex-1">
                         <div className="mb-3 flex items-center gap-2.5">
                             <span className="inline-flex h-5 items-center gap-1.5 border border-accent/20 bg-accent/10 px-2 font-mono text-[8px] uppercase tracking-[0.16em] text-accent">
-                                <Sparkles size={10} strokeWidth={1.75} />{' '}
+                                <HugeiconsIcon icon={SparklesIcon} size={10} />{' '}
                                 Editing
                             </span>
                             <span
@@ -277,13 +278,13 @@ export default function EditArtPostPage({
                         </h2>
                         <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[11px] leading-relaxed text-text-dim">
                             <span className="inline-flex items-center gap-1.5 border border-line bg-bg-card px-2 py-1 text-[10px] tracking-[0.08em] text-text-mid">
-                                <Link2 size={11} strokeWidth={1.75} /> /
+                                <HugeiconsIcon icon={Link02Icon} size={11} /> /
                                 {currentSlug || slug}
                             </span>
                             <span className="flex items-center gap-1.5">
-                                <Clock3
+                                <HugeiconsIcon
+                                    icon={Clock01Icon}
                                     size={11}
-                                    strokeWidth={1.75}
                                     className="text-text-muted"
                                 />
                                 {publishedAt
@@ -366,7 +367,10 @@ export default function EditArtPostPage({
                             <div className="flex items-center justify-between gap-4 border-b border-line bg-bg px-5 py-3.5">
                                 <div className="flex items-center gap-3">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <PenLine size={12} strokeWidth={1.75} />
+                                        <HugeiconsIcon
+                                            icon={PenTool01Icon}
+                                            size={12}
+                                        />
                                     </span>
                                     <div>
                                         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
@@ -467,9 +471,9 @@ export default function EditArtPostPage({
                         </section>
                         <section className="border border-line bg-bg-card p-5 lg:hidden">
                             <div className="mb-3 flex items-center gap-2">
-                                <AlignLeft
+                                <HugeiconsIcon
+                                    icon={AlignLeftIcon}
                                     size={12}
-                                    strokeWidth={1.75}
                                     className="text-text-dim"
                                 />
                                 <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
@@ -502,9 +506,9 @@ export default function EditArtPostPage({
                             <div className="border-b border-line bg-bg px-5 py-3">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <ImageIcon
+                                        <HugeiconsIcon
+                                            icon={Image01Icon}
                                             size={12}
-                                            strokeWidth={1.75}
                                         />
                                     </span>
                                     <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
@@ -529,9 +533,9 @@ export default function EditArtPostPage({
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                                         <div className="absolute bottom-0 flex w-full items-center justify-between gap-2 p-3">
                                             <span className="inline-flex items-center gap-1.5 bg-bg-card/90 px-2 py-1 font-mono text-[9px] tracking-[0.08em] text-text-dim backdrop-blur">
-                                                <Eye
+                                                <HugeiconsIcon
+                                                    icon={ViewIcon}
                                                     size={11}
-                                                    strokeWidth={1.75}
                                                 />{' '}
                                                 Preview
                                             </span>
@@ -541,9 +545,9 @@ export default function EditArtPostPage({
                                                 className="inline-flex h-7 w-7 items-center justify-center border border-line bg-bg-card/90 text-text-dim backdrop-blur transition-colors hover:border-danger-line hover:text-danger"
                                                 aria-label="Remove image"
                                             >
-                                                <Trash2
+                                                <HugeiconsIcon
+                                                    icon={Delete02Icon}
                                                     size={12}
-                                                    strokeWidth={1.75}
                                                 />
                                             </button>
                                         </div>
@@ -551,9 +555,9 @@ export default function EditArtPostPage({
                                 ) : (
                                     <div className="flex flex-col items-center justify-center border border-dashed border-line bg-bg px-4 py-10 text-center">
                                         <span className="flex h-10 w-10 items-center justify-center border border-line bg-bg-card text-line">
-                                            <ImageIcon
+                                            <HugeiconsIcon
+                                                icon={Image01Icon}
                                                 size={16}
-                                                strokeWidth={1.5}
                                             />
                                         </span>
                                         <p className="mt-3 font-mono text-[11px] text-text-dim">
@@ -569,9 +573,9 @@ export default function EditArtPostPage({
                                     <div>
                                         <label className={labelClassName}>
                                             <span className="inline-flex items-center gap-1.5">
-                                                <Link2
+                                                <HugeiconsIcon
+                                                    icon={Link02Icon}
                                                     size={11}
-                                                    strokeWidth={1.75}
                                                 />{' '}
                                                 Image URL
                                             </span>
@@ -601,7 +605,10 @@ export default function EditArtPostPage({
                                         disabled={isUploadingImage}
                                         className="inline-flex w-full items-center justify-center gap-2 border border-line bg-bg px-3 py-2 font-mono text-[11px] tracking-[0.08em] text-text-mid transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
                                     >
-                                        <Upload size={12} strokeWidth={1.75} />
+                                        <HugeiconsIcon
+                                            icon={Upload01Icon}
+                                            size={12}
+                                        />
                                         {isUploadingImage
                                             ? 'Uploading…'
                                             : 'Upload image to MongoDB'}
@@ -619,7 +626,10 @@ export default function EditArtPostPage({
                             <div className="border-b border-line bg-bg px-5 py-3">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <Layers size={12} strokeWidth={1.75} />
+                                        <HugeiconsIcon
+                                            icon={Layers01Icon}
+                                            size={12}
+                                        />
                                     </span>
                                     <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                         Meta
@@ -692,9 +702,9 @@ export default function EditArtPostPage({
                             <div className="border-b border-line bg-bg px-5 py-3">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <AlignLeft
+                                        <HugeiconsIcon
+                                            icon={AlignLeftIcon}
                                             size={12}
-                                            strokeWidth={1.75}
                                         />
                                     </span>
                                     <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
@@ -726,9 +736,9 @@ export default function EditArtPostPage({
                             </p>
                             <div className="mt-2 space-y-1 font-mono text-[10px] leading-relaxed text-text-muted">
                                 <p className="flex items-center gap-1.5">
-                                    <Clock3
+                                    <HugeiconsIcon
+                                        icon={Clock01Icon}
                                         size={11}
-                                        strokeWidth={1.75}
                                         className="text-text-dim"
                                     />{' '}
                                     Published —{' '}
@@ -737,9 +747,9 @@ export default function EditArtPostPage({
                                         : '—'}
                                 </p>
                                 <p className="flex items-center gap-1.5">
-                                    <Clock3
+                                    <HugeiconsIcon
+                                        icon={Clock01Icon}
                                         size={11}
-                                        strokeWidth={1.75}
                                         className="text-text-dim"
                                     />{' '}
                                     Updated —{' '}
@@ -755,9 +765,9 @@ export default function EditArtPostPage({
                                 <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-dim">
                                     Artwork stats
                                 </p>
-                                <ArrowUpRight
+                                <HugeiconsIcon
+                                    icon={ArrowUpRight01Icon}
                                     size={10}
-                                    strokeWidth={1.75}
                                     className="text-line"
                                 />
                             </div>

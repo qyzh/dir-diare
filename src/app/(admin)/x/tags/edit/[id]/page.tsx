@@ -2,8 +2,15 @@
 
 import { useState, useEffect, use, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { icons } from 'lucide-react'
-import { Hash, Tag as TagLucide, Sparkles, Layers, Eye } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+    HashIcon,
+    Tag01Icon,
+    SparklesIcon,
+    Layers01Icon,
+    ViewIcon,
+} from '@hugeicons/core-free-icons'
+import { HUGEICONS_MAP } from '@/lib/icon-registry'
 import AdminShell from '../../../_components/AdminShell'
 import UKButton from '@/components/ui/ukbtn'
 import { inputClassName, labelClassName } from '../../../_components/formStyles'
@@ -62,12 +69,7 @@ export default function EditTagPage({
     }, [id])
 
     const previewSlug = useMemo(() => slugify(name), [name])
-    const IconComp = icon
-        ? (icons[icon as keyof typeof icons] as React.ComponentType<{
-              size?: number
-              className?: string
-          }>)
-        : null
+    const IconComp = icon ? HUGEICONS_MAP[icon] : null
     const showNameError = touched && !name.trim()
     const slugChanged = previewSlug !== slug && !!previewSlug
 
@@ -166,11 +168,7 @@ export default function EditTagPage({
                     <div className="min-w-0 flex-1">
                         <div className="mb-3 flex items-center gap-2.5">
                             <span className="inline-flex h-5 items-center gap-1.5 border border-accent/20 bg-accent/10 px-2 font-mono text-[8px] uppercase tracking-[0.16em] text-accent">
-                                <Sparkles
-                                    size={10}
-                                    strokeWidth={1.75}
-                                    aria-hidden="true"
-                                />{' '}
+                                <HugeiconsIcon icon={SparklesIcon} size={10} />{' '}
                                 Editing taxonomy
                             </span>
                             <span
@@ -190,12 +188,8 @@ export default function EditTagPage({
                         </h2>
                         <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[11px] leading-relaxed text-text-mid">
                             <span className="inline-flex items-center gap-1.5 border border-line bg-bg px-2.5 py-1 text-[10px] tracking-[0.08em] text-text-main">
-                                <Hash
-                                    size={12}
-                                    strokeWidth={1.75}
-                                    aria-hidden="true"
-                                />
-                                /{slug}
+                                <HugeiconsIcon icon={HashIcon} size={10} />/
+                                {slug}
                             </span>
                             {slugChanged && (
                                 <span
@@ -215,12 +209,14 @@ export default function EditTagPage({
                             <div className="mt-3 flex items-center gap-3">
                                 <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg text-accent">
                                     {IconComp ? (
-                                        <IconComp size={14} />
-                                    ) : (
-                                        <TagLucide
+                                        <HugeiconsIcon
+                                            icon={IconComp}
                                             size={14}
-                                            strokeWidth={1.75}
-                                            aria-hidden="true"
+                                        />
+                                    ) : (
+                                        <HugeiconsIcon
+                                            icon={Tag01Icon}
+                                            size={14}
                                         />
                                     )}
                                 </span>
@@ -229,10 +225,9 @@ export default function EditTagPage({
                                         {name.trim() || 'untitled'}
                                     </p>
                                     <p className="flex items-center gap-1 font-mono text-[10px] tracking-[0.08em] text-text-mid">
-                                        <Hash
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
                                             size={10}
-                                            strokeWidth={1.75}
-                                            aria-hidden="true"
                                         />
                                         /{previewSlug || '—'}
                                     </p>
@@ -285,7 +280,7 @@ export default function EditTagPage({
                             className="inline-flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-mid"
                             aria-hidden="true"
                         >
-                            <TagLucide size={12} strokeWidth={1.75} />
+                            <HugeiconsIcon icon={Tag01Icon} size={12} />
                         </span>
                         <div>
                             <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-mid">
@@ -399,12 +394,7 @@ export default function EditTagPage({
                 >
                     <section className="border border-line bg-bg-card p-4 md:hidden">
                         <div className="flex items-center gap-2">
-                            <Eye
-                                size={12}
-                                strokeWidth={1.75}
-                                className="text-text-mid"
-                                aria-hidden="true"
-                            />
+                            <HugeiconsIcon icon={ViewIcon} size={12} />
                             <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-mid">
                                 Live preview
                             </p>
@@ -412,13 +402,9 @@ export default function EditTagPage({
                         <div className="mt-3 flex items-center gap-3 border border-line bg-bg px-3 py-3">
                             <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg-card text-accent">
                                 {IconComp ? (
-                                    <IconComp size={14} />
+                                    <HugeiconsIcon icon={IconComp} size={14} />
                                 ) : (
-                                    <TagLucide
-                                        size={14}
-                                        strokeWidth={1.75}
-                                        aria-hidden="true"
-                                    />
+                                    <HugeiconsIcon icon={Tag01Icon} size={14} />
                                 )}
                             </span>
                             <div className="min-w-0">
@@ -438,7 +424,7 @@ export default function EditTagPage({
                                 className="inline-flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-mid"
                                 aria-hidden="true"
                             >
-                                <Layers size={12} strokeWidth={1.75} />
+                                <HugeiconsIcon icon={Layers01Icon} size={12} />
                             </span>
                             <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-mid">
                                 Guidance

@@ -8,15 +8,16 @@ import { AUTHORIZED_USER } from '@/lib/constants'
 import { inputClassName, labelClassName } from '../../_components/formStyles'
 import FormActionBar from '../../_components/ui/FormActionBar'
 import { useToast } from '../../_components/ui/Toaster'
+import { HugeiconsIcon } from '@hugeicons/react'
 import {
-    Quote,
-    Sparkles,
-    PenLine,
-    User,
-    BookOpen,
-    Calendar,
-    Eye,
-} from 'lucide-react'
+    BookOpen01Icon,
+    Calendar01Icon,
+    PenTool01Icon,
+    QuoteUpIcon,
+    SparklesIcon,
+    UserIcon,
+    ViewIcon,
+} from '@hugeicons/core-free-icons'
 
 const isExternalUrl = (value: string | undefined): value is string =>
     /^https?:\/\//i.test(value ?? '')
@@ -87,8 +88,8 @@ export default function CreateNoteQPage() {
                     <div className="min-w-0 flex-1">
                         <div className="mb-3 flex items-center gap-2.5">
                             <span className="inline-flex h-5 items-center gap-1.5 border border-accent/20 bg-accent/10 px-2 font-mono text-[8px] uppercase tracking-[0.16em] text-accent">
-                                <Sparkles size={10} strokeWidth={1.75} /> New
-                                note
+                                <HugeiconsIcon icon={SparklesIcon} size={10} />{' '}
+                                New note
                             </span>
                             <span
                                 className="hidden h-px w-8 bg-line md:block"
@@ -180,14 +181,14 @@ export default function CreateNoteQPage() {
                     <div className="flex items-center justify-between gap-4 border-b border-line bg-bg px-5 py-3.5">
                         <div className="flex items-center gap-3">
                             <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                <Quote size={12} strokeWidth={1.75} />
+                                <HugeiconsIcon icon={QuoteUpIcon} size={12} />
                             </span>
                             <div>
                                 <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                     01 — The line
                                 </p>
                                 <p className="font-serif text-[12px] leading-none tracking-[-0.01em] text-text-mid">
-                                    Quote & attribution
+                                    QuoteUpIcon & attribution
                                 </p>
                             </div>
                         </div>
@@ -224,7 +225,7 @@ export default function CreateNoteQPage() {
                                     onFocus={() => setNoteFocused(true)}
                                     onBlur={() => setNoteFocused(false)}
                                     required
-                                    placeholder="Quote or note text…"
+                                    placeholder="QuoteUpIcon or note text…"
                                     style={{
                                         boxShadow: noteFocused
                                             ? '0 0 0 1px var(--color-accent)'
@@ -235,9 +236,9 @@ export default function CreateNoteQPage() {
                                 />
                             </div>
                             <p className="mt-2 flex items-center gap-1.5 font-mono text-[10px] leading-relaxed text-text-dim">
-                                <PenLine
+                                <HugeiconsIcon
+                                    icon={PenTool01Icon}
                                     size={11}
-                                    strokeWidth={1.75}
                                     className="shrink-0 text-text-muted"
                                 />
                                 Keep the original phrasing. You can add context
@@ -249,7 +250,10 @@ export default function CreateNoteQPage() {
                             <div>
                                 <label className={labelClassName}>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <User size={11} strokeWidth={1.75} />{' '}
+                                        <HugeiconsIcon
+                                            icon={UserIcon}
+                                            size={11}
+                                        />{' '}
                                         Author
                                     </span>
                                 </label>
@@ -263,9 +267,9 @@ export default function CreateNoteQPage() {
                             <div>
                                 <label className={labelClassName}>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <BookOpen
+                                        <HugeiconsIcon
+                                            icon={BookOpen01Icon}
                                             size={11}
-                                            strokeWidth={1.75}
                                         />{' '}
                                         Source
                                     </span>
@@ -287,7 +291,10 @@ export default function CreateNoteQPage() {
                         <div>
                             <label className={labelClassName}>
                                 <span className="inline-flex items-center gap-1.5">
-                                    <Calendar size={11} strokeWidth={1.75} />{' '}
+                                    <HugeiconsIcon
+                                        icon={Calendar01Icon}
+                                        size={11}
+                                    />{' '}
                                     Date (Optional)
                                 </span>
                             </label>
@@ -361,7 +368,7 @@ export default function CreateNoteQPage() {
                 <div className="flex items-center justify-between gap-4 border-b border-line bg-bg px-5 py-3">
                     <div className="flex items-center gap-2.5">
                         <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                            <Eye size={12} strokeWidth={1.75} />
+                            <HugeiconsIcon icon={ViewIcon} size={12} />
                         </span>
                         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                             Preview — how it appears on /n
@@ -402,7 +409,7 @@ export default function CreateNoteQPage() {
                     ) : (
                         <div className="flex flex-col items-center justify-center py-10 text-center">
                             <span className="flex h-10 w-10 items-center justify-center border border-dashed border-line bg-bg-card text-line">
-                                <Quote size={16} strokeWidth={1.5} />
+                                <HugeiconsIcon icon={QuoteUpIcon} size={16} />
                             </span>
                             <p className="mt-3 font-mono text-[11px] text-text-dim">
                                 Nothing to preview yet

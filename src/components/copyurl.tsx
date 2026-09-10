@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
-import { Copy, Check } from 'pixelarticons/react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Copy01Icon, Tick01Icon } from '@hugeicons/core-free-icons'
 
 export default function CopyUrlButton({ url }: { url: string }) {
     const [copied, setCopied] = useState(false)
@@ -35,14 +36,16 @@ export default function CopyUrlButton({ url }: { url: string }) {
             ].join(' ')}
         >
             {copied ? (
-                <Check
-                    aria-hidden="true"
-                    className="w-3.5 h-3.5 text-neutral-200 transition-all duration-200"
+                <HugeiconsIcon
+                    icon={Tick01Icon}
+                    size={14}
+                    className="text-neutral-200 transition-all duration-200"
                 />
             ) : (
-                <Copy
-                    aria-hidden="true"
-                    className="w-3.5 h-3.5 transition-all duration-200 text-neutral-400 group-hover:text-neutral-200"
+                <HugeiconsIcon
+                    icon={Copy01Icon}
+                    size={14}
+                    className="transition-all duration-200 text-neutral-400 group-hover:text-neutral-200"
                 />
             )}
             <span className="transition-colors duration-200">
