@@ -7,6 +7,7 @@ import { ExternalLink } from 'pixelarticons/react'
 import { SITE_URL } from '@/lib/constants'
 import { Calendar } from 'pixelarticons/react'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import Image from 'next/image'
 
 export const metadata: Metadata = {
     title: { absolute: 'Dir-diare' },
@@ -28,67 +29,75 @@ export default async function Page() {
 
     return (
         <main>
-            {/* About — texts reveal (18) */}
+            {/* About — synced with shell (shell owns 0/40ms → page starts at 80ms) */}
             <section id="about">
-                <TStagger>
+                <TStagger delay={80}>
                     <TStaggerLine
                         index={1}
-                        className="text-sm text-neutral-500"
+                        className="font-serif text-3xl text-text-main mb-1"
                     >
-                        <span>
+                        <div className="inline-flex items-center gap-3">
+                            <span>Dir-diare</span>
+                            <Image
+                                src="/images/dircrystal.png"
+                                alt=""
+                                width={28}
+                                height={33}
+                                className="h-9 w-9 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
+                                aria-hidden
+                            />
+                        </div>
+                        <div className="text-sm text-text-muted font-normal">
                             This is a personal space — part journal, part
                             notebook, part archive. Written slowly, published
                             irregularly
                             <Link href="/about">
                                 <ExternalLink className="inline-block text-neutral-200 hover:text-accent pl-0.5 pb-1 size-4" />
                             </Link>
-                        </span>
+                        </div>
                     </TStaggerLine>
                 </TStagger>
             </section>
-            {/* Journal — texts reveal */}
+            {/* Journal — continues cascade after about (1 line * 40ms) */}
             <section id="journal">
-                <TStagger className="py-6">
-                    <TStaggerLine index={1} className="text-xl">
-                        Journal
-                    </TStaggerLine>
-                    <TStaggerLine
-                        index={2}
-                        className="text-sm text-neutral-500 font-normal"
-                    >
-                        Recent entries
+                <TStagger delay={200}>
+                    <TStaggerLine index={1} className="block">
+                        {recent.length > 0 ? (
+                            <div>
+                                {recent.map((post) => (
+                                    <Link
+                                        key={post._id}
+                                        href={`/w/${post.slug}`}
+                                        className="group py-4 block"
+                                    >
+                                        <span className="flex items-center justify-between gap-4 text-xs">
+                                            <span className="flex items-center gap-1.5 leading-none tracking-[0.1em] text-neutral-500">
+                                                <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
+                                                <span>
+                                                    {formatDate(
+                                                        post.publishedAt
+                                                    )}
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <h2 className="text-2xl text-neutral-400 group-hover:text-accent">
+                                            {post.title}
+                                        </h2>
+                                        {post.summary && (
+                                            <p className="text-sm text-neutral-500">
+                                                {post.summary}
+                                            </p>
+                                        )}
+                                    </Link>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-text-muted text-sm">
+                                No entries yet.
+                            </p>
+                        )}
                     </TStaggerLine>
                 </TStagger>
-                {recent.length > 0 ? (
-                    <div>
-                        {recent.map((post, i) => (
-                            <Link
-                                key={post._id}
-                                href={`/w/${post.slug}`}
-                                className="group py-4 block"
-                            >
-                                <span className="flex items-center justify-between gap-4 text-xs">
-                                    <span className="flex items-center gap-1.5 leading-none tracking-[0.1em] text-neutral-500">
-                                        <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
-                                        <span>
-                                            {formatDate(post.publishedAt)}
-                                        </span>
-                                    </span>
-                                </span>
-                                <h2 className="text-2xl text-neutral-400 group-hover:text-accent">
-                                    {post.title}
-                                </h2>
-                                {post.summary && (
-                                    <p className="text-sm text-neutral-500">
-                                        {post.summary}
-                                    </p>
-                                )}
-                            </Link>
-                        ))}
-                    </div>
-                ) : (
-                    <p className="text-text-muted text-sm">No entries yet.</p>
-                )}
             </section>
             <Footer />
         </main>

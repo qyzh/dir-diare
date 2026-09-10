@@ -12,14 +12,9 @@ import { unstable_cache } from 'next/cache'
 import type { WithId, Document } from 'mongodb'
 import { MAX_RELATED_POSTS } from './constants'
 
-export interface PostCitation {
-    author?: string
-    title?: string
-    url?: string
-    publisher?: string
-    year?: string
-    note?: string
-}
+export type { PostCitation } from './citations'
+export { normalizeCitations, hasCitationData } from './citations'
+import type { PostCitation } from './citations'
 
 export interface Post {
     _id: string
@@ -33,7 +28,7 @@ export interface Post {
     author: string
     status: 'draft' | 'published'
     kudos?: number
-    citation?: PostCitation
+    citation?: PostCitation | PostCitation[]
 }
 
 const COLLECTION_NAME = 'dirpost'

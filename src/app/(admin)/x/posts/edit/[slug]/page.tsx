@@ -51,9 +51,9 @@ export default function EditPostPage({
     const [author, setAuthor] = useState('')
     const [status, setPostStatus] = useState<PostStatus>('draft')
     const [updatedAt, setUpdatedAt] = useState('')
-    const [citation, setCitation] = useState<PostCitation | undefined>(
-        undefined
-    )
+    const [citation, setCitation] = useState<
+        PostCitation | PostCitation[] | undefined
+    >(undefined)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
