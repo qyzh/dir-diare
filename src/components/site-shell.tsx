@@ -82,7 +82,7 @@ export default function SiteShell() {
                             <div className="flex items-center">
                                 <Link
                                     href="/"
-                                    className="group inline-flex items-baseline gap-2 shrink-0 text-text-bright hover:text-accent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#121212] rounded-[1px]"
+                                    className="group inline-flex items-baseline gap-2 shrink-0 text-text-bright hover:scale-120 duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#121212] rounded-[1px]"
                                     aria-label="dir-diare — home"
                                     onClick={() => setOpen(false)}
                                 >

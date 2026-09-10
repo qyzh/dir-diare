@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import Image from 'next/image'
+
 import { ChevronRight2 } from 'pixelarticons/react'
 import { formatDate } from '@/lib/utils'
 import type { RelatedPost } from '@/lib/posts'
@@ -10,15 +12,19 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
         <section className="mb-5" aria-labelledby="related-posts-heading">
             {/* Section header */}
             <div className="flex items-center gap-3 mb-5">
-                <span
-                    className="font-serif text-xs tracking-widest uppercase text-text-muted select-none"
-                    aria-hidden="true"
-                >
-                    ///
+                <span>
+                    <Image
+                        src="/images/dircampfire.png"
+                        alt=""
+                        width={28}
+                        height={33}
+                        className="h-9 w-9 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
+                        aria-hidden
+                    />
                 </span>
                 <h3
                     id="related-posts-heading"
-                    className="font-serif text-sm tracking-widest uppercase text-text-dim"
+                    className="font-serif text-sm tracking-widest uppercase text-text-dim "
                 >
                     Related Posts
                 </h3>
@@ -26,7 +32,7 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
                     className="flex-1 border-t border-line border-dashed"
                     aria-hidden="true"
                 />
-                <span className="font-body text-xs text-text-muted tabular-nums">
+                <span className="font-body text-xs text-text-muted tabular-nums ">
                     {posts.length}
                 </span>
             </div>
