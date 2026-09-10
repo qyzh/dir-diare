@@ -4,7 +4,8 @@ import { ReactNode, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
-import { ChevronLeft, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Add01Icon, ArrowLeft01Icon } from '@hugeicons/core-free-icons'
 import AuthButton from './AuthButton'
 import AdminSidebar from './AdminSidebar'
 import UKButton from '@/components/ui/ukbtn'
@@ -117,7 +118,7 @@ export default function AdminShell({
                                     aria-label={`Back to ${backLabel ?? 'previous page'}`}
                                     className="flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim transition-colors duration-150 hover:text-accent"
                                 >
-                                    <ChevronLeft size={14} strokeWidth={1.75} />
+                                    <HugeiconsIcon icon={ArrowLeft01Icon} size={14} />
                                     {backLabel}
                                 </Link>
                             )}
@@ -141,7 +142,7 @@ export default function AdminShell({
                                         }
                                         className="flex h-9 w-9 cursor-pointer items-center justify-center border border-line bg-bg text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
                                     >
-                                        <Plus size={16} strokeWidth={1.75} />
+                                        <HugeiconsIcon icon={Add01Icon} size={16} />
                                     </button>
                                     {quickCreateOpen && (
                                         <>

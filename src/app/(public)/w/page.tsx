@@ -4,7 +4,8 @@ import { getAllTags } from '@/lib/tags'
 import { formatDate } from '@/lib/utils'
 import type { Metadata } from 'next'
 import Footer from '@/components/footer'
-import { Calendar } from 'pixelarticons/react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Calendar01Icon } from '@hugeicons/core-free-icons'
 import CardTagLinks from './_components/CardTagLinks'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import Image from 'next/image'
@@ -64,7 +65,7 @@ export default async function Page() {
                             >
                                 <span className="flex items-center justify-between gap-4 text-xs transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]">
                                     <span className="flex items-center gap-1.5 leading-none tracking-[0.1em] text-neutral-500 group-hover:text-accent">
-                                        <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
+                                        <HugeiconsIcon icon={Calendar01Icon} size={14} className="-translate-y-[0.5px]" />
                                         <span>
                                             {formatDate(post.publishedAt)}
                                         </span>

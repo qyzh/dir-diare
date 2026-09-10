@@ -36,7 +36,7 @@ Built for performance and a modern developer experience:
 - **Database**: [MongoDB](https://www.mongodb.com/) (GridFS for large assets, server-side data fetching)
 - **Authentication**: [NextAuth.js](https://next-auth.js.org/) (GitHub OAuth with restricted access)
 - **MDX**: [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) with [sugar-high](https://github.com/huozhi/sugar-high) syntax highlighting
-- **Icons**: [pixelarticons](https://pixelarticons.com/) and [lucide-react](https://lucide.dev/)
+- **Icons**: [Hugeicons Free](https://hugeicons.com/) (`@hugeicons/core-free-icons` Stroke Rounded + `@hugeicons/react`)
 - **Typography**: Google Fonts (Pixelify Sans, Courier Prime)
 - **Deployment**: [Vercel](https://vercel.com) (with Analytics and Speed Insights)
 

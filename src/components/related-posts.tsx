@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
 
-import { ChevronRight2 } from 'pixelarticons/react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
 import { formatDate } from '@/lib/utils'
 import type { RelatedPost } from '@/lib/posts'
 
@@ -67,9 +68,10 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
 
                             {/* Title + chevron */}
                             <div className="flex items-start gap-1.5">
-                                <ChevronRight2
-                                    className="w-3.5 h-3.5 shrink-0 mt-[2px] text-text-muted group-hover:text-accent transition-colors duration-150"
-                                    aria-hidden="true"
+                                <HugeiconsIcon
+                                    icon={ArrowRight01Icon}
+                                    size={14}
+                                    className="shrink-0 mt-[2px] text-text-muted group-hover:text-accent transition-colors duration-150"
                                 />
                                 <p className="font-body text-sm text-text-mid leading-snug line-clamp-2 group-hover:text-text-bright transition-colors duration-150">
                                     {post.title}

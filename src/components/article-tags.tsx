@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { HugeiconsIcon } from '@hugeicons/react'
 import { tagIcon } from '@/lib/tag-icons'
 import { toTagSlug } from '@/lib/tag-slug'
 import { tagBadgeBaseClass } from '@/lib/tag-badge'
@@ -17,11 +18,11 @@ export function ArticleTag({ tag, meta }: ArticleTagProps) {
 
     return (
         <Link href={href} className={tagBadgeBaseClass}>
-            <Icon
-                width={11}
-                height={11}
+            <HugeiconsIcon
+                icon={Icon}
+                size={11}
+                strokeWidth={1.5}
                 className="shrink-0 block opacity-60 group-hover:opacity-100 transition-opacity duration-150"
-                aria-hidden="true"
             />
             <span className="leading-none -translate-y-[0.5px]">{tag}</span>
         </Link>

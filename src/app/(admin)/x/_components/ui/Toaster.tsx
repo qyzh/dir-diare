@@ -9,7 +9,9 @@ import {
     useState,
     type ReactNode,
 } from 'react'
-import { CheckCircle2, Info, XCircle } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
+import { CancelCircleIcon, CheckmarkCircle02Icon, InformationCircleIcon } from '@hugeicons/core-free-icons'
 
 type ToastKind = 'success' | 'danger' | 'info'
 
@@ -32,10 +34,10 @@ export function useToast(): ToastContextValue {
     return ctx
 }
 
-const KIND_STYLES: Record<ToastKind, { icon: typeof Info; color: string }> = {
-    success: { icon: CheckCircle2, color: 'text-success-bright' },
-    danger: { icon: XCircle, color: 'text-danger' },
-    info: { icon: Info, color: 'text-accent' },
+const KIND_STYLES: Record<ToastKind, { icon: IconSvgObject; color: string }> = {
+    success: { icon: CheckmarkCircle02Icon, color: 'text-success-bright' },
+    danger: { icon: CancelCircleIcon, color: 'text-danger' },
+    info: { icon: InformationCircleIcon, color: 'text-accent' },
 }
 
 export default function ToastProvider({ children }: { children: ReactNode }) {
@@ -113,9 +115,9 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
                                     </svg>
                                 </span>
                             ) : (
-                                <Icon
+                                <HugeiconsIcon
+                                    icon={Icon}
                                     size={15}
-                                    strokeWidth={1.75}
                                     className={`${color} mt-px shrink-0`}
                                 />
                             )}
@@ -128,7 +130,7 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
                                 aria-label="Dismiss notification"
                                 className="-m-1 shrink-0 cursor-pointer p-1 text-text-dim transition-colors duration-[var(--duration-quick)] ease-[var(--ease-smooth-out)] hover:text-text-main"
                             >
-                                <XCircle size={13} strokeWidth={1.75} />
+                                <HugeiconsIcon icon={CancelCircleIcon} size={13} />
                             </button>
                         </div>
                     )

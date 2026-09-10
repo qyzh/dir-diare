@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useCallback } from 'react'
-import { MessageSquareQuote } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Message01Icon } from '@hugeicons/core-free-icons'
 import { Note } from '@/lib/noteq'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
@@ -66,7 +67,7 @@ export default function NoteQsPage() {
                         ? 'Nothing matches this search.'
                         : 'No notes yet.'
                 }
-                emptyIcon={MessageSquareQuote}
+                emptyIcon={Message01Icon}
                 emptyAction={
                     !query.trim() && (
                         <Link href="/x/noteqs/create">

@@ -5,7 +5,8 @@ import { getTagBySlug, getAllTags } from '@/lib/tags'
 import { formatDate } from '@/lib/utils'
 import Footer from '@/components/footer'
 import { tagIcon } from '@/lib/tag-icons'
-import { Calendar } from 'pixelarticons/react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Calendar01Icon } from '@hugeicons/core-free-icons'
 import type { Metadata } from 'next'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 
@@ -56,9 +57,9 @@ export default async function TagPage({
                     >
                         <span className="flex items-center gap-1">
                             {TagIcon && (
-                                <TagIcon
-                                    width={18}
-                                    height={18}
+                                <HugeiconsIcon
+                                    icon={TagIcon}
+                                    size={18}
                                     className="-translate-y-px"
                                 />
                             )}
@@ -93,7 +94,7 @@ export default async function TagPage({
                             >
                                 <div className="flex items-center gap-4 mt-2">
                                     <div className="flex items-center gap-1.5 leading-none text-[0.7rem] tracking-[0.1em] uppercase text-text-muted">
-                                        <Calendar className="w-3.5 h-3.5 -translate-y-[0.5px]" />
+                                        <HugeiconsIcon icon={Calendar01Icon} size={14} className="-translate-y-[0.5px]" />
                                         <span>
                                             {formatDate(post.publishedAt)}
                                         </span>

@@ -1,32 +1,45 @@
 import type { PostCitation } from '@/lib/citations'
-import { normalizeCitations } from '@/lib/citations'
+import { normalizeCitations, formatAuthorsAPA } from '@/lib/citations'
 
 interface PostCitationProps {
     citation: PostCitation | PostCitation[]
+}
+
+function lastName(author?: string): string {
+    if (!author) return ''
+    const trimmed = author.trim()
+    if (trimmed.includes(',')) return trimmed.split(',')[0].trim().toLowerCase()
+    const parts = trimmed.split(/\s+/).filter(Boolean)
+    return (parts[parts.length - 1] || '').toLowerCase()
 }
 
 /**
  * Renders a citation block at the end of a post article.
  * Supports single citation or multiple sources in a numbered bibliographic list.
  * Styled to match the existing article aesthetic — muted, typographic, and unobtrusive.
+ * APA-style formatting: authors inverted, title italicised, year in parentheses.
  */
 export default function PostCitation({ citation }: PostCitationProps) {
-    const citations = normalizeCitations(citation)
-    if (citations.length === 0) return null
+    const raw = normalizeCitations(citation)
+    if (raw.length === 0) return null
 
-    const isSingle = citations.length === 1
+    const isSingle = raw.length === 1
+    // APA: sort alphabetically by last name for multiple
+    const citations = isSingle
+        ? raw
+        : [...raw].sort((a, b) => lastName(a.author).localeCompare(lastName(b.author)))
 
     return (
         <aside
             id="citation"
             className="my-8 px-6 py-5 border border-line bg-bg-card scroll-mt-24 target:border-accent target:ring-1 target:ring-accent/40 target:bg-bg-accent/5 transition-all duration-300"
-            aria-label={isSingle ? 'Citation' : 'Sources and Citations'}
+            aria-label={isSingle ? 'Citation' : 'References'}
         >
             <div className="h-px bg-line mb-4" aria-hidden="true" />
 
             <div className="flex items-center justify-between mb-3">
                 <p className="text-xs uppercase tracking-widest text-text-muted">
-                    {isSingle ? 'Source' : 'Sources & References'}
+                    {isSingle ? 'Source' : 'References'}
                 </p>
                 {isSingle && (
                     <a
@@ -49,13 +62,10 @@ export default function PostCitation({ citation }: PostCitationProps) {
                     const itemId = `citation-${itemNum}`
                     const backRefId = `cite-ref-${itemNum}`
 
-                    const parts: string[] = []
-                    if (c.author) parts.push(c.author)
-                    if (c.title) parts.push(`"${c.title}"`)
-                    if (c.publisher) parts.push(c.publisher)
-                    if (c.year) parts.push(c.year)
-                    const bibLine =
-                        parts.join('. ') + (parts.length > 0 ? '.' : '')
+                    const authorDisplay = c.author
+                        ? formatAuthorsAPA(c.author)
+                        : ''
+                    const yearDisplay = c.year ? `(${c.year})` : ''
 
                     return (
                         <li
@@ -70,11 +80,21 @@ export default function PostCitation({ citation }: PostCitationProps) {
                                     </span>
                                 )}
                                 <div className="flex-1 min-w-0">
-                                    {bibLine.length > 1 && (
-                                        <p className="text-sm text-text-mid leading-relaxed">
-                                            {bibLine}
-                                        </p>
-                                    )}
+                                    <p className="text-sm text-text-mid leading-relaxed">
+                                        {authorDisplay && (
+                                            <span>{authorDisplay}. </span>
+                                        )}
+                                        {yearDisplay && (
+                                            <span>{yearDisplay}. </span>
+                                        )}
+                                        {c.title && (
+                                            <em>{c.title}</em>
+                                        )}
+                                        {c.title && <span>. </span>}
+                                        {c.publisher && (
+                                            <span>{c.publisher}. </span>
+                                        )}
+                                    </p>
 
                                     {c.url && (
                                         <a

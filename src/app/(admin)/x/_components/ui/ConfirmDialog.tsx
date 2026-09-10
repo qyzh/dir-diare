@@ -2,7 +2,8 @@
 
 import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { TriangleAlert } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Alert02Icon } from '@hugeicons/core-free-icons'
 import UKButton from '@/components/ui/ukbtn'
 
 interface ConfirmDialogProps {
@@ -63,11 +64,7 @@ export default function ConfirmDialog({
             >
                 <div className="flex items-start gap-3 px-6 pt-6">
                     {destructive && (
-                        <TriangleAlert
-                            size={18}
-                            strokeWidth={1.75}
-                            className="mt-0.5 shrink-0 text-danger"
-                        />
+                        <HugeiconsIcon icon={Alert02Icon} size={18} className="mt-0.5 shrink-0 text-danger" />
                     )}
                     <div className="min-w-0">
                         <h2 className="font-serif text-[15px] leading-snug text-text-main">

@@ -1,11 +1,12 @@
-import type { ComponentType, SVGProps } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
 import {
-    InfoBox,
-    WarningDiamond,
-    Cancel,
-    Check,
-    Fire,
-} from 'pixelarticons/react'
+    InformationCircleIcon,
+    Alert02Icon,
+    Cancel01Icon,
+    Tick01Icon,
+    FireIcon,
+} from '@hugeicons/core-free-icons'
 
 type CalloutType = 'info' | 'warning' | 'error' | 'success' | 'important'
 
@@ -16,7 +17,7 @@ interface UKCalloutProps {
 }
 
 interface CalloutConfig {
-    icon: ComponentType<SVGProps<SVGSVGElement>>
+    icon: IconSvgObject
     bgColor: string
     borderColor: string
     iconColor: string
@@ -25,35 +26,35 @@ interface CalloutConfig {
 
 const calloutConfig: Record<CalloutType, CalloutConfig> = {
     info: {
-        icon: InfoBox,
+        icon: InformationCircleIcon,
         bgColor: 'bg-bg-card',
         borderColor: 'border-line',
         iconColor: 'text-text-mid',
         textColor: 'text-text-main',
     },
     warning: {
-        icon: WarningDiamond,
+        icon: Alert02Icon,
         bgColor: 'bg-bg-card',
         borderColor: 'border-line',
         iconColor: 'text-accent',
         textColor: 'text-text-main',
     },
     error: {
-        icon: Cancel,
+        icon: Cancel01Icon,
         bgColor: 'bg-bg-card',
         borderColor: 'border-line',
         iconColor: 'text-[#b05a48]',
         textColor: 'text-text-main',
     },
     success: {
-        icon: Check,
+        icon: Tick01Icon,
         bgColor: 'bg-bg-card',
         borderColor: 'border-line',
         iconColor: 'text-[#798771]',
         textColor: 'text-text-main',
     },
     important: {
-        icon: Fire,
+        icon: FireIcon,
         bgColor: 'bg-bg-card',
         borderColor: 'border-text-muted',
         iconColor: 'text-text-bright',
@@ -81,7 +82,7 @@ export default function UKCallout({
             <div
                 className={`flex items-start px-4 py-4 border-r border-line bg-[rgba(10,8,5,0.2)]`}
             >
-                <Icon className={`w-5 h-5 shrink-0 ${iconColor} mt-[2px]`} />
+                <HugeiconsIcon icon={Icon} size={20} className={`shrink-0 ${iconColor} mt-[2px]`} />
             </div>
             <div
                 className={`flex-1 text-[0.925rem] leading-relaxed px-5 py-4 ${textColor}`}

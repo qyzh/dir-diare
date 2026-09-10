@@ -1,5 +1,5 @@
 import { ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
 import EmptyState from './ui/EmptyState'
 
 interface ContentListPanelProps {
@@ -10,7 +10,7 @@ interface ContentListPanelProps {
     isEmpty: boolean
     emptyText: string
     /** Optional icon for the empty state */
-    emptyIcon?: LucideIcon
+    emptyIcon?: IconSvgObject
     /** Optional CTA rendered inside the empty state */
     emptyAction?: ReactNode
     children: ReactNode

@@ -8,35 +8,36 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import MdxPreview from './MdxPreview'
+import { HugeiconsIcon } from '@hugeicons/react'
+import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
 import {
-    Bold,
-    Italic,
-    Heading2,
-    Heading3,
-    Code,
-    FileCode2,
-    TextQuote,
-    Minus,
-    Link2,
-    ImageUp,
-    Info,
-    AlertTriangle,
-    XCircle,
-    CheckCircle2,
-    Star,
-    MousePointerClick,
-    Square,
-    SquareDashed,
-    Quote,
-    MessageSquareQuote,
-    AlignLeft,
-    Highlighter,
-    Tag,
-    BookMarked,
-    Maximize2,
-    Minimize2,
-    type LucideIcon,
-} from 'lucide-react'
+    BoldIcon,
+    ItalicIcon,
+    Heading02Icon,
+    Heading03Icon,
+    CodeIcon,
+    FileCodeIcon,
+    QuoteUpIcon,
+    MinusSignIcon,
+    Link02Icon,
+    ImageUploadIcon,
+    InformationCircleIcon,
+    Alert02Icon,
+    CancelCircleIcon,
+    CheckmarkCircle02Icon,
+    StarIcon,
+    Cursor02Icon,
+    SquareIcon,
+    DashedLine01Icon,
+    QuoteDownIcon,
+    Message01Icon,
+    AlignLeftIcon,
+    HighlighterIcon,
+    Tag01Icon,
+    BookBookmark01Icon,
+    Maximize01Icon,
+    Minimize01Icon,
+} from '@hugeicons/core-free-icons'
 
 interface MarkdownEditorProps {
     value: string
@@ -49,7 +50,7 @@ interface MarkdownEditorProps {
 }
 
 type ToolbarAction = {
-    icon: LucideIcon
+    icon: IconSvgObject
     title: string
     group?: string
     wrap?: string[]
@@ -60,31 +61,31 @@ type ToolbarAction = {
 }
 
 const TOOLBAR_ACTIONS: ToolbarAction[] = [
-    { icon: Bold, title: 'Bold', wrap: ['**', '**'], placeholder: 'bold text' },
+    { icon: BoldIcon, title: 'Bold', wrap: ['**', '**'], placeholder: 'bold text' },
     {
-        icon: Italic,
+        icon: ItalicIcon,
         title: 'Italic',
         wrap: ['*', '*'],
         placeholder: 'italic text',
     },
-    { icon: Heading2, title: 'Heading 2', line: '## ', placeholder: 'Heading' },
+    { icon: Heading02Icon, title: 'Heading 2', line: '## ', placeholder: 'Heading' },
     {
-        icon: Heading3,
+        icon: Heading03Icon,
         title: 'Heading 3',
         line: '### ',
         placeholder: 'Heading',
     },
-    { icon: Code, title: 'Inline code', wrap: ['`', '`'], placeholder: 'code' },
+    { icon: CodeIcon, title: 'Inline code', wrap: ['`', '`'], placeholder: 'code' },
     {
-        icon: FileCode2,
+        icon: FileCodeIcon,
         title: 'Code block',
         block: '```\n',
         placeholder: 'code',
     },
-    { icon: TextQuote, title: 'Blockquote', line: '> ', placeholder: 'quote' },
-    { icon: Minus, title: 'Divider', insert: '\n\n---\n\n' },
+    { icon: QuoteUpIcon, title: 'Blockquote', line: '> ', placeholder: 'quote' },
+    { icon: MinusSignIcon, title: 'Divider', insert: '\n\n---\n\n' },
     {
-        icon: Link2,
+        icon: Link02Icon,
         title: 'Link',
         wrap: ['[', '](url)'],
         placeholder: 'link text',
@@ -92,7 +93,7 @@ const TOOLBAR_ACTIONS: ToolbarAction[] = [
 ]
 
 type MdxAction = {
-    icon: LucideIcon
+    icon: IconSvgObject
     iconColor?: string
     title: string
     snippet: string
@@ -104,35 +105,35 @@ const MDX_ACTIONS: MdxAction[] = [
     // Callout variants
     {
         group: 'callout',
-        icon: Info,
+        icon: InformationCircleIcon,
         iconColor: '#5b8dd9',
         title: 'Callout: info',
         snippet: '\n<Callout type="info">\nYour info here.\n</Callout>\n',
     },
     {
         group: 'callout',
-        icon: AlertTriangle,
+        icon: Alert02Icon,
         iconColor: '#d9a84e',
         title: 'Callout: warning',
         snippet: '\n<Callout type="warning">\nYour warning here.\n</Callout>\n',
     },
     {
         group: 'callout',
-        icon: XCircle,
+        icon: CancelCircleIcon,
         iconColor: '#c07070',
         title: 'Callout: error',
         snippet: '\n<Callout type="error">\nYour error here.\n</Callout>\n',
     },
     {
         group: 'callout',
-        icon: CheckCircle2,
+        icon: CheckmarkCircle02Icon,
         iconColor: '#6db87a',
         title: 'Callout: success',
         snippet: '\n<Callout type="success">\nYour success here.\n</Callout>\n',
     },
     {
         group: 'callout',
-        icon: Star,
+        icon: StarIcon,
         iconColor: '#c4aa7e',
         title: 'Callout: important',
         snippet: '\n<Callout type="important">\nYour note here.\n</Callout>\n',
@@ -140,39 +141,39 @@ const MDX_ACTIONS: MdxAction[] = [
     // Button variants
     {
         group: 'button',
-        icon: MousePointerClick,
+        icon: Cursor02Icon,
         title: 'Button: primary',
         snippet: '\n<Button variant="primary">Label</Button>\n',
     },
     {
         group: 'button',
-        icon: Square,
+        icon: SquareIcon,
         title: 'Button: secondary',
         snippet: '\n<Button variant="secondary">Label</Button>\n',
     },
     {
         group: 'button',
-        icon: SquareDashed,
+        icon: DashedLine01Icon,
         title: 'Button: outline',
         snippet: '\n<Button variant="outline">Label</Button>\n',
     },
     {
         group: 'quote',
-        icon: Quote,
+        icon: QuoteDownIcon,
         title: 'Blockquote: accent',
         snippet:
             '\n<Blockquote model="accent">\nQuote text here.\n</Blockquote>\n',
     },
     {
         group: 'quote',
-        icon: MessageSquareQuote,
+        icon: Message01Icon,
         title: 'Blockquote: bordered',
         snippet:
             '\n<Blockquote model="bordered">\nQuote text here.\n</Blockquote>\n',
     },
     {
         group: 'quote',
-        icon: AlignLeft,
+        icon: AlignLeftIcon,
         title: 'Blockquote: minimal',
         snippet:
             '\n<Blockquote model="minimal">\nQuote text here.\n</Blockquote>\n',
@@ -180,21 +181,21 @@ const MDX_ACTIONS: MdxAction[] = [
     // Mark highlights
     {
         group: 'mark',
-        icon: Highlighter,
+        icon: HighlighterIcon,
         iconColor: '#c9a84e',
         title: 'Mark: yellow',
         snippet: '<mark color="yellow">highlighted</mark>',
     },
     {
         group: 'mark',
-        icon: Highlighter,
+        icon: HighlighterIcon,
         iconColor: '#6db87a',
         title: 'Mark: green',
         snippet: '<mark color="green">highlighted</mark>',
     },
     {
         group: 'mark',
-        icon: Highlighter,
+        icon: HighlighterIcon,
         iconColor: '#c07070',
         title: 'Mark: red',
         snippet: '<mark color="red">highlighted</mark>',
@@ -202,14 +203,14 @@ const MDX_ACTIONS: MdxAction[] = [
     // TagUser
     {
         group: 'tag',
-        icon: Tag,
+        icon: Tag01Icon,
         title: 'TagUser',
         snippet: '<TagUser>username</TagUser>',
     },
     // Citation
     {
         group: 'cite',
-        icon: BookMarked,
+        icon: BookBookmark01Icon,
         iconColor: '#c4aa7e',
         title: 'Citation: in-text reference pointer (<Cite />)',
         snippet: '<Cite />',
@@ -296,7 +297,7 @@ function EditorHeader({
                 title={isUploading ? 'Uploading...' : 'Upload image'}
                 className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2.5 py-2 font-mono text-[9px] tracking-[0.08em] uppercase text-text-dim transition-colors duration-150 hover:text-text-mid disabled:opacity-50"
             >
-                <ImageUp size={13} strokeWidth={1.75} />
+                <HugeiconsIcon icon={ImageUploadIcon} size={13} />
                 {isUploading ? 'uploading...' : ''}
             </button>
             {rightSlot}
@@ -343,7 +344,7 @@ function FormattingToolbar({
                             onClick={() => onAction(action)}
                             className={`${iconBtnClass} shrink-0 p-2`}
                         >
-                            <Icon size={14} strokeWidth={1.75} />
+                            <HugeiconsIcon icon={Icon} size={14} />
                         </button>
                     )
                 })}
@@ -379,9 +380,9 @@ function FormattingToolbar({
                                                     : undefined
                                             }
                                         >
-                                            <Icon
+                                            <HugeiconsIcon
+                                                icon={Icon}
                                                 size={14}
-                                                strokeWidth={1.75}
                                             />
                                         </button>
                                     )
@@ -793,7 +794,7 @@ export default function MarkdownEditor({
                                 onClick={() => setIsFocusMode(true)}
                                 className="mr-1 flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
                             >
-                                <Maximize2 size={12} strokeWidth={1.75} />
+                                <HugeiconsIcon icon={Maximize01Icon} size={12} />
                             </button>
                         </div>
                     }
@@ -891,10 +892,7 @@ export default function MarkdownEditor({
                                         title="Exit focus mode (Esc)"
                                         className="flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
                                     >
-                                        <Minimize2
-                                            size={12}
-                                            strokeWidth={1.75}
-                                        />
+                                        <HugeiconsIcon icon={Minimize01Icon} size={12} />
                                     </button>
                                 </>
                             }

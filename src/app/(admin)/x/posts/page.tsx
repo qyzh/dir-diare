@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
-import { FileText } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { File01Icon } from '@hugeicons/core-free-icons'
 import { Post } from '@/lib/posts'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
@@ -135,7 +136,7 @@ export default function PostsManagePage() {
                         ? 'Nothing matches this filter.'
                         : 'No posts yet.'
                 }
-                emptyIcon={FileText}
+                emptyIcon={File01Icon}
                 emptyAction={
                     !query.trim() &&
                     filter === 'all' && (

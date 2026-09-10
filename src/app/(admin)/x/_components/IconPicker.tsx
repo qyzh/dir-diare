@@ -1,50 +1,8 @@
 'use client'
 
-import { icons } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { HUGEICONS_MAP, PICKER_ICON_LIST } from '@/lib/icon-registry'
 import { labelClassName } from './formStyles'
-
-const ICON_LIST = [
-    'Code',
-    'BookOpen',
-    'Pen',
-    'FileText',
-    'Camera',
-    'Music',
-    'Globe',
-    'Tag',
-    'Layers',
-    'Terminal',
-    'Coffee',
-    'Heart',
-    'Star',
-    'Zap',
-    'Package',
-    'Cpu',
-    'Database',
-    'Layout',
-    'Image',
-    'Video',
-    'Mic',
-    'Headphones',
-    'Map',
-    'Compass',
-    'Feather',
-    'Box',
-    'Grid',
-    'Hash',
-    'Link',
-    'Settings',
-    'Eye',
-    'Archive',
-    'Folder',
-    'Clock',
-    'Calendar',
-    'Lightbulb',
-    'Flame',
-    'Leaf',
-    'Palette',
-    'Wrench',
-] as const
 
 interface IconPickerProps {
     selected: string
@@ -56,8 +14,8 @@ export default function IconPicker({ selected, onChange }: IconPickerProps) {
         <div>
             <label className={labelClassName}>Icon</label>
             <div className="flex flex-wrap gap-1.5 mt-1 max-h-[200px] overflow-y-auto border border-line bg-bg p-3">
-                {ICON_LIST.map((name) => {
-                    const Icon = icons[name as keyof typeof icons]
+                {PICKER_ICON_LIST.map((name) => {
+                    const Icon = HUGEICONS_MAP[name]
                     const active = selected === name
                     return (
                         <button
@@ -71,7 +29,7 @@ export default function IconPicker({ selected, onChange }: IconPickerProps) {
                                     : 'bg-bg text-text-muted border-line hover:text-text-main hover:border-text-dim'
                             }`}
                         >
-                            {Icon && <Icon size={16} />}
+                            {Icon && <HugeiconsIcon icon={Icon} size={16} />}
                             <span className="font-mono text-[9px] leading-none">
                                 {name}
                             </span>

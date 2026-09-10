@@ -2,15 +2,15 @@
 
 import Link from 'next/link'
 import { useCallback } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
 import {
-    icons,
-    Search,
-    Hash,
-    Tag as TagIconLucide,
-    Layers,
-    X,
-    Sparkles,
-} from 'lucide-react'
+    Search01Icon,
+    HashIcon,
+    Tag01Icon,
+    Layers01Icon,
+    Cancel01Icon,
+    SparklesIcon,
+} from '@hugeicons/core-free-icons'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
 import ContentListPanel from '../_components/ContentListPanel'
@@ -18,14 +18,13 @@ import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { useAdminData } from '../_components/useAdminData'
 import { useContentActions } from '../_components/useContentActions'
 import { useSearchFilter } from '../_components/useSearchFilter'
+import { resolveHugeIcon } from '@/lib/icon-registry'
 import type { Tag } from '@/lib/tags'
 
 function TagIcon({ name }: { name?: string }) {
     if (!name) return null
-    const Icon = icons[name as keyof typeof icons]
-    return Icon ? (
-        <Icon size={14} className="text-text-mid" aria-hidden="true" />
-    ) : null
+    const Icon = resolveHugeIcon(name)
+    return <HugeiconsIcon icon={Icon} size={14} className="text-text-mid" />
 }
 
 export default function TagsManagePage() {
@@ -71,7 +70,7 @@ export default function TagsManagePage() {
                             className="inline-flex h-5 items-center gap-1.5 border border-accent/20 bg-accent/10 px-2 font-mono text-[8px] uppercase tracking-[0.16em] text-accent"
                             aria-hidden="true"
                         >
-                            <Sparkles size={10} strokeWidth={1.75} />
+                            <HugeiconsIcon icon={SparklesIcon} size={10} />
                             Taxonomy
                         </span>
                         <span
@@ -84,9 +83,9 @@ export default function TagsManagePage() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1.5 border border-line bg-bg px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] text-text-main">
-                            <Layers
+                            <HugeiconsIcon
+                                icon={Layers01Icon}
                                 size={12}
-                                strokeWidth={1.75}
                                 aria-hidden="true"
                             />
                             <span className="tabular-nums">{tags.length}</span>{' '}
@@ -97,9 +96,9 @@ export default function TagsManagePage() {
                                 className="inline-flex items-center gap-1.5 border border-accent/20 bg-accent/10 px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] text-accent"
                                 aria-live="polite"
                             >
-                                <Hash
+                                <HugeiconsIcon
+                                    icon={HashIcon}
                                     size={12}
-                                    strokeWidth={1.75}
                                     aria-hidden="true"
                                 />
                                 {filtered.length} match
@@ -119,9 +118,9 @@ export default function TagsManagePage() {
                     <label htmlFor="tag-search" className="sr-only">
                         Search tags
                     </label>
-                    <Search
+                    <HugeiconsIcon
+                        icon={Search01Icon}
                         size={14}
-                        strokeWidth={1.75}
                         className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
                         aria-hidden="true"
                     />
@@ -141,9 +140,9 @@ export default function TagsManagePage() {
                             aria-label="Clear search"
                             className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center text-text-muted transition-colors duration-150 hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
                         >
-                            <X
+                            <HugeiconsIcon
+                                icon={Cancel01Icon}
                                 size={14}
-                                strokeWidth={1.75}
                                 aria-hidden="true"
                             />
                         </button>
@@ -193,9 +192,9 @@ export default function TagsManagePage() {
                                 <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center border border-line bg-bg-card text-text-dim transition-colors duration-200 group-hover:border-accent/30 group-hover:text-accent">
                                     <TagIcon name={tag.icon} />
                                     {!tag.icon && (
-                                        <TagIconLucide
+                                        <HugeiconsIcon
+                                            icon={Tag01Icon}
                                             size={14}
-                                            strokeWidth={1.75}
                                             className="text-text-mid"
                                             aria-hidden="true"
                                         />
@@ -207,9 +206,9 @@ export default function TagsManagePage() {
                                             {tag.name}
                                         </span>
                                         <span className="inline-flex items-center gap-1 rounded-sm border border-line bg-bg-card px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] text-text-mid">
-                                            <Hash
+                                            <HugeiconsIcon
+                                                icon={HashIcon}
                                                 size={10}
-                                                strokeWidth={1.75}
                                                 aria-hidden="true"
                                             />
                                             /{tag.slug}

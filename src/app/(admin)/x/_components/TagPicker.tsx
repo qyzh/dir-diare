@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { icons } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { resolveHugeIcon } from '@/lib/icon-registry'
 import type { Tag } from '@/lib/tags'
 import { labelClassName } from './formStyles'
 
@@ -54,7 +55,7 @@ export default function TagPicker({ selected, onChange }: TagPickerProps) {
                     {tags.map((tag) => {
                         const active = selected.includes(tag.name)
                         const Icon = tag.icon
-                            ? icons[tag.icon as keyof typeof icons]
+                            ? resolveHugeIcon(tag.icon)
                             : null
                         return (
                             <button
@@ -67,7 +68,9 @@ export default function TagPicker({ selected, onChange }: TagPickerProps) {
                                         : 'bg-bg text-text-muted border-line hover:text-text-main hover:border-text-dim'
                                 }`}
                             >
-                                {Icon && <Icon size={12} />}
+                                {Icon && (
+                                    <HugeiconsIcon icon={Icon} size={12} />
+                                )}
                                 {tag.name}
                             </button>
                         )

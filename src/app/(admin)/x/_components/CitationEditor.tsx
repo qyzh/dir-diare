@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Add01Icon, Delete02Icon } from '@hugeicons/core-free-icons'
 import type { PostCitation } from '@/lib/posts'
 import { inputClassName, labelClassName } from './formStyles'
 
@@ -189,10 +190,7 @@ export default function CitationEditor({
                                                 title="Remove source"
                                                 aria-label={`Remove source ${itemNum}`}
                                             >
-                                                <Trash2
-                                                    size={12}
-                                                    strokeWidth={1.75}
-                                                />
+                                                <HugeiconsIcon icon={Delete02Icon} size={12} />
                                             </button>
                                         )}
                                     </div>
@@ -268,7 +266,7 @@ export default function CitationEditor({
                         onClick={addSource}
                         className="flex items-center justify-center gap-1.5 w-full py-2 border border-dashed border-line text-text-dim hover:text-accent hover:border-accent font-mono text-[9px] uppercase tracking-wider bg-bg transition-colors cursor-pointer"
                     >
-                        <Plus size={11} strokeWidth={2} />
+                        <HugeiconsIcon icon={Add01Icon} size={11} />
                         Add another source
                     </button>
                 </div>
