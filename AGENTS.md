@@ -120,15 +120,13 @@ Matches `.prettierrc` in `package.json`:
 - Single quotes (double only for strings containing single quotes)
 - `import`/function ordering: external deps → internal modules → relative imports
 
-## 4. Quality Gates (agent must verify before declaring done)
+## 4. Quality Gates
 
-```bash
-pnpm install        # ensure deps are ready
-pnpm run build      # Next.js build must pass
-npx tsc --noEmit    # no type errors
-```
+**Do not run a full build on every edit.** Full verification is only required for substantial changes and before publishing:
 
-If lint or `next lint` is configured, run it too. Fix all errors introduced by your changes.
+- **Big refactor / runtime code change:** run `pnpm install` (if deps changed), `pnpm run build` (Next.js must pass) and `npx tsc --noEmit` before declaring done.
+- **Before commit or PR (any scope):** full gates must pass — `pnpm run build` + `npx tsc --noEmit` (plus `next lint` if configured). Fix all errors introduced by your changes.
+- **Small / doc / style-only changes:** lightweight `npx tsc --noEmit` is sufficient; do not block every intermediate edit with a full build.
 
 **Prettier (branch-gated):** style compliance `pnpm prettier --check .` (or `pnpm dlx prettier --check .` if prettier is not installed) is **only required on `dev` or `main`** — i.e. when `git branch --show-current` is `dev`/`main` or the PR base is `dev`/`main`. Feature branches may skip the check; run `pnpm dlx prettier --write .` before opening a PR to `dev` to normalize.
 
