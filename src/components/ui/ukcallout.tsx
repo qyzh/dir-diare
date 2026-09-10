@@ -82,7 +82,11 @@ export default function UKCallout({
             <div
                 className={`flex items-start px-4 py-4 border-r border-line bg-[rgba(10,8,5,0.2)]`}
             >
-                <HugeiconsIcon icon={Icon} size={20} className={`shrink-0 ${iconColor} mt-[2px]`} />
+                <HugeiconsIcon
+                    icon={Icon}
+                    size={20}
+                    className={`shrink-0 ${iconColor} mt-[2px]`}
+                />
             </div>
             <div
                 className={`flex-1 text-[0.925rem] leading-relaxed px-5 py-4 ${textColor}`}

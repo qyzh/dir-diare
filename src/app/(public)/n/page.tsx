@@ -114,7 +114,11 @@ function QuoteItem({ note, index }: { note: Note; index: number }) {
 function EmptyState() {
     return (
         <div className="border border-dashed border-line bg-bg-card/50 px-6 py-10 text-center">
-            <HugeiconsIcon icon={Note01Icon} size={24} className="mx-auto text-text-muted mb-3 opacity-60" />
+            <HugeiconsIcon
+                icon={Note01Icon}
+                size={24}
+                className="mx-auto text-text-muted mb-3 opacity-60"
+            />
             <p className="font-serif text-text-main text-sm">No notes yet.</p>
             <p className="text-xs font-mono text-text-muted mt-1">
                 Quotes will appear here once collected.

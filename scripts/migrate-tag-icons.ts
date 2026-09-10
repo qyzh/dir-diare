@@ -47,7 +47,9 @@ async function main() {
         }
         const mapped = LUCIDE_TO_HUGE[trimmed]
         if (mapped && HUGEICONS_MAP[mapped]) {
-            console.log(`  ${doc.name} (${doc._id}): "${trimmed}" → "${mapped}"`)
+            console.log(
+                `  ${doc.name} (${doc._id}): "${trimmed}" → "${mapped}"`
+            )
             if (!DRY_RUN) {
                 bulk.push({
                     updateOne: {
@@ -58,7 +60,9 @@ async function main() {
             }
             updated++
         } else {
-            console.warn(`  ⚠ unmapped icon "${trimmed}" on tag "${doc.name}" (${doc._id}) → fallback HashIcon`)
+            console.warn(
+                `  ⚠ unmapped icon "${trimmed}" on tag "${doc.name}" (${doc._id}) → fallback HashIcon`
+            )
             unmapped.push(trimmed)
             if (!DRY_RUN) {
                 bulk.push({
@@ -78,11 +82,15 @@ async function main() {
     }
 
     if (DRY_RUN) {
-        console.log(`\n[DRY RUN] Would update ${updated} docs, skip ${skipped}, unmapped ${unmapped.length}`)
-        if (unmapped.length) console.log('Unmapped values:', [...new Set(unmapped)])
+        console.log(
+            `\n[DRY RUN] Would update ${updated} docs, skip ${skipped}, unmapped ${unmapped.length}`
+        )
+        if (unmapped.length)
+            console.log('Unmapped values:', [...new Set(unmapped)])
     } else {
         console.log(`\nDone. Updated ${updated}, skipped ${skipped}`)
-        if (unmapped.length) console.log('Unmapped (now HashIcon):', [...new Set(unmapped)])
+        if (unmapped.length)
+            console.log('Unmapped (now HashIcon):', [...new Set(unmapped)])
     }
 
     await client.close()

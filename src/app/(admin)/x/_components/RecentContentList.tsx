@@ -61,7 +61,10 @@ export default function RecentContentList({
                                 aria-label={`Edit ${item.label}`}
                                 className="shrink-0 text-text-dim hover:text-accent transition-colors duration-150"
                             >
-                                <HugeiconsIcon icon={PencilEdit01Icon} size={12} />
+                                <HugeiconsIcon
+                                    icon={PencilEdit01Icon}
+                                    size={12}
+                                />
                             </Link>
                         </div>
                     ))}

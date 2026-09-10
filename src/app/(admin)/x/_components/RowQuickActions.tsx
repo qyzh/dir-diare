@@ -3,7 +3,12 @@
 import Link from 'next/link'
 import UKButton from '@/components/ui/ukbtn'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Delete02Icon, File01Icon, PencilEdit01Icon, Upload01Icon } from '@hugeicons/core-free-icons'
+import {
+    Delete02Icon,
+    File01Icon,
+    PencilEdit01Icon,
+    Upload01Icon,
+} from '@hugeicons/core-free-icons'
 
 interface RowQuickActionsProps {
     editHref: string

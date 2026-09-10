@@ -31,7 +31,10 @@ export function formatAuthorsAPA(input: string): string {
         authors = raw.split(/\s+and\s+/).map((s) => s.trim())
     } else if (raw.split(',').length > 6) {
         // heuristic for "A One, B Two, ..." list
-        authors = raw.split(',').map((s) => s.trim()).filter(Boolean)
+        authors = raw
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
         // also handle that each author is "First Last"
         if (authors.length > 6) {
             const formatted = authors.slice(0, 6).map(formatSingle)
@@ -42,12 +45,16 @@ export function formatAuthorsAPA(input: string): string {
         // also handle comma-separated list without 'and'
         if (raw.includes(',') && !raw.match(/^[A-Za-z]+,\s*[A-Za-z]/)) {
             // not inverted form
-            authors = raw.split(',').map((s) => s.trim()).filter(Boolean)
+            authors = raw
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean)
         }
     }
 
     if (authors.length === 1) return formatSingle(authors[0])
-    if (authors.length === 2) return `${formatSingle(authors[0])}, & ${formatSingle(authors[1])}`
+    if (authors.length === 2)
+        return `${formatSingle(authors[0])}, & ${formatSingle(authors[1])}`
     if (authors.length > 6) {
         const formatted = authors.slice(0, 6).map(formatSingle)
         return formatted.join(', ') + ', et al.'

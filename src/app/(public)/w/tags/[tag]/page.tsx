@@ -94,7 +94,11 @@ export default async function TagPage({
                             >
                                 <div className="flex items-center gap-4 mt-2">
                                     <div className="flex items-center gap-1.5 leading-none text-[0.7rem] tracking-[0.1em] uppercase text-text-muted">
-                                        <HugeiconsIcon icon={Calendar01Icon} size={14} className="-translate-y-[0.5px]" />
+                                        <HugeiconsIcon
+                                            icon={Calendar01Icon}
+                                            size={14}
+                                            className="-translate-y-[0.5px]"
+                                        />
                                         <span>
                                             {formatDate(post.publishedAt)}
                                         </span>

@@ -12,7 +12,17 @@ import FormActionBar from '../../_components/ui/FormActionBar'
 import SegmentedControl from '../../_components/ui/SegmentedControl'
 import { useToast } from '../../_components/ui/Toaster'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { AlignLeftIcon, ArrowUpRight01Icon, File01Icon, HashIcon, Layers01Icon, PenTool01Icon, QuoteUpIcon, SparklesIcon, Upload01Icon } from '@hugeicons/core-free-icons'
+import {
+    AlignLeftIcon,
+    ArrowUpRight01Icon,
+    File01Icon,
+    HashIcon,
+    Layers01Icon,
+    PenTool01Icon,
+    QuoteUpIcon,
+    SparklesIcon,
+    Upload01Icon,
+} from '@hugeicons/core-free-icons'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/constants'
 import type { PostCitation } from '@/lib/posts'
 
@@ -218,7 +228,10 @@ export default function CreatePostPage() {
                             <div className="flex items-center justify-between gap-4 border-b border-line bg-bg px-5 py-3.5">
                                 <div className="flex items-center gap-3">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon icon={PenTool01Icon} size={12} />
+                                        <HugeiconsIcon
+                                            icon={PenTool01Icon}
+                                            size={12}
+                                        />
                                     </span>
                                     <div>
                                         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
@@ -293,7 +306,11 @@ export default function CreatePostPage() {
                                         />
                                     </div>
                                     <p className="mt-2.5 flex items-center gap-1.5 font-mono text-[10px] leading-relaxed text-text-dim">
-                                        <HugeiconsIcon icon={HashIcon} size={11} className="shrink-0 text-text-muted" />
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
+                                            size={11}
+                                            className="shrink-0 text-text-muted"
+                                        />
                                         Shown on /w, in feeds, and as the page
                                         title. Keep it tight.
                                     </p>
@@ -335,7 +352,11 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                         {/* Mobile-only: summary lives here for flow, hidden on lg where sidebar handles it */}
                         <section className="border border-line bg-bg-card p-5 lg:hidden">
                             <div className="mb-3 flex items-center gap-2">
-                                <HugeiconsIcon icon={AlignLeftIcon} size={12} className="text-text-dim" />
+                                <HugeiconsIcon
+                                    icon={AlignLeftIcon}
+                                    size={12}
+                                    className="text-text-dim"
+                                />
                                 <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                     02 — Summary
                                 </p>
@@ -388,7 +409,10 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                                 <div className="flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-2.5">
                                         <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                            <HugeiconsIcon icon={Layers01Icon} size={12} />
+                                            <HugeiconsIcon
+                                                icon={Layers01Icon}
+                                                size={12}
+                                            />
                                         </span>
                                         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                             Publishing
@@ -417,7 +441,10 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                                                 label: 'Draft',
                                                 activeTone: 'neutral',
                                                 icon: (
-                                                    <HugeiconsIcon icon={File01Icon} size={12} />
+                                                    <HugeiconsIcon
+                                                        icon={File01Icon}
+                                                        size={12}
+                                                    />
                                                 ),
                                             },
                                             {
@@ -425,7 +452,10 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                                                 label: 'Published',
                                                 activeTone: 'success',
                                                 icon: (
-                                                    <HugeiconsIcon icon={Upload01Icon} size={12} />
+                                                    <HugeiconsIcon
+                                                        icon={Upload01Icon}
+                                                        size={12}
+                                                    />
                                                 ),
                                             },
                                         ]}
@@ -463,7 +493,11 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                                         <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-dim">
                                             Manuscript health
                                         </p>
-                                        <HugeiconsIcon icon={ArrowUpRight01Icon} size={10} className="text-line" />
+                                        <HugeiconsIcon
+                                            icon={ArrowUpRight01Icon}
+                                            size={10}
+                                            className="text-line"
+                                        />
                                     </div>
                                     <div className="mt-3 grid grid-cols-3 gap-2">
                                         {[
@@ -496,7 +530,10 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                             <div className="border-b border-line bg-bg px-5 py-3">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon icon={HashIcon} size={12} />
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
+                                            size={12}
+                                        />
                                     </span>
                                     <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                         Organize
@@ -521,7 +558,10 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                             <div className="border-b border-line bg-bg px-5 py-3">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon icon={QuoteUpIcon} size={12} />
+                                        <HugeiconsIcon
+                                            icon={QuoteUpIcon}
+                                            size={12}
+                                        />
                                     </span>
                                     <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                         Reference
@@ -542,7 +582,10 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2.5">
                                         <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                            <HugeiconsIcon icon={AlignLeftIcon} size={12} />
+                                            <HugeiconsIcon
+                                                icon={AlignLeftIcon}
+                                                size={12}
+                                            />
                                         </span>
                                         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                             Summary

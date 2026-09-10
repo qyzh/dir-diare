@@ -64,7 +64,11 @@ export default function ConfirmDialog({
             >
                 <div className="flex items-start gap-3 px-6 pt-6">
                     {destructive && (
-                        <HugeiconsIcon icon={Alert02Icon} size={18} className="mt-0.5 shrink-0 text-danger" />
+                        <HugeiconsIcon
+                            icon={Alert02Icon}
+                            size={18}
+                            className="mt-0.5 shrink-0 text-danger"
+                        />
                     )}
                     <div className="min-w-0">
                         <h2 className="font-serif text-[15px] leading-snug text-text-main">

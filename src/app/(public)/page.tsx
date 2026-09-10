@@ -52,7 +52,11 @@ export default async function Page() {
                             notebook, part archive. Written slowly, published
                             irregularly
                             <Link href="/about">
-                                <HugeiconsIcon icon={ArrowUpRight01Icon} size={16} className="inline-block text-neutral-200 hover:text-accent pl-0.5 pb-1" />
+                                <HugeiconsIcon
+                                    icon={ArrowUpRight01Icon}
+                                    size={16}
+                                    className="inline-block text-neutral-200 hover:text-accent pl-0.5 pb-1"
+                                />
                             </Link>
                         </div>
                     </TStaggerLine>
@@ -72,7 +76,11 @@ export default async function Page() {
                                     >
                                         <span className="flex items-center justify-between gap-4 text-xs">
                                             <span className="flex items-center gap-1.5 leading-none tracking-[0.1em] text-neutral-500">
-                                                <HugeiconsIcon icon={Calendar01Icon} size={14} className="-translate-y-[0.5px]" />
+                                                <HugeiconsIcon
+                                                    icon={Calendar01Icon}
+                                                    size={14}
+                                                    className="-translate-y-[0.5px]"
+                                                />
                                                 <span>
                                                     {formatDate(
                                                         post.publishedAt

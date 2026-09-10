@@ -190,7 +190,10 @@ export default function CitationEditor({
                                                 title="Remove source"
                                                 aria-label={`Remove source ${itemNum}`}
                                             >
-                                                <HugeiconsIcon icon={Delete02Icon} size={12} />
+                                                <HugeiconsIcon
+                                                    icon={Delete02Icon}
+                                                    size={12}
+                                                />
                                             </button>
                                         )}
                                     </div>

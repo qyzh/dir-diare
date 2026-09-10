@@ -61,28 +61,48 @@ type ToolbarAction = {
 }
 
 const TOOLBAR_ACTIONS: ToolbarAction[] = [
-    { icon: BoldIcon, title: 'Bold', wrap: ['**', '**'], placeholder: 'bold text' },
+    {
+        icon: BoldIcon,
+        title: 'Bold',
+        wrap: ['**', '**'],
+        placeholder: 'bold text',
+    },
     {
         icon: ItalicIcon,
         title: 'Italic',
         wrap: ['*', '*'],
         placeholder: 'italic text',
     },
-    { icon: Heading02Icon, title: 'Heading 2', line: '## ', placeholder: 'Heading' },
+    {
+        icon: Heading02Icon,
+        title: 'Heading 2',
+        line: '## ',
+        placeholder: 'Heading',
+    },
     {
         icon: Heading03Icon,
         title: 'Heading 3',
         line: '### ',
         placeholder: 'Heading',
     },
-    { icon: CodeIcon, title: 'Inline code', wrap: ['`', '`'], placeholder: 'code' },
+    {
+        icon: CodeIcon,
+        title: 'Inline code',
+        wrap: ['`', '`'],
+        placeholder: 'code',
+    },
     {
         icon: FileCodeIcon,
         title: 'Code block',
         block: '```\n',
         placeholder: 'code',
     },
-    { icon: QuoteUpIcon, title: 'Blockquote', line: '> ', placeholder: 'quote' },
+    {
+        icon: QuoteUpIcon,
+        title: 'Blockquote',
+        line: '> ',
+        placeholder: 'quote',
+    },
     { icon: MinusSignIcon, title: 'Divider', insert: '\n\n---\n\n' },
     {
         icon: Link02Icon,
@@ -794,7 +814,10 @@ export default function MarkdownEditor({
                                 onClick={() => setIsFocusMode(true)}
                                 className="mr-1 flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
                             >
-                                <HugeiconsIcon icon={Maximize01Icon} size={12} />
+                                <HugeiconsIcon
+                                    icon={Maximize01Icon}
+                                    size={12}
+                                />
                             </button>
                         </div>
                     }
@@ -892,7 +915,10 @@ export default function MarkdownEditor({
                                         title="Exit focus mode (Esc)"
                                         className="flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
                                     >
-                                        <HugeiconsIcon icon={Minimize01Icon} size={12} />
+                                        <HugeiconsIcon
+                                            icon={Minimize01Icon}
+                                            size={12}
+                                        />
                                     </button>
                                 </>
                             }

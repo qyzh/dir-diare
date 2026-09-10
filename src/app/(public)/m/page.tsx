@@ -35,7 +35,11 @@ function SongCover({ cover, title }: { cover?: string; title: string }) {
     }
     return (
         <div className="h-[76px] w-[76px] sm:h-20 sm:w-20 shrink-0 border border-dashed border-line bg-bg-card flex items-center justify-center text-text-muted group-hover:border-text-mid transition-colors duration-[var(--duration-fast)]">
-            <HugeiconsIcon icon={MusicNote01Icon} size={20} className="opacity-60" />
+            <HugeiconsIcon
+                icon={MusicNote01Icon}
+                size={20}
+                className="opacity-60"
+            />
         </div>
     )
 }
@@ -102,7 +106,11 @@ export default async function Page() {
                                         <div className="md:w-[132px] shrink-0 md:sticky md:top-24 self-start mb-3 md:mb-0">
                                             <div className="flex items-center gap-2.5 md:flex-col md:items-start md:gap-1.5">
                                                 <time className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.08em] text-text-dim">
-                                                    <HugeiconsIcon icon={Calendar01Icon} size={14} className="opacity-70 -translate-y-px" />
+                                                    <HugeiconsIcon
+                                                        icon={Calendar01Icon}
+                                                        size={14}
+                                                        className="opacity-70 -translate-y-px"
+                                                    />
                                                     {g.display}
                                                 </time>
                                                 <span
@@ -160,7 +168,11 @@ export default async function Page() {
                             ))}
                             {groups.length === 0 && (
                                 <div className="border border-dashed border-line bg-bg-card/50 px-6 py-10 text-center">
-                                    <HugeiconsIcon icon={MusicNote01Icon} size={24} className="mx-auto text-text-muted mb-3 opacity-60" />
+                                    <HugeiconsIcon
+                                        icon={MusicNote01Icon}
+                                        size={24}
+                                        className="mx-auto text-text-muted mb-3 opacity-60"
+                                    />
                                     <p className="font-serif text-text-main text-sm">
                                         No songs yet.
                                     </p>

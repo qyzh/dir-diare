@@ -9,7 +9,15 @@ import { inputClassName, labelClassName } from '../../_components/formStyles'
 import FormActionBar from '../../_components/ui/FormActionBar'
 import { useToast } from '../../_components/ui/Toaster'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { BookOpen01Icon, Calendar01Icon, PenTool01Icon, QuoteUpIcon, SparklesIcon, UserIcon, ViewIcon } from '@hugeicons/core-free-icons'
+import {
+    BookOpen01Icon,
+    Calendar01Icon,
+    PenTool01Icon,
+    QuoteUpIcon,
+    SparklesIcon,
+    UserIcon,
+    ViewIcon,
+} from '@hugeicons/core-free-icons'
 
 const isExternalUrl = (value: string | undefined): value is string =>
     /^https?:\/\//i.test(value ?? '')
@@ -80,8 +88,8 @@ export default function CreateNoteQPage() {
                     <div className="min-w-0 flex-1">
                         <div className="mb-3 flex items-center gap-2.5">
                             <span className="inline-flex h-5 items-center gap-1.5 border border-accent/20 bg-accent/10 px-2 font-mono text-[8px] uppercase tracking-[0.16em] text-accent">
-                                <HugeiconsIcon icon={SparklesIcon} size={10} /> New
-                                note
+                                <HugeiconsIcon icon={SparklesIcon} size={10} />{' '}
+                                New note
                             </span>
                             <span
                                 className="hidden h-px w-8 bg-line md:block"
@@ -228,7 +236,11 @@ export default function CreateNoteQPage() {
                                 />
                             </div>
                             <p className="mt-2 flex items-center gap-1.5 font-mono text-[10px] leading-relaxed text-text-dim">
-                                <HugeiconsIcon icon={PenTool01Icon} size={11} className="shrink-0 text-text-muted" />
+                                <HugeiconsIcon
+                                    icon={PenTool01Icon}
+                                    size={11}
+                                    className="shrink-0 text-text-muted"
+                                />
                                 Keep the original phrasing. You can add context
                                 in the source field.
                             </p>
@@ -238,7 +250,10 @@ export default function CreateNoteQPage() {
                             <div>
                                 <label className={labelClassName}>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <HugeiconsIcon icon={UserIcon} size={11} />{' '}
+                                        <HugeiconsIcon
+                                            icon={UserIcon}
+                                            size={11}
+                                        />{' '}
                                         Author
                                     </span>
                                 </label>
@@ -252,7 +267,10 @@ export default function CreateNoteQPage() {
                             <div>
                                 <label className={labelClassName}>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <HugeiconsIcon icon={BookOpen01Icon} size={11} />{' '}
+                                        <HugeiconsIcon
+                                            icon={BookOpen01Icon}
+                                            size={11}
+                                        />{' '}
                                         Source
                                     </span>
                                 </label>
@@ -273,7 +291,10 @@ export default function CreateNoteQPage() {
                         <div>
                             <label className={labelClassName}>
                                 <span className="inline-flex items-center gap-1.5">
-                                    <HugeiconsIcon icon={Calendar01Icon} size={11} />{' '}
+                                    <HugeiconsIcon
+                                        icon={Calendar01Icon}
+                                        size={11}
+                                    />{' '}
                                     Date (Optional)
                                 </span>
                             </label>

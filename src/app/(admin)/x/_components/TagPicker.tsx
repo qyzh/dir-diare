@@ -54,9 +54,7 @@ export default function TagPicker({ selected, onChange }: TagPickerProps) {
                 <div className="flex flex-wrap gap-2 mt-1">
                     {tags.map((tag) => {
                         const active = selected.includes(tag.name)
-                        const Icon = tag.icon
-                            ? resolveHugeIcon(tag.icon)
-                            : null
+                        const Icon = tag.icon ? resolveHugeIcon(tag.icon) : null
                         return (
                             <button
                                 key={tag._id}

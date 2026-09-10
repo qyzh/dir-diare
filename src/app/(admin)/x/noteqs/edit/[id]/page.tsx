@@ -9,7 +9,16 @@ import FormActionBar from '../../../_components/ui/FormActionBar'
 import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
 import { useToast } from '../../../_components/ui/Toaster'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { BookOpen01Icon, Calendar01Icon, Clock01Icon, PenTool01Icon, QuoteUpIcon, SparklesIcon, UserIcon, ViewIcon } from '@hugeicons/core-free-icons'
+import {
+    BookOpen01Icon,
+    Calendar01Icon,
+    Clock01Icon,
+    PenTool01Icon,
+    QuoteUpIcon,
+    SparklesIcon,
+    UserIcon,
+    ViewIcon,
+} from '@hugeicons/core-free-icons'
 
 const isExternalUrl = (value: string | undefined): value is string =>
     /^https?:\/\//i.test(value ?? '')
@@ -303,7 +312,11 @@ export default function EditNoteQPage({
                                 />
                             </div>
                             <p className="mt-2 flex items-center gap-1.5 font-mono text-[10px] leading-relaxed text-text-dim">
-                                <HugeiconsIcon icon={PenTool01Icon} size={11} className="shrink-0 text-text-muted" />
+                                <HugeiconsIcon
+                                    icon={PenTool01Icon}
+                                    size={11}
+                                    className="shrink-0 text-text-muted"
+                                />
                                 Keep the original phrasing.
                             </p>
                         </div>
@@ -311,7 +324,10 @@ export default function EditNoteQPage({
                             <div>
                                 <label className={labelClassName}>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <HugeiconsIcon icon={UserIcon} size={11} />{' '}
+                                        <HugeiconsIcon
+                                            icon={UserIcon}
+                                            size={11}
+                                        />{' '}
                                         Author
                                     </span>
                                 </label>
@@ -324,7 +340,10 @@ export default function EditNoteQPage({
                             <div>
                                 <label className={labelClassName}>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <HugeiconsIcon icon={BookOpen01Icon} size={11} />{' '}
+                                        <HugeiconsIcon
+                                            icon={BookOpen01Icon}
+                                            size={11}
+                                        />{' '}
                                         Source
                                     </span>
                                 </label>
@@ -344,7 +363,10 @@ export default function EditNoteQPage({
                         <div>
                             <label className={labelClassName}>
                                 <span className="inline-flex items-center gap-1.5">
-                                    <HugeiconsIcon icon={Calendar01Icon} size={11} />{' '}
+                                    <HugeiconsIcon
+                                        icon={Calendar01Icon}
+                                        size={11}
+                                    />{' '}
                                     Date
                                 </span>
                             </label>

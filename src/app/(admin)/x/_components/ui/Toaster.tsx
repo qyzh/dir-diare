@@ -11,7 +11,11 @@ import {
 } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
-import { CancelCircleIcon, CheckmarkCircle02Icon, InformationCircleIcon } from '@hugeicons/core-free-icons'
+import {
+    CancelCircleIcon,
+    CheckmarkCircle02Icon,
+    InformationCircleIcon,
+} from '@hugeicons/core-free-icons'
 
 type ToastKind = 'success' | 'danger' | 'info'
 
@@ -130,7 +134,10 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
                                 aria-label="Dismiss notification"
                                 className="-m-1 shrink-0 cursor-pointer p-1 text-text-dim transition-colors duration-[var(--duration-quick)] ease-[var(--ease-smooth-out)] hover:text-text-main"
                             >
-                                <HugeiconsIcon icon={CancelCircleIcon} size={13} />
+                                <HugeiconsIcon
+                                    icon={CancelCircleIcon}
+                                    size={13}
+                                />
                             </button>
                         </div>
                     )

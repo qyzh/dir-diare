@@ -9,7 +9,19 @@ import FormActionBar from '../../../_components/ui/FormActionBar'
 import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
 import { useToast } from '../../../_components/ui/Toaster'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Calendar01Icon, Delete02Icon, DiscIcon, Image01Icon, Link02Icon, Mic01Icon, MusicNote02Icon, QuoteUpIcon, SparklesIcon, Upload01Icon, ViewIcon } from '@hugeicons/core-free-icons'
+import {
+    Calendar01Icon,
+    Delete02Icon,
+    DiscIcon,
+    Image01Icon,
+    Link02Icon,
+    Mic01Icon,
+    MusicNote02Icon,
+    QuoteUpIcon,
+    SparklesIcon,
+    Upload01Icon,
+    ViewIcon,
+} from '@hugeicons/core-free-icons'
 
 function formatGroupDate(iso: string) {
     try {
@@ -275,7 +287,10 @@ export default function EditSongPage({
                     <div className="flex items-center justify-between gap-4 border-b border-line bg-bg px-5 py-3.5">
                         <div className="flex items-center gap-3">
                             <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                <HugeiconsIcon icon={MusicNote02Icon} size={12} />
+                                <HugeiconsIcon
+                                    icon={MusicNote02Icon}
+                                    size={12}
+                                />
                             </span>
                             <div>
                                 <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
@@ -341,7 +356,10 @@ export default function EditSongPage({
                             <div>
                                 <label className={labelClassName}>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <HugeiconsIcon icon={Mic01Icon} size={11} />{' '}
+                                        <HugeiconsIcon
+                                            icon={Mic01Icon}
+                                            size={11}
+                                        />{' '}
                                         Singer{' '}
                                         <span className="text-danger">*</span>
                                     </span>
@@ -358,8 +376,11 @@ export default function EditSongPage({
                         <div>
                             <label className={labelClassName}>
                                 <span className="inline-flex items-center gap-1.5">
-                                    <HugeiconsIcon icon={QuoteUpIcon} size={11} /> Lyric
-                                    that hit you
+                                    <HugeiconsIcon
+                                        icon={QuoteUpIcon}
+                                        size={11}
+                                    />{' '}
+                                    Lyric that hit you
                                 </span>
                             </label>
                             <div className="relative">
@@ -379,7 +400,10 @@ export default function EditSongPage({
                             <div>
                                 <label className={labelClassName}>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <HugeiconsIcon icon={Link02Icon} size={11} />{' '}
+                                        <HugeiconsIcon
+                                            icon={Link02Icon}
+                                            size={11}
+                                        />{' '}
                                         Cover URL / Upload
                                     </span>
                                 </label>
@@ -401,7 +425,10 @@ export default function EditSongPage({
                                         }
                                         className="shrink-0 gap-1.5"
                                     >
-                                        <HugeiconsIcon icon={Upload01Icon} size={12} />
+                                        <HugeiconsIcon
+                                            icon={Upload01Icon}
+                                            size={12}
+                                        />
                                         {uploading ? 'Uploading…' : 'Upload'}
                                     </UKButton>
                                 </div>
@@ -418,7 +445,10 @@ export default function EditSongPage({
                                         onClick={() => setCover('')}
                                         className="mt-2 inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.06em] text-text-muted transition-colors hover:text-danger"
                                     >
-                                        <HugeiconsIcon icon={Delete02Icon} size={11} />{' '}
+                                        <HugeiconsIcon
+                                            icon={Delete02Icon}
+                                            size={11}
+                                        />{' '}
                                         Clear cover
                                     </button>
                                 )}
@@ -426,7 +456,10 @@ export default function EditSongPage({
                             <div>
                                 <label className={labelClassName}>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <HugeiconsIcon icon={Calendar01Icon} size={11} />{' '}
+                                        <HugeiconsIcon
+                                            icon={Calendar01Icon}
+                                            size={11}
+                                        />{' '}
                                         Date
                                     </span>
                                 </label>
@@ -455,12 +488,19 @@ export default function EditSongPage({
                                             {cover}
                                         </p>
                                     </div>
-                                    <HugeiconsIcon icon={DiscIcon} size={16} className="ml-auto shrink-0 text-line" />
+                                    <HugeiconsIcon
+                                        icon={DiscIcon}
+                                        size={16}
+                                        className="ml-auto shrink-0 text-line"
+                                    />
                                 </>
                             ) : (
                                 <>
                                     <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded border border-dashed border-line bg-bg-card text-line">
-                                        <HugeiconsIcon icon={Image01Icon} size={16} />
+                                        <HugeiconsIcon
+                                            icon={Image01Icon}
+                                            size={16}
+                                        />
                                     </span>
                                     <div>
                                         <p className="font-mono text-[10px] tracking-[0.08em] text-text-dim">
@@ -580,7 +620,10 @@ export default function EditSongPage({
                                         />
                                     ) : (
                                         <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded border border-dashed border-line bg-bg-card text-line">
-                                            <HugeiconsIcon icon={DiscIcon} size={20} />
+                                            <HugeiconsIcon
+                                                icon={DiscIcon}
+                                                size={20}
+                                            />
                                         </span>
                                     )}
                                     <div className="min-w-0">
@@ -612,7 +655,10 @@ export default function EditSongPage({
                             ) : (
                                 <div className="flex flex-col items-center justify-center py-10 text-center">
                                     <span className="flex h-10 w-10 items-center justify-center border border-dashed border-line bg-bg-card text-line">
-                                        <HugeiconsIcon icon={MusicNote02Icon} size={16} />
+                                        <HugeiconsIcon
+                                            icon={MusicNote02Icon}
+                                            size={16}
+                                        />
                                     </span>
                                     <p className="mt-3 font-mono text-[11px] text-text-dim">
                                         Nothing to preview yet

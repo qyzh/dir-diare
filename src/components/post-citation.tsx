@@ -27,7 +27,9 @@ export default function PostCitation({ citation }: PostCitationProps) {
     // APA: sort alphabetically by last name for multiple
     const citations = isSingle
         ? raw
-        : [...raw].sort((a, b) => lastName(a.author).localeCompare(lastName(b.author)))
+        : [...raw].sort((a, b) =>
+              lastName(a.author).localeCompare(lastName(b.author))
+          )
 
     return (
         <aside
@@ -87,9 +89,7 @@ export default function PostCitation({ citation }: PostCitationProps) {
                                         {yearDisplay && (
                                             <span>{yearDisplay}. </span>
                                         )}
-                                        {c.title && (
-                                            <em>{c.title}</em>
-                                        )}
+                                        {c.title && <em>{c.title}</em>}
                                         {c.title && <span>. </span>}
                                         {c.publisher && (
                                             <span>{c.publisher}. </span>

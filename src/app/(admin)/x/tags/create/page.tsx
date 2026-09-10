@@ -3,7 +3,13 @@
 import { useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { HashIcon, Tag01Icon, SparklesIcon, Layers01Icon, ViewIcon } from '@hugeicons/core-free-icons'
+import {
+    HashIcon,
+    Tag01Icon,
+    SparklesIcon,
+    Layers01Icon,
+    ViewIcon,
+} from '@hugeicons/core-free-icons'
 import { HUGEICONS_MAP } from '@/lib/icon-registry'
 import AdminShell from '../../_components/AdminShell'
 import UKButton from '@/components/ui/ukbtn'
@@ -124,9 +130,15 @@ export default function CreateTagPage() {
                             <div className="mt-3 flex items-center gap-3">
                                 <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg text-accent">
                                     {IconComp ? (
-                                        <HugeiconsIcon icon={IconComp} size={14} />
+                                        <HugeiconsIcon
+                                            icon={IconComp}
+                                            size={14}
+                                        />
                                     ) : (
-                                        <HugeiconsIcon icon={Tag01Icon} size={14} />
+                                        <HugeiconsIcon
+                                            icon={Tag01Icon}
+                                            size={14}
+                                        />
                                     )}
                                 </span>
                                 <div className="min-w-0">
@@ -134,7 +146,10 @@ export default function CreateTagPage() {
                                         {name.trim() || 'untitled'}
                                     </p>
                                     <p className="flex items-center gap-1 font-mono text-[10px] tracking-[0.08em] text-text-mid">
-                                        <HugeiconsIcon icon={HashIcon} size={10} />
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
+                                            size={10}
+                                        />
                                         /{slug || '—'}
                                     </p>
                                 </div>

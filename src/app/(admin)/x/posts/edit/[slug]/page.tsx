@@ -16,7 +16,19 @@ import FormActionBar from '../../../_components/ui/FormActionBar'
 import SegmentedControl from '../../../_components/ui/SegmentedControl'
 import { useToast } from '../../../_components/ui/Toaster'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { AlignLeftIcon, ArrowUpRight01Icon, Clock01Icon, File01Icon, HashIcon, Layers01Icon, Link02Icon, PenTool01Icon, QuoteUpIcon, SparklesIcon, Upload01Icon } from '@hugeicons/core-free-icons'
+import {
+    AlignLeftIcon,
+    ArrowUpRight01Icon,
+    Clock01Icon,
+    File01Icon,
+    HashIcon,
+    Layers01Icon,
+    Link02Icon,
+    PenTool01Icon,
+    QuoteUpIcon,
+    SparklesIcon,
+    Upload01Icon,
+} from '@hugeicons/core-free-icons'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/constants'
 import type { PostCitation } from '@/lib/posts'
 
@@ -207,13 +219,18 @@ export default function EditPostPage({
                         </h2>
                         <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[11px] leading-relaxed text-text-dim">
                             <span className="inline-flex items-center gap-1.5 border border-line bg-bg-card px-2 py-1 text-[10px] tracking-[0.08em] text-text-mid">
-                                <HugeiconsIcon icon={Link02Icon} size={11} /> /{slug}
+                                <HugeiconsIcon icon={Link02Icon} size={11} /> /
+                                {slug}
                             </span>
                             <span className="hidden text-line md:inline">
                                 —
                             </span>
                             <span className="flex items-center gap-1.5">
-                                <HugeiconsIcon icon={Clock01Icon} size={11} className="text-text-muted" />
+                                <HugeiconsIcon
+                                    icon={Clock01Icon}
+                                    size={11}
+                                    className="text-text-muted"
+                                />
                                 {publishedAt
                                     ? new Date(publishedAt).toLocaleDateString()
                                     : '—'}{' '}
@@ -295,7 +312,10 @@ export default function EditPostPage({
                             <div className="flex items-center justify-between gap-4 border-b border-line bg-bg px-5 py-3.5">
                                 <div className="flex items-center gap-3">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon icon={PenTool01Icon} size={12} />
+                                        <HugeiconsIcon
+                                            icon={PenTool01Icon}
+                                            size={12}
+                                        />
                                     </span>
                                     <div>
                                         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
@@ -367,7 +387,11 @@ export default function EditPostPage({
                                         />
                                     </div>
                                     <p className="mt-2.5 flex items-center gap-1.5 font-mono text-[10px] leading-relaxed text-text-dim">
-                                        <HugeiconsIcon icon={HashIcon} size={11} className="shrink-0 text-text-muted" />
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
+                                            size={11}
+                                            className="shrink-0 text-text-muted"
+                                        />
                                         Slug is fixed — change the title, the
                                         URL stays /w/{slug}
                                     </p>
@@ -402,7 +426,11 @@ export default function EditPostPage({
 
                         <section className="border border-line bg-bg-card p-5 lg:hidden">
                             <div className="mb-3 flex items-center gap-2">
-                                <HugeiconsIcon icon={AlignLeftIcon} size={12} className="text-text-dim" />
+                                <HugeiconsIcon
+                                    icon={AlignLeftIcon}
+                                    size={12}
+                                    className="text-text-dim"
+                                />
                                 <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                     02 — Summary
                                 </p>
@@ -450,7 +478,10 @@ export default function EditPostPage({
                                 <div className="flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-2.5">
                                         <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                            <HugeiconsIcon icon={Layers01Icon} size={12} />
+                                            <HugeiconsIcon
+                                                icon={Layers01Icon}
+                                                size={12}
+                                            />
                                         </span>
                                         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                             Publishing
@@ -493,7 +524,10 @@ export default function EditPostPage({
                                                 label: 'Draft',
                                                 activeTone: 'neutral',
                                                 icon: (
-                                                    <HugeiconsIcon icon={File01Icon} size={12} />
+                                                    <HugeiconsIcon
+                                                        icon={File01Icon}
+                                                        size={12}
+                                                    />
                                                 ),
                                             },
                                             {
@@ -501,7 +535,10 @@ export default function EditPostPage({
                                                 label: 'Published',
                                                 activeTone: 'success',
                                                 icon: (
-                                                    <HugeiconsIcon icon={Upload01Icon} size={12} />
+                                                    <HugeiconsIcon
+                                                        icon={Upload01Icon}
+                                                        size={12}
+                                                    />
                                                 ),
                                             },
                                         ]}
@@ -549,7 +586,11 @@ export default function EditPostPage({
                                         <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-dim">
                                             Manuscript health
                                         </p>
-                                        <HugeiconsIcon icon={ArrowUpRight01Icon} size={10} className="text-line" />
+                                        <HugeiconsIcon
+                                            icon={ArrowUpRight01Icon}
+                                            size={10}
+                                            className="text-line"
+                                        />
                                     </div>
                                     <div className="mt-3 grid grid-cols-3 gap-2">
                                         {[
@@ -581,7 +622,10 @@ export default function EditPostPage({
                             <div className="border-b border-line bg-bg px-5 py-3">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon icon={HashIcon} size={12} />
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
+                                            size={12}
+                                        />
                                     </span>
                                     <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                         Organize
@@ -605,7 +649,10 @@ export default function EditPostPage({
                             <div className="border-b border-line bg-bg px-5 py-3">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon icon={QuoteUpIcon} size={12} />
+                                        <HugeiconsIcon
+                                            icon={QuoteUpIcon}
+                                            size={12}
+                                        />
                                     </span>
                                     <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                         Reference
@@ -625,7 +672,10 @@ export default function EditPostPage({
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2.5">
                                         <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                            <HugeiconsIcon icon={AlignLeftIcon} size={12} />
+                                            <HugeiconsIcon
+                                                icon={AlignLeftIcon}
+                                                size={12}
+                                            />
                                         </span>
                                         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                             Summary
@@ -675,14 +725,22 @@ export default function EditPostPage({
                             </p>
                             <div className="mt-2 space-y-1 font-mono text-[10px] leading-relaxed text-text-muted">
                                 <p className="flex items-center gap-1.5">
-                                    <HugeiconsIcon icon={Clock01Icon} size={11} className="text-text-dim" />{' '}
+                                    <HugeiconsIcon
+                                        icon={Clock01Icon}
+                                        size={11}
+                                        className="text-text-dim"
+                                    />{' '}
                                     Published —{' '}
                                     {publishedAt
                                         ? new Date(publishedAt).toLocaleString()
                                         : '—'}
                                 </p>
                                 <p className="flex items-center gap-1.5">
-                                    <HugeiconsIcon icon={Clock01Icon} size={11} className="text-text-dim" />{' '}
+                                    <HugeiconsIcon
+                                        icon={Clock01Icon}
+                                        size={11}
+                                        className="text-text-dim"
+                                    />{' '}
                                     Updated —{' '}
                                     {updatedAt
                                         ? new Date(updatedAt).toLocaleString()

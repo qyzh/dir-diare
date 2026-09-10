@@ -3,7 +3,13 @@
 import { useState, useEffect, use, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { HashIcon, Tag01Icon, SparklesIcon, Layers01Icon, ViewIcon } from '@hugeicons/core-free-icons'
+import {
+    HashIcon,
+    Tag01Icon,
+    SparklesIcon,
+    Layers01Icon,
+    ViewIcon,
+} from '@hugeicons/core-free-icons'
 import { HUGEICONS_MAP } from '@/lib/icon-registry'
 import AdminShell from '../../../_components/AdminShell'
 import UKButton from '@/components/ui/ukbtn'
@@ -182,8 +188,8 @@ export default function EditTagPage({
                         </h2>
                         <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[11px] leading-relaxed text-text-mid">
                             <span className="inline-flex items-center gap-1.5 border border-line bg-bg px-2.5 py-1 text-[10px] tracking-[0.08em] text-text-main">
-                                <HugeiconsIcon icon={HashIcon} size={10} />
-                                /{slug}
+                                <HugeiconsIcon icon={HashIcon} size={10} />/
+                                {slug}
                             </span>
                             {slugChanged && (
                                 <span
@@ -203,9 +209,15 @@ export default function EditTagPage({
                             <div className="mt-3 flex items-center gap-3">
                                 <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg text-accent">
                                     {IconComp ? (
-                                        <HugeiconsIcon icon={IconComp} size={14} />
+                                        <HugeiconsIcon
+                                            icon={IconComp}
+                                            size={14}
+                                        />
                                     ) : (
-                                        <HugeiconsIcon icon={Tag01Icon} size={14} />
+                                        <HugeiconsIcon
+                                            icon={Tag01Icon}
+                                            size={14}
+                                        />
                                     )}
                                 </span>
                                 <div className="min-w-0">
@@ -213,7 +225,10 @@ export default function EditTagPage({
                                         {name.trim() || 'untitled'}
                                     </p>
                                     <p className="flex items-center gap-1 font-mono text-[10px] tracking-[0.08em] text-text-mid">
-                                        <HugeiconsIcon icon={HashIcon} size={10} />
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
+                                            size={10}
+                                        />
                                         /{previewSlug || '—'}
                                     </p>
                                 </div>
