@@ -59,7 +59,7 @@ export default async function Page() {
                 {/* Flying icons — more, a bit more visible, duplicates ok */}
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute right-[2%] top-[10%] hidden sm:block opacity-[0.15] animate-[hero-bob-slow_3.6s_ease-in-out_infinite]"
+                    className="pointer-events-none absolute right-[2%] top-[10%] block opacity-[0.13] sm:opacity-[0.15] animate-[hero-bob-slow_3.6s_ease-in-out_infinite]"
                 >
                     <Image
                         src="/images/dirpen.png"
@@ -71,7 +71,7 @@ export default async function Page() {
                 </div>
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute right-[32%] top-[12%] hidden lg:block opacity-[0.13] animate-[hero-bob_3s_ease-in-out_infinite] [animation-delay:600ms]"
+                    className="pointer-events-none absolute right-[32%] top-[12%] block opacity-[0.11] sm:opacity-[0.13] animate-[hero-bob_3s_ease-in-out_infinite] [animation-delay:600ms]"
                 >
                     <Image
                         src="/images/dirscroll.png"
@@ -83,7 +83,7 @@ export default async function Page() {
                 </div>
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute left-[4%] top-[18%] hidden md:block opacity-[0.12] animate-[hero-bob-slow_4s_ease-in-out_infinite] [animation-delay:900ms]"
+                    className="pointer-events-none absolute left-[4%] top-[18%] block opacity-[0.10] sm:opacity-[0.12] animate-[hero-bob-slow_4s_ease-in-out_infinite] [animation-delay:900ms]"
                 >
                     <Image
                         src="/images/dirhat.png"
@@ -95,7 +95,7 @@ export default async function Page() {
                 </div>
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute left-[28%] top-[8%] hidden md:block opacity-[0.11] animate-[hero-bob_3.2s_ease-in-out_infinite] [animation-delay:300ms]"
+                    className="pointer-events-none absolute left-[28%] top-[8%] block opacity-[0.09] sm:opacity-[0.11] animate-[hero-bob_3.2s_ease-in-out_infinite] [animation-delay:300ms]"
                 >
                     <Image
                         src="/images/dirrose.png"
@@ -107,7 +107,7 @@ export default async function Page() {
                 </div>
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute right-[14%] bottom-[36%] hidden sm:block opacity-[0.12] animate-[hero-bob-slow_3.8s_ease-in-out_infinite] [animation-delay:1.2s]"
+                    className="pointer-events-none absolute right-[14%] bottom-[36%] block opacity-[0.10] sm:opacity-[0.12] animate-[hero-bob-slow_3.8s_ease-in-out_infinite] [animation-delay:1.2s]"
                 >
                     <Image
                         src="/images/dirball.png"
@@ -119,7 +119,7 @@ export default async function Page() {
                 </div>
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute left-[42%] bottom-[28%] hidden lg:block opacity-[0.10] animate-[hero-bob_3.4s_ease-in-out_infinite] [animation-delay:1.5s]"
+                    className="pointer-events-none absolute left-[42%] bottom-[28%] block opacity-[0.09] sm:opacity-[0.10] animate-[hero-bob_3.4s_ease-in-out_infinite] [animation-delay:1.5s]"
                 >
                     <Image
                         src="/images/dirhelm.png"
@@ -132,7 +132,7 @@ export default async function Page() {
                 {/* duplicates — more density */}
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute left-[18%] top-[32%] hidden sm:block opacity-[0.11] animate-[hero-bob_3s_ease-in-out_infinite] [animation-delay:1s]"
+                    className="pointer-events-none absolute left-[18%] top-[32%] block opacity-[0.09] sm:opacity-[0.11] animate-[hero-bob_3s_ease-in-out_infinite] [animation-delay:1s]"
                 >
                     <Image
                         src="/images/dirpen.png"
@@ -144,7 +144,7 @@ export default async function Page() {
                 </div>
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute right-[48%] top-[6%] hidden md:block opacity-[0.09] animate-[hero-bob-slow_3.8s_ease-in-out_infinite] [animation-delay:1.8s]"
+                    className="pointer-events-none absolute right-[48%] top-[6%] block opacity-[0.08] sm:opacity-[0.09] animate-[hero-bob-slow_3.8s_ease-in-out_infinite] [animation-delay:1.8s]"
                 >
                     <Image
                         src="/images/dirhat.png"
@@ -156,7 +156,7 @@ export default async function Page() {
                 </div>
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute right-[8%] top-[42%] hidden lg:block opacity-[0.10] animate-[hero-bob_3.4s_ease-in-out_infinite] [animation-delay:2.1s]"
+                    className="pointer-events-none absolute right-[8%] top-[42%] block opacity-[0.09] sm:opacity-[0.10] animate-[hero-bob_3.4s_ease-in-out_infinite] [animation-delay:2.1s]"
                 >
                     <Image
                         src="/images/dircrystal.png"
@@ -168,7 +168,7 @@ export default async function Page() {
                 </div>
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute left-[8%] bottom-[42%] hidden sm:block opacity-[0.10] animate-[hero-bob-slow_4.2s_ease-in-out_infinite] [animation-delay:400ms]"
+                    className="pointer-events-none absolute left-[8%] bottom-[42%] block opacity-[0.09] sm:opacity-[0.10] animate-[hero-bob-slow_4.2s_ease-in-out_infinite] [animation-delay:400ms]"
                 >
                     <Image
                         src="/images/dirscroll.png"
