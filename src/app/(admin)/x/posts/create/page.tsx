@@ -117,94 +117,11 @@ export default function CreatePostPage() {
                 style={{
                     animation: 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) both',
                 }}
-            >
-                <div className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6 md:pb-8">
-                    <div className="min-w-0 flex-1">
-                        <div className="mb-3 flex items-center gap-2.5">
-                            <span className="inline-flex h-5 items-center gap-1.5 border border-accent/20 bg-accent/10 px-2 font-mono text-[8px] uppercase tracking-[0.16em] text-accent">
-                                <HugeiconsIcon icon={SparklesIcon} size={10} />
-                                New writing
-                            </span>
-                            <span
-                                className="hidden h-px w-8 bg-line md:block"
-                                aria-hidden
-                            />
-                            <span className="font-mono text-[9px] tracking-[0.14em] text-text-dim uppercase">
-                                — 01 / Compose
-                            </span>
-                        </div>
-                        <h2 className="max-w-[18ch] font-serif text-[26px] leading-[0.95] tracking-[-0.04em] text-text-bright md:text-[34px]">
-                            Give the thought
-                            <br />
-                            <span className="font-serif italic font-normal text-accent">
-                                a shape.
-                            </span>
-                        </h2>
-                        <p className="mt-3 max-w-[44ch] font-mono text-[11px] leading-relaxed text-text-dim">
-                            Draft in Markdown + MDX. Publish when it feels
-                            finished — the manuscript lives privately until you
-                            ship it to <span className="text-text-mid">/w</span>
-                            .
-                        </p>
-                    </div>
-
-                    {/* Live manuscript meta — desktop only */}
-                    <div className="hidden shrink-0 md:block">
-                        <div className="min-w-[184px] border border-line bg-bg-card p-4">
-                            <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-text-dim">
-                                Live meta
-                            </p>
-                            <div className="mt-3 grid grid-cols-3 gap-3">
-                                <div>
-                                    <p className="font-mono text-[17px] leading-none tracking-[-0.02em] text-text-bright tabular-nums">
-                                        {wc}
-                                    </p>
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.12em] text-text-dim">
-                                        Words
-                                    </p>
-                                </div>
-                                <div className="border-l border-line pl-3">
-                                    <p className="font-mono text-[17px] leading-none tracking-[-0.02em] text-text-bright tabular-nums">
-                                        {readingTime}m
-                                    </p>
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.12em] text-text-dim">
-                                        Read
-                                    </p>
-                                </div>
-                                <div className="border-l border-line pl-3">
-                                    <p
-                                        className={`font-mono text-[10px] leading-none tracking-[0.12em] uppercase ${postStatus === 'published' ? 'text-success-bright' : 'text-text-dim'}`}
-                                    >
-                                        {postStatus}
-                                    </p>
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.12em] text-text-dim">
-                                        Status
-                                    </p>
-                                </div>
-                            </div>
-                            <div
-                                className="mt-3 h-px w-full origin-left bg-accent/30"
-                                style={{
-                                    animation:
-                                        'line-grow 0.8s cubic-bezier(0.16,1,0.3,1) 0.3s both',
-                                }}
-                            />
-                            <p className="mt-2 flex items-center gap-1 font-mono text-[9px] tracking-[0.08em] text-text-muted">
-                                <span
-                                    className={`h-1.5 w-1.5 rounded-full ${postStatus === 'published' ? 'bg-success-bright' : 'bg-text-dim'} transition-colors`}
-                                />
-                                {postStatus === 'published'
-                                    ? 'Will go live on /w immediately'
-                                    : 'Private draft — no one sees it yet'}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            ></div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* ── Main grid — intentional asymmetry: manuscript breathes, sidebar locks ── */}
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.58fr_0.92fr] lg:items-start">
+                <div className="space-y-6">
                     {/* LEFT — manuscript */}
                     <div
                         className="space-y-6"
@@ -213,45 +130,9 @@ export default function CreatePostPage() {
                                 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.08s both',
                         }}
                     >
-                        <section className="relative overflow-hidden border border-line bg-bg-card">
-                            {/* subtle corner hairline */}
-                            <span
-                                className="pointer-events-none absolute left-0 top-0 h-5 w-5 border-l border-t border-accent/20"
-                                aria-hidden
-                            />
-                            <span
-                                className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b border-r border-accent/15"
-                                aria-hidden
-                            />
-
+                        <section className="relative overflow-hidden">
                             {/* Section header */}
-                            <div className="flex items-center justify-between gap-4 border-b border-line bg-bg px-5 py-3.5">
-                                <div className="flex items-center gap-3">
-                                    <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon
-                                            icon={PenTool01Icon}
-                                            size={12}
-                                        />
-                                    </span>
-                                    <div>
-                                        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                            01 — Manuscript
-                                        </p>
-                                        <p className="font-serif text-[12px] leading-none tracking-[-0.01em] text-text-mid">
-                                            Title & story
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="hidden items-center gap-2 font-mono text-[9px] tracking-[0.08em] text-line md:flex">
-                                    <span
-                                        className="h-px w-6 bg-line"
-                                        aria-hidden
-                                    />
-                                    markdown · mdx
-                                </div>
-                            </div>
-
-                            <div className="space-y-7 p-5 md:p-6">
+                            <div className="space-y-7">
                                 {/* Title — editorial, large serif, not the generic input */}
                                 <div>
                                     <div className="mb-2 flex items-baseline justify-between gap-3">
@@ -319,20 +200,12 @@ export default function CreatePostPage() {
                                 {/* Content */}
                                 <div>
                                     <div className="mb-2 flex items-center justify-between gap-3">
-                                        <label
-                                            htmlFor="post-content"
-                                            className={
-                                                labelClassName + ' !mb-0'
-                                            }
-                                        >
-                                            Content — Markdown
-                                        </label>
                                         <span className="hidden font-mono text-[9px] tracking-[0.08em] text-line md:inline">
                                             {wc} words · {content.length} chars
                                             · ~{readingTime} min
                                         </span>
                                     </div>
-                                    <div className="overflow-hidden border border-line">
+                                    <div className="overflow-hidden">
                                         <MarkdownEditor
                                             value={content}
                                             onChange={setContent}
@@ -350,17 +223,7 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                         </section>
 
                         {/* Mobile-only: summary lives here for flow, hidden on lg where sidebar handles it */}
-                        <section className="border border-line bg-bg-card p-5 lg:hidden">
-                            <div className="mb-3 flex items-center gap-2">
-                                <HugeiconsIcon
-                                    icon={AlignLeftIcon}
-                                    size={12}
-                                    className="text-text-dim"
-                                />
-                                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                    02 — Summary
-                                </p>
-                            </div>
+                        <section className="lg:hidden">
                             <label
                                 htmlFor="post-summary-mobile"
                                 className={labelClassName}
@@ -391,33 +254,18 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                         </section>
                     </div>
 
-                    {/* RIGHT — sticky publishing rail */}
+                    {/* Publishing / helpers */}
                     <div
-                        className="space-y-4 lg:sticky lg:top-[76px]"
+                        className="space-y-4"
                         style={{
                             animation:
                                 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.14s both',
                         }}
                     >
                         {/* Publishing */}
-                        <section className="relative overflow-hidden border border-line bg-bg-card">
-                            <span
-                                className="pointer-events-none absolute right-0 top-0 h-5 w-5 border-r border-t border-accent/15"
-                                aria-hidden
-                            />
-                            <div className="border-b border-line bg-bg px-5 py-3">
+                        <section className="relative overflow-hidden">
+                            <div className="py-3">
                                 <div className="flex items-center justify-between gap-3">
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                            <HugeiconsIcon
-                                                icon={Layers01Icon}
-                                                size={12}
-                                            />
-                                        </span>
-                                        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                            Publishing
-                                        </p>
-                                    </div>
                                     <span
                                         className={`inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[8px] uppercase tracking-[0.14em] ${postStatus === 'published' ? 'border-success-line bg-success-bg text-success-bright' : 'border-line bg-bg text-text-dim'}`}
                                     >
@@ -428,7 +276,7 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                                     </span>
                                 </div>
                             </div>
-                            <div className="space-y-4 p-5">
+                            <div className="space-y-4">
                                 <div>
                                     <span className={labelClassName}>
                                         Status
@@ -526,24 +374,11 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                         </section>
 
                         {/* Organize */}
-                        <section className="border border-line bg-bg-card">
-                            <div className="border-b border-line bg-bg px-5 py-3">
-                                <div className="flex items-center gap-2.5">
-                                    <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon
-                                            icon={HashIcon}
-                                            size={12}
-                                        />
-                                    </span>
-                                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                        Organize
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="p-5">
+                        <section>
+                            <div>
                                 <TagPicker selected={tags} onChange={setTags} />
                                 {tags.length > 0 && (
-                                    <p className="mt-3 font-mono text-[10px] leading-relaxed text-text-dim">
+                                    <p className="mt-3 font-mono text-xs leading-relaxed text-text-dim">
                                         <span className="text-accent">
                                             {tags.length}
                                         </span>{' '}
@@ -554,21 +389,8 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                         </section>
 
                         {/* Reference */}
-                        <section className="border border-line bg-bg-card">
-                            <div className="border-b border-line bg-bg px-5 py-3">
-                                <div className="flex items-center gap-2.5">
-                                    <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon
-                                            icon={QuoteUpIcon}
-                                            size={12}
-                                        />
-                                    </span>
-                                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                        Reference
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="p-5">
+                        <section>
+                            <div>
                                 <CitationEditor
                                     value={citation}
                                     onChange={setCitation}
@@ -577,33 +399,13 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                         </section>
 
                         {/* Summary — desktop rail */}
-                        <section className="hidden border border-line bg-bg-card lg:block">
-                            <div className="border-b border-line bg-bg px-5 py-3">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                            <HugeiconsIcon
-                                                icon={AlignLeftIcon}
-                                                size={12}
-                                            />
-                                        </span>
-                                        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                            Summary
-                                        </p>
-                                    </div>
-                                    <span
-                                        className={`font-mono text-[10px] tabular-nums ${summaryLen > SUMMARY_PREVIEW_LENGTH ? 'text-danger' : summaryLen > SUMMARY_PREVIEW_LENGTH * 0.85 ? 'text-warning' : 'text-text-dim'}`}
-                                    >
-                                        {summaryLen}/{SUMMARY_PREVIEW_LENGTH}
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="p-5">
+                        <section className="hidden lg:block">
+                            <div>
                                 <label
                                     htmlFor="post-summary"
                                     className={labelClassName}
                                 >
-                                    Preview copy
+                                    Summary
                                 </label>
                                 <textarea
                                     id="post-summary"
