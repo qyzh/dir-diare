@@ -70,6 +70,92 @@
     }
 }
 
+@keyframes hero-bob {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes hero-bob-slow {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(1.5deg);
+    }
+}
+
+@keyframes hero-glow {
+    0%,
+    100% {
+        opacity: 0.22;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.72;
+        transform: scale(1.22);
+    }
+}
+
+@keyframes cursor-blink {
+    0%,
+    45% {
+        opacity: 1;
+    }
+    50%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes hero-wash-pulse {
+    0%,
+    100% {
+        opacity: 0.065;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.11;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes hero-grid-pulse {
+    0%,
+    100% {
+        opacity: 0.038;
+    }
+    50% {
+        opacity: 0.075;
+    }
+}
+
+@keyframes hero-dash-pulse {
+    0%,
+    100% {
+        opacity: 1;
+        text-shadow: 0 0 0px rgba(196, 170, 126, 0);
+    }
+    50% {
+        opacity: 0.92;
+        text-shadow: 0 0 10px rgba(196, 170, 126, 0.45);
+    }
+}
+
+@keyframes hero-sheen {
+    0% {
+        background-position: 120% 0;
+    }
+    100% {
+        background-position: -20% 0;
+    }
+}
+
 /* ── transitions.dev motion tokens ── */
 :root {
     --pulse-dur: 1000ms;
@@ -486,8 +572,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .animate-toast-in {
-        animation: none;
+    .animate-toast-in,
+    .animate-\[hero-bob_3\.2s_ease-in-out_infinite\],
+    .animate-\[hero-bob_4s_ease-in-out_infinite\],
+    .animate-\[hero-glow_3s_ease-in-out_infinite\],
+    .animate-\[cursor-blink_1\.1s_step-end_infinite\],
+    .animate-\[hero-wash-pulse_4s_ease-in-out_infinite\],
+    .animate-\[hero-grid-pulse_3\.5s_ease-in-out_infinite\],
+    .animate-\[hero-dash-pulse_2s_ease-in-out_infinite\] {
+        animation: none !important;
     }
     .t-tabs-pill,
     .t-tab {

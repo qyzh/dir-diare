@@ -1,5 +1,8 @@
 import Link from 'next/link'
-import { ChevronRight2 } from 'pixelarticons/react'
+import Image from 'next/image'
+
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
 import { formatDate } from '@/lib/utils'
 import type { RelatedPost } from '@/lib/posts'
 
@@ -7,26 +10,30 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
     if (posts.length === 0) return null
 
     return (
-        <section className="mb-5" aria-labelledby="related-posts-heading">
+        <section aria-labelledby="related-posts-heading">
             {/* Section header */}
             <div className="flex items-center gap-3 mb-5">
-                <span
-                    className="font-serif text-xs tracking-widest uppercase text-text-muted select-none"
-                    aria-hidden="true"
-                >
-                    ///
+                <span>
+                    <Image
+                        src="/images/dircampfire.png"
+                        alt=""
+                        width={28}
+                        height={33}
+                        className="h-9 w-9 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
+                        aria-hidden
+                    />
                 </span>
                 <h3
                     id="related-posts-heading"
-                    className="font-serif text-sm tracking-widest uppercase text-text-dim"
+                    className="font-serif text-sm tracking-widest uppercase text-text-dim "
                 >
                     Related Posts
                 </h3>
                 <span
-                    className="flex-1 border-t border-line border-dashed"
+                    className="flex-1 border-t border-line border"
                     aria-hidden="true"
                 />
-                <span className="font-body text-xs text-text-muted tabular-nums">
+                <span className="font-body text-xs text-text-muted tabular-nums ">
                     {posts.length}
                 </span>
             </div>
@@ -61,9 +68,10 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
 
                             {/* Title + chevron */}
                             <div className="flex items-start gap-1.5">
-                                <ChevronRight2
-                                    className="w-3.5 h-3.5 shrink-0 mt-[2px] text-text-muted group-hover:text-accent transition-colors duration-150"
-                                    aria-hidden="true"
+                                <HugeiconsIcon
+                                    icon={ArrowRight01Icon}
+                                    size={14}
+                                    className="shrink-0 mt-[2px] text-text-muted group-hover:text-accent transition-colors duration-150"
                                 />
                                 <p className="font-body text-sm text-text-mid leading-snug line-clamp-2 group-hover:text-text-bright transition-colors duration-150">
                                     {post.title}

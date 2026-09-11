@@ -4,8 +4,8 @@ import { ReactNode, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
-import { ChevronLeft, Plus } from 'lucide-react'
-import AuthButton from './AuthButton'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Add01Icon, ArrowLeft01Icon } from '@hugeicons/core-free-icons'
 import AdminSidebar from './AdminSidebar'
 import UKButton from '@/components/ui/ukbtn'
 import { AUTHORIZED_USER } from '@/lib/constants'
@@ -19,20 +19,10 @@ interface AdminShellProps {
     children: ReactNode
 }
 
-const QUICK_CREATE = [
-    { href: '/x/posts/create', label: 'Post' },
-    { href: '/x/noteqs/create', label: 'Note' },
-    { href: '/x/songs/create', label: 'Song' },
-    { href: '/x/artposts/create', label: 'Art' },
-]
-
 function Skeleton() {
     return (
         <div className="flex h-screen items-center justify-center bg-bg">
             <div className="flex flex-col items-center gap-4">
-                <p className="font-mono text-[9px] tracking-[0.22em] uppercase text-accent">
-                    DIR-DIARE
-                </p>
                 <div className="flex items-center gap-1.5">
                     {[0, 1, 2].map((i) => (
                         <span
@@ -103,92 +93,41 @@ export default function AdminShell({
     const isCreatePage = pathname.endsWith('/create')
 
     return (
-        <div className="min-h-screen bg-bg text-text-main">
-            <div className="flex min-h-screen w-full">
-                <AdminSidebar />
+        <div className="min-h-screen text-text-main">
+            <AdminSidebar />
 
-                <main className="flex flex-1 flex-col pb-20 md:pb-0 min-w-0">
-                    {/* Sticky header */}
-                    <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-bg-card px-5 py-3.5 md:px-8">
-                        <div className="flex items-center gap-3 min-w-0">
-                            {backHref && (
-                                <Link
-                                    href={backHref}
-                                    aria-label={`Back to ${backLabel ?? 'previous page'}`}
-                                    className="flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim transition-colors duration-150 hover:text-accent"
-                                >
-                                    <ChevronLeft size={14} strokeWidth={1.75} />
-                                    {backLabel}
-                                </Link>
-                            )}
-                            <h1 className="truncate font-serif text-[17px] leading-tight text-accent">
-                                {title}
-                            </h1>
-                        </div>
-
-                        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-                            {actions}
-
-                            {/* Mobile quick-create */}
-                            {!isCreatePage && (
-                                <div className="relative md:hidden">
-                                    <button
-                                        type="button"
-                                        aria-label="Create new content"
-                                        aria-expanded={quickCreateOpen}
-                                        onClick={() =>
-                                            setQuickCreateOpen((v) => !v)
-                                        }
-                                        className="flex h-9 w-9 cursor-pointer items-center justify-center border border-line bg-bg text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
-                                    >
-                                        <Plus size={16} strokeWidth={1.75} />
-                                    </button>
-                                    {quickCreateOpen && (
-                                        <>
-                                            {/* click-away layer */}
-                                            <div
-                                                className="fixed inset-0 z-20"
-                                                onClick={() =>
-                                                    setQuickCreateOpen(false)
-                                                }
-                                            />
-                                            <div className="absolute right-0 z-30 mt-2 w-40 border border-line bg-bg-card py-1 shadow-lg shadow-black/40">
-                                                <p className="px-3 pb-1 pt-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-text-dim">
-                                                    New
-                                                </p>
-                                                {QUICK_CREATE.map((item) => (
-                                                    <Link
-                                                        key={item.href}
-                                                        href={item.href}
-                                                        onClick={() =>
-                                                            setQuickCreateOpen(
-                                                                false
-                                                            )
-                                                        }
-                                                        className="flex min-h-[36px] items-center gap-2 px-3 font-mono text-xs text-text-muted transition-colors duration-150 hover:bg-bg-hover hover:text-accent"
-                                                    >
-                                                        <span className="text-text-dim">
-                                                            +
-                                                        </span>
-                                                        {item.label}
-                                                    </Link>
-                                                ))}
-                                            </div>
-                                        </>
-                                    )}
-                                </div>
-                            )}
-
-                            <AuthButton />
-                        </div>
-                    </header>
-
-                    {/* Content */}
-                    <div className="px-5 py-6 md:px-8 md:py-8 flex-1">
-                        {children}
+            {/* Page heading — simple, not sticky, centered like public layout */}
+            <div className="mx-auto max-w-3xl px-5 sm:px-8">
+                <header className="flex flex-wrap items-center justify-between gap-4 mt-6">
+                    <div className="flex min-w-0 items-center gap-3">
+                        {backHref && (
+                            <Link
+                                href={backHref}
+                                aria-label={`Back to ${backLabel ?? 'previous page'}`}
+                                className="flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim transition-colors duration-150 hover:text-accent"
+                            >
+                                <HugeiconsIcon
+                                    icon={ArrowLeft01Icon}
+                                    size={14}
+                                />
+                                {backLabel}
+                            </Link>
+                        )}
+                        <span className="truncate text-sm text-accent">
+                            {title}
+                        </span>
                     </div>
-                </main>
+
+                    <div className="flex flex-wrap shrink-0 items-center gap-2.5">
+                        {actions}
+                    </div>
+                </header>
             </div>
+
+            {/* Content — public width, not sidebar layout, no sticky, mobile bottom-nav padding */}
+            <main className="mx-auto w-full max-w-3xl px-5 pb-20 pt-6 sm:px-8 md:pb-8">
+                {children}
+            </main>
         </div>
     )
 }

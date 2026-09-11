@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useCallback } from 'react'
-import { MessageSquareQuote } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Message01Icon } from '@hugeicons/core-free-icons'
 import { Note } from '@/lib/noteq'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
@@ -43,7 +44,7 @@ export default function NoteQsPage() {
             }
         >
             <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-dim">
+                <p className="font-mono text-md uppercase tracking-[0.14em] text-text-dim">
                     {noteQs.length} note{noteQs.length === 1 ? '' : 's'}
                 </p>
                 <input
@@ -66,7 +67,7 @@ export default function NoteQsPage() {
                         ? 'Nothing matches this search.'
                         : 'No notes yet.'
                 }
-                emptyIcon={MessageSquareQuote}
+                emptyIcon={Message01Icon}
                 emptyAction={
                     !query.trim() && (
                         <Link href="/x/noteqs/create">
@@ -85,10 +86,10 @@ export default function NoteQsPage() {
                                 className="group flex flex-col justify-between gap-3 border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150 lg:flex-row lg:items-center"
                             >
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[13px] text-text-mid font-serif group-hover:text-text-main transition-colors duration-150 line-clamp-2">
+                                    <p className="text-xl text-text-mid font-serif group-hover:text-text-main transition-colors duration-150 line-clamp-2">
                                         {note.note.slice(0, 140)}
                                     </p>
-                                    <p className="mt-0.5 text-[10px] text-text-dim font-mono">
+                                    <p className="mt-0.5 text-md text-text-dim font-mono">
                                         {new Date(
                                             note.date
                                         ).toLocaleDateString()}

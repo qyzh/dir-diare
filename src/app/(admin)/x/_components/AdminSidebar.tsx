@@ -2,131 +2,26 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+    GridViewIcon,
+    File01Icon,
+    Note01Icon,
+    MusicNote01Icon,
+    Image01Icon,
+    Tag01Icon,
+    ArrowUpRight01Icon,
+    Logout01Icon,
+} from '@hugeicons/core-free-icons'
+import { signOut } from 'next-auth/react'
 
 const NAV_ITEMS = [
-    {
-        href: '/x',
-        label: 'Dashboard',
-        exact: true,
-        icon: (
-            <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="square"
-            >
-                <rect x="3" y="3" width="8" height="8" />
-                <rect x="13" y="3" width="8" height="8" />
-                <rect x="13" y="13" width="8" height="8" />
-                <rect x="3" y="13" width="8" height="8" />
-            </svg>
-        ),
-    },
-    {
-        href: '/x/posts',
-        label: 'Posts',
-        exact: false,
-        icon: (
-            <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="square"
-            >
-                <path d="M4 6h16M4 10h16M4 14h10M4 18h7" />
-            </svg>
-        ),
-    },
-    {
-        href: '/x/noteqs',
-        label: 'Notes',
-        exact: false,
-        icon: (
-            <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="square"
-            >
-                <path d="M11 4H4v16h16v-7" />
-                <path d="M14 3l7 7-7 7" />
-            </svg>
-        ),
-    },
-    {
-        href: '/x/songs',
-        label: 'Songs',
-        exact: false,
-        icon: (
-            <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="square"
-            >
-                <path d="M9 18V5l12-2v13" />
-                <circle cx="6" cy="18" r="3" />
-                <circle cx="18" cy="16" r="3" />
-            </svg>
-        ),
-    },
-    {
-        href: '/x/artposts',
-        label: 'Art',
-        exact: false,
-        icon: (
-            <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="square"
-            >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M9 9l6 6M15 9l-6 6" />
-            </svg>
-        ),
-    },
-    {
-        href: '/x/tags',
-        label: 'Tags',
-        exact: false,
-        icon: (
-            <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="square"
-            >
-                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-                <line x1="7" y1="7" x2="7.01" y2="7" />
-            </svg>
-        ),
-    },
-]
-
-const QUICK_CREATE = [
-    { href: '/x/posts/create', label: 'Post' },
-    { href: '/x/noteqs/create', label: 'Note' },
-    { href: '/x/songs/create', label: 'Song' },
-    { href: '/x/artposts/create', label: 'Art' },
+    { href: '/x', label: 'Dashboard', exact: true, icon: GridViewIcon },
+    { href: '/x/posts', label: 'Posts', exact: false, icon: File01Icon },
+    { href: '/x/noteqs', label: 'Notes', exact: false, icon: Note01Icon },
+    { href: '/x/songs', label: 'Songs', exact: false, icon: MusicNote01Icon },
+    { href: '/x/artposts', label: 'Art', exact: false, icon: Image01Icon },
+    { href: '/x/tags', label: 'Tags', exact: false, icon: Tag01Icon },
 ]
 
 export default function AdminSidebar() {
@@ -139,8 +34,8 @@ export default function AdminSidebar() {
 
     return (
         <>
-            {/* Mobile: fixed bottom nav */}
-            <nav className="flex md:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg border-t border-line">
+            {/* Mobile: fixed bottom nav — simple, non-sticky logic, keeps 44px hit area */}
+            <nav className="flex md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-line bg-bg">
                 {NAV_ITEMS.map((item) => {
                     const active = isActive(item.href, item.exact)
                     return (
@@ -152,110 +47,96 @@ export default function AdminSidebar() {
                                 'text-[9px] font-mono tracking-[0.08em] uppercase',
                                 'border-t-[2px] transition-colors duration-150',
                                 active
-                                    ? 'text-accent border-t-accent bg-bg-hover'
-                                    : 'text-text-dim border-t-transparent hover:text-text-muted',
+                                    ? 'border-t-accent bg-bg-hover text-accent'
+                                    : 'border-t-transparent text-text-dim hover:text-text-muted',
                             ].join(' ')}
                         >
-                            <span
+                            <HugeiconsIcon
+                                icon={item.icon}
+                                size={15}
                                 className={
                                     active ? 'opacity-100' : 'opacity-50'
                                 }
-                            >
-                                {item.icon}
-                            </span>
+                            />
                             {item.label}
                         </Link>
                     )
                 })}
+                <button
+                    type="button"
+                    aria-label="Sign out"
+                    onClick={() => signOut()}
+                    className="flex-1 flex flex-col items-center justify-center gap-1 py-2.5 pb-safe text-[9px] font-mono tracking-[0.08em] uppercase border-t-[2px] border-t-transparent text-text-dim hover:text-danger transition-colors duration-150"
+                >
+                    <HugeiconsIcon
+                        icon={Logout01Icon}
+                        size={15}
+                        className="opacity-50"
+                    />
+                    Out
+                </button>
             </nav>
 
-            {/* Desktop: vertical sidebar */}
-            <aside className="hidden md:flex w-[220px] shrink-0 flex-col border-r border-line bg-bg min-h-screen sticky top-0 h-screen overflow-y-auto">
-                {/* Brand */}
-                <div className="px-5 pt-6 pb-5 border-b border-line">
-                    <p className="text-[10px] tracking-[0.22em] uppercase text-accent font-mono leading-none">
-                        DIR-DIARE
-                    </p>
-                    <p className="text-[8px] tracking-[0.14em] text-text-dim font-mono uppercase mt-1.5">
-                        /x · admin
-                    </p>
-                </div>
-
-                {/* Nav */}
-                <nav className="flex-1 px-3 pt-4 pb-2">
-                    <p className="text-[8px] tracking-[0.22em] uppercase text-text-dim font-mono px-2 mb-2">
-                        Navigate
-                    </p>
-
-                    {NAV_ITEMS.map((item) => {
-                        const active = isActive(item.href, item.exact)
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className={[
-                                    'flex items-center gap-2.5 px-2.5 py-2 mb-px',
-                                    'text-[12px] font-mono border-l-2 transition-all duration-150',
-                                    active
-                                        ? 'text-accent bg-bg-hover border-l-accent'
-                                        : 'text-text-muted border-l-transparent hover:text-text-mid hover:bg-bg-hover',
-                                ].join(' ')}
-                            >
-                                <span
-                                    className={`shrink-0 transition-opacity duration-150 ${
-                                        active ? 'opacity-100' : 'opacity-60'
-                                    }`}
-                                >
-                                    {item.icon}
-                                </span>
-                                {item.label}
-                            </Link>
-                        )
-                    })}
-
-                    {/* Quick create */}
-                    <div className="mt-6 pt-4 border-t border-line">
-                        <p className="text-[8px] tracking-[0.22em] uppercase text-text-dim font-mono px-2 mb-2">
-                            New
-                        </p>
-                        {QUICK_CREATE.map((item) => (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className="flex items-center gap-2 px-2.5 py-1.5 mb-px text-[11px] font-mono tracking-[0.04em] text-text-dim border-l-2 border-l-transparent hover:text-accent hover:border-l-line transition-all duration-150"
-                            >
-                                <span className="text-text-dim text-xs leading-none">
-                                    +
-                                </span>
-                                {item.label}
-                            </Link>
-                        ))}
-                    </div>
-                </nav>
-
-                {/* Footer: view site */}
-                <div className="px-5 py-4 border-t border-line">
-                    <Link
-                        href="/"
-                        target="_blank"
-                        className="text-[9px] tracking-[0.15em] uppercase font-mono text-text-dim hover:text-text-muted transition-colors duration-150 flex items-center gap-1.5"
+            {/* Desktop: horizontal top bar — mirrors public site-shell width, no sticky */}
+            <div className="hidden md:block border-b border-line/60 bg-bg">
+                <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-8 py-3">
+                    <nav
+                        aria-label="Admin primary"
+                        className="flex items-center gap-1"
                     >
-                        <svg
-                            width="10"
-                            height="10"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
+                        {NAV_ITEMS.map((item) => {
+                            const active = isActive(item.href, item.exact)
+                            return (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    aria-current={active ? 'page' : undefined}
+                                    className={[
+                                        'inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1.5',
+                                        'font-mono text-[11px] tracking-[0.04em] transition-colors duration-150',
+                                        active
+                                            ? 'border-accent/30 bg-bg-card text-accent'
+                                            : 'border-transparent text-text-muted hover:bg-bg-card hover:text-text-mid',
+                                    ].join(' ')}
+                                >
+                                    <HugeiconsIcon
+                                        icon={item.icon}
+                                        size={15}
+                                        className={
+                                            active
+                                                ? 'opacity-100'
+                                                : 'opacity-60'
+                                        }
+                                    />
+                                    {item.label}
+                                </Link>
+                            )
+                        })}
+                    </nav>
+
+                    <div className="flex items-center gap-2">
+                        <Link
+                            href="/"
+                            target="_blank"
+                            aria-label="View site"
+                            className="inline-flex h-8 w-8 items-center justify-center border border-transparent text-text-dim transition-colors duration-150 hover:border-line hover:bg-bg-card hover:text-text-muted"
                         >
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                            <polyline points="15 3 21 3 21 9" />
-                            <line x1="10" y1="14" x2="21" y2="3" />
-                        </svg>
-                        View site
-                    </Link>
+                            <HugeiconsIcon
+                                icon={ArrowUpRight01Icon}
+                                size={14}
+                            />
+                        </Link>
+                        <button
+                            type="button"
+                            aria-label="Sign out"
+                            onClick={() => signOut()}
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center border border-transparent text-text-dim transition-colors duration-150 hover:border-line hover:bg-bg-card hover:text-danger"
+                        >
+                            <HugeiconsIcon icon={Logout01Icon} size={16} />
+                        </button>
+                    </div>
                 </div>
-            </aside>
+            </div>
         </>
     )
 }

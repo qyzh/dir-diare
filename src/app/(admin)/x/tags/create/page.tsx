@@ -2,8 +2,9 @@
 
 import { useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { icons } from 'lucide-react'
-import { Hash, Tag as TagLucide, Sparkles, Layers, Eye } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { HashIcon, Tag01Icon } from '@hugeicons/core-free-icons'
+import { HUGEICONS_MAP } from '@/lib/icon-registry'
 import AdminShell from '../../_components/AdminShell'
 import UKButton from '@/components/ui/ukbtn'
 import { inputClassName, labelClassName } from '../../_components/formStyles'
@@ -32,12 +33,7 @@ export default function CreateTagPage() {
     const { toast } = useToast()
 
     const slug = useMemo(() => slugify(name), [name])
-    const IconComp = icon
-        ? (icons[icon as keyof typeof icons] as React.ComponentType<{
-              size?: number
-              className?: string
-          }>)
-        : null
+    const IconComp = icon ? HUGEICONS_MAP[icon] : null
     const showNameError = touched && !name.trim()
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -78,66 +74,177 @@ export default function CreateTagPage() {
     return (
         <AdminShell title="Create Tag" backHref="/x/tags" backLabel="Tags">
             <style>{`
-                @keyframes reveal-up { from { opacity:0; transform:translateY(8px)} to { opacity:1; transform:translateY(0)} }
-                @keyframes line-grow { from { transform:scaleX(0)} to { transform:scaleX(1)} }
-                @media (prefers-reduced-motion: reduce) { [data-reveal] { animation:none !important } }
+                @keyframes reveal-up {
+                    from { opacity: 0; transform: translateY(10px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes line-grow {
+                    from { transform: scaleX(0); }
+                    to { transform: scaleX(1); }
+                }
             `}</style>
 
-            {/* Editorial header */}
+            {/* ── Editorial intro — asymmetric, intentional whitespace ── */}
             <div
                 className="mb-8 md:mb-10"
-                data-reveal
                 style={{
-                    animation:
-                        'reveal-up 320ms cubic-bezier(0.16,1,0.3,1) both',
+                    animation: 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) both',
                 }}
-            >
-                <div className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6 md:pb-8">
-                    <div className="min-w-0 flex-1">
-                        <div className="mb-3 flex items-center gap-2.5">
-                            <span className="inline-flex h-5 items-center gap-1.5 border border-accent/20 bg-accent/10 px-2 font-mono text-[8px] uppercase tracking-[0.16em] text-accent">
-                                <Sparkles
-                                    size={10}
-                                    strokeWidth={1.75}
-                                    aria-hidden="true"
-                                />{' '}
-                                New taxonomy
-                            </span>
-                            <span
-                                className="hidden h-px w-8 bg-line md:block"
-                                aria-hidden="true"
-                            />
-                            <span className="font-mono text-[9px] tracking-[0.14em] text-text-mid uppercase">
-                                — 01 / Define
-                            </span>
-                        </div>
-                        <h2 className="max-w-[18ch] font-serif text-[26px] leading-[0.95] tracking-[-0.04em] text-text-bright md:text-[30px]">
-                            Name the
-                            <br />
-                            <span className="font-serif italic font-normal text-accent">
-                                thread.
-                            </span>
-                        </h2>
-                        <p className="mt-3 max-w-[44ch] font-mono text-[11px] leading-relaxed text-text-mid">
-                            Tags group writing on{' '}
-                            <span className="text-text-main">/w</span> — keep
-                            them short, lowercase, and reusable.
-                        </p>
-                    </div>
-                    <div className="hidden shrink-0 md:block">
-                        <div className="min-w-[220px] border border-line bg-bg-card p-4">
-                            <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-text-mid">
+            ></div>
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                <div className="space-y-6">
+                    <div
+                        className="space-y-6"
+                        style={{
+                            animation:
+                                'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.08s both',
+                        }}
+                    >
+                        <section className="relative overflow-hidden">
+                            <div className="space-y-5">
+                                <div>
+                                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
+                                        01 — Define tag
+                                    </p>
+                                    <p className="mt-1 font-mono text-[10px] leading-relaxed tracking-[0.06em] text-text-muted">
+                                        Name, slug & icon — shown on /w.
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="tag-name"
+                                        className={labelClassName}
+                                    >
+                                        Tag Name{' '}
+                                        <span
+                                            aria-hidden="true"
+                                            className="text-danger"
+                                        >
+                                            *
+                                        </span>
+                                    </label>
+                                    <input
+                                        id="tag-name"
+                                        ref={nameRef}
+                                        type="text"
+                                        value={name}
+                                        onChange={(e) =>
+                                            setName(e.target.value)
+                                        }
+                                        onBlur={() => setTouched(true)}
+                                        className={`${inputClassName} h-11 ${showNameError ? 'border-danger-line focus-visible:border-danger focus-visible:ring-danger/60' : ''}`}
+                                        required
+                                        aria-required="true"
+                                        aria-invalid={
+                                            showNameError ? 'true' : 'false'
+                                        }
+                                        aria-describedby="tag-name-help tag-slug-preview"
+                                        placeholder="e.g. web development"
+                                        autoFocus
+                                    />
+                                    <div
+                                        id="tag-name-help"
+                                        className="mt-2 flex items-center justify-between gap-3"
+                                    >
+                                        <p className="font-mono text-[10px] tracking-[0.06em] text-text-mid">
+                                            Lowercase, letters/numbers/hyphens
+                                            only.
+                                        </p>
+                                        <span className="font-mono text-[9px] tracking-[0.08em] text-text-muted tabular-nums">
+                                            {name.length} chars
+                                        </span>
+                                    </div>
+                                    {showNameError && (
+                                        <p
+                                            role="alert"
+                                            className="mt-2 flex items-center gap-1.5 font-mono text-[11px] text-danger"
+                                        >
+                                            <span
+                                                className="inline-flex h-1.5 w-1.5 rounded-full bg-danger"
+                                                aria-hidden="true"
+                                            />{' '}
+                                            Tag name is required.
+                                        </p>
+                                    )}
+                                    <div
+                                        id="tag-slug-preview"
+                                        className="mt-3 inline-flex items-center gap-2 border border-line bg-bg px-2.5 py-1.5 font-mono text-[11px]"
+                                    >
+                                        <span className="text-text-muted">
+                                            slug:
+                                        </span>
+                                        <span
+                                            className={`tracking-[0.04em] ${slug ? 'text-accent' : 'text-text-muted'}`}
+                                        >
+                                            {slug || '—'}
+                                        </span>
+                                    </div>
+                                    <p className="mt-2 font-mono text-[10px] leading-relaxed text-text-muted">
+                                        Auto-generated from the name and shown
+                                        as{' '}
+                                        <span className="text-text-mid">
+                                            /{slug || '…'}
+                                        </span>{' '}
+                                        in URLs.
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="tag-description"
+                                        className={labelClassName}
+                                    >
+                                        Description
+                                    </label>
+                                    <textarea
+                                        id="tag-description"
+                                        rows={3}
+                                        value={description}
+                                        onChange={(e) =>
+                                            setDescription(e.target.value)
+                                        }
+                                        className={`${inputClassName} min-h-[88px] resize-y py-3`}
+                                        aria-describedby="tag-desc-help"
+                                        placeholder="Short description — where this tag is used…"
+                                    />
+                                    <div className="mt-2 flex items-center justify-between">
+                                        <p
+                                            id="tag-desc-help"
+                                            className="font-mono text-[10px] tracking-[0.06em] text-text-mid"
+                                        >
+                                            Optional but helps taxonomy clarity.
+                                        </p>
+                                        <span className="font-mono text-[9px] tracking-[0.08em] text-text-muted tabular-nums">
+                                            {description.length} chars
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <IconPicker
+                                    selected={icon}
+                                    onChange={setIcon}
+                                />
+                            </div>
+                        </section>
+
+                        {/* Mobile live preview */}
+                        <section className="relative overflow-hidden md:hidden">
+                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                 Live preview
                             </p>
-                            <div className="mt-3 flex items-center gap-3">
+                            <div className="mt-3 flex items-center gap-3 border border-line bg-bg px-3 py-3">
                                 <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg text-accent">
                                     {IconComp ? (
-                                        <IconComp size={14} />
-                                    ) : (
-                                        <TagLucide
+                                        <HugeiconsIcon
+                                            icon={IconComp}
                                             size={14}
-                                            strokeWidth={1.75}
-                                            aria-hidden="true"
+                                        />
+                                    ) : (
+                                        <HugeiconsIcon
+                                            icon={Tag01Icon}
+                                            size={14}
                                         />
                                     )}
                                 </span>
@@ -146,10 +253,54 @@ export default function CreateTagPage() {
                                         {name.trim() || 'untitled'}
                                     </p>
                                     <p className="flex items-center gap-1 font-mono text-[10px] tracking-[0.08em] text-text-mid">
-                                        <Hash
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
                                             size={10}
-                                            strokeWidth={1.75}
-                                            aria-hidden="true"
+                                        />
+                                        /{slug || '—'}
+                                    </p>
+                                </div>
+                            </div>
+                            <p className="mt-2 font-mono text-[10px] leading-relaxed text-text-muted">
+                                {description.trim() || 'No description yet.'}
+                            </p>
+                        </section>
+                    </div>
+
+                    <div
+                        className="space-y-4"
+                        style={{
+                            animation:
+                                'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.14s both',
+                        }}
+                    >
+                        {/* Desktop live preview */}
+                        <section className="relative overflow-hidden hidden md:block">
+                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
+                                Live preview
+                            </p>
+                            <div className="mt-3 flex items-center gap-3 border border-line bg-bg px-3 py-3">
+                                <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg text-accent">
+                                    {IconComp ? (
+                                        <HugeiconsIcon
+                                            icon={IconComp}
+                                            size={14}
+                                        />
+                                    ) : (
+                                        <HugeiconsIcon
+                                            icon={Tag01Icon}
+                                            size={14}
+                                        />
+                                    )}
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="truncate font-mono text-[13px] font-medium text-text-main">
+                                        {name.trim() || 'untitled'}
+                                    </p>
+                                    <p className="flex items-center gap-1 font-mono text-[10px] tracking-[0.08em] text-text-mid">
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
+                                            size={10}
                                         />
                                         /{slug || '—'}
                                     </p>
@@ -166,214 +317,13 @@ export default function CreateTagPage() {
                             <p className="mt-2 font-mono text-[10px] leading-relaxed text-text-mid">
                                 {description.trim() || 'No description yet.'}
                             </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                        </section>
 
-            <form
-                onSubmit={handleSubmit}
-                noValidate
-                className="grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_0.9fr] lg:items-start"
-            >
-                {/* Left — form */}
-                <section
-                    className="relative overflow-hidden border border-line bg-bg-card"
-                    data-reveal
-                    style={{
-                        animation:
-                            'reveal-up 320ms cubic-bezier(0.16,1,0.3,1) 80ms both',
-                    }}
-                >
-                    <span
-                        className="pointer-events-none absolute left-0 top-0 h-5 w-5 border-l border-t border-accent/20"
-                        aria-hidden="true"
-                    />
-                    <span
-                        className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b border-r border-accent/15"
-                        aria-hidden="true"
-                    />
-                    <div className="flex items-center gap-3 border-b border-line bg-bg px-5 py-3.5">
-                        <span
-                            className="inline-flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-mid"
-                            aria-hidden="true"
-                        >
-                            <TagLucide size={12} strokeWidth={1.75} />
-                        </span>
-                        <div>
-                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-mid">
-                                01 — Define tag
-                            </p>
-                            <p className="font-serif text-[12px] leading-none tracking-[-0.01em] text-text-mid">
-                                Name, slug & icon
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="space-y-5 p-5 md:p-6">
-                        <div>
-                            <label
-                                htmlFor="tag-name"
-                                className={labelClassName}
-                            >
-                                Tag Name{' '}
-                                <span
-                                    aria-hidden="true"
-                                    className="text-danger"
-                                >
-                                    *
-                                </span>
-                            </label>
-                            <input
-                                id="tag-name"
-                                ref={nameRef}
-                                type="text"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
-                                onBlur={() => setTouched(true)}
-                                className={`${inputClassName} h-11 ${showNameError ? 'border-danger-line focus-visible:border-danger focus-visible:ring-danger/60' : ''}`}
-                                required
-                                aria-required="true"
-                                aria-invalid={showNameError ? 'true' : 'false'}
-                                aria-describedby="tag-name-help tag-slug-preview"
-                                placeholder="e.g. web development"
-                                autoFocus
-                            />
-                            <div
-                                id="tag-name-help"
-                                className="mt-2 flex items-center justify-between gap-3"
-                            >
-                                <p className="font-mono text-[10px] tracking-[0.06em] text-text-mid">
-                                    Lowercase, letters/numbers/hyphens only.
-                                </p>
-                                <span className="font-mono text-[9px] tracking-[0.08em] text-text-muted tabular-nums">
-                                    {name.length} chars
-                                </span>
-                            </div>
-                            {showNameError && (
-                                <p
-                                    role="alert"
-                                    className="mt-2 flex items-center gap-1.5 font-mono text-[11px] text-danger"
-                                >
-                                    <span
-                                        className="inline-flex h-1.5 w-1.5 rounded-full bg-danger"
-                                        aria-hidden="true"
-                                    />{' '}
-                                    Tag name is required.
-                                </p>
-                            )}
-                            <div
-                                id="tag-slug-preview"
-                                className="mt-3 inline-flex items-center gap-2 border border-line bg-bg px-2.5 py-1.5 font-mono text-[11px]"
-                            >
-                                <span className="text-text-muted">slug:</span>
-                                <span
-                                    className={`tracking-[0.04em] ${slug ? 'text-accent' : 'text-text-muted'}`}
-                                >
-                                    {slug || '—'}
-                                </span>
-                            </div>
-                            <p className="mt-2 font-mono text-[10px] leading-relaxed text-text-muted">
-                                Auto-generated from the name and shown as{' '}
-                                <span className="text-text-mid">
-                                    /{slug || '…'}
-                                </span>{' '}
-                                in URLs.
-                            </p>
-                        </div>
-
-                        <div>
-                            <label
-                                htmlFor="tag-description"
-                                className={labelClassName}
-                            >
-                                Description
-                            </label>
-                            <textarea
-                                id="tag-description"
-                                rows={3}
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                                className={`${inputClassName} min-h-[88px] resize-y py-3`}
-                                aria-describedby="tag-desc-help"
-                                placeholder="Short description — where this tag is used…"
-                            />
-                            <div className="mt-2 flex items-center justify-between">
-                                <p
-                                    id="tag-desc-help"
-                                    className="font-mono text-[10px] tracking-[0.06em] text-text-mid"
-                                >
-                                    Optional but helps taxonomy clarity.
-                                </p>
-                                <span className="font-mono text-[9px] tracking-[0.08em] text-text-muted tabular-nums">
-                                    {description.length} chars
-                                </span>
-                            </div>
-                        </div>
-
-                        <IconPicker selected={icon} onChange={setIcon} />
-                    </div>
-                </section>
-
-                {/* Right — helper rail, sticky on desktop */}
-                <div
-                    className="space-y-4 lg:sticky lg:top-[76px]"
-                    data-reveal
-                    style={{
-                        animation:
-                            'reveal-up 320ms cubic-bezier(0.16,1,0.3,1) 140ms both',
-                    }}
-                >
-                    {/* Mobile live preview (hidden on desktop where header preview lives) */}
-                    <section className="border border-line bg-bg-card p-4 md:hidden">
-                        <div className="flex items-center gap-2">
-                            <Eye
-                                size={12}
-                                strokeWidth={1.75}
-                                className="text-text-mid"
-                                aria-hidden="true"
-                            />
-                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-mid">
-                                Live preview
-                            </p>
-                        </div>
-                        <div className="mt-3 flex items-center gap-3 border border-line bg-bg px-3 py-3">
-                            <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg-card text-accent">
-                                {IconComp ? (
-                                    <IconComp size={14} />
-                                ) : (
-                                    <TagLucide
-                                        size={14}
-                                        strokeWidth={1.75}
-                                        aria-hidden="true"
-                                    />
-                                )}
-                            </span>
-                            <div className="min-w-0">
-                                <p className="truncate font-mono text-[13px] font-medium text-text-main">
-                                    {name.trim() || 'untitled'}
-                                </p>
-                                <p className="font-mono text-[10px] tracking-[0.08em] text-text-mid">
-                                    /{slug || '—'}
-                                </p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section className="border border-line bg-bg-card">
-                        <div className="flex items-center gap-2.5 border-b border-line bg-bg px-5 py-3">
-                            <span
-                                className="inline-flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-mid"
-                                aria-hidden="true"
-                            >
-                                <Layers size={12} strokeWidth={1.75} />
-                            </span>
-                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-mid">
+                        <section className="relative overflow-hidden">
+                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                 Guidance
                             </p>
-                        </div>
-                        <div className="p-5">
-                            <ul className="space-y-2.5 font-mono text-[11px] leading-relaxed text-text-mid">
+                            <ul className="mt-3 space-y-2.5 font-mono text-[11px] leading-relaxed text-text-mid">
                                 <li className="flex gap-2">
                                     <span
                                         className="text-accent"
@@ -441,50 +391,48 @@ export default function CreateTagPage() {
                                     .
                                 </p>
                             </div>
-                        </div>
-                    </section>
+                        </section>
+                    </div>
                 </div>
 
                 {error && (
-                    <div className="lg:col-span-2">
-                        <p
-                            role="alert"
-                            aria-live="polite"
-                            className="flex gap-3 border border-danger-line bg-danger-bg px-4 py-3 font-mono text-sm leading-relaxed text-danger"
-                        >
-                            <span
-                                className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center border border-danger-line bg-danger-hover-bg text-[11px]"
-                                aria-hidden="true"
-                            >
-                                !
-                            </span>
-                            <span>{error}</span>
-                        </p>
+                    <div
+                        className="flex gap-3 border border-danger-line bg-danger-bg px-4 py-3"
+                        role="alert"
+                        style={{
+                            animation:
+                                'reveal-up 0.35s cubic-bezier(0.16,1,0.3,1) both',
+                        }}
+                    >
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-danger-line bg-danger-hover-bg text-danger">
+                            !
+                        </span>
+                        <div className="min-w-0">
+                            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-danger">
+                                Couldn&apos;t create tag
+                            </p>
+                            <p className="mt-1 font-mono text-xs leading-relaxed text-text-main">
+                                {error}
+                            </p>
+                        </div>
                     </div>
                 )}
 
                 <div
-                    className="lg:col-span-2"
-                    data-reveal
                     style={{
                         animation:
-                            'reveal-up 320ms cubic-bezier(0.16,1,0.3,1) 180ms both',
+                            'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both',
                     }}
                 >
                     <FormActionBar>
                         <button
                             type="button"
                             onClick={() => router.push('/x/tags')}
-                            className="min-h-[44px] cursor-pointer px-4 font-mono text-sm tracking-[0.06em] text-text-muted transition-colors duration-200 hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
+                            className="font-mono text-sm tracking-[0.06em] text-text-muted transition-colors hover:text-accent"
                         >
                             Cancel
                         </button>
-                        <UKButton
-                            type="submit"
-                            disabled={isLoading}
-                            aria-busy={isLoading}
-                            className="min-h-[44px]"
-                        >
+                        <UKButton type="submit" disabled={isLoading}>
                             {isLoading ? 'Creating…' : 'Create Tag'}
                         </UKButton>
                     </FormActionBar>

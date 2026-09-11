@@ -1,10 +1,12 @@
+import Link from 'next/link'
 import CopyUrlButton from './copyurl'
 import KudosButton from './kudos-button'
 import { getAllTags } from '@/lib/tags'
 import ArticleTags from './article-tags'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowLeftDoubleIcon } from '@hugeicons/core-free-icons'
 
 interface ArticleFooterProps {
-    /** Optional published date string */
     publishedAt?: string
     /** Optional tags */
     tags?: string[]
@@ -21,7 +23,6 @@ interface ArticleFooterProps {
 }
 
 export default async function ArticleFooter({
-    publishedAt,
     tags,
     backHref = '/w',
     backLabel = 'back to journal',
@@ -31,34 +32,25 @@ export default async function ArticleFooter({
 }: ArticleFooterProps) {
     const tagData = tags && tags.length > 0 ? await getAllTags() : []
     const hasTags = tags && tags.length > 0
-    const hasActions = slug || copyUrl
+    const hasActions = Boolean(slug || copyUrl)
 
     return (
-        <footer className="space-y-5" role="contentinfo">
-            {/* Divider */}
+        <footer
+            className="mt-8 border-t border-line pt-8 space-y-7"
+            role="contentinfo"
+            aria-label="Article footer"
+        >
+            {/* Tags + actions — asymmetrical, flat, no shadow */}
             {(hasTags || hasActions) && (
-                <div className="flex items-center gap-3">
-                    <span
-                        className="font-serif text-xs tracking-widest text-text-muted select-none"
-                        aria-hidden="true"
-                    >
-                        ///
-                    </span>
-                    <span
-                        className="flex-1 border-t border-line border-dashed"
-                        aria-hidden="true"
-                    />
-                </div>
-            )}
+                <div className="flex flex-wrap items-start justify-between gap-6 gap-y-4">
+                    {hasTags ? (
+                        <ArticleTags tags={tags!} tagData={tagData} />
+                    ) : (
+                        <span aria-hidden="true" />
+                    )}
 
-            {/* Tags + Actions row */}
-            {(hasTags || hasActions) && (
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                    {hasTags && <ArticleTags tags={tags!} tagData={tagData} />}
-
-                    {/* Action buttons */}
                     {hasActions && (
-                        <div className="flex items-center gap-2 ml-auto">
+                        <div className="flex items-center gap-2 ml-auto shrink-0">
                             {slug && (
                                 <KudosButton slug={slug} initialCount={kudos} />
                             )}
@@ -67,6 +59,29 @@ export default async function ArticleFooter({
                     )}
                 </div>
             )}
+
+            <div className="flex items-center justify-between gap-4">
+                <Link
+                    href={backHref}
+                    className="group inline-flex items-center gap-2 font-body text-[11px] tracking-[0.08em] uppercase text-text-muted hover:text-text-main transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-0"
+                >
+                    <HugeiconsIcon
+                        icon={ArrowLeftDoubleIcon}
+                        size={14}
+                        strokeWidth={1.5}
+                        className="shrink-0 opacity-60 group-hover:opacity-100 transition-opacity duration-200"
+                        aria-hidden="true"
+                    />
+                    <span>{backLabel}</span>
+                </Link>
+
+                <span
+                    className="hidden sm:inline font-body text-[10px] tracking-wide text-text-dim select-none"
+                    aria-hidden="true"
+                >
+                    dir-diare
+                </span>
+            </div>
         </footer>
     )
 }

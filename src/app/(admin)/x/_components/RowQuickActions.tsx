@@ -2,7 +2,13 @@
 
 import Link from 'next/link'
 import UKButton from '@/components/ui/ukbtn'
-import { Upload, FileText, Trash2, Pencil } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+    Delete02Icon,
+    File01Icon,
+    PencilEdit01Icon,
+    Upload01Icon,
+} from '@hugeicons/core-free-icons'
 
 interface RowQuickActionsProps {
     editHref: string
@@ -24,7 +30,7 @@ export default function RowQuickActions({
     disabled = false,
 }: RowQuickActionsProps) {
     return (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="flex items-center gap-1.5">
             {onPublish && (
                 <UKButton
                     size="sm"
@@ -34,7 +40,7 @@ export default function RowQuickActions({
                     title="Publish"
                     onClick={() => void onPublish()}
                 >
-                    <Upload size={13} />
+                    <HugeiconsIcon icon={Upload01Icon} size={13} />
                 </UKButton>
             )}
             {onDraft && (
@@ -46,7 +52,7 @@ export default function RowQuickActions({
                     title="Move to draft"
                     onClick={() => void onDraft()}
                 >
-                    <FileText size={13} />
+                    <HugeiconsIcon icon={File01Icon} size={13} />
                 </UKButton>
             )}
             <Link href={editHref} aria-label="Edit">
@@ -56,7 +62,7 @@ export default function RowQuickActions({
                     disabled={disabled}
                     title="Edit"
                 >
-                    <Pencil size={13} />
+                    <HugeiconsIcon icon={PencilEdit01Icon} size={13} />
                 </UKButton>
             </Link>
             {onDelete && (
@@ -68,7 +74,7 @@ export default function RowQuickActions({
                     title="Delete"
                     onClick={() => void onDelete()}
                 >
-                    <Trash2 size={13} />
+                    <HugeiconsIcon icon={Delete02Icon} size={13} />
                 </UKButton>
             )}
         </div>

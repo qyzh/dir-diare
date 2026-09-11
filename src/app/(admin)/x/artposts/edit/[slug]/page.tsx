@@ -9,20 +9,17 @@ import { inputClassName, labelClassName } from '../../../_components/formStyles'
 import FormActionBar from '../../../_components/ui/FormActionBar'
 import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
 import { useToast } from '../../../_components/ui/Toaster'
+import { HugeiconsIcon } from '@hugeicons/react'
 import {
-    PenLine,
-    Sparkles,
-    Hash,
-    AlignLeft,
-    Layers,
-    ArrowUpRight,
-    ImageIcon,
-    Upload,
-    Link2,
-    Trash2,
-    Eye,
-    Clock3,
-} from 'lucide-react'
+    ArrowUpRight01Icon,
+    Clock01Icon,
+    Delete02Icon,
+    HashIcon,
+    Image01Icon,
+    Link02Icon,
+    Upload01Icon,
+    ViewIcon,
+} from '@hugeicons/core-free-icons'
 
 function wordCount(text: string) {
     return text.trim() ? text.trim().split(/\s+/).length : 0
@@ -177,6 +174,7 @@ export default function EditArtPostPage({
 
     const wc = wordCount(content)
     const readingTime = Math.max(1, Math.ceil(wc / 200))
+    const summaryLen = summary.length
 
     if (isFetching) {
         return (
@@ -247,106 +245,16 @@ export default function EditArtPostPage({
                 @keyframes line-grow { from { transform:scaleX(0) } to { transform:scaleX(1) } }
             `}</style>
 
+            {/* ── Editorial intro — empty, intentional whitespace ── */}
             <div
                 className="mb-8 md:mb-10"
                 style={{
                     animation: 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) both',
                 }}
-            >
-                <div className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6 md:pb-8">
-                    <div className="min-w-0 flex-1">
-                        <div className="mb-3 flex items-center gap-2.5">
-                            <span className="inline-flex h-5 items-center gap-1.5 border border-accent/20 bg-accent/10 px-2 font-mono text-[8px] uppercase tracking-[0.16em] text-accent">
-                                <Sparkles size={10} strokeWidth={1.75} />{' '}
-                                Editing
-                            </span>
-                            <span
-                                className="hidden h-px w-8 bg-line md:block"
-                                aria-hidden
-                            />
-                            <span className="font-mono text-[9px] tracking-[0.14em] text-text-dim uppercase">
-                                — Refine / Visual
-                            </span>
-                        </div>
-                        <h2 className="max-w-[20ch] font-serif text-[26px] leading-[0.95] tracking-[-0.04em] text-text-bright md:text-[34px]">
-                            Revise the
-                            <br />
-                            <span className="font-serif italic font-normal text-accent">
-                                frame.
-                            </span>
-                        </h2>
-                        <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[11px] leading-relaxed text-text-dim">
-                            <span className="inline-flex items-center gap-1.5 border border-line bg-bg-card px-2 py-1 text-[10px] tracking-[0.08em] text-text-mid">
-                                <Link2 size={11} strokeWidth={1.75} /> /
-                                {currentSlug || slug}
-                            </span>
-                            <span className="flex items-center gap-1.5">
-                                <Clock3
-                                    size={11}
-                                    strokeWidth={1.75}
-                                    className="text-text-muted"
-                                />
-                                {publishedAt
-                                    ? new Date(publishedAt).toLocaleDateString()
-                                    : '—'}
-                            </span>
-                        </p>
-                    </div>
-                    <div className="hidden shrink-0 md:block">
-                        <div className="min-w-[184px] border border-line bg-bg-card p-4">
-                            <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-text-dim">
-                                Live meta
-                            </p>
-                            <div className="mt-3 grid grid-cols-3 gap-3">
-                                <div>
-                                    <p className="font-mono text-[17px] leading-none tracking-[-0.02em] text-text-bright tabular-nums">
-                                        {wc}
-                                    </p>
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.12em] text-text-dim">
-                                        Words
-                                    </p>
-                                </div>
-                                <div className="border-l border-line pl-3">
-                                    <p className="font-mono text-[17px] leading-none tracking-[-0.02em] text-text-bright tabular-nums">
-                                        {readingTime}m
-                                    </p>
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.12em] text-text-dim">
-                                        Read
-                                    </p>
-                                </div>
-                                <div className="border-l border-line pl-3">
-                                    <p
-                                        className={`font-mono text-[10px] leading-none tracking-[0.12em] uppercase ${image ? 'text-success-bright' : 'text-text-dim'}`}
-                                    >
-                                        {image ? 'Has image' : 'No image'}
-                                    </p>
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.12em] text-text-dim">
-                                        Visual
-                                    </p>
-                                </div>
-                            </div>
-                            <div
-                                className="mt-3 h-px w-full origin-left bg-accent/30"
-                                style={{
-                                    animation:
-                                        'line-grow 0.8s cubic-bezier(0.16,1,0.3,1) 0.3s both',
-                                }}
-                            />
-                            <p className="mt-2 flex items-center gap-1 font-mono text-[9px] tracking-[0.08em] text-text-muted">
-                                <span
-                                    className={`h-1.5 w-1.5 rounded-full ${image ? 'bg-success-bright' : 'bg-text-dim'}`}
-                                />
-                                {image
-                                    ? 'Cover ready'
-                                    : 'Add a cover to complete the piece'}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            ></div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.58fr_0.92fr] lg:items-start">
+                <div className="space-y-6">
                     <div
                         className="space-y-6"
                         style={{
@@ -354,38 +262,8 @@ export default function EditArtPostPage({
                                 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.08s both',
                         }}
                     >
-                        <section className="relative overflow-hidden border border-line bg-bg-card">
-                            <span
-                                className="pointer-events-none absolute left-0 top-0 h-5 w-5 border-l border-t border-accent/20"
-                                aria-hidden
-                            />
-                            <span
-                                className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b border-r border-accent/15"
-                                aria-hidden
-                            />
-                            <div className="flex items-center justify-between gap-4 border-b border-line bg-bg px-5 py-3.5">
-                                <div className="flex items-center gap-3">
-                                    <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <PenLine size={12} strokeWidth={1.75} />
-                                    </span>
-                                    <div>
-                                        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                            01 — Artwork
-                                        </p>
-                                        <p className="font-serif text-[12px] leading-none tracking-[-0.01em] text-text-mid">
-                                            Title & description
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="hidden items-center gap-2 font-mono text-[9px] tracking-[0.08em] text-line md:flex">
-                                    <span
-                                        className="h-px w-6 bg-line"
-                                        aria-hidden
-                                    />{' '}
-                                    markdown · mdx
-                                </div>
-                            </div>
-                            <div className="space-y-7 p-5 md:p-6">
+                        <section className="relative overflow-hidden">
+                            <div className="space-y-7">
                                 <div>
                                     <div className="mb-2 flex items-baseline justify-between gap-3">
                                         <label
@@ -437,22 +315,24 @@ export default function EditArtPostPage({
                                             aria-hidden
                                         />
                                     </div>
+                                    <p className="mt-2.5 flex items-center gap-1.5 font-mono text-[10px] leading-relaxed text-text-dim">
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
+                                            size={11}
+                                            className="shrink-0 text-text-muted"
+                                        />
+                                        Shown on /g and feeds. Keep it tight.
+                                    </p>
                                 </div>
+
                                 <div>
                                     <div className="mb-2 flex items-center justify-between gap-3">
-                                        <label
-                                            className={
-                                                labelClassName + ' !mb-0'
-                                            }
-                                        >
-                                            Content — Markdown
-                                        </label>
                                         <span className="hidden font-mono text-[9px] tracking-[0.08em] text-line md:inline">
                                             {wc} words · {content.length} chars
                                             · ~{readingTime} min
                                         </span>
                                     </div>
-                                    <div className="overflow-hidden border border-line">
+                                    <div className="overflow-hidden">
                                         <MarkdownEditor
                                             value={content}
                                             onChange={setContent}
@@ -465,168 +345,153 @@ export default function EditArtPostPage({
                                 </div>
                             </div>
                         </section>
-                        <section className="border border-line bg-bg-card p-5 lg:hidden">
-                            <div className="mb-3 flex items-center gap-2">
-                                <AlignLeft
-                                    size={12}
-                                    strokeWidth={1.75}
-                                    className="text-text-dim"
-                                />
-                                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                    Summary
-                                </p>
-                            </div>
-                            <label className={labelClassName}>Summary</label>
+
+                        <section className="lg:hidden">
+                            <label
+                                htmlFor="art-summary-mobile"
+                                className={labelClassName}
+                            >
+                                Summary
+                            </label>
                             <textarea
+                                id="art-summary-mobile"
                                 rows={4}
                                 value={summary}
                                 onChange={(e) => setSummary(e.target.value)}
                                 className={`${inputClassName} resize-none`}
                                 placeholder="Short description for cards and feeds…"
                             />
+                            <div className="mt-2 flex items-center justify-between">
+                                <p className="font-mono text-[9px] tracking-[0.08em] text-text-dim">
+                                    Auto-filled until you edit.
+                                </p>
+                                <span
+                                    className={`font-mono text-[10px] tabular-nums ${summaryLen > 100 ? 'text-danger' : 'text-text-dim'}`}
+                                >
+                                    {summaryLen} / 100
+                                </span>
+                            </div>
                         </section>
                     </div>
 
                     <div
-                        className="space-y-4 lg:sticky lg:top-[76px]"
+                        className="space-y-4"
                         style={{
                             animation:
                                 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.14s both',
                         }}
                     >
-                        <section className="relative overflow-hidden border border-line bg-bg-card">
-                            <span
-                                className="pointer-events-none absolute right-0 top-0 h-5 w-5 border-r border-t border-accent/15"
-                                aria-hidden
-                            />
-                            <div className="border-b border-line bg-bg px-5 py-3">
-                                <div className="flex items-center gap-2.5">
-                                    <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <ImageIcon
-                                            size={12}
-                                            strokeWidth={1.75}
-                                        />
-                                    </span>
-                                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                        Cover image
-                                    </p>
-                                    {image && (
-                                        <span className="ml-auto inline-flex items-center gap-1 border border-success-line bg-success-bg px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.12em] text-success-bright">
-                                            Ready
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                            <div className="p-5">
-                                {image ? (
-                                    <div className="group relative overflow-hidden border border-line bg-bg">
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img
-                                            src={image}
-                                            alt="Art preview"
-                                            className="h-[220px] w-full object-cover"
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                                        <div className="absolute bottom-0 flex w-full items-center justify-between gap-2 p-3">
-                                            <span className="inline-flex items-center gap-1.5 bg-bg-card/90 px-2 py-1 font-mono text-[9px] tracking-[0.08em] text-text-dim backdrop-blur">
-                                                <Eye
-                                                    size={11}
-                                                    strokeWidth={1.75}
-                                                />{' '}
-                                                Preview
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={() => setImage('')}
-                                                className="inline-flex h-7 w-7 items-center justify-center border border-line bg-bg-card/90 text-text-dim backdrop-blur transition-colors hover:border-danger-line hover:text-danger"
-                                                aria-label="Remove image"
-                                            >
-                                                <Trash2
-                                                    size={12}
-                                                    strokeWidth={1.75}
-                                                />
-                                            </button>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="flex flex-col items-center justify-center border border-dashed border-line bg-bg px-4 py-10 text-center">
-                                        <span className="flex h-10 w-10 items-center justify-center border border-line bg-bg-card text-line">
-                                            <ImageIcon
-                                                size={16}
-                                                strokeWidth={1.5}
+                        {/* Cover image — bare section */}
+                        <section>
+                            <div>
+                                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-dim">
+                                    Cover image
+                                </p>
+                                <div className="mt-3">
+                                    {image ? (
+                                        <div className="group relative overflow-hidden border border-line bg-bg">
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={image}
+                                                alt="Art preview"
+                                                className="h-[220px] w-full object-cover"
                                             />
-                                        </span>
-                                        <p className="mt-3 font-mono text-[11px] text-text-dim">
-                                            No cover yet
-                                        </p>
-                                        <p className="mt-1 max-w-[22ch] font-mono text-[10px] leading-relaxed text-text-muted">
-                                            Upload or paste a URL — this is what
-                                            people see first on /g.
-                                        </p>
-                                    </div>
-                                )}
-                                <div className="mt-4 space-y-3">
-                                    <div>
-                                        <label className={labelClassName}>
-                                            <span className="inline-flex items-center gap-1.5">
-                                                <Link2
-                                                    size={11}
-                                                    strokeWidth={1.75}
-                                                />{' '}
-                                                Image URL
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                                            <div className="absolute bottom-0 flex w-full items-center justify-between gap-2 p-3">
+                                                <span className="inline-flex items-center gap-1.5 bg-bg-card/90 px-2 py-1 font-mono text-[9px] tracking-[0.08em] text-text-dim backdrop-blur">
+                                                    <HugeiconsIcon
+                                                        icon={ViewIcon}
+                                                        size={11}
+                                                    />{' '}
+                                                    Preview
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setImage('')}
+                                                    className="inline-flex h-7 w-7 items-center justify-center border border-line bg-bg-card/90 text-text-dim backdrop-blur transition-colors hover:border-danger-line hover:text-danger"
+                                                    aria-label="Remove image"
+                                                >
+                                                    <HugeiconsIcon
+                                                        icon={Delete02Icon}
+                                                        size={12}
+                                                    />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="flex flex-col items-center justify-center border border-dashed border-line bg-bg px-4 py-10 text-center">
+                                            <span className="flex h-10 w-10 items-center justify-center border border-line bg-bg-card text-line">
+                                                <HugeiconsIcon
+                                                    icon={Image01Icon}
+                                                    size={16}
+                                                />
                                             </span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={image}
-                                            onChange={(e) =>
-                                                setImage(e.target.value)
-                                            }
-                                            className={inputClassName}
-                                            placeholder="/images/art/… or https://…"
-                                        />
-                                    </div>
-                                    <input
-                                        ref={imageFileInputRef}
-                                        type="file"
-                                        accept="image/jpeg,image/png,image/webp,image/gif"
-                                        onChange={handleImageFileChange}
-                                        className="hidden"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            imageFileInputRef.current?.click()
-                                        }
-                                        disabled={isUploadingImage}
-                                        className="inline-flex w-full items-center justify-center gap-2 border border-line bg-bg px-3 py-2 font-mono text-[11px] tracking-[0.08em] text-text-mid transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
-                                    >
-                                        <Upload size={12} strokeWidth={1.75} />
-                                        {isUploadingImage
-                                            ? 'Uploading…'
-                                            : 'Upload image to MongoDB'}
-                                    </button>
-                                    {imageUploadError && (
-                                        <p className="font-mono text-[11px] text-danger">
-                                            {imageUploadError}
-                                        </p>
+                                            <p className="mt-3 font-mono text-[11px] text-text-dim">
+                                                No cover yet
+                                            </p>
+                                            <p className="mt-1 max-w-[22ch] font-mono text-[10px] leading-relaxed text-text-muted">
+                                                Upload or paste a URL — this is
+                                                what people see first on /g.
+                                            </p>
+                                        </div>
                                     )}
+                                    <div className="mt-4 space-y-3">
+                                        <div>
+                                            <label className={labelClassName}>
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <HugeiconsIcon
+                                                        icon={Link02Icon}
+                                                        size={11}
+                                                    />{' '}
+                                                    Image URL
+                                                </span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={image}
+                                                onChange={(e) =>
+                                                    setImage(e.target.value)
+                                                }
+                                                className={inputClassName}
+                                                placeholder="/images/art/… or https://…"
+                                            />
+                                        </div>
+                                        <input
+                                            ref={imageFileInputRef}
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp,image/gif"
+                                            onChange={handleImageFileChange}
+                                            className="hidden"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                imageFileInputRef.current?.click()
+                                            }
+                                            disabled={isUploadingImage}
+                                            className="inline-flex w-full items-center justify-center gap-2 border border-line bg-bg px-3 py-2 font-mono text-[11px] tracking-[0.08em] text-text-mid transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
+                                        >
+                                            <HugeiconsIcon
+                                                icon={Upload01Icon}
+                                                size={12}
+                                            />
+                                            {isUploadingImage
+                                                ? 'Uploading…'
+                                                : 'Upload image to MongoDB'}
+                                        </button>
+                                        {imageUploadError && (
+                                            <p className="font-mono text-[11px] text-danger">
+                                                {imageUploadError}
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         </section>
 
-                        <section className="border border-line bg-bg-card">
-                            <div className="border-b border-line bg-bg px-5 py-3">
-                                <div className="flex items-center gap-2.5">
-                                    <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <Layers size={12} strokeWidth={1.75} />
-                                    </span>
-                                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                        Meta
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="space-y-4 p-5">
+                        {/* Meta — bare */}
+                        <section>
+                            <div className="space-y-4">
                                 <div>
                                     <label className={labelClassName}>
                                         Slug{' '}
@@ -672,51 +537,39 @@ export default function EditArtPostPage({
                                         Comma separated.
                                     </p>
                                 </div>
-                                <div>
-                                    <label className={labelClassName}>
-                                        Summary
-                                    </label>
-                                    <textarea
-                                        rows={4}
-                                        value={summary}
-                                        onChange={(e) =>
-                                            setSummary(e.target.value)
-                                        }
-                                        className={`${inputClassName} resize-none`}
-                                    />
-                                </div>
                             </div>
                         </section>
 
-                        <section className="hidden border border-line bg-bg-card lg:block">
-                            <div className="border-b border-line bg-bg px-5 py-3">
-                                <div className="flex items-center gap-2.5">
-                                    <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <AlignLeft
-                                            size={12}
-                                            strokeWidth={1.75}
+                        {/* Summary — desktop rail */}
+                        <section className="hidden lg:block">
+                            <div>
+                                <label
+                                    htmlFor="art-summary"
+                                    className={labelClassName}
+                                >
+                                    Summary
+                                </label>
+                                <textarea
+                                    id="art-summary"
+                                    rows={4}
+                                    value={summary}
+                                    onChange={(e) => setSummary(e.target.value)}
+                                    className={`${inputClassName} resize-none`}
+                                    placeholder="Short description for cards and feeds…"
+                                />
+                                <div className="mt-2.5">
+                                    <div className="h-1 w-full overflow-hidden bg-bg">
+                                        <div
+                                            className={`h-full transition-all duration-300 ${summaryLen > 100 ? 'bg-danger' : summaryLen > 85 ? 'bg-warning' : 'bg-accent'}`}
+                                            style={{
+                                                width: `${Math.min(100, (summaryLen / 100) * 100)}%`,
+                                            }}
                                         />
-                                    </span>
-                                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                        Summary
+                                    </div>
+                                    <p className="mt-2 font-mono text-[9px] leading-relaxed tracking-[0.06em] text-text-dim">
+                                        Keep it under the bar for clean cards.
                                     </p>
-                                    <span className="ml-auto font-mono text-[10px] tabular-nums text-text-dim">
-                                        {summary.length}/100
-                                    </span>
                                 </div>
-                            </div>
-                            <div className="p-5">
-                                <div className="h-1 w-full overflow-hidden bg-bg">
-                                    <div
-                                        className={`h-full transition-all duration-300 ${summary.length > 100 ? 'bg-danger' : summary.length > 85 ? 'bg-warning' : 'bg-accent'}`}
-                                        style={{
-                                            width: `${Math.min(100, (summary.length / 100) * 100)}%`,
-                                        }}
-                                    />
-                                </div>
-                                <p className="mt-2 font-mono text-[9px] leading-relaxed tracking-[0.06em] text-text-dim">
-                                    Keep it under the bar for clean cards.
-                                </p>
                             </div>
                         </section>
 
@@ -726,9 +579,9 @@ export default function EditArtPostPage({
                             </p>
                             <div className="mt-2 space-y-1 font-mono text-[10px] leading-relaxed text-text-muted">
                                 <p className="flex items-center gap-1.5">
-                                    <Clock3
+                                    <HugeiconsIcon
+                                        icon={Clock01Icon}
                                         size={11}
-                                        strokeWidth={1.75}
                                         className="text-text-dim"
                                     />{' '}
                                     Published —{' '}
@@ -737,9 +590,9 @@ export default function EditArtPostPage({
                                         : '—'}
                                 </p>
                                 <p className="flex items-center gap-1.5">
-                                    <Clock3
+                                    <HugeiconsIcon
+                                        icon={Clock01Icon}
                                         size={11}
-                                        strokeWidth={1.75}
                                         className="text-text-dim"
                                     />{' '}
                                     Updated —{' '}
@@ -755,9 +608,9 @@ export default function EditArtPostPage({
                                 <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-dim">
                                     Artwork stats
                                 </p>
-                                <ArrowUpRight
+                                <HugeiconsIcon
+                                    icon={ArrowUpRight01Icon}
                                     size={10}
-                                    strokeWidth={1.75}
                                     className="text-line"
                                 />
                             </div>

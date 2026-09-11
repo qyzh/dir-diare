@@ -15,19 +15,14 @@ import CitationEditor from '../../../_components/CitationEditor'
 import FormActionBar from '../../../_components/ui/FormActionBar'
 import SegmentedControl from '../../../_components/ui/SegmentedControl'
 import { useToast } from '../../../_components/ui/Toaster'
+import { HugeiconsIcon } from '@hugeicons/react'
 import {
-    FileText,
-    Upload,
-    PenLine,
-    Sparkles,
-    Hash,
-    Quote,
-    AlignLeft,
-    Layers,
-    ArrowUpRight,
-    Link2,
-    Clock3,
-} from 'lucide-react'
+    ArrowUpRight01Icon,
+    Clock01Icon,
+    File01Icon,
+    HashIcon,
+    Upload01Icon,
+} from '@hugeicons/core-free-icons'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/constants'
 import type { PostCitation } from '@/lib/posts'
 
@@ -183,114 +178,28 @@ export default function EditPostPage({
             backLabel="Posts"
         >
             <style>{`
-                @keyframes reveal-up { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:translateY(0) } }
-                @keyframes line-grow { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+                @keyframes reveal-up {
+                    from { opacity: 0; transform: translateY(10px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes line-grow {
+                    from { transform: scaleX(0); }
+                    to { transform: scaleX(1); }
+                }
             `}</style>
 
-            {/* Editorial intro — edit variant */}
+            {/* ── Editorial intro — empty, intentional whitespace (matches create) ── */}
             <div
                 className="mb-8 md:mb-10"
                 style={{
                     animation: 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) both',
                 }}
-            >
-                <div className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6 md:pb-8">
-                    <div className="min-w-0 flex-1">
-                        <div className="mb-3 flex items-center gap-2.5">
-                            <span className="inline-flex h-5 items-center gap-1.5 border border-accent/20 bg-accent/10 px-2 font-mono text-[8px] uppercase tracking-[0.16em] text-accent">
-                                <Sparkles size={10} strokeWidth={1.75} />{' '}
-                                Editing
-                            </span>
-                            <span
-                                className="hidden h-px w-8 bg-line md:block"
-                                aria-hidden
-                            />
-                            <span className="font-mono text-[9px] tracking-[0.14em] text-text-dim uppercase">
-                                — Refine / Publish
-                            </span>
-                        </div>
-                        <h2 className="max-w-[20ch] font-serif text-[26px] leading-[0.95] tracking-[-0.04em] text-text-bright md:text-[34px]">
-                            Revise with
-                            <br />
-                            <span className="font-serif italic font-normal text-accent">
-                                intention.
-                            </span>
-                        </h2>
-                        <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[11px] leading-relaxed text-text-dim">
-                            <span className="inline-flex items-center gap-1.5 border border-line bg-bg-card px-2 py-1 text-[10px] tracking-[0.08em] text-text-mid">
-                                <Link2 size={11} strokeWidth={1.75} /> /{slug}
-                            </span>
-                            <span className="hidden text-line md:inline">
-                                —
-                            </span>
-                            <span className="flex items-center gap-1.5">
-                                <Clock3
-                                    size={11}
-                                    strokeWidth={1.75}
-                                    className="text-text-muted"
-                                />
-                                {publishedAt
-                                    ? new Date(publishedAt).toLocaleDateString()
-                                    : '—'}{' '}
-                                → {status}
-                            </span>
-                        </p>
-                    </div>
-                    <div className="hidden shrink-0 md:block">
-                        <div className="min-w-[184px] border border-line bg-bg-card p-4">
-                            <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-text-dim">
-                                Live meta
-                            </p>
-                            <div className="mt-3 grid grid-cols-3 gap-3">
-                                <div>
-                                    <p className="font-mono text-[17px] leading-none tracking-[-0.02em] text-text-bright tabular-nums">
-                                        {wc}
-                                    </p>
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.12em] text-text-dim">
-                                        Words
-                                    </p>
-                                </div>
-                                <div className="border-l border-line pl-3">
-                                    <p className="font-mono text-[17px] leading-none tracking-[-0.02em] text-text-bright tabular-nums">
-                                        {readingTime}m
-                                    </p>
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.12em] text-text-dim">
-                                        Read
-                                    </p>
-                                </div>
-                                <div className="border-l border-line pl-3">
-                                    <p
-                                        className={`font-mono text-[10px] leading-none tracking-[0.12em] uppercase ${status === 'published' ? 'text-success-bright' : 'text-text-dim'}`}
-                                    >
-                                        {status}
-                                    </p>
-                                    <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.12em] text-text-dim">
-                                        Status
-                                    </p>
-                                </div>
-                            </div>
-                            <div
-                                className="mt-3 h-px w-full origin-left bg-accent/30"
-                                style={{
-                                    animation:
-                                        'line-grow 0.8s cubic-bezier(0.16,1,0.3,1) 0.3s both',
-                                }}
-                            />
-                            <p className="mt-2 flex items-center gap-1 font-mono text-[9px] tracking-[0.08em] text-text-muted">
-                                <span
-                                    className={`h-1.5 w-1.5 rounded-full ${status === 'published' ? 'bg-success-bright' : 'bg-text-dim'} transition-colors`}
-                                />
-                                {status === 'published'
-                                    ? 'Live on /w — edits go public on save'
-                                    : 'Draft — private until published'}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            ></div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.58fr_0.92fr] lg:items-start">
+                {/* ── Main grid — mirrors create: manuscript + helpers stacked ── */}
+                <div className="space-y-6">
+                    {/* LEFT — manuscript */}
                     <div
                         className="space-y-6"
                         style={{
@@ -298,38 +207,9 @@ export default function EditPostPage({
                                 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.08s both',
                         }}
                     >
-                        <section className="relative overflow-hidden border border-line bg-bg-card">
-                            <span
-                                className="pointer-events-none absolute left-0 top-0 h-5 w-5 border-l border-t border-accent/20"
-                                aria-hidden
-                            />
-                            <span
-                                className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b border-r border-accent/15"
-                                aria-hidden
-                            />
-                            <div className="flex items-center justify-between gap-4 border-b border-line bg-bg px-5 py-3.5">
-                                <div className="flex items-center gap-3">
-                                    <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <PenLine size={12} strokeWidth={1.75} />
-                                    </span>
-                                    <div>
-                                        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                            01 — Manuscript
-                                        </p>
-                                        <p className="font-serif text-[12px] leading-none tracking-[-0.01em] text-text-mid">
-                                            Title & story
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="hidden items-center gap-2 font-mono text-[9px] tracking-[0.08em] text-line md:flex">
-                                    <span
-                                        className="h-px w-6 bg-line"
-                                        aria-hidden
-                                    />
-                                    markdown · mdx
-                                </div>
-                            </div>
-                            <div className="space-y-7 p-5 md:p-6">
+                        <section className="relative overflow-hidden">
+                            <div className="space-y-7">
+                                {/* Title — editorial underline style */}
                                 <div>
                                     <div className="mb-2 flex items-baseline justify-between gap-3">
                                         <label
@@ -382,54 +262,43 @@ export default function EditPostPage({
                                         />
                                     </div>
                                     <p className="mt-2.5 flex items-center gap-1.5 font-mono text-[10px] leading-relaxed text-text-dim">
-                                        <Hash
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
                                             size={11}
-                                            strokeWidth={1.75}
                                             className="shrink-0 text-text-muted"
                                         />
-                                        Slug is fixed — change the title, the
-                                        URL stays /w/{slug}
+                                        Slug fixed — change the title, the URL
+                                        stays /w/{slug}
                                     </p>
                                 </div>
+
+                                {/* Content */}
                                 <div>
                                     <div className="mb-2 flex items-center justify-between gap-3">
-                                        <label
-                                            className={
-                                                labelClassName + ' !mb-0'
-                                            }
-                                        >
-                                            Content — Markdown
-                                        </label>
                                         <span className="hidden font-mono text-[9px] tracking-[0.08em] text-line md:inline">
                                             {wc} words · {content.length} chars
                                             · ~{readingTime} min
                                         </span>
                                     </div>
-                                    <div className="overflow-hidden border border-line">
+                                    <div className="overflow-hidden">
                                         <MarkdownEditor
                                             value={content}
                                             onChange={setContent}
-                                            rows={20}
+                                            rows={22}
+                                            placeholder="Write your story…
+
+Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01Icon and Cite wrap the selection."
                                         />
                                     </div>
-                                    <p className="mt-2 font-mono text-[9px] tracking-[0.06em] text-text-muted md:hidden">
+                                    <p className="mt-2 font-mono text-[9px] leading-relaxed tracking-[0.06em] text-text-muted md:hidden">
                                         {wc} words · ~{readingTime} min read
                                     </p>
                                 </div>
                             </div>
                         </section>
 
-                        <section className="border border-line bg-bg-card p-5 lg:hidden">
-                            <div className="mb-3 flex items-center gap-2">
-                                <AlignLeft
-                                    size={12}
-                                    strokeWidth={1.75}
-                                    className="text-text-dim"
-                                />
-                                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                    02 — Summary
-                                </p>
-                            </div>
+                        {/* Mobile-only summary */}
+                        <section className="lg:hidden">
                             <label
                                 htmlFor="post-summary-mobile"
                                 className={labelClassName}
@@ -457,31 +326,18 @@ export default function EditPostPage({
                         </section>
                     </div>
 
+                    {/* Publishing / helpers */}
                     <div
-                        className="space-y-4 lg:sticky lg:top-[76px]"
+                        className="space-y-4"
                         style={{
                             animation:
                                 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.14s both',
                         }}
                     >
-                        <section className="relative overflow-hidden border border-line bg-bg-card">
-                            <span
-                                className="pointer-events-none absolute right-0 top-0 h-5 w-5 border-r border-t border-accent/15"
-                                aria-hidden
-                            />
-                            <div className="border-b border-line bg-bg px-5 py-3">
+                        {/* Publishing */}
+                        <section className="relative overflow-hidden">
+                            <div className="py-3">
                                 <div className="flex items-center justify-between gap-3">
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                            <Layers
-                                                size={12}
-                                                strokeWidth={1.75}
-                                            />
-                                        </span>
-                                        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                            Publishing
-                                        </p>
-                                    </div>
                                     <span
                                         className={`inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[8px] uppercase tracking-[0.14em] ${status === 'published' ? 'border-success-line bg-success-bg text-success-bright' : 'border-line bg-bg text-text-dim'}`}
                                     >
@@ -492,7 +348,7 @@ export default function EditPostPage({
                                     </span>
                                 </div>
                             </div>
-                            <div className="space-y-4 p-5">
+                            <div className="space-y-4">
                                 <div>
                                     <label className={labelClassName}>
                                         Slug
@@ -507,6 +363,7 @@ export default function EditPostPage({
                                         Immutable — used in /w/{slug}
                                     </p>
                                 </div>
+
                                 <div>
                                     <span className={labelClassName}>
                                         Status
@@ -519,9 +376,9 @@ export default function EditPostPage({
                                                 label: 'Draft',
                                                 activeTone: 'neutral',
                                                 icon: (
-                                                    <FileText
+                                                    <HugeiconsIcon
+                                                        icon={File01Icon}
                                                         size={12}
-                                                        strokeWidth={1.75}
                                                     />
                                                 ),
                                             },
@@ -530,9 +387,9 @@ export default function EditPostPage({
                                                 label: 'Published',
                                                 activeTone: 'success',
                                                 icon: (
-                                                    <Upload
+                                                    <HugeiconsIcon
+                                                        icon={Upload01Icon}
                                                         size={12}
-                                                        strokeWidth={1.75}
                                                     />
                                                 ),
                                             },
@@ -549,7 +406,7 @@ export default function EditPostPage({
                                         <p className="font-mono text-[10px] leading-relaxed text-text-dim">
                                             {status === 'published' ? (
                                                 <>
-                                                    <span className="font-medium text-success-bright">
+                                                    <span className="text-success-bright font-medium">
                                                         Live on /w
                                                     </span>{' '}
                                                     — changes go public on save.
@@ -563,6 +420,7 @@ export default function EditPostPage({
                                         </p>
                                     </div>
                                 </div>
+
                                 <div>
                                     <label className={labelClassName}>
                                         Author
@@ -576,14 +434,15 @@ export default function EditPostPage({
                                         className={inputClassName}
                                     />
                                 </div>
+
                                 <div className="hidden border-t border-dashed border-line pt-4 lg:block">
                                     <div className="flex items-center justify-between">
                                         <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-dim">
                                             Manuscript health
                                         </p>
-                                        <ArrowUpRight
+                                        <HugeiconsIcon
+                                            icon={ArrowUpRight01Icon}
                                             size={10}
-                                            strokeWidth={1.75}
                                             className="text-line"
                                         />
                                     </div>
@@ -613,21 +472,12 @@ export default function EditPostPage({
                             </div>
                         </section>
 
-                        <section className="border border-line bg-bg-card">
-                            <div className="border-b border-line bg-bg px-5 py-3">
-                                <div className="flex items-center gap-2.5">
-                                    <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <Hash size={12} strokeWidth={1.75} />
-                                    </span>
-                                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                        Organize
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="p-5">
+                        {/* Organize */}
+                        <section>
+                            <div>
                                 <TagPicker selected={tags} onChange={setTags} />
                                 {tags.length > 0 && (
-                                    <p className="mt-3 font-mono text-[10px] leading-relaxed text-text-dim">
+                                    <p className="mt-3 font-mono text-xs leading-relaxed text-text-dim">
                                         <span className="text-accent">
                                             {tags.length}
                                         </span>{' '}
@@ -637,18 +487,9 @@ export default function EditPostPage({
                             </div>
                         </section>
 
-                        <section className="border border-line bg-bg-card">
-                            <div className="border-b border-line bg-bg px-5 py-3">
-                                <div className="flex items-center gap-2.5">
-                                    <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <Quote size={12} strokeWidth={1.75} />
-                                    </span>
-                                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                        Reference
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="p-5">
+                        {/* Reference */}
+                        <section>
+                            <div>
                                 <CitationEditor
                                     value={citation}
                                     onChange={setCitation}
@@ -656,33 +497,14 @@ export default function EditPostPage({
                             </div>
                         </section>
 
-                        <section className="hidden border border-line bg-bg-card lg:block">
-                            <div className="border-b border-line bg-bg px-5 py-3">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2.5">
-                                        <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                            <AlignLeft
-                                                size={12}
-                                                strokeWidth={1.75}
-                                            />
-                                        </span>
-                                        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
-                                            Summary
-                                        </p>
-                                    </div>
-                                    <span
-                                        className={`font-mono text-[10px] tabular-nums ${summaryLen > SUMMARY_PREVIEW_LENGTH ? 'text-danger' : summaryLen > SUMMARY_PREVIEW_LENGTH * 0.85 ? 'text-warning' : 'text-text-dim'}`}
-                                    >
-                                        {summaryLen}/{SUMMARY_PREVIEW_LENGTH}
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="p-5">
+                        {/* Summary — desktop rail */}
+                        <section className="hidden lg:block">
+                            <div>
                                 <label
                                     htmlFor="post-summary"
                                     className={labelClassName}
                                 >
-                                    Preview copy
+                                    Summary
                                 </label>
                                 <textarea
                                     id="post-summary"
@@ -708,15 +530,16 @@ export default function EditPostPage({
                             </div>
                         </section>
 
+                        {/* Timeline — preserved unique logic */}
                         <div className="border border-dashed border-line bg-bg px-4 py-3">
                             <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-dim">
                                 Timeline
                             </p>
                             <div className="mt-2 space-y-1 font-mono text-[10px] leading-relaxed text-text-muted">
                                 <p className="flex items-center gap-1.5">
-                                    <Clock3
+                                    <HugeiconsIcon
+                                        icon={Clock01Icon}
                                         size={11}
-                                        strokeWidth={1.75}
                                         className="text-text-dim"
                                     />{' '}
                                     Published —{' '}
@@ -725,9 +548,9 @@ export default function EditPostPage({
                                         : '—'}
                                 </p>
                                 <p className="flex items-center gap-1.5">
-                                    <Clock3
+                                    <HugeiconsIcon
+                                        icon={Clock01Icon}
                                         size={11}
-                                        strokeWidth={1.75}
                                         className="text-text-dim"
                                     />{' '}
                                     Updated —{' '}
@@ -736,6 +559,29 @@ export default function EditPostPage({
                                         : '—'}
                                 </p>
                             </div>
+                        </div>
+
+                        {/* Tiny help card — quiet, useful, on-brand (matches create) */}
+                        <div className="border border-dashed border-line bg-bg px-4 py-3">
+                            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-dim">
+                                Writing tips
+                            </p>
+                            <ul className="mt-2 space-y-1.5 font-mono text-[10px] leading-relaxed text-text-muted">
+                                <li className="flex gap-1.5">
+                                    <span className="text-accent">—</span>{' '}
+                                    Select text before hitting a toolbar chip to
+                                    wrap it.
+                                </li>
+                                <li className="flex gap-1.5">
+                                    <span className="text-accent">—</span> Use{' '}
+                                    <span className="text-text-mid">Focus</span>{' '}
+                                    (⛶) for a quiet fullscreen.
+                                </li>
+                                <li className="flex gap-1.5">
+                                    <span className="text-accent">—</span> Paste
+                                    an image or use the upload button.
+                                </li>
+                            </ul>
                         </div>
                     </div>
                 </div>

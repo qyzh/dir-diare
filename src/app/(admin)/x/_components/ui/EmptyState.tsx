@@ -1,10 +1,11 @@
 'use client'
 
-import type { LucideIcon } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
 import type { ReactNode } from 'react'
 
 interface EmptyStateProps {
-    icon?: LucideIcon
+    icon?: IconSvgObject
     message: string
     hint?: string
     action?: ReactNode
@@ -20,11 +21,11 @@ export default function EmptyState({
     return (
         <div className="flex flex-col items-center justify-center gap-2 border border-dashed border-line bg-bg px-6 py-10 text-center">
             {Icon && (
-                <Icon
+                <HugeiconsIcon
+                    icon={Icon}
                     size={22}
                     strokeWidth={1.5}
                     className="mb-1 text-text-muted"
-                    aria-hidden="true"
                 />
             )}
             <p className="font-mono text-xs tracking-[0.06em] text-text-mid">

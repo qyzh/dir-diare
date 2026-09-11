@@ -9,7 +9,14 @@ import {
     useState,
     type ReactNode,
 } from 'react'
-import { CheckCircle2, Info, XCircle } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
+import {
+    CancelCircleIcon,
+    CheckmarkCircle02Icon,
+    InformationCircleIcon,
+    Tick01Icon,
+} from '@hugeicons/core-free-icons'
 
 type ToastKind = 'success' | 'danger' | 'info'
 
@@ -32,10 +39,10 @@ export function useToast(): ToastContextValue {
     return ctx
 }
 
-const KIND_STYLES: Record<ToastKind, { icon: typeof Info; color: string }> = {
-    success: { icon: CheckCircle2, color: 'text-success-bright' },
-    danger: { icon: XCircle, color: 'text-danger' },
-    info: { icon: Info, color: 'text-accent' },
+const KIND_STYLES: Record<ToastKind, { icon: IconSvgObject; color: string }> = {
+    success: { icon: CheckmarkCircle02Icon, color: 'text-success-bright' },
+    danger: { icon: CancelCircleIcon, color: 'text-danger' },
+    info: { icon: InformationCircleIcon, color: 'text-accent' },
 }
 
 export default function ToastProvider({ children }: { children: ReactNode }) {
@@ -90,35 +97,21 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
                             role="status"
                             className="t-toast is-open pointer-events-auto flex w-full max-w-sm items-start gap-2.5 border border-line bg-bg-card px-4 py-3 shadow-lg shadow-black/30 md:w-auto"
                         >
-                            {isSuccess ? (
-                                <span
-                                    className="t-success-check mt-px shrink-0"
-                                    data-state="in"
-                                    aria-hidden="true"
-                                >
-                                    <svg
-                                        width="15"
-                                        height="15"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.75"
-                                        className={color}
-                                    >
-                                        <path
-                                            d="M20 6L9 17l-5-5"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                        />
-                                    </svg>
-                                </span>
-                            ) : (
-                                <Icon
+                            <span
+                                className={
+                                    isSuccess
+                                        ? 't-success-check mt-px shrink-0'
+                                        : 'mt-px shrink-0'
+                                }
+                                data-state={isSuccess ? 'in' : undefined}
+                                aria-hidden="true"
+                            >
+                                <HugeiconsIcon
+                                    icon={isSuccess ? Tick01Icon : Icon}
                                     size={15}
-                                    strokeWidth={1.75}
-                                    className={`${color} mt-px shrink-0`}
+                                    className={color}
                                 />
-                            )}
+                            </span>
                             <p className="min-w-0 flex-1 break-words font-mono text-xs leading-relaxed text-text-main">
                                 {item.message}
                             </p>
@@ -128,7 +121,10 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
                                 aria-label="Dismiss notification"
                                 className="-m-1 shrink-0 cursor-pointer p-1 text-text-dim transition-colors duration-[var(--duration-quick)] ease-[var(--ease-smooth-out)] hover:text-text-main"
                             >
-                                <XCircle size={13} strokeWidth={1.75} />
+                                <HugeiconsIcon
+                                    icon={CancelCircleIcon}
+                                    size={13}
+                                />
                             </button>
                         </div>
                     )
