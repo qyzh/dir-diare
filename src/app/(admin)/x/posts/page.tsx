@@ -152,24 +152,27 @@ export default function PostsManagePage() {
                     {filteredPosts.map((post) => (
                         <article
                             key={post._id}
-                            className="group flex flex-col justify-between gap-3 border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150 lg:flex-row lg:items-center"
+                            className="group flex flex-col justify-between gap-3 py-4 border-b border-line hover:border-text-dim transition-colors duration-150 lg:flex-row lg:items-center"
                         >
                             <div className="min-w-0 flex-1">
-                                <div className="flex items-baseline gap-2.5 mb-1">
-                                    <h3 className="truncate text-[14px] text-text-main font-serif group-hover:text-text-bright transition-colors duration-150">
-                                        {post.title}
-                                    </h3>
-                                    <StatusBadge status={post.status} />
-                                </div>
-                                <p className="text-[11px] text-text-dim font-mono line-clamp-1">
-                                    {post.summary && (
-                                        <span>{post.summary}</span>
-                                    )}
-                                    <span className="ml-2 text-text-muted">
+                                <div>
+                                    <span className="text-text-muted pr-4">
                                         {new Date(
                                             post.publishedAt
                                         ).toLocaleDateString()}
                                     </span>
+                                    <StatusBadge status={post.status} />
+                                </div>
+
+                                <div className="flex items-baseline gap-2.5 mb-1">
+                                    <h3 className="text-text-main text-3xl font-serif group-hover:text-text-bright transition-colors duration-150">
+                                        {post.title}
+                                    </h3>
+                                </div>
+                                <p className="text-md text-text-dim font-mono line-clamp-1">
+                                    {post.summary && (
+                                        <span>{post.summary}</span>
+                                    )}
                                 </p>
                             </div>
 

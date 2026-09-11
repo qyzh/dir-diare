@@ -142,7 +142,7 @@ export default function AdminDashboard() {
                                 actions={
                                     <Link
                                         href={group.href}
-                                        className="font-mono text-[9px] tracking-[0.12em] uppercase text-text-dim hover:text-accent transition-colors duration-150"
+                                        className="font-mono text-sm tracking-[0.12em] uppercase text-text-dim hover:text-accent transition-colors duration-150"
                                     >
                                         All →
                                     </Link>
@@ -159,13 +159,13 @@ export default function AdminDashboard() {
                                                 key={item.id}
                                                 className={`group flex items-center gap-3 px-[18px] py-[10px] ${i < group.items.length - 1 ? 'border-b border-line' : ''}`}
                                             >
-                                                <span className="w-4 shrink-0 text-right font-mono text-[9px] tracking-[0.05em] text-text-dim">
+                                                <span className="w-4 shrink-0 text-right font-mono text-xs tracking-[0.05em] text-text-dim">
                                                     {String(i + 1).padStart(
                                                         2,
                                                         '0'
                                                     )}
                                                 </span>
-                                                <p className="min-w-0 flex-1 truncate font-serif text-[13px] text-text-mid group-hover:text-text-main transition-colors duration-150">
+                                                <p className="min-w-0 flex-1 truncate font-serif text-lg text-text-mid group-hover:text-text-main transition-colors duration-150">
                                                     {item.label}
                                                 </p>
                                                 <Link

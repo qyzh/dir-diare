@@ -30,7 +30,7 @@ export default function RowQuickActions({
     disabled = false,
 }: RowQuickActionsProps) {
     return (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="flex items-center gap-1.5">
             {onPublish && (
                 <UKButton
                     size="sm"

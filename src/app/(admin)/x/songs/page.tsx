@@ -43,7 +43,7 @@ export default function SongsPage() {
             }
         >
             <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-dim">
+                <p className="font-mono text-md uppercase tracking-[0.14em] text-text-dim">
                     {songs.length} song{songs.length === 1 ? '' : 's'}
                 </p>
                 <input
@@ -92,10 +92,10 @@ export default function SongsPage() {
                                 />
                             )}
                             <div className="min-w-0 flex-1">
-                                <p className="text-[13px] text-text-mid font-serif group-hover:text-text-main transition-colors duration-150 line-clamp-1">
+                                <p className="text-xl text-text-mid font-serif group-hover:text-text-main transition-colors duration-150 line-clamp-1">
                                     {song.title} — {song.singer}
                                 </p>
-                                <p className="mt-0.5 text-[10px] text-text-dim font-mono">
+                                <p className="mt-0.5 text-md text-text-dim font-mono">
                                     {new Date(song.date).toLocaleDateString()}
                                 </p>
                             </div>

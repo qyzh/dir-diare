@@ -59,15 +59,15 @@ export default function ContentListPanel({
     compactBody = false,
 }: ContentListPanelProps) {
     return (
-        <section className="rounded-[2px] border border-line bg-bg-card">
-            <div className="flex items-center justify-between gap-3 border-b border-line px-[18px] py-[14px]">
-                <h2 className="font-mono text-[9px] tracking-[0.2em] uppercase text-accent">
+        <section>
+            <div className="flex items-center justify-between gap-3">
+                <h2 className="font-mono text-2xl mb-2 tracking-[0.2em] uppercase text-accent">
                     {title}
                 </h2>
                 {actions}
             </div>
 
-            <div className={compactBody ? '' : 'px-[18px] py-4'}>
+            <div className={compactBody ? '' : ''}>
                 {isLoading ? (
                     <SkeletonRows />
                 ) : error ? (
