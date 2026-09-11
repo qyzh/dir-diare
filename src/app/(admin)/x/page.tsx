@@ -3,9 +3,12 @@
 import { Post } from '@/lib/posts'
 import { ArtPost } from '@/lib/artpost'
 import { Note } from '@/lib/noteq'
+import Link from 'next/link'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PencilEdit01Icon } from '@hugeicons/core-free-icons'
 import AdminShell from './_components/AdminShell'
 import AdminDashboardCards from './_components/AdminDashboardCards'
-import RecentContentList from './_components/RecentContentList'
+import ContentListPanel from './_components/ContentListPanel'
 import { useAdminData } from './_components/useAdminData'
 
 export default function AdminDashboard() {
@@ -111,22 +114,76 @@ export default function AdminDashboard() {
                         artCount={artPosts.data.length}
                     />
 
-                    <div className="grid gap-6 lg:grid-cols-3">
-                        <RecentContentList
-                            title="Recent Posts"
-                            items={recentPosts}
-                            manageHref="/x/posts"
-                        />
-                        <RecentContentList
-                            title="Recent Notes"
-                            items={recentNotes}
-                            manageHref="/x/noteqs"
-                        />
-                        <RecentContentList
-                            title="Recent Art"
-                            items={recentArt}
-                            manageHref="/x/artposts"
-                        />
+                    <div className="grid gap-6 lg">
+                        {[
+                            {
+                                title: 'Recent Posts',
+                                items: recentPosts,
+                                href: '/x/posts',
+                            },
+                            {
+                                title: 'Recent Notes',
+                                items: recentNotes,
+                                href: '/x/noteqs',
+                            },
+                            {
+                                title: 'Recent Art',
+                                items: recentArt,
+                                href: '/x/artposts',
+                            },
+                        ].map((group) => (
+                            <ContentListPanel
+                                key={group.title}
+                                title={group.title}
+                                isLoading={false}
+                                isEmpty={false}
+                                emptyText="No items yet."
+                                compactBody
+                                actions={
+                                    <Link
+                                        href={group.href}
+                                        className="font-mono text-[9px] tracking-[0.12em] uppercase text-text-dim hover:text-accent transition-colors duration-150"
+                                    >
+                                        All →
+                                    </Link>
+                                }
+                            >
+                                {group.items.length === 0 ? (
+                                    <p className="px-[18px] py-5 font-mono text-[11px] text-text-dim">
+                                        No items yet.
+                                    </p>
+                                ) : (
+                                    <div>
+                                        {group.items.map((item, i) => (
+                                            <div
+                                                key={item.id}
+                                                className={`group flex items-center gap-3 px-[18px] py-[10px] ${i < group.items.length - 1 ? 'border-b border-line' : ''}`}
+                                            >
+                                                <span className="w-4 shrink-0 text-right font-mono text-[9px] tracking-[0.05em] text-text-dim">
+                                                    {String(i + 1).padStart(
+                                                        2,
+                                                        '0'
+                                                    )}
+                                                </span>
+                                                <p className="min-w-0 flex-1 truncate font-serif text-[13px] text-text-mid group-hover:text-text-main transition-colors duration-150">
+                                                    {item.label}
+                                                </p>
+                                                <Link
+                                                    href={item.editHref}
+                                                    aria-label={`Edit ${item.label}`}
+                                                    className="shrink-0 text-text-dim hover:text-accent transition-colors duration-150"
+                                                >
+                                                    <HugeiconsIcon
+                                                        icon={PencilEdit01Icon}
+                                                        size={12}
+                                                    />
+                                                </Link>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </ContentListPanel>
+                        ))}
                     </div>
                 </div>
             )}
