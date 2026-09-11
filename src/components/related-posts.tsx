@@ -10,7 +10,7 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
     if (posts.length === 0) return null
 
     return (
-        <section className="mb-5" aria-labelledby="related-posts-heading">
+        <section aria-labelledby="related-posts-heading">
             {/* Section header */}
             <div className="flex items-center gap-3 mb-5">
                 <span>
@@ -30,7 +30,7 @@ export default function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
                     Related Posts
                 </h3>
                 <span
-                    className="flex-1 border-t border-line border-dashed"
+                    className="flex-1 border-t border-line border"
                     aria-hidden="true"
                 />
                 <span className="font-body text-xs text-text-muted tabular-nums ">
