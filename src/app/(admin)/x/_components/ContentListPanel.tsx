@@ -14,6 +14,8 @@ interface ContentListPanelProps {
     /** Optional CTA rendered inside the empty state */
     emptyAction?: ReactNode
     children: ReactNode
+    /** When true, body has no default padding (for tight lists like dashboard recents) */
+    compactBody?: boolean
 }
 
 function SkeletonRows() {
@@ -54,9 +56,10 @@ export default function ContentListPanel({
     emptyIcon,
     emptyAction,
     children,
+    compactBody = false,
 }: ContentListPanelProps) {
     return (
-        <section className="border border-line bg-bg-card">
+        <section className="rounded-[2px] border border-line bg-bg-card">
             <div className="flex items-center justify-between gap-3 border-b border-line px-[18px] py-[14px]">
                 <h2 className="font-mono text-[9px] tracking-[0.2em] uppercase text-accent">
                     {title}
@@ -64,7 +67,7 @@ export default function ContentListPanel({
                 {actions}
             </div>
 
-            <div className="px-[18px] py-4">
+            <div className={compactBody ? '' : 'px-[18px] py-4'}>
                 {isLoading ? (
                     <SkeletonRows />
                 ) : error ? (

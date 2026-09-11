@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef } from 'react'
 
 interface AdminDashboardCardsProps {
     postsCount: number
@@ -33,81 +32,6 @@ const CARD_META = [
     },
 ]
 
-function TiltCard({
-    children,
-    accentColor,
-}: {
-    children: React.ReactNode
-    accentColor: string
-}) {
-    const wrapRef = useRef<HTMLDivElement>(null)
-    const cardRef = useRef<HTMLDivElement>(null)
-    const MAX = 10
-
-    const handleMove = (e: React.PointerEvent) => {
-        const wrap = wrapRef.current
-        const card = cardRef.current
-        if (!wrap || !card) return
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-            return
-        const r = wrap.getBoundingClientRect()
-        const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
-        const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
-        wrap.classList.add('is-hover')
-        card.classList.add('is-tilting')
-        card.style.setProperty(
-            '--tilt-ry',
-            `${((px - 0.5) * MAX).toFixed(2)}deg`
-        )
-        card.style.setProperty(
-            '--tilt-rx',
-            `${((0.5 - py) * MAX).toFixed(2)}deg`
-        )
-        card.style.setProperty('--tilt-gx', `${(px * 100).toFixed(1)}%`)
-        card.style.setProperty('--tilt-gy', `${(py * 100).toFixed(1)}%`)
-    }
-    const handleLeave = (e: React.PointerEvent) => {
-        const wrap = wrapRef.current
-        const card = cardRef.current
-        if (!wrap || !card) return
-        if (e.pointerType === 'mouse') {
-            wrap.classList.remove('is-hover')
-            card.classList.remove('is-tilting')
-            card.style.setProperty('--tilt-rx', '0deg')
-            card.style.setProperty('--tilt-ry', '0deg')
-        }
-    }
-    const handleUp = () => {
-        const wrap = wrapRef.current
-        const card = cardRef.current
-        if (!wrap || !card) return
-        wrap.classList.remove('is-hover')
-        card.classList.remove('is-tilting')
-        card.style.setProperty('--tilt-rx', '0deg')
-        card.style.setProperty('--tilt-ry', '0deg')
-    }
-
-    return (
-        <div
-            ref={wrapRef}
-            className="t-tilt"
-            onPointerMove={handleMove}
-            onPointerLeave={handleLeave}
-            onPointerUp={handleUp}
-            onPointerCancel={handleUp}
-        >
-            <div
-                ref={cardRef}
-                className="t-tilt-card flex flex-col bg-bg px-[22px] pt-6"
-                style={{ borderTop: `2px solid ${accentColor}` }}
-            >
-                {children}
-                <div className="t-tilt-glare" aria-hidden="true" />
-            </div>
-        </div>
-    )
-}
-
 export default function AdminDashboardCards({
     postsCount,
     notesCount,
@@ -119,9 +43,13 @@ export default function AdminDashboardCards({
         art: artCount,
     }
     return (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-px bg-line">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {CARD_META.map((card) => (
-                <TiltCard key={card.key} accentColor={card.accentColor}>
+                <div
+                    key={card.key}
+                    className="flex flex-col rounded-[2px] border border-line bg-bg-card px-[22px] pt-6"
+                    style={{ borderTop: `2px solid ${card.accentColor}` }}
+                >
                     <p className="mb-3 font-mono text-[8px] tracking-[0.22em] uppercase text-text-dim">
                         {card.label}
                     </p>
@@ -146,7 +74,7 @@ export default function AdminDashboardCards({
                             + New
                         </Link>
                     </div>
-                </TiltCard>
+                </div>
             ))}
         </div>
     )

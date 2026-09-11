@@ -15,6 +15,7 @@ import {
     CancelCircleIcon,
     CheckmarkCircle02Icon,
     InformationCircleIcon,
+    Tick01Icon,
 } from '@hugeicons/core-free-icons'
 
 type ToastKind = 'success' | 'danger' | 'info'
@@ -96,35 +97,21 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
                             role="status"
                             className="t-toast is-open pointer-events-auto flex w-full max-w-sm items-start gap-2.5 border border-line bg-bg-card px-4 py-3 shadow-lg shadow-black/30 md:w-auto"
                         >
-                            {isSuccess ? (
-                                <span
-                                    className="t-success-check mt-px shrink-0"
-                                    data-state="in"
-                                    aria-hidden="true"
-                                >
-                                    <svg
-                                        width="15"
-                                        height="15"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.75"
-                                        className={color}
-                                    >
-                                        <path
-                                            d="M20 6L9 17l-5-5"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                        />
-                                    </svg>
-                                </span>
-                            ) : (
+                            <span
+                                className={
+                                    isSuccess
+                                        ? 't-success-check mt-px shrink-0'
+                                        : 'mt-px shrink-0'
+                                }
+                                data-state={isSuccess ? 'in' : undefined}
+                                aria-hidden="true"
+                            >
                                 <HugeiconsIcon
-                                    icon={Icon}
+                                    icon={isSuccess ? Tick01Icon : Icon}
                                     size={15}
-                                    className={`${color} mt-px shrink-0`}
+                                    className={color}
                                 />
-                            )}
+                            </span>
                             <p className="min-w-0 flex-1 break-words font-mono text-xs leading-relaxed text-text-main">
                                 {item.message}
                             </p>
