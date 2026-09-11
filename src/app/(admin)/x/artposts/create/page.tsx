@@ -43,7 +43,9 @@ export default function CreateArtPostPage() {
     const [image, setImage] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
     const [isUploadingImage, setIsUploadingImage] = useState(false)
-    const [imageUploadError, setImageUploadError] = useState<string | null>(null)
+    const [imageUploadError, setImageUploadError] = useState<string | null>(
+        null
+    )
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [titleFocused, setTitleFocused] = useState(false)
@@ -130,7 +132,11 @@ export default function CreateArtPostPage() {
     }
 
     return (
-        <AdminShell title="Create New Art Post" backHref="/x/artposts" backLabel="Art">
+        <AdminShell
+            title="Create New Art Post"
+            backHref="/x/artposts"
+            backLabel="Art"
+        >
             <style>{`
                 @keyframes reveal-up {
                     from { opacity: 0; transform: translateY(10px); }
@@ -170,7 +176,9 @@ export default function CreateArtPostPage() {
                                             className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim"
                                         >
                                             Title{' '}
-                                            <span className="text-danger">*</span>
+                                            <span className="text-danger">
+                                                *
+                                            </span>
                                         </label>
                                         <span className="font-mono text-[9px] tracking-[0.08em] text-line tabular-nums">
                                             {title.length} chars
@@ -181,9 +189,15 @@ export default function CreateArtPostPage() {
                                             id="art-title"
                                             type="text"
                                             value={title}
-                                            onChange={(e) => setTitle(e.target.value)}
-                                            onFocus={() => setTitleFocused(true)}
-                                            onBlur={() => setTitleFocused(false)}
+                                            onChange={(e) =>
+                                                setTitle(e.target.value)
+                                            }
+                                            onFocus={() =>
+                                                setTitleFocused(true)
+                                            }
+                                            onBlur={() =>
+                                                setTitleFocused(false)
+                                            }
                                             required
                                             placeholder="Untitled piece…"
                                             className="w-full border-0 border-b bg-transparent px-0 pb-3 pt-1 font-serif text-[28px] leading-[0.95] tracking-[-0.03em] text-text-bright caret-accent placeholder:text-text-muted/35 focus:outline-none md:text-[34px]"
@@ -212,7 +226,8 @@ export default function CreateArtPostPage() {
                                             size={11}
                                             className="shrink-0 text-text-muted"
                                         />
-                                        Also generates the slug if you leave it empty.
+                                        Also generates the slug if you leave it
+                                        empty.
                                     </p>
                                 </div>
 
@@ -220,7 +235,8 @@ export default function CreateArtPostPage() {
                                 <div>
                                     <div className="mb-2 flex items-center justify-between gap-3">
                                         <span className="hidden font-mono text-[9px] tracking-[0.08em] text-line md:inline">
-                                            {wc} words · {content.length} chars · ~{readingTime} min
+                                            {wc} words · {content.length} chars
+                                            · ~{readingTime} min
                                         </span>
                                     </div>
                                     <div className="overflow-hidden">
@@ -240,7 +256,10 @@ export default function CreateArtPostPage() {
 
                         {/* Mobile-only: summary lives here for flow, hidden on lg where helpers handle it */}
                         <section className="lg:hidden">
-                            <label htmlFor="art-summary-mobile" className={labelClassName}>
+                            <label
+                                htmlFor="art-summary-mobile"
+                                className={labelClassName}
+                            >
                                 Summary
                             </label>
                             <textarea
@@ -290,7 +309,11 @@ export default function CreateArtPostPage() {
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                                             <div className="absolute bottom-0 flex w-full items-center justify-between gap-2 p-3">
                                                 <span className="inline-flex items-center gap-1.5 bg-bg-card/90 px-2 py-1 font-mono text-[9px] tracking-[0.08em] text-text-dim backdrop-blur">
-                                                    <HugeiconsIcon icon={ViewIcon} size={11} /> Preview
+                                                    <HugeiconsIcon
+                                                        icon={ViewIcon}
+                                                        size={11}
+                                                    />{' '}
+                                                    Preview
                                                 </span>
                                                 <button
                                                     type="button"
@@ -298,18 +321,27 @@ export default function CreateArtPostPage() {
                                                     className="inline-flex h-7 w-7 items-center justify-center border border-line bg-bg-card/90 text-text-dim backdrop-blur transition-colors hover:border-danger-line hover:text-danger"
                                                     aria-label="Remove image"
                                                 >
-                                                    <HugeiconsIcon icon={Delete02Icon} size={12} />
+                                                    <HugeiconsIcon
+                                                        icon={Delete02Icon}
+                                                        size={12}
+                                                    />
                                                 </button>
                                             </div>
                                         </div>
                                     ) : (
                                         <div className="flex flex-col items-center justify-center border border-dashed border-line bg-bg px-4 py-10 text-center">
                                             <span className="flex h-10 w-10 items-center justify-center border border-line bg-bg-card text-line">
-                                                <HugeiconsIcon icon={Image01Icon} size={16} />
+                                                <HugeiconsIcon
+                                                    icon={Image01Icon}
+                                                    size={16}
+                                                />
                                             </span>
-                                            <p className="mt-3 font-mono text-[11px] text-text-dim">No cover yet</p>
+                                            <p className="mt-3 font-mono text-[11px] text-text-dim">
+                                                No cover yet
+                                            </p>
                                             <p className="mt-1 max-w-[22ch] font-mono text-[10px] leading-relaxed text-text-muted">
-                                                Upload or paste a URL — this is what people see first on /g.
+                                                Upload or paste a URL — this is
+                                                what people see first on /g.
                                             </p>
                                         </div>
                                     )}
@@ -317,13 +349,19 @@ export default function CreateArtPostPage() {
                                         <div>
                                             <label className={labelClassName}>
                                                 <span className="inline-flex items-center gap-1.5">
-                                                    <HugeiconsIcon icon={Link02Icon} size={11} /> Image URL
+                                                    <HugeiconsIcon
+                                                        icon={Link02Icon}
+                                                        size={11}
+                                                    />{' '}
+                                                    Image URL
                                                 </span>
                                             </label>
                                             <input
                                                 type="text"
                                                 value={image}
-                                                onChange={(e) => setImage(e.target.value)}
+                                                onChange={(e) =>
+                                                    setImage(e.target.value)
+                                                }
                                                 className={inputClassName}
                                                 placeholder="/images/art/… or https://…"
                                             />
@@ -337,15 +375,24 @@ export default function CreateArtPostPage() {
                                         />
                                         <button
                                             type="button"
-                                            onClick={() => imageFileInputRef.current?.click()}
+                                            onClick={() =>
+                                                imageFileInputRef.current?.click()
+                                            }
                                             disabled={isUploadingImage}
                                             className="inline-flex w-full items-center justify-center gap-2 border border-line bg-bg px-3 py-2 font-mono text-[11px] tracking-[0.08em] text-text-mid transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
                                         >
-                                            <HugeiconsIcon icon={Upload01Icon} size={12} />
-                                            {isUploadingImage ? 'Uploading…' : 'Upload image to MongoDB'}
+                                            <HugeiconsIcon
+                                                icon={Upload01Icon}
+                                                size={12}
+                                            />
+                                            {isUploadingImage
+                                                ? 'Uploading…'
+                                                : 'Upload image to MongoDB'}
                                         </button>
                                         {imageUploadError && (
-                                            <p className="font-mono text-[11px] text-danger">{imageUploadError}</p>
+                                            <p className="font-mono text-[11px] text-danger">
+                                                {imageUploadError}
+                                            </p>
                                         )}
                                     </div>
                                 </div>
@@ -357,7 +404,8 @@ export default function CreateArtPostPage() {
                             <div className="space-y-4">
                                 <div>
                                     <label className={labelClassName}>
-                                        Slug <span className="text-danger">*</span>
+                                        Slug{' '}
+                                        <span className="text-danger">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -375,21 +423,29 @@ export default function CreateArtPostPage() {
                                     </p>
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Author</label>
+                                    <label className={labelClassName}>
+                                        Author
+                                    </label>
                                     <input
                                         type="text"
                                         value={author}
-                                        onChange={(e) => setAuthor(e.target.value)}
+                                        onChange={(e) =>
+                                            setAuthor(e.target.value)
+                                        }
                                         className={inputClassName}
                                         placeholder={AUTHORIZED_USER}
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Tags</label>
+                                    <label className={labelClassName}>
+                                        Tags
+                                    </label>
                                     <input
                                         type="text"
                                         value={tags}
-                                        onChange={(e) => setTags(e.target.value)}
+                                        onChange={(e) =>
+                                            setTags(e.target.value)
+                                        }
                                         className={inputClassName}
                                         placeholder="digital, ink, archive…"
                                     />
@@ -398,11 +454,15 @@ export default function CreateArtPostPage() {
                                     </p>
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Published At</label>
+                                    <label className={labelClassName}>
+                                        Published At
+                                    </label>
                                     <input
                                         type="text"
                                         value={publishedAt}
-                                        onChange={(e) => setPublishedAt(e.target.value)}
+                                        onChange={(e) =>
+                                            setPublishedAt(e.target.value)
+                                        }
                                         className={inputClassName}
                                         placeholder="YYYY-MM-DDTHH:MM:SSZ — blank = now"
                                     />
@@ -413,7 +473,10 @@ export default function CreateArtPostPage() {
                         {/* Summary — desktop rail */}
                         <section className="hidden lg:block">
                             <div>
-                                <label htmlFor="art-summary" className={labelClassName}>
+                                <label
+                                    htmlFor="art-summary"
+                                    className={labelClassName}
+                                >
                                     Summary
                                 </label>
                                 <textarea
@@ -434,7 +497,8 @@ export default function CreateArtPostPage() {
                                         />
                                     </div>
                                     <p className="mt-2 font-mono text-[9px] leading-relaxed tracking-[0.06em] text-text-dim">
-                                        Auto-filled from content. Keep it under the bar for clean cards.
+                                        Auto-filled from content. Keep it under
+                                        the bar for clean cards.
                                     </p>
                                 </div>
                             </div>
@@ -445,7 +509,11 @@ export default function CreateArtPostPage() {
                                 <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-dim">
                                     Artwork stats
                                 </p>
-                                <HugeiconsIcon icon={ArrowUpRight01Icon} size={10} className="text-line" />
+                                <HugeiconsIcon
+                                    icon={ArrowUpRight01Icon}
+                                    size={10}
+                                    className="text-line"
+                                />
                             </div>
                             <div className="mt-3 grid grid-cols-3 gap-2">
                                 {[
@@ -453,7 +521,10 @@ export default function CreateArtPostPage() {
                                     { k: 'Chars', v: String(content.length) },
                                     { k: 'Read', v: `${readingTime}m` },
                                 ].map((s) => (
-                                    <div key={s.k} className="border border-line bg-bg px-2.5 py-2">
+                                    <div
+                                        key={s.k}
+                                        className="border border-line bg-bg px-2.5 py-2"
+                                    >
                                         <p className="font-mono text-[12px] leading-none tracking-[-0.02em] text-text-main tabular-nums">
                                             {s.v}
                                         </p>
@@ -472,14 +543,17 @@ export default function CreateArtPostPage() {
                             </p>
                             <ul className="mt-2 space-y-1.5 font-mono text-[10px] leading-relaxed text-text-muted">
                                 <li className="flex gap-1.5">
-                                    <span className="text-accent">—</span> Cover image is what appears first on /g.
+                                    <span className="text-accent">—</span> Cover
+                                    image is what appears first on /g.
                                 </li>
                                 <li className="flex gap-1.5">
-                                    <span className="text-accent">—</span> Use <span className="text-text-mid">Focus</span> (⛶) for
-                                    a quiet fullscreen.
+                                    <span className="text-accent">—</span> Use{' '}
+                                    <span className="text-text-mid">Focus</span>{' '}
+                                    (⛶) for a quiet fullscreen.
                                 </li>
                                 <li className="flex gap-1.5">
-                                    <span className="text-accent">—</span> Paste an image or use the upload button.
+                                    <span className="text-accent">—</span> Paste
+                                    an image or use the upload button.
                                 </li>
                             </ul>
                         </div>
@@ -491,7 +565,8 @@ export default function CreateArtPostPage() {
                         className="flex gap-3 border border-danger-line bg-danger-bg px-4 py-3"
                         role="alert"
                         style={{
-                            animation: 'reveal-up 0.35s cubic-bezier(0.16,1,0.3,1) both',
+                            animation:
+                                'reveal-up 0.35s cubic-bezier(0.16,1,0.3,1) both',
                         }}
                     >
                         <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-danger-line bg-danger-hover-bg text-danger">
@@ -501,14 +576,17 @@ export default function CreateArtPostPage() {
                             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-danger">
                                 Couldn&apos;t create art post
                             </p>
-                            <p className="mt-1 font-mono text-xs leading-relaxed text-text-main">{error}</p>
+                            <p className="mt-1 font-mono text-xs leading-relaxed text-text-main">
+                                {error}
+                            </p>
                         </div>
                     </div>
                 )}
 
                 <div
                     style={{
-                        animation: 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both',
+                        animation:
+                            'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both',
                     }}
                 >
                     <FormActionBar>

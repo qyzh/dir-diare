@@ -179,8 +179,8 @@ export default function EditTagPage({
                                         01 — Edit tag
                                     </p>
                                     <p className="mt-1 font-mono text-[10px] leading-relaxed tracking-[0.06em] text-text-muted">
-                                        Name, description & icon — slug updates on
-                                        save.
+                                        Name, description & icon — slug updates
+                                        on save.
                                     </p>
                                     <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[11px] leading-relaxed text-text-mid">
                                         <span className="inline-flex items-center gap-1.5 border border-line bg-bg px-2.5 py-1 text-[10px] tracking-[0.08em] text-text-main">
@@ -219,7 +219,9 @@ export default function EditTagPage({
                                         ref={nameRef}
                                         type="text"
                                         value={name}
-                                        onChange={(e) => setName(e.target.value)}
+                                        onChange={(e) =>
+                                            setName(e.target.value)
+                                        }
                                         onBlur={() => setTouched(true)}
                                         className={`${inputClassName} h-11 ${showNameError ? 'border-danger-line focus-visible:border-danger focus-visible:ring-danger/60' : ''}`}
                                         required
@@ -240,7 +242,9 @@ export default function EditTagPage({
                                                 /{slug}
                                             </span>
                                         </span>
-                                        <span className="text-text-muted">→</span>
+                                        <span className="text-text-muted">
+                                            →
+                                        </span>
                                         <span
                                             className={`inline-flex items-center gap-1.5 border px-2 py-1 ${slugChanged ? 'border-accent/30 bg-accent/10 text-accent' : 'border-line bg-bg text-text-mid'}`}
                                         >
@@ -292,7 +296,10 @@ export default function EditTagPage({
                                     </div>
                                 </div>
 
-                                <IconPicker selected={icon} onChange={setIcon} />
+                                <IconPicker
+                                    selected={icon}
+                                    onChange={setIcon}
+                                />
                             </div>
                         </section>
 
@@ -304,7 +311,10 @@ export default function EditTagPage({
                             <div className="mt-3 flex items-center gap-3 border border-line bg-bg px-3 py-3">
                                 <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg text-accent">
                                     {IconComp ? (
-                                        <HugeiconsIcon icon={IconComp} size={14} />
+                                        <HugeiconsIcon
+                                            icon={IconComp}
+                                            size={14}
+                                        />
                                     ) : (
                                         <HugeiconsIcon
                                             icon={Tag01Icon}
@@ -344,7 +354,10 @@ export default function EditTagPage({
                             <div className="mt-3 flex items-center gap-3 border border-line bg-bg px-3 py-3">
                                 <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg text-accent">
                                     {IconComp ? (
-                                        <HugeiconsIcon icon={IconComp} size={14} />
+                                        <HugeiconsIcon
+                                            icon={IconComp}
+                                            size={14}
+                                        />
                                     ) : (
                                         <HugeiconsIcon
                                             icon={Tag01Icon}
@@ -388,8 +401,8 @@ export default function EditTagPage({
                                 Guidance
                             </p>
                             <p className="mt-3 font-mono text-[11px] leading-relaxed text-text-mid">
-                                Changing the name updates the slug preview. Save to
-                                apply the new URL — old links to{' '}
+                                Changing the name updates the slug preview. Save
+                                to apply the new URL — old links to{' '}
                                 <span className="text-text-main">/{slug}</span>{' '}
                                 will no longer resolve.
                             </p>
@@ -399,8 +412,12 @@ export default function EditTagPage({
                                 </p>
                                 <p className="mt-1 font-mono text-[10px] leading-relaxed text-text-muted">
                                     Keep tags singular and short when possible:{' '}
-                                    <span className="text-text-mid">essay</span> over{' '}
-                                    <span className="text-text-mid">essays</span>.
+                                    <span className="text-text-mid">essay</span>{' '}
+                                    over{' '}
+                                    <span className="text-text-mid">
+                                        essays
+                                    </span>
+                                    .
                                 </p>
                             </div>
                         </section>

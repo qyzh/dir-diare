@@ -41,7 +41,9 @@ export default function EditArtPostPage({
     const [image, setImage] = useState('')
     const [updatedAt, setUpdatedAt] = useState('')
     const [isUploadingImage, setIsUploadingImage] = useState(false)
-    const [imageUploadError, setImageUploadError] = useState<string | null>(null)
+    const [imageUploadError, setImageUploadError] = useState<string | null>(
+        null
+    )
     const [isFetching, setIsFetching] = useState(true)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
@@ -56,7 +58,8 @@ export default function EditArtPostPage({
         if (slug) {
             fetch(`/api/artposts/${slug}`)
                 .then((res) => {
-                    if (!res.ok) throw new Error('Failed to fetch art post data')
+                    if (!res.ok)
+                        throw new Error('Failed to fetch art post data')
                     return res.json()
                 })
                 .then((data) => {
@@ -150,7 +153,8 @@ export default function EditArtPostPage({
                 body: formData,
             })
             const payload = await response.json()
-            if (!response.ok) throw new Error(payload?.error || 'Failed to upload image')
+            if (!response.ok)
+                throw new Error(payload?.error || 'Failed to upload image')
             setImage(payload.url)
         } catch (err) {
             setImageUploadError(
@@ -174,9 +178,15 @@ export default function EditArtPostPage({
 
     if (isFetching) {
         return (
-            <AdminShell title="Edit Art Post" backHref="/x/artposts" backLabel="Art">
+            <AdminShell
+                title="Edit Art Post"
+                backHref="/x/artposts"
+                backLabel="Art"
+            >
                 <div className="flex flex-col items-center justify-center py-24">
-                    <p className="font-mono text-[9px] tracking-[0.22em] uppercase text-accent">DIR-DIARE</p>
+                    <p className="font-mono text-[9px] tracking-[0.22em] uppercase text-accent">
+                        DIR-DIARE
+                    </p>
                     <div className="mt-4 flex items-center gap-1.5">
                         {[0, 1, 2].map((i) => (
                             <span
@@ -188,7 +198,9 @@ export default function EditArtPostPage({
                             />
                         ))}
                     </div>
-                    <p className="mt-4 font-mono text-xs text-text-dim">Loading artwork…</p>
+                    <p className="mt-4 font-mono text-xs text-text-dim">
+                        Loading artwork…
+                    </p>
                 </div>
                 <style>{`@keyframes pulse { 0%,100%{opacity:0.2;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }`}</style>
             </AdminShell>
@@ -197,8 +209,15 @@ export default function EditArtPostPage({
 
     if (error && !title) {
         return (
-            <AdminShell title="Edit Art Post" backHref="/x/artposts" backLabel="Art">
-                <div className="flex gap-3 border border-danger-line bg-danger-bg px-4 py-4" role="alert">
+            <AdminShell
+                title="Edit Art Post"
+                backHref="/x/artposts"
+                backLabel="Art"
+            >
+                <div
+                    className="flex gap-3 border border-danger-line bg-danger-bg px-4 py-4"
+                    role="alert"
+                >
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-danger-line bg-danger-hover-bg font-mono text-[11px] text-danger">
                         !
                     </span>
@@ -206,7 +225,9 @@ export default function EditArtPostPage({
                         <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-danger">
                             Failed to load art post
                         </p>
-                        <p className="mt-1 font-mono text-xs leading-relaxed text-text-main">{error}</p>
+                        <p className="mt-1 font-mono text-xs leading-relaxed text-text-main">
+                            {error}
+                        </p>
                     </div>
                 </div>
             </AdminShell>
@@ -214,7 +235,11 @@ export default function EditArtPostPage({
     }
 
     return (
-        <AdminShell title={`Edit: ${title || slug}`} backHref="/x/artposts" backLabel="Art">
+        <AdminShell
+            title={`Edit: ${title || slug}`}
+            backHref="/x/artposts"
+            backLabel="Art"
+        >
             <style>{`
                 @keyframes reveal-up { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:translateY(0) } }
                 @keyframes line-grow { from { transform:scaleX(0) } to { transform:scaleX(1) } }
@@ -233,7 +258,8 @@ export default function EditArtPostPage({
                     <div
                         className="space-y-6"
                         style={{
-                            animation: 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.08s both',
+                            animation:
+                                'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.08s both',
                         }}
                     >
                         <section className="relative overflow-hidden">
@@ -244,7 +270,10 @@ export default function EditArtPostPage({
                                             htmlFor="art-title"
                                             className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim"
                                         >
-                                            Title <span className="text-danger">*</span>
+                                            Title{' '}
+                                            <span className="text-danger">
+                                                *
+                                            </span>
                                         </label>
                                         <span className="font-mono text-[9px] tracking-[0.08em] text-line tabular-nums">
                                             {title.length} chars
@@ -255,9 +284,15 @@ export default function EditArtPostPage({
                                             id="art-title"
                                             type="text"
                                             value={title}
-                                            onChange={(e) => setTitle(e.target.value)}
-                                            onFocus={() => setTitleFocused(true)}
-                                            onBlur={() => setTitleFocused(false)}
+                                            onChange={(e) =>
+                                                setTitle(e.target.value)
+                                            }
+                                            onFocus={() =>
+                                                setTitleFocused(true)
+                                            }
+                                            onBlur={() =>
+                                                setTitleFocused(false)
+                                            }
                                             required
                                             placeholder="Untitled piece…"
                                             className="w-full border-0 border-b bg-transparent px-0 pb-3 pt-1 font-serif text-[28px] leading-[0.95] tracking-[-0.03em] text-text-bright caret-accent placeholder:text-text-muted/35 focus:outline-none md:text-[34px]"
@@ -265,20 +300,27 @@ export default function EditArtPostPage({
                                                 borderBottomColor: titleFocused
                                                     ? 'var(--color-accent)'
                                                     : 'var(--color-line)',
-                                                transition: 'border-color 200ms cubic-bezier(0.16,1,0.3,1)',
+                                                transition:
+                                                    'border-color 200ms cubic-bezier(0.16,1,0.3,1)',
                                             }}
                                         />
                                         <span
                                             className="pointer-events-none absolute bottom-0 left-0 h-px bg-accent origin-left transition-transform duration-300"
                                             style={{
                                                 width: '100%',
-                                                transform: titleFocused ? 'scaleX(1)' : 'scaleX(0)',
+                                                transform: titleFocused
+                                                    ? 'scaleX(1)'
+                                                    : 'scaleX(0)',
                                             }}
                                             aria-hidden
                                         />
                                     </div>
                                     <p className="mt-2.5 flex items-center gap-1.5 font-mono text-[10px] leading-relaxed text-text-dim">
-                                        <HugeiconsIcon icon={HashIcon} size={11} className="shrink-0 text-text-muted" />
+                                        <HugeiconsIcon
+                                            icon={HashIcon}
+                                            size={11}
+                                            className="shrink-0 text-text-muted"
+                                        />
                                         Shown on /g and feeds. Keep it tight.
                                     </p>
                                 </div>
@@ -286,11 +328,16 @@ export default function EditArtPostPage({
                                 <div>
                                     <div className="mb-2 flex items-center justify-between gap-3">
                                         <span className="hidden font-mono text-[9px] tracking-[0.08em] text-line md:inline">
-                                            {wc} words · {content.length} chars · ~{readingTime} min
+                                            {wc} words · {content.length} chars
+                                            · ~{readingTime} min
                                         </span>
                                     </div>
                                     <div className="overflow-hidden">
-                                        <MarkdownEditor value={content} onChange={setContent} rows={20} />
+                                        <MarkdownEditor
+                                            value={content}
+                                            onChange={setContent}
+                                            rows={20}
+                                        />
                                     </div>
                                     <p className="mt-2 font-mono text-[9px] tracking-[0.06em] text-text-muted md:hidden">
                                         {wc} words · ~{readingTime} min read
@@ -300,7 +347,10 @@ export default function EditArtPostPage({
                         </section>
 
                         <section className="lg:hidden">
-                            <label htmlFor="art-summary-mobile" className={labelClassName}>
+                            <label
+                                htmlFor="art-summary-mobile"
+                                className={labelClassName}
+                            >
                                 Summary
                             </label>
                             <textarea
@@ -327,7 +377,8 @@ export default function EditArtPostPage({
                     <div
                         className="space-y-4"
                         style={{
-                            animation: 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.14s both',
+                            animation:
+                                'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.14s both',
                         }}
                     >
                         {/* Cover image — bare section */}
@@ -340,11 +391,19 @@ export default function EditArtPostPage({
                                     {image ? (
                                         <div className="group relative overflow-hidden border border-line bg-bg">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img src={image} alt="Art preview" className="h-[220px] w-full object-cover" />
+                                            <img
+                                                src={image}
+                                                alt="Art preview"
+                                                className="h-[220px] w-full object-cover"
+                                            />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                                             <div className="absolute bottom-0 flex w-full items-center justify-between gap-2 p-3">
                                                 <span className="inline-flex items-center gap-1.5 bg-bg-card/90 px-2 py-1 font-mono text-[9px] tracking-[0.08em] text-text-dim backdrop-blur">
-                                                    <HugeiconsIcon icon={ViewIcon} size={11} /> Preview
+                                                    <HugeiconsIcon
+                                                        icon={ViewIcon}
+                                                        size={11}
+                                                    />{' '}
+                                                    Preview
                                                 </span>
                                                 <button
                                                     type="button"
@@ -352,18 +411,27 @@ export default function EditArtPostPage({
                                                     className="inline-flex h-7 w-7 items-center justify-center border border-line bg-bg-card/90 text-text-dim backdrop-blur transition-colors hover:border-danger-line hover:text-danger"
                                                     aria-label="Remove image"
                                                 >
-                                                    <HugeiconsIcon icon={Delete02Icon} size={12} />
+                                                    <HugeiconsIcon
+                                                        icon={Delete02Icon}
+                                                        size={12}
+                                                    />
                                                 </button>
                                             </div>
                                         </div>
                                     ) : (
                                         <div className="flex flex-col items-center justify-center border border-dashed border-line bg-bg px-4 py-10 text-center">
                                             <span className="flex h-10 w-10 items-center justify-center border border-line bg-bg-card text-line">
-                                                <HugeiconsIcon icon={Image01Icon} size={16} />
+                                                <HugeiconsIcon
+                                                    icon={Image01Icon}
+                                                    size={16}
+                                                />
                                             </span>
-                                            <p className="mt-3 font-mono text-[11px] text-text-dim">No cover yet</p>
+                                            <p className="mt-3 font-mono text-[11px] text-text-dim">
+                                                No cover yet
+                                            </p>
                                             <p className="mt-1 max-w-[22ch] font-mono text-[10px] leading-relaxed text-text-muted">
-                                                Upload or paste a URL — this is what people see first on /g.
+                                                Upload or paste a URL — this is
+                                                what people see first on /g.
                                             </p>
                                         </div>
                                     )}
@@ -371,13 +439,19 @@ export default function EditArtPostPage({
                                         <div>
                                             <label className={labelClassName}>
                                                 <span className="inline-flex items-center gap-1.5">
-                                                    <HugeiconsIcon icon={Link02Icon} size={11} /> Image URL
+                                                    <HugeiconsIcon
+                                                        icon={Link02Icon}
+                                                        size={11}
+                                                    />{' '}
+                                                    Image URL
                                                 </span>
                                             </label>
                                             <input
                                                 type="text"
                                                 value={image}
-                                                onChange={(e) => setImage(e.target.value)}
+                                                onChange={(e) =>
+                                                    setImage(e.target.value)
+                                                }
                                                 className={inputClassName}
                                                 placeholder="/images/art/… or https://…"
                                             />
@@ -391,15 +465,24 @@ export default function EditArtPostPage({
                                         />
                                         <button
                                             type="button"
-                                            onClick={() => imageFileInputRef.current?.click()}
+                                            onClick={() =>
+                                                imageFileInputRef.current?.click()
+                                            }
                                             disabled={isUploadingImage}
                                             className="inline-flex w-full items-center justify-center gap-2 border border-line bg-bg px-3 py-2 font-mono text-[11px] tracking-[0.08em] text-text-mid transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
                                         >
-                                            <HugeiconsIcon icon={Upload01Icon} size={12} />
-                                            {isUploadingImage ? 'Uploading…' : 'Upload image to MongoDB'}
+                                            <HugeiconsIcon
+                                                icon={Upload01Icon}
+                                                size={12}
+                                            />
+                                            {isUploadingImage
+                                                ? 'Uploading…'
+                                                : 'Upload image to MongoDB'}
                                         </button>
                                         {imageUploadError && (
-                                            <p className="font-mono text-[11px] text-danger">{imageUploadError}</p>
+                                            <p className="font-mono text-[11px] text-danger">
+                                                {imageUploadError}
+                                            </p>
                                         )}
                                     </div>
                                 </div>
@@ -411,31 +494,42 @@ export default function EditArtPostPage({
                             <div className="space-y-4">
                                 <div>
                                     <label className={labelClassName}>
-                                        Slug <span className="text-danger">*</span>
+                                        Slug{' '}
+                                        <span className="text-danger">*</span>
                                     </label>
                                     <input
                                         type="text"
                                         value={currentSlug}
-                                        onChange={(e) => setCurrentSlug(e.target.value)}
+                                        onChange={(e) =>
+                                            setCurrentSlug(e.target.value)
+                                        }
                                         className={inputClassName}
                                         required
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Author</label>
+                                    <label className={labelClassName}>
+                                        Author
+                                    </label>
                                     <input
                                         type="text"
                                         value={author}
-                                        onChange={(e) => setAuthor(e.target.value)}
+                                        onChange={(e) =>
+                                            setAuthor(e.target.value)
+                                        }
                                         className={inputClassName}
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClassName}>Tags</label>
+                                    <label className={labelClassName}>
+                                        Tags
+                                    </label>
                                     <input
                                         type="text"
                                         value={tags}
-                                        onChange={(e) => setTags(e.target.value)}
+                                        onChange={(e) =>
+                                            setTags(e.target.value)
+                                        }
                                         className={inputClassName}
                                         placeholder="digital, ink, archive…"
                                     />
@@ -449,7 +543,10 @@ export default function EditArtPostPage({
                         {/* Summary — desktop rail */}
                         <section className="hidden lg:block">
                             <div>
-                                <label htmlFor="art-summary" className={labelClassName}>
+                                <label
+                                    htmlFor="art-summary"
+                                    className={labelClassName}
+                                >
                                     Summary
                                 </label>
                                 <textarea
@@ -477,23 +574,45 @@ export default function EditArtPostPage({
                         </section>
 
                         <div className="border border-dashed border-line bg-bg px-4 py-3">
-                            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-dim">Timeline</p>
+                            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-dim">
+                                Timeline
+                            </p>
                             <div className="mt-2 space-y-1 font-mono text-[10px] leading-relaxed text-text-muted">
                                 <p className="flex items-center gap-1.5">
-                                    <HugeiconsIcon icon={Clock01Icon} size={11} className="text-text-dim" /> Published —{' '}
-                                    {publishedAt ? new Date(publishedAt).toLocaleString() : '—'}
+                                    <HugeiconsIcon
+                                        icon={Clock01Icon}
+                                        size={11}
+                                        className="text-text-dim"
+                                    />{' '}
+                                    Published —{' '}
+                                    {publishedAt
+                                        ? new Date(publishedAt).toLocaleString()
+                                        : '—'}
                                 </p>
                                 <p className="flex items-center gap-1.5">
-                                    <HugeiconsIcon icon={Clock01Icon} size={11} className="text-text-dim" /> Updated —{' '}
-                                    {updatedAt ? new Date(updatedAt).toLocaleString() : '—'}
+                                    <HugeiconsIcon
+                                        icon={Clock01Icon}
+                                        size={11}
+                                        className="text-text-dim"
+                                    />{' '}
+                                    Updated —{' '}
+                                    {updatedAt
+                                        ? new Date(updatedAt).toLocaleString()
+                                        : '—'}
                                 </p>
                             </div>
                         </div>
 
                         <div className="hidden border-t border-dashed border-line pt-4 lg:block">
                             <div className="flex items-center justify-between">
-                                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-dim">Artwork stats</p>
-                                <HugeiconsIcon icon={ArrowUpRight01Icon} size={10} className="text-line" />
+                                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-text-dim">
+                                    Artwork stats
+                                </p>
+                                <HugeiconsIcon
+                                    icon={ArrowUpRight01Icon}
+                                    size={10}
+                                    className="text-line"
+                                />
                             </div>
                             <div className="mt-3 grid grid-cols-3 gap-2">
                                 {[
@@ -501,9 +620,16 @@ export default function EditArtPostPage({
                                     { k: 'Chars', v: String(content.length) },
                                     { k: 'Read', v: `${readingTime}m` },
                                 ].map((s) => (
-                                    <div key={s.k} className="border border-line bg-bg px-2.5 py-2">
-                                        <p className="font-mono text-[12px] leading-none tracking-[-0.02em] text-text-main tabular-nums">{s.v}</p>
-                                        <p className="mt-1 font-mono text-[7px] uppercase tracking-[0.14em] text-text-dim">{s.k}</p>
+                                    <div
+                                        key={s.k}
+                                        className="border border-line bg-bg px-2.5 py-2"
+                                    >
+                                        <p className="font-mono text-[12px] leading-none tracking-[-0.02em] text-text-main tabular-nums">
+                                            {s.v}
+                                        </p>
+                                        <p className="mt-1 font-mono text-[7px] uppercase tracking-[0.14em] text-text-dim">
+                                            {s.k}
+                                        </p>
                                     </div>
                                 ))}
                             </div>
@@ -515,19 +641,31 @@ export default function EditArtPostPage({
                     <div
                         className="flex gap-3 border border-danger-line bg-danger-bg px-4 py-3"
                         role="alert"
-                        style={{ animation: 'reveal-up 0.35s cubic-bezier(0.16,1,0.3,1) both' }}
+                        style={{
+                            animation:
+                                'reveal-up 0.35s cubic-bezier(0.16,1,0.3,1) both',
+                        }}
                     >
                         <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-danger-line bg-danger-hover-bg text-danger">
                             !
                         </span>
                         <div className="min-w-0">
-                            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-danger">Couldn&apos;t update art post</p>
-                            <p className="mt-1 font-mono text-xs leading-relaxed text-text-main">{error}</p>
+                            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-danger">
+                                Couldn&apos;t update art post
+                            </p>
+                            <p className="mt-1 font-mono text-xs leading-relaxed text-text-main">
+                                {error}
+                            </p>
                         </div>
                     </div>
                 )}
 
-                <div style={{ animation: 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both' }}>
+                <div
+                    style={{
+                        animation:
+                            'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both',
+                    }}
+                >
                     <FormActionBar>
                         <button
                             type="button"
@@ -544,7 +682,10 @@ export default function EditArtPostPage({
                         >
                             Delete
                         </button>
-                        <UKButton type="submit" disabled={isSubmitting || isDeleting}>
+                        <UKButton
+                            type="submit"
+                            disabled={isSubmitting || isDeleting}
+                        >
                             {isSubmitting ? 'Updating…' : 'Update Art Post'}
                         </UKButton>
                     </FormActionBar>

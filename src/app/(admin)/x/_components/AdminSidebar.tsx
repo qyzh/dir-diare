@@ -68,7 +68,11 @@ export default function AdminSidebar() {
                     onClick={() => signOut()}
                     className="flex-1 flex flex-col items-center justify-center gap-1 py-2.5 pb-safe text-[9px] font-mono tracking-[0.08em] uppercase border-t-[2px] border-t-transparent text-text-dim hover:text-danger transition-colors duration-150"
                 >
-                    <HugeiconsIcon icon={Logout01Icon} size={15} className="opacity-50" />
+                    <HugeiconsIcon
+                        icon={Logout01Icon}
+                        size={15}
+                        className="opacity-50"
+                    />
                     Out
                 </button>
             </nav>
@@ -117,7 +121,10 @@ export default function AdminSidebar() {
                             aria-label="View site"
                             className="inline-flex h-8 w-8 items-center justify-center border border-transparent text-text-dim transition-colors duration-150 hover:border-line hover:bg-bg-card hover:text-text-muted"
                         >
-                            <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} />
+                            <HugeiconsIcon
+                                icon={ArrowUpRight01Icon}
+                                size={14}
+                            />
                         </Link>
                         <button
                             type="button"

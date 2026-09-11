@@ -97,12 +97,18 @@ export default function CreateNoteQPage() {
                             <div className="space-y-6">
                                 <div className="flex items-center gap-3 py-1">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon icon={QuoteUpIcon} size={12} />
+                                        <HugeiconsIcon
+                                            icon={QuoteUpIcon}
+                                            size={12}
+                                        />
                                     </span>
                                     <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                         01 — The line
                                     </p>
-                                    <span className="hidden h-px w-6 bg-line md:block" aria-hidden />
+                                    <span
+                                        className="hidden h-px w-6 bg-line md:block"
+                                        aria-hidden
+                                    />
                                     <span className="hidden font-mono text-[9px] tracking-[0.08em] text-line md:inline">
                                         /n · quotes
                                     </span>
@@ -114,7 +120,10 @@ export default function CreateNoteQPage() {
                                             htmlFor="note-content"
                                             className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim"
                                         >
-                                            Note Content <span className="text-danger">*</span>
+                                            Note Content{' '}
+                                            <span className="text-danger">
+                                                *
+                                            </span>
                                         </label>
                                         <span className="font-mono text-[9px] tracking-[0.08em] text-line tabular-nums">
                                             {wc} words · {note.length} chars
@@ -129,21 +138,30 @@ export default function CreateNoteQPage() {
                                             className="w-full border border-line bg-bg px-4 py-4 pl-8 font-body text-[15px] leading-[1.85] text-text-main caret-accent outline-none placeholder:text-text-muted/40 focus:border-accent focus:ring-1 focus:ring-accent/30 md:text-[16px]"
                                             rows={6}
                                             value={note}
-                                            onChange={(e) => setNote(e.target.value)}
+                                            onChange={(e) =>
+                                                setNote(e.target.value)
+                                            }
                                             onFocus={() => setNoteFocused(true)}
                                             onBlur={() => setNoteFocused(false)}
                                             required
                                             placeholder="Quote or note text…"
                                             style={{
-                                                boxShadow: noteFocused ? '0 0 0 1px var(--color-accent)' : undefined,
+                                                boxShadow: noteFocused
+                                                    ? '0 0 0 1px var(--color-accent)'
+                                                    : undefined,
                                                 transition:
                                                     'border-color 180ms cubic-bezier(0.16,1,0.3,1), box-shadow 180ms cubic-bezier(0.16,1,0.3,1)',
                                             }}
                                         />
                                     </div>
                                     <p className="mt-2 flex items-center gap-1.5 font-mono text-[10px] leading-relaxed text-text-dim">
-                                        <HugeiconsIcon icon={PenTool01Icon} size={11} className="shrink-0 text-text-muted" />
-                                        Keep the original phrasing. You can add context in the source field.
+                                        <HugeiconsIcon
+                                            icon={PenTool01Icon}
+                                            size={11}
+                                            className="shrink-0 text-text-muted"
+                                        />
+                                        Keep the original phrasing. You can add
+                                        context in the source field.
                                     </p>
                                 </div>
 
@@ -151,31 +169,44 @@ export default function CreateNoteQPage() {
                                     <div>
                                         <label className={labelClassName}>
                                             <span className="inline-flex items-center gap-1.5">
-                                                <HugeiconsIcon icon={UserIcon} size={11} /> Author
+                                                <HugeiconsIcon
+                                                    icon={UserIcon}
+                                                    size={11}
+                                                />{' '}
+                                                Author
                                             </span>
                                         </label>
                                         <input
                                             className={inputClassName}
                                             value={author}
-                                            onChange={(e) => setAuthor(e.target.value)}
+                                            onChange={(e) =>
+                                                setAuthor(e.target.value)
+                                            }
                                             placeholder="e.g. Camus"
                                         />
                                     </div>
                                     <div>
                                         <label className={labelClassName}>
                                             <span className="inline-flex items-center gap-1.5">
-                                                <HugeiconsIcon icon={BookOpen01Icon} size={11} /> Source
+                                                <HugeiconsIcon
+                                                    icon={BookOpen01Icon}
+                                                    size={11}
+                                                />{' '}
+                                                Source
                                             </span>
                                         </label>
                                         <input
                                             className={inputClassName}
                                             value={source}
-                                            onChange={(e) => setSource(e.target.value)}
+                                            onChange={(e) =>
+                                                setSource(e.target.value)
+                                            }
                                             placeholder="e.g. The Stranger or https://…"
                                         />
                                         {source && isExternalUrl(source) && (
                                             <p className="mt-1.5 font-mono text-[9px] tracking-[0.06em] text-success-bright">
-                                                ↗ Will render as a link in the preview.
+                                                ↗ Will render as a link in the
+                                                preview.
                                             </p>
                                         )}
                                     </div>
@@ -184,17 +215,24 @@ export default function CreateNoteQPage() {
                                 <div>
                                     <label className={labelClassName}>
                                         <span className="inline-flex items-center gap-1.5">
-                                            <HugeiconsIcon icon={Calendar01Icon} size={11} /> Date (Optional)
+                                            <HugeiconsIcon
+                                                icon={Calendar01Icon}
+                                                size={11}
+                                            />{' '}
+                                            Date (Optional)
                                         </span>
                                     </label>
                                     <input
                                         className={inputClassName}
                                         value={date}
-                                        onChange={(e) => setDate(e.target.value)}
+                                        onChange={(e) =>
+                                            setDate(e.target.value)
+                                        }
                                         placeholder="2024-01-15T10:00:00.000Z — blank = now"
                                     />
                                     <p className="mt-1.5 font-mono text-[9px] tracking-[0.06em] text-text-muted">
-                                        Shown only in admin — public /n sorts by insertion order.
+                                        Shown only in admin — public /n sorts by
+                                        insertion order.
                                     </p>
                                 </div>
                             </div>
@@ -208,59 +246,85 @@ export default function CreateNoteQPage() {
                                 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.14s both',
                         }}
                     >
-                        <section className="relative overflow-hidden" aria-live="polite">
+                        <section
+                            className="relative overflow-hidden"
+                            aria-live="polite"
+                        >
                             <div className="flex items-center justify-between gap-4 py-3">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                        <HugeiconsIcon icon={ViewIcon} size={12} />
+                                        <HugeiconsIcon
+                                            icon={ViewIcon}
+                                            size={12}
+                                        />
                                     </span>
                                     <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                         Preview — how it appears on /n
                                     </p>
                                 </div>
-                                <span className="hidden font-mono text-[9px] tracking-[0.08em] text-line md:inline">live</span>
+                                <span className="hidden font-mono text-[9px] tracking-[0.08em] text-line md:inline">
+                                    live
+                                </span>
                             </div>
                             <div className="px-0 py-6 md:py-8">
                                 {note.trim() ? (
                                     <article className="border-b border-dashed border-neutral-700 pb-4">
-                                        <p className="font-body text-[15px] leading-relaxed text-text-main md:text-[16px]">{note}</p>
+                                        <p className="font-body text-[15px] leading-relaxed text-text-main md:text-[16px]">
+                                            {note}
+                                        </p>
                                         {attribution.length > 0 && (
                                             <p className="mt-2 font-mono text-sm text-neutral-500">
-                                                {attribution.map((part, idx) => (
-                                                    <span key={`${part}-${idx}`}>
-                                                        {idx !== 0 && ' — '}
-                                                        {isExternalUrl(part) ? (
-                                                            <a
-                                                                href={part}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className="underline-offset-2 hover:text-accent hover:underline"
-                                                            >
-                                                                {part}
-                                                            </a>
-                                                        ) : (
-                                                            part
-                                                        )}
-                                                    </span>
-                                                ))}
+                                                {attribution.map(
+                                                    (part, idx) => (
+                                                        <span
+                                                            key={`${part}-${idx}`}
+                                                        >
+                                                            {idx !== 0 && ' — '}
+                                                            {isExternalUrl(
+                                                                part
+                                                            ) ? (
+                                                                <a
+                                                                    href={part}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="underline-offset-2 hover:text-accent hover:underline"
+                                                                >
+                                                                    {part}
+                                                                </a>
+                                                            ) : (
+                                                                part
+                                                            )}
+                                                        </span>
+                                                    )
+                                                )}
                                             </p>
                                         )}
                                     </article>
                                 ) : (
                                     <div className="flex flex-col items-center justify-center py-10 text-center">
                                         <span className="flex h-10 w-10 items-center justify-center border border-dashed border-line bg-bg-card text-line">
-                                            <HugeiconsIcon icon={QuoteUpIcon} size={16} />
+                                            <HugeiconsIcon
+                                                icon={QuoteUpIcon}
+                                                size={16}
+                                            />
                                         </span>
-                                        <p className="mt-3 font-mono text-[11px] text-text-dim">Nothing to preview yet</p>
+                                        <p className="mt-3 font-mono text-[11px] text-text-dim">
+                                            Nothing to preview yet
+                                        </p>
                                         <p className="mt-1 max-w-[28ch] font-mono text-[10px] leading-relaxed text-text-muted">
-                                            Start typing the quote — attribution appears as you fill author & source.
+                                            Start typing the quote — attribution
+                                            appears as you fill author & source.
                                         </p>
                                     </div>
                                 )}
                             </div>
                             <p className="font-mono text-[9px] tracking-[0.06em] text-text-muted">
-                                Style matches <span className="text-text-mid">/n · Quotes</span> exactly: dashed rule, attribution in mono with “ — ” separator,
-                                external URLs as links.
+                                Style matches{' '}
+                                <span className="text-text-mid">
+                                    /n · Quotes
+                                </span>{' '}
+                                exactly: dashed rule, attribution in mono with “
+                                — ” separator, external URLs as links.
                             </p>
                         </section>
                     </div>
@@ -271,22 +335,28 @@ export default function CreateNoteQPage() {
                         className="flex gap-3 border border-danger-line bg-danger-bg px-4 py-3"
                         role="alert"
                         style={{
-                            animation: 'reveal-up 0.35s cubic-bezier(0.16,1,0.3,1) both',
+                            animation:
+                                'reveal-up 0.35s cubic-bezier(0.16,1,0.3,1) both',
                         }}
                     >
                         <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-danger-line bg-danger-hover-bg text-danger">
                             !
                         </span>
                         <div className="min-w-0">
-                            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-danger">Couldn&apos;t create note</p>
-                            <p className="mt-1 font-mono text-xs leading-relaxed text-text-main">{error}</p>
+                            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-danger">
+                                Couldn&apos;t create note
+                            </p>
+                            <p className="mt-1 font-mono text-xs leading-relaxed text-text-main">
+                                {error}
+                            </p>
                         </div>
                     </div>
                 )}
 
                 <div
                     style={{
-                        animation: 'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both',
+                        animation:
+                            'reveal-up 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both',
                     }}
                 >
                     <FormActionBar>

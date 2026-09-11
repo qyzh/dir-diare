@@ -130,7 +130,9 @@ export default function CreateTagPage() {
                                         ref={nameRef}
                                         type="text"
                                         value={name}
-                                        onChange={(e) => setName(e.target.value)}
+                                        onChange={(e) =>
+                                            setName(e.target.value)
+                                        }
                                         onBlur={() => setTouched(true)}
                                         className={`${inputClassName} h-11 ${showNameError ? 'border-danger-line focus-visible:border-danger focus-visible:ring-danger/60' : ''}`}
                                         required
@@ -180,7 +182,8 @@ export default function CreateTagPage() {
                                         </span>
                                     </div>
                                     <p className="mt-2 font-mono text-[10px] leading-relaxed text-text-muted">
-                                        Auto-generated from the name and shown as{' '}
+                                        Auto-generated from the name and shown
+                                        as{' '}
                                         <span className="text-text-mid">
                                             /{slug || '…'}
                                         </span>{' '}
@@ -219,7 +222,10 @@ export default function CreateTagPage() {
                                     </div>
                                 </div>
 
-                                <IconPicker selected={icon} onChange={setIcon} />
+                                <IconPicker
+                                    selected={icon}
+                                    onChange={setIcon}
+                                />
                             </div>
                         </section>
 
@@ -231,7 +237,10 @@ export default function CreateTagPage() {
                             <div className="mt-3 flex items-center gap-3 border border-line bg-bg px-3 py-3">
                                 <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg text-accent">
                                     {IconComp ? (
-                                        <HugeiconsIcon icon={IconComp} size={14} />
+                                        <HugeiconsIcon
+                                            icon={IconComp}
+                                            size={14}
+                                        />
                                     ) : (
                                         <HugeiconsIcon
                                             icon={Tag01Icon}
@@ -273,7 +282,10 @@ export default function CreateTagPage() {
                             <div className="mt-3 flex items-center gap-3 border border-line bg-bg px-3 py-3">
                                 <span className="inline-flex h-8 w-8 items-center justify-center border border-line bg-bg text-accent">
                                     {IconComp ? (
-                                        <HugeiconsIcon icon={IconComp} size={14} />
+                                        <HugeiconsIcon
+                                            icon={IconComp}
+                                            size={14}
+                                        />
                                     ) : (
                                         <HugeiconsIcon
                                             icon={Tag01Icon}
@@ -313,7 +325,10 @@ export default function CreateTagPage() {
                             </p>
                             <ul className="mt-3 space-y-2.5 font-mono text-[11px] leading-relaxed text-text-mid">
                                 <li className="flex gap-2">
-                                    <span className="text-accent" aria-hidden="true">
+                                    <span
+                                        className="text-accent"
+                                        aria-hidden="true"
+                                    >
                                         —
                                     </span>
                                     <span>
@@ -329,13 +344,18 @@ export default function CreateTagPage() {
                                     </span>
                                 </li>
                                 <li className="flex gap-2">
-                                    <span className="text-accent" aria-hidden="true">
+                                    <span
+                                        className="text-accent"
+                                        aria-hidden="true"
+                                    >
                                         —
                                     </span>
                                     <span>
                                         Reuse tags; don’t create near-duplicates
                                         like{' '}
-                                        <span className="text-text-main">js</span>{' '}
+                                        <span className="text-text-main">
+                                            js
+                                        </span>{' '}
                                         +{' '}
                                         <span className="text-text-main">
                                             javascript
@@ -344,12 +364,15 @@ export default function CreateTagPage() {
                                     </span>
                                 </li>
                                 <li className="flex gap-2">
-                                    <span className="text-accent" aria-hidden="true">
+                                    <span
+                                        className="text-accent"
+                                        aria-hidden="true"
+                                    >
                                         —
                                     </span>
                                     <span>
-                                        Icon is optional — it appears beside the name
-                                        in the tag list.
+                                        Icon is optional — it appears beside the
+                                        name in the tag list.
                                     </span>
                                 </li>
                             </ul>
@@ -359,9 +382,9 @@ export default function CreateTagPage() {
                                 </p>
                                 <p className="mt-1 font-mono text-[10px] leading-relaxed text-text-muted">
                                     On{' '}
-                                    <span className="text-text-main">/w</span> the
-                                    tag renders as a pill: icon + name. Slug is used
-                                    in URLs like{' '}
+                                    <span className="text-text-main">/w</span>{' '}
+                                    the tag renders as a pill: icon + name. Slug
+                                    is used in URLs like{' '}
                                     <span className="text-text-mid">
                                         /w/tags/{slug || '…'}
                                     </span>

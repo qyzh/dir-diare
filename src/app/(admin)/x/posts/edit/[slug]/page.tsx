@@ -233,8 +233,12 @@ export default function EditPostPage({
                                             onChange={(e) =>
                                                 setTitle(e.target.value)
                                             }
-                                            onFocus={() => setTitleFocused(true)}
-                                            onBlur={() => setTitleFocused(false)}
+                                            onFocus={() =>
+                                                setTitleFocused(true)
+                                            }
+                                            onBlur={() =>
+                                                setTitleFocused(false)
+                                            }
                                             required
                                             placeholder="An honest title…"
                                             className="w-full border-0 border-b bg-transparent px-0 pb-3 pt-1 font-serif text-[28px] leading-[0.95] tracking-[-0.03em] text-text-bright caret-accent placeholder:text-text-muted/35 focus:outline-none md:text-[34px]"

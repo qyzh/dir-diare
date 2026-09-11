@@ -141,7 +141,9 @@ export default function CreateSongPage() {
                                                 className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim"
                                             >
                                                 Title{' '}
-                                                <span className="text-danger">*</span>
+                                                <span className="text-danger">
+                                                    *
+                                                </span>
                                             </label>
                                             <span className="font-mono text-[9px] tracking-[0.08em] text-line tabular-nums">
                                                 {title.length}
@@ -155,14 +157,19 @@ export default function CreateSongPage() {
                                                 onChange={(e) =>
                                                     setTitle(e.target.value)
                                                 }
-                                                onFocus={() => setTitleFocused(true)}
-                                                onBlur={() => setTitleFocused(false)}
+                                                onFocus={() =>
+                                                    setTitleFocused(true)
+                                                }
+                                                onBlur={() =>
+                                                    setTitleFocused(false)
+                                                }
                                                 required
                                                 placeholder="Song title"
                                                 style={{
-                                                    borderBottomColor: titleFocused
-                                                        ? 'var(--color-accent)'
-                                                        : 'var(--color-line)',
+                                                    borderBottomColor:
+                                                        titleFocused
+                                                            ? 'var(--color-accent)'
+                                                            : 'var(--color-line)',
                                                     transition:
                                                         'border-color 200ms cubic-bezier(0.16,1,0.3,1)',
                                                 }}
@@ -187,13 +194,17 @@ export default function CreateSongPage() {
                                                     size={11}
                                                 />{' '}
                                                 Singer{' '}
-                                                <span className="text-danger">*</span>
+                                                <span className="text-danger">
+                                                    *
+                                                </span>
                                             </span>
                                         </label>
                                         <input
                                             className={inputClassName}
                                             value={singer}
-                                            onChange={(e) => setSinger(e.target.value)}
+                                            onChange={(e) =>
+                                                setSinger(e.target.value)
+                                            }
                                             required
                                             placeholder="Artist"
                                         />
@@ -218,13 +229,15 @@ export default function CreateSongPage() {
                                             className="w-full border border-line bg-bg px-4 py-3 pl-7 font-body text-[14px] italic leading-[1.7] text-text-main caret-accent outline-none placeholder:text-text-muted/40 placeholder:italic focus:border-accent focus:ring-1 focus:ring-accent/30 md:text-[15px]"
                                             rows={3}
                                             value={lyric}
-                                            onChange={(e) => setLyric(e.target.value)}
+                                            onChange={(e) =>
+                                                setLyric(e.target.value)
+                                            }
                                             placeholder="A line that hit you different…"
                                         />
                                     </div>
                                     <p className="mt-1.5 font-mono text-[9px] tracking-[0.06em] text-text-muted">
-                                        Rendered in italic on /m — keep it to one or two
-                                        lines.
+                                        Rendered in italic on /m — keep it to
+                                        one or two lines.
                                     </p>
                                 </div>
 
@@ -241,7 +254,9 @@ export default function CreateSongPage() {
                                         </label>
                                         <div className="flex gap-2">
                                             <input
-                                                className={inputClassName + ' flex-1'}
+                                                className={
+                                                    inputClassName + ' flex-1'
+                                                }
                                                 value={cover}
                                                 onChange={(e) =>
                                                     setCover(e.target.value)
@@ -261,7 +276,9 @@ export default function CreateSongPage() {
                                                     icon={Upload01Icon}
                                                     size={12}
                                                 />
-                                                {uploading ? 'Uploading…' : 'Upload'}
+                                                {uploading
+                                                    ? 'Uploading…'
+                                                    : 'Upload'}
                                             </UKButton>
                                         </div>
                                         <input
@@ -298,7 +315,9 @@ export default function CreateSongPage() {
                                         <input
                                             className={inputClassName}
                                             value={date}
-                                            onChange={(e) => setDate(e.target.value)}
+                                            onChange={(e) =>
+                                                setDate(e.target.value)
+                                            }
                                             placeholder="2026-08-08T10:00:00.000Z"
                                         />
                                         <p className="mt-1.5 font-mono text-[9px] tracking-[0.06em] text-text-muted">
@@ -344,8 +363,8 @@ export default function CreateSongPage() {
                                                     No cover yet
                                                 </p>
                                                 <p className="font-mono text-[9px] tracking-[0.06em] text-text-muted">
-                                                    Paste a URL or upload — 1:1 square
-                                                    looks best.
+                                                    Paste a URL or upload — 1:1
+                                                    square looks best.
                                                 </p>
                                             </div>
                                         </>
@@ -368,7 +387,10 @@ export default function CreateSongPage() {
                                 <div className="flex items-center justify-between gap-4 border-b border-line bg-bg px-0 py-3 md:px-0">
                                     <div className="flex items-center gap-2.5">
                                         <span className="flex h-6 w-6 items-center justify-center border border-line bg-bg-card text-text-dim">
-                                            <HugeiconsIcon icon={ViewIcon} size={12} />
+                                            <HugeiconsIcon
+                                                icon={ViewIcon}
+                                                size={12}
+                                            />
                                         </span>
                                         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
                                             Preview — how it appears on /m
@@ -410,11 +432,13 @@ export default function CreateSongPage() {
                                                                     Untitled
                                                                 </span>
                                                             )}
-                                                            {(title.trim() || singer.trim()) &&
+                                                            {(title.trim() ||
+                                                                singer.trim()) &&
                                                                 ' — '}
                                                             {singer.trim() || (
                                                                 <span className="text-text-muted">
-                                                                    Unknown artist
+                                                                    Unknown
+                                                                    artist
                                                                 </span>
                                                             )}
                                                         </p>
@@ -424,7 +448,9 @@ export default function CreateSongPage() {
                                                             </p>
                                                         ) : (
                                                             <p className="mt-1 font-mono text-[11px] tracking-[0.06em] text-text-muted">
-                                                                No lyric yet — add a line above.
+                                                                No lyric yet —
+                                                                add a line
+                                                                above.
                                                             </p>
                                                         )}
                                                     </div>
@@ -433,7 +459,9 @@ export default function CreateSongPage() {
                                                 <div className="flex flex-col items-center justify-center py-10 text-center">
                                                     <span className="flex h-10 w-10 items-center justify-center border border-dashed border-line bg-bg-card text-line">
                                                         <HugeiconsIcon
-                                                            icon={MusicNote02Icon}
+                                                            icon={
+                                                                MusicNote02Icon
+                                                            }
                                                             size={16}
                                                         />
                                                     </span>
@@ -441,8 +469,9 @@ export default function CreateSongPage() {
                                                         Nothing to preview yet
                                                     </p>
                                                     <p className="mt-1 max-w-[28ch] font-mono text-[10px] leading-relaxed text-text-muted">
-                                                        Fill title & singer — the /m card builds
-                                                        as you type.
+                                                        Fill title & singer —
+                                                        the /m card builds as
+                                                        you type.
                                                     </p>
                                                 </div>
                                             )}
@@ -452,9 +481,12 @@ export default function CreateSongPage() {
                                 <div className="border-t border-dashed border-line bg-bg-card px-0 py-2.5 md:px-0">
                                     <p className="font-mono text-[9px] tracking-[0.06em] text-text-muted">
                                         Style matches{' '}
-                                        <span className="text-text-mid">/m · Songs</span>{' '}
-                                        exactly: date group, 80×80 rounded cover, serif title —
-                                        singer, italic lyric.
+                                        <span className="text-text-mid">
+                                            /m · Songs
+                                        </span>{' '}
+                                        exactly: date group, 80×80 rounded
+                                        cover, serif title — singer, italic
+                                        lyric.
                                     </p>
                                 </div>
                             </div>
@@ -465,7 +497,8 @@ export default function CreateSongPage() {
                                 Cover & lyric
                             </p>
                             <span className="font-mono text-[9px] tracking-[0.08em] text-line">
-                                {lyric.length} chars · {hasCover ? 'has cover' : 'no cover'}
+                                {lyric.length} chars ·{' '}
+                                {hasCover ? 'has cover' : 'no cover'}
                             </span>
                         </div>
                     </div>
