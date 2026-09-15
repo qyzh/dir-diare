@@ -1,12 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath, revalidateTag } from 'next/cache'
-import { createPost, getAllPosts } from '@/lib/posts'
+import {
+    createPost,
+    getAllPosts,
+    getAllPublishedPosts,
+} from '@/lib/posts'
 import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
 import { AUTHORIZED_USER } from '@/lib/constants'
 
 export async function GET(request: NextRequest) {
     try {
-        const posts = await getAllPosts()
+        // SECURITY: must check status — caller-gated (plan Q1-B, Round2 Q2)
+        const authResult = await checkAuth()
+        const posts = authResult.authorized
+            ? await getAllPosts()
+            : await getAllPublishedPosts()
         return NextResponse.json(posts)
     } catch (error) {
         return createErrorResponse('Failed to fetch posts', error as Error, 500)

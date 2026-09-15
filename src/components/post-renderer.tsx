@@ -42,10 +42,12 @@ export default function PostRenderer({
     post,
     type,
     relatedPosts,
+    isDraftPreview,
 }: {
     post: any
     type: 'art' | 'writing'
     relatedPosts?: RelatedPost[]
+    isDraftPreview?: boolean
 }) {
     const formattedDate = post.publishedAt
         ? formatDate(post.publishedAt)
@@ -60,6 +62,22 @@ export default function PostRenderer({
         <>
             <ArticleProgress />
             <main>
+                {isDraftPreview && (
+                    <div className="mb-6 flex flex-wrap items-center gap-3 border border-line bg-bg-card px-4 py-3 text-sm">
+                        <span className="inline-flex items-center rounded-full border border-line bg-bg px-2.5 py-0.5 text-xs tracking-wide text-text-muted">
+                            Draft
+                        </span>
+                        <span className="text-text-muted">
+                            Draft — only visible to you
+                        </span>
+                        <Link
+                            href={`/x/posts/edit/${post.slug}`}
+                            className="text-accent hover:text-accent/80 underline underline-offset-4"
+                        >
+                            Edit in /x
+                        </Link>
+                    </div>
+                )}
                 <PostTOC />
                 <PostJsonLd post={post} type={type} />
 
@@ -136,7 +154,11 @@ export default function PostRenderer({
                             tags={tags}
                             publishedAt={formattedDate}
                             copyUrl={`${SITE_URL}/${isArt ? 'l' : 'w'}/${post.slug}`}
-                            slug={isArt ? undefined : post.slug}
+                            slug={
+                                isArt || isDraftPreview
+                                    ? undefined
+                                    : post.slug
+                            }
                             kudos={post.kudos ?? 0}
                         />
                     </TStaggerLine>
