@@ -6,7 +6,6 @@ import UKButton from '@/components/ui/ukbtn'
 import UKTagUser from '@/components/ui/uktaguser'
 import UKCite from '@/components/ui/ukcite'
 import Image from 'next/image'
-import DitherShader from '@/components/ui/dither-shader'
 
 type HeadingProps = ComponentPropsWithoutRef<'h1'>
 type ParagraphProps = ComponentPropsWithoutRef<'p'>
@@ -119,32 +118,6 @@ const AttractiveImage = ({ src, alt, width, height, priority }: ImageProps) => {
     )
 }
 
-const DitherAttractiveImage = ({ src, alt, width, height }: ImageProps) => {
-    if (typeof src !== 'string') return null
-
-    const normalizedSrc = normalizeImageSrc(src)
-
-    return (
-        <figure className="my-10 mx-auto max-w-full">
-            <div
-                className="relative w-full aspect-video"
-                style={
-                    width && height
-                        ? { aspectRatio: `${width} / ${height}` }
-                        : undefined
-                }
-            >
-                <DitherShader src={normalizedSrc} objectFit="contain" />
-            </div>
-            {alt && (
-                <figcaption className="mt-2 text-center text-sm text-text-mid">
-                    {alt}
-                </figcaption>
-            )}
-        </figure>
-    )
-}
-
 const MarkComponent = ({ color = 'yellow', ...props }: MarkProps) => {
     const classNames: Record<string, string> = {
         green: 'bg-emerald-400/20 text-text-bright px-[0.25em]',
@@ -220,7 +193,6 @@ const components = {
             (child) =>
                 React.isValidElement(child) &&
                 (child.type === AttractiveImage ||
-                    child.type === DitherAttractiveImage ||
                     child.type === 'figure' ||
                     child.type === 'div')
         )
@@ -366,4 +338,4 @@ export function useMDXComponents(): MDXProvidedComponents {
     return components
 }
 
-export { DitherAttractiveImage, UKCite }
+export { UKCite }
