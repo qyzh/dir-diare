@@ -29,7 +29,7 @@ export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
                         key={tag}
                         role="link"
                         tabIndex={0}
-                        className={`${tagBadgeBaseClass} group/tag cursor-pointer`}
+                        className={`${tagBadgeBaseClass} hover:animate-pulse group/tag cursor-pointer`}
                         onClick={(e) => {
                             e.stopPropagation()
                             e.preventDefault()
