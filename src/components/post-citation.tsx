@@ -37,8 +37,6 @@ export default function PostCitation({ citation }: PostCitationProps) {
             className="my-8 px-6 py-5 border border-line bg-bg-card scroll-mt-24 target:border-accent target:ring-1 target:ring-accent/40 target:bg-bg-accent/5 transition-all duration-300"
             aria-label={isSingle ? 'Citation' : 'References'}
         >
-            <div className="h-px bg-line mb-4" aria-hidden="true" />
-
             <div className="flex items-center justify-between mb-3">
                 <p className="text-xs uppercase tracking-widest text-text-muted">
                     {isSingle ? 'Source' : 'References'}
