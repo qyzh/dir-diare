@@ -50,12 +50,12 @@ export default function AttractiveImage({
 
     const imgClass =
         'block max-w-full h-auto w-auto rounded-xl origin-center will-change-transform ' +
-        'transition-[transform,box-shadow,filter] duration-500 ease-out ' +
-        'group-hover:scale-[1.03] group-hover:shadow-xl group-hover:brightness-105'
+        'transition-[transform,box-shadow,filter] duration-700 ease-in-out ' +
+        'group-hover:scale-[1.02] group-hover:shadow-xl group-hover:brightness-105'
 
     return (
-        <figure className="my-8">
-            <div className="group relative inline-block max-w-full">
+        <figure className="my-8 w-full flex flex-col items-center">
+            <div className="group relative flex justify-center max-w-full">
                 {hasDims ? (
                     <Image
                         src={normalizedSrc}

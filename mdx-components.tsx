@@ -110,7 +110,7 @@ const components = {
                     child.type === 'div')
         )
         return hasBlock ? (
-            <div {...props}>{children}</div>
+            <div className="w-full flex justify-center" {...props}>{children}</div>
         ) : (
             <p className="text-text-main leading-[1.7] my-[1.25em]" {...props}>
                 {children}
