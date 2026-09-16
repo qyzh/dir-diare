@@ -17,6 +17,13 @@ export async function GET(
         if (!post) {
             return createNotFoundResponse('Post not found')
         }
+        // SECURITY: must check status — caller-gated (plan Q1-B)
+        if (post.status !== 'published') {
+            const authResult = await checkAuth()
+            if (!authResult.authorized) {
+                return createNotFoundResponse('Post not found')
+            }
+        }
         return NextResponse.json(post)
     } catch (error) {
         return createErrorResponse('Failed to fetch post', error as Error, 500)

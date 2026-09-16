@@ -13,7 +13,7 @@ import {
     getKudosCount,
     giveKudosRecord,
     hasGivenKudos,
-    postExists,
+    publishedPostExists,
     removeKudosRecord,
 } from '@/lib/kudos'
 import { checkRateLimit } from '@/lib/rate-limit'
@@ -48,6 +48,9 @@ function tooManyRequestsResponse(retryAfterSec: number) {
 export async function GET(req: NextRequest, { params }: RouteContext) {
     const { slug } = await params
     if (!isValidSlug(slug)) return invalidSlugResponse()
+
+    // SECURITY: block kudos on drafts — disabled but records kept (plan Q6-A)
+    if (!(await publishedPostExists(slug))) return notFoundResponse()
 
     const clientId = verifyKudosCookie(
         req.cookies.get(KUDOS_COOKIE_NAME)?.value
@@ -85,7 +88,8 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
         }
     }
 
-    if (!(await postExists(slug))) return notFoundResponse()
+    // SECURITY: block kudos on drafts — disabled but records kept (plan Q6-A)
+    if (!(await publishedPostExists(slug))) return notFoundResponse()
 
     await ensureKudosIndexes()
 
