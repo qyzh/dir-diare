@@ -155,9 +155,7 @@ export default function PostRenderer({
                             publishedAt={formattedDate}
                             copyUrl={`${SITE_URL}/${isArt ? 'l' : 'w'}/${post.slug}`}
                             slug={
-                                isArt || isDraftPreview
-                                    ? undefined
-                                    : post.slug
+                                isArt || isDraftPreview ? undefined : post.slug
                             }
                             kudos={post.kudos ?? 0}
                         />

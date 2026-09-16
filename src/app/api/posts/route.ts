@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath, revalidateTag } from 'next/cache'
-import {
-    createPost,
-    getAllPosts,
-    getAllPublishedPosts,
-} from '@/lib/posts'
+import { createPost, getAllPosts, getAllPublishedPosts } from '@/lib/posts'
 import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
 import { AUTHORIZED_USER } from '@/lib/constants'
 

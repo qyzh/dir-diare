@@ -38,7 +38,9 @@ export async function generateMetadata({
         // draft preview for author — real title but noindex, no og leak beyond title
         return {
             title: post.title,
-            description: post.summary || `Read ${post.title} by ${post.author || 'qyzh'}`,
+            description:
+                post.summary ||
+                `Read ${post.title} by ${post.author || 'qyzh'}`,
             robots: { index: false, follow: false },
             alternates: { canonical: `/w/${post.slug}` },
         }
