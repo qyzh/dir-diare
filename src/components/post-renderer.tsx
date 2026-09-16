@@ -63,16 +63,16 @@ export default function PostRenderer({
             <ArticleProgress />
             <main>
                 {isDraftPreview && (
-                    <div className="mb-6 flex flex-wrap items-center gap-3 border border-line bg-bg-card px-4 py-3 text-sm">
-                        <span className="inline-flex items-center rounded-full border border-line bg-bg px-2.5 py-0.5 text-xs tracking-wide text-text-muted">
+                    <div className="mb-6 flex flex-wrap items-center gap-3 border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+                        <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/20 px-2.5 py-0.5 text-xs font-medium tracking-wide text-amber-200">
                             Draft
                         </span>
-                        <span className="text-text-muted">
-                            Draft — only visible to you
+                        <span className="text-amber-200/90">
+                            Draft — only visible to you (noindex)
                         </span>
                         <Link
                             href={`/x/posts/edit/${post.slug}`}
-                            className="text-accent hover:text-accent/80 underline underline-offset-4"
+                            className="text-amber-300 hover:text-amber-200 underline underline-offset-4"
                         >
                             Edit in /x
                         </Link>

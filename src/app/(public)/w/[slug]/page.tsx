@@ -91,7 +91,7 @@ export default async function Page({
     if (post.status !== 'published' && !isAuthor) {
         notFound()
     }
-    const isDraftPreview = post.status === 'draft'
+    const isDraftPreview = post.status !== 'published'
 
     const relatedPosts = await getRelatedPosts(post.tags, post.slug)
 
