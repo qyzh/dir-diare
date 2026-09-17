@@ -5,8 +5,7 @@ import UKCallout from '@/components/ui/ukcallout'
 import UKButton from '@/components/ui/ukbtn'
 import UKTagUser from '@/components/ui/uktaguser'
 import UKCite from '@/components/ui/ukcite'
-import Image from 'next/image'
-import DitherShader from '@/components/ui/dither-shader'
+import AttractiveImage from '@/components/ui/mdx-image'
 
 type HeadingProps = ComponentPropsWithoutRef<'h1'>
 type ParagraphProps = ComponentPropsWithoutRef<'p'>
@@ -30,119 +29,6 @@ type CalloutProps = ComponentPropsWithoutRef<'div'> & {
 type ButtonProps = ComponentPropsWithoutRef<'button'> & {
     variant?: 'primary' | 'secondary' | 'outline'
     size?: 'sm' | 'md' | 'lg'
-}
-type ImageProps = {
-    src?: string
-    alt?: string
-    model?: 'blueprint' | 'wsketch' | 'oldsketch' | 'blackboard'
-    size?: 'small' | 'medium' | 'large' | 'hero' | 'thumbnail'
-    className?: string
-    width?: number
-    height?: number
-    priority?: boolean
-    quality?: number
-}
-
-function normalizeImageSrc(src: string): string {
-    const trimmed = src.trim()
-    if (!trimmed) {
-        return trimmed
-    }
-
-    if (trimmed.startsWith('api/images/')) {
-        return `/${trimmed}`
-    }
-
-    if (trimmed.startsWith('images/')) {
-        return `/${trimmed}`
-    }
-
-    const canBeLocalUpload =
-        trimmed.startsWith('/api/images/') || trimmed.includes('/api/images/')
-
-    if (!canBeLocalUpload) {
-        return trimmed
-    }
-
-    try {
-        const parsed = new URL(trimmed)
-        const isLocalhost =
-            parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'
-
-        if (isLocalhost && parsed.pathname.startsWith('/api/images/')) {
-            return `${parsed.pathname}${parsed.search}${parsed.hash}`
-        }
-    } catch {
-        // Keep original src when URL parsing fails (likely already a relative path)
-    }
-
-    return trimmed
-}
-
-const AttractiveImage = ({ src, alt, width, height, priority }: ImageProps) => {
-    if (typeof src !== 'string') return null
-
-    const normalizedSrc = normalizeImageSrc(src)
-
-    return (
-        <figure className="my-10 mx-auto max-w-full">
-            <div className="border border-line bg-bg-card p-2">
-                {width && height ? (
-                    <Image
-                        src={normalizedSrc}
-                        alt={alt || ''}
-                        width={width}
-                        height={height}
-                        priority={priority}
-                        className="w-full h-auto object-contain"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 720px"
-                    />
-                ) : (
-                    <div className="relative w-full aspect-video">
-                        <Image
-                            src={normalizedSrc}
-                            alt={alt || ''}
-                            fill
-                            priority={priority}
-                            className="object-contain"
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 720px"
-                        />
-                    </div>
-                )}
-            </div>
-            {alt && (
-                <figcaption className="mt-2 text-center text-sm text-text-mid">
-                    {alt}
-                </figcaption>
-            )}
-        </figure>
-    )
-}
-
-const DitherAttractiveImage = ({ src, alt, width, height }: ImageProps) => {
-    if (typeof src !== 'string') return null
-
-    const normalizedSrc = normalizeImageSrc(src)
-
-    return (
-        <figure className="my-10 mx-auto max-w-full">
-            <div
-                className="relative w-full aspect-video"
-                style={
-                    width && height
-                        ? { aspectRatio: `${width} / ${height}` }
-                        : undefined
-                }
-            >
-                <DitherShader src={normalizedSrc} objectFit="contain" />
-            </div>
-            {alt && (
-                <figcaption className="mt-2 text-center text-sm text-text-mid">
-                    {alt}
-                </figcaption>
-            )}
-        </figure>
-    )
 }
 
 const MarkComponent = ({ color = 'yellow', ...props }: MarkProps) => {
@@ -220,12 +106,13 @@ const components = {
             (child) =>
                 React.isValidElement(child) &&
                 (child.type === AttractiveImage ||
-                    child.type === DitherAttractiveImage ||
                     child.type === 'figure' ||
                     child.type === 'div')
         )
         return hasBlock ? (
-            <div {...props}>{children}</div>
+            <div className="w-full flex justify-center" {...props}>
+                {children}
+            </div>
         ) : (
             <p className="text-text-main leading-[1.7] my-[1.25em]" {...props}>
                 {children}
@@ -366,4 +253,4 @@ export function useMDXComponents(): MDXProvidedComponents {
     return components
 }
 
-export { DitherAttractiveImage, UKCite }
+export { UKCite }
