@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm'
 import remarkFrontmatter from 'remark-frontmatter'
 import rehypeSlug from 'rehype-slug'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
+import { rehypeSmartQuotes } from '@/lib/rehype-smart-quotes'
 
 function rehypeRenameMark() {
     return (tree: any) => {
@@ -33,6 +34,7 @@ export async function serializeMdx(
             rehypePlugins: [
                 rehypeSlug,
                 rehypeAutolinkHeadings,
+                rehypeSmartQuotes,
                 rehypeRenameMark,
             ],
         },
