@@ -6,6 +6,7 @@ import SongsJsonLd from '@/components/songs-json-ld'
 import Image from 'next/image'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import { TTilt } from '@/components/t-tilt'
+import ShareStoryButton from '@/components/share-story'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Calendar01Icon, MusicNote01Icon } from '@hugeicons/core-free-icons'
 
@@ -132,8 +133,9 @@ export default async function Page() {
                                             <div className="divide-y divide-dashed divide-line/60">
                                                 {g.songs.map((song) => (
                                                     <article
+                                                        id={song._id}
                                                         key={song._id}
-                                                        className="group flex gap-3.5 sm:gap-4 py-3.5 first:pt-0 last:pb-0 -mx-2 px-2 hover:bg-bg-card transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]"
+                                                        className="group scroll-mt-24 flex gap-3.5 sm:gap-4 py-3.5 first:pt-0 last:pb-0 -mx-2 px-2 hover:bg-bg-card transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]"
                                                     >
                                                         <SongCover
                                                             cover={song.cover}
@@ -158,6 +160,23 @@ export default async function Page() {
                                                                     &rdquo;
                                                                 </p>
                                                             )}
+                                                            <div className="mt-2.5 flex items-center gap-2">
+                                                                <ShareStoryButton
+                                                                    kind="song"
+                                                                    id={
+                                                                        song._id
+                                                                    }
+                                                                    title={
+                                                                        song.title
+                                                                    }
+                                                                    singer={
+                                                                        song.singer
+                                                                    }
+                                                                    lyric={
+                                                                        song.lyric
+                                                                    }
+                                                                />
+                                                            </div>
                                                         </div>
                                                     </article>
                                                 ))}
