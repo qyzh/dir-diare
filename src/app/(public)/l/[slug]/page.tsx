@@ -27,8 +27,18 @@ export async function generateMetadata({
         }
     }
 
-    const { title, publishedAt: publishedTime, summary: description } = post
-    const ogImage = `${SITE_URL}/og?title=${title}`
+    const { title, publishedAt: publishedTime, summary } = post
+    const description = summary || undefined
+    const clampForOg = (s: string) => {
+        const t = s.trim().replace(/\s+/g, ' ')
+        if (t.length <= 140) return t
+        const sliced = t.slice(0, 140)
+        const idx = sliced.lastIndexOf(' ')
+        return (idx > 80 ? sliced.slice(0, idx) : sliced) + '\u2026'
+    }
+    const ogParams = new URLSearchParams({ title })
+    if (summary?.trim()) ogParams.set('summary', clampForOg(summary))
+    const ogImage = `${SITE_URL}/og?${ogParams.toString()}`
 
     return {
         title,

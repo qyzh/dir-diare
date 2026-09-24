@@ -3,14 +3,27 @@ import { NextRequest } from 'next/server'
 
 export const runtime = 'edge'
 
+function clampSummary(raw: string | null): string | null {
+    if (!raw) return null
+    const t = raw.trim().replace(/\s+/g, ' ')
+    if (!t) return null
+    if (t.length <= 140) return t
+    const sliced = t.slice(0, 140)
+    const lastSpace = sliced.lastIndexOf(' ')
+    const cut = lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced
+    return cut + '\u2026'
+}
+
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
-    const title = searchParams.get('title') || 'Dir-diare'
+    const title = (searchParams.get('title') || 'Dir-diare').trim() || 'Dir-diare'
+    const summary = clampSummary(searchParams.get('summary'))
+    const hasSummary = !!summary
 
     return new ImageResponse(
         <div
             style={{
-                background: '#14120f',
+                background: '#121212',
                 width: '100%',
                 height: '100%',
                 display: 'flex',
@@ -40,16 +53,33 @@ export async function GET(request: NextRequest) {
                     margin: '16px 0 0',
                     lineHeight: 1.15,
                     maxWidth: '900px',
+                    display: '-webkit-box',
+                    overflow: 'hidden',
                 }}
             >
                 {title}
             </h1>
+            {hasSummary ? (
+                <p
+                    style={{
+                        color: '#9a9590',
+                        fontSize: 20,
+                        margin: '20px 0 0',
+                        lineHeight: 1.45,
+                        maxWidth: '860px',
+                        display: '-webkit-box',
+                        overflow: 'hidden',
+                    }}
+                >
+                    {summary}
+                </p>
+            ) : null}
             <div
                 style={{
                     width: '100%',
                     height: '1px',
                     background: '#2e2b25',
-                    marginTop: '48px',
+                    marginTop: hasSummary ? '32px' : '48px',
                 }}
             />
             <p
