@@ -1,0 +1,9 @@
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Chain to the graphify auto-rebuild hook that lives in .git/hooks/.
+# See .husky/post-commit for why --git-common-dir is used instead of
+# `git rev-parse --git-path hooks`.
+_GRAPHIFY_HOOK="$(git rev-parse --git-common-dir)/hooks/post-checkout"
+if [ -x "$_GRAPHIFY_HOOK" ]; then
+    "$_GRAPHIFY_HOOK"
+fi
