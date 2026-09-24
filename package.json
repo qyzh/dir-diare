@@ -8,7 +8,11 @@
         "start": "next start",
         "test": "vitest run",
         "test:watch": "vitest",
-        "migrate:icons": "tsx scripts/migrate-tag-icons.ts"
+        "migrate:icons": "tsx scripts/migrate-tag-icons.ts",
+        "typecheck": "tsc --noEmit",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "prepare": "husky"
     },
     "dependencies": {
         "@hugeicons/core-free-icons": "^4.3.2",
@@ -35,6 +39,9 @@
         "@types/node": "^26.4.0",
         "@types/react": "^19.2.8",
         "@types/react-dom": "^19.2.5",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.5.1",
+        "prettier": "^3.9.9",
         "tailwindcss": "^4.1.18",
         "typescript": "^7.0.2",
         "vitest": "^4.1.11"
@@ -42,7 +49,15 @@
     "engines": {
         "node": "24.x"
     },
-    "packageManager": "pnpm@9.15.9",
+    "packageManager": "npm@11.19.0",
+    "overrides": {
+        "sharp": "^0.35.0",
+        "postcss": "$postcss",
+        "preact": "^10.27.3"
+    },
+    "onlyBuiltDependencies": [
+        "sharp"
+    ],
     "prettier": {
         "trailingComma": "es5",
         "tabWidth": 4,

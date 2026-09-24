@@ -124,16 +124,16 @@ Matches `.prettierrc` in `package.json`:
 
 **Do not run a full build on every edit.** Full verification is only required for substantial changes and before publishing:
 
-- **Big refactor / runtime code change:** run `pnpm install` (if deps changed), `pnpm run build` (Next.js must pass) and `npx tsc --noEmit` before declaring done.
-- **Before commit or PR (any scope):** full gates must pass — `pnpm run build` + `npx tsc --noEmit` (plus `next lint` if configured). Fix all errors introduced by your changes.
-- **Small / doc / style-only changes:** lightweight `npx tsc --noEmit` is sufficient; do not block every intermediate edit with a full build.
+- **Big refactor / runtime code change:** run `npm install` (if deps changed), `npm run build` (Next.js must pass) and `npm run typecheck` before declaring done.
+- **Before commit or PR (any scope):** full gates must pass — `npm run build` + `npm run typecheck` (plus `next lint` if configured). Fix all errors introduced by your changes.
+- **Small / doc / style-only changes:** lightweight `npm run typecheck` is sufficient; do not block every intermediate edit with a full build.
 
-**Prettier (branch-gated):** style compliance `pnpm prettier --check .` (or `pnpm dlx prettier --check .` if prettier is not installed) is **only required on `dev` or `main`** — i.e. when `git branch --show-current` is `dev`/`main` or the PR base is `dev`/`main`. Feature branches may skip the check; run `pnpm dlx prettier --write .` before opening a PR to `dev` to normalize.
+**Prettier (branch-gated):** style compliance `npm run format:check` is **only required on `dev` or `main`** — i.e. when `git branch --show-current` is `dev`/`main` or the PR base is `dev`/`main`. Feature branches may skip the check; run `npm run format` before opening a PR to `dev` to normalize. Staged files are formatted automatically by the Husky pre-commit hook.
 
 ```bash
 # branch-gated check (use in CI and locally)
 if [[ "$(git branch --show-current)" == "dev" || "$(git branch --show-current)" == "main" ]]; then
-    pnpm dlx prettier --check .
+    npm run format:check
 fi
 ```
 

@@ -1,0 +1,11 @@
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Chain to the graphify auto-rebuild hook that lives in .git/hooks/.
+# core.hooksPath points git at .husky, so .git/hooks/ is no longer scanned
+# automatically and must be invoked by hand. --git-common-dir is used because
+# `git rev-parse --git-path hooks` returns the core.hooksPath value once that
+# is set, which would point back here and recurse.
+_GRAPHIFY_HOOK="$(git rev-parse --git-common-dir)/hooks/post-commit"
+if [ -x "$_GRAPHIFY_HOOK" ]; then
+    "$_GRAPHIFY_HOOK"
+fi
