@@ -99,7 +99,11 @@ export default function PostRenderer({
                     <TStagger delay={80}>
                         <TStaggerLine
                             index={1}
-                            className="text-[1.9rem] leading-[1.15] md:text-4xl mb-2 block text-wrap-balance"
+                            className={
+                                isArt
+                                    ? 'text-[1.9rem] leading-[1.15] md:text-4xl mb-2 block text-wrap-balance'
+                                    : 'font-serif text-[1.9rem] leading-[1.15] md:text-4xl mb-2 block text-wrap-balance'
+                            }
                         >
                             {post.title || post.slug.replace(/-/g, ' ')}
                         </TStaggerLine>
