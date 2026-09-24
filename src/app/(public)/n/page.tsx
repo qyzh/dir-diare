@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Footer from '@/components/footer'
 import type { Note } from '@/lib/noteq'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import ShareStoryButton from '@/components/share-story'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Note01Icon } from '@hugeicons/core-free-icons'
 import Image from 'next/image'
@@ -41,12 +42,14 @@ function AttributionPart({
                     href={value}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-accent hover:underline underline-offset-2 decoration-line transition-colors duration-[var(--duration-fast)] break-all"
+                    className="font-mono hover:text-accent hover:underline underline-offset-2 decoration-line transition-colors duration-[var(--duration-fast)] break-all"
                 >
                     {value}
                 </a>
             ) : (
-                <span>{value}</span>
+                <span className={isFirst ? 'font-body' : 'font-mono'}>
+                    {value}
+                </span>
             )}
         </span>
     )
@@ -57,7 +60,7 @@ function QuoteAttribution({ note }: { note: Note }) {
     if (parts.length === 0) return null
 
     return (
-        <cite className="not-italic flex flex-wrap items-center text-xs font-mono tracking-wide text-text-muted">
+        <cite className="not-italic flex flex-wrap items-center text-xs tracking-wide text-text-muted">
             <span
                 className="h-px w-6 bg-line shrink-0 mr-2.5 hidden sm:block"
                 aria-hidden
@@ -79,7 +82,10 @@ function QuoteItem({ note, index }: { note: Note; index: number }) {
     const num = String(index + 1).padStart(2, '0')
 
     return (
-        <article className="group border-b border-dashed border-line pb-7 pt-7 last:border-0 last:mb-0 last:pb-0 -mx-2 px-2 hover:bg-bg-card transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]">
+        <article
+            id={note._id}
+            className="group scroll-mt-24 border-b border-dashed border-line pb-7 pt-7 last:border-0 last:mb-0 last:pb-0 -mx-2 px-2 hover:bg-bg-card transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]"
+        >
             <div className="flex gap-3 sm:gap-4">
                 <span className="hidden sm:block font-mono text-xs tracking-widest text-text-muted/50 pt-[6px] select-none tabular-nums shrink-0 w-7 text-right">
                     {num}
@@ -105,6 +111,15 @@ function QuoteItem({ note, index }: { note: Note; index: number }) {
                     <footer className="mt-3">
                         <QuoteAttribution note={note} />
                     </footer>
+                    <div className="mt-3 flex items-center gap-2">
+                        <ShareStoryButton
+                            kind="quote"
+                            id={note._id}
+                            note={note.note}
+                            author={note.author}
+                            source={note.source}
+                        />
+                    </div>
                 </div>
             </div>
         </article>

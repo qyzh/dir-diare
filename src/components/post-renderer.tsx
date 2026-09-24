@@ -167,6 +167,9 @@ export default function PostRenderer({
                                 isArt || isDraftPreview ? undefined : post.slug
                             }
                             kudos={post.kudos ?? 0}
+                            shareKind="post"
+                            shareTitle={post.title}
+                            shareSummary={post.summary}
                         />
                     </TStaggerLine>
                 </TStagger>
