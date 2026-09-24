@@ -44,8 +44,8 @@ Built for performance and a modern developer experience:
 
 ### Prerequisites
 
-- **Node.js**: 24.x (managed via `pnpm@9.15.9`)
-- **pnpm**: 9.x
+- **Node.js**: 24.x
+- **npm**: 11.x
 - **MongoDB**: Local or Atlas instance
 - **GitHub App**: For authentication
 - **Unsplash account**: For the gallery (`/g`)
@@ -60,10 +60,10 @@ git clone https://github.com/yourusername/dir-diare.git
 cd dir-diare
 
 # Install dependencies
-pnpm install
+npm install
 
 # Start the development server
-pnpm dev
+npm run dev
 ```
 
 ## Environment Setup

@@ -9,6 +9,7 @@ import remarkGfm from 'remark-gfm'
 import remarkFrontmatter from 'remark-frontmatter'
 import rehypeSlug from 'rehype-slug'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
+import { rehypeSmartQuotes } from '@/lib/rehype-smart-quotes'
 import ArticleFooter from './article-footer'
 import RelatedPosts from './related-posts'
 import PostJsonLd from './post-json-ld'
@@ -96,7 +97,10 @@ export default function PostRenderer({
                     </div>
 
                     <TStagger delay={80}>
-                        <TStaggerLine index={1} className="text-4xl mb-2 block">
+                        <TStaggerLine
+                            index={1}
+                            className="text-[1.9rem] leading-[1.15] md:text-4xl mb-2 block text-wrap-balance"
+                        >
                             {post.title || post.slug.replace(/-/g, ' ')}
                         </TStaggerLine>
                         {post.summary && (
@@ -114,7 +118,7 @@ export default function PostRenderer({
                 <TStagger delay={160}>
                     <TStaggerLine index={1} className="block">
                         <div className="pt-8">
-                            <article className="journal-article-body">
+                            <article className="journal-article-body max-w-[68ch] mx-auto">
                                 <MDXRemote
                                     source={post.content}
                                     components={components}
@@ -127,6 +131,7 @@ export default function PostRenderer({
                                             rehypePlugins: [
                                                 rehypeSlug,
                                                 rehypeAutolinkHeadings,
+                                                rehypeSmartQuotes,
                                                 rehypeRenameMark,
                                             ],
                                         },

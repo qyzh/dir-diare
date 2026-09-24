@@ -701,5 +701,45 @@ pre {
 .journal-article-body ul {
     list-style: decimal-leading-zero;
 }
+
+/* Polish: measure + rhythm for prose readability (no visual redesign) */
+.journal-article-body {
+    hanging-punctuation: first;
+    text-wrap: pretty;
+    hyphens: auto;
+    font-variant-ligatures: none;
+}
+
+.journal-article-body p {
+    text-wrap: pretty;
+}
+
+.journal-article-body p,
+.journal-article-body li {
+    font-size: clamp(15px, 3.6vw, 17px);
+    line-height: 1.72;
+}
+
+@media (min-width: 768px) {
+    .journal-article-body p,
+    .journal-article-body li {
+        line-height: 1.78;
+    }
+}
+
+.journal-article-body q {
+    quotes: '“' '”' '‘' '’';
+}
+
+.journal-article-body a {
+    text-decoration: underline;
+    text-decoration-color: rgb(63 63 63 / 0.4);
+    text-underline-offset: 3px;
+}
+
+.journal-article-body a:hover {
+    text-decoration-color: rgb(196 170 126 / 0.6);
+}
+
 .container {
 }

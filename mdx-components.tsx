@@ -129,10 +129,16 @@ const components = {
         <li className="text-text-main mb-[0.375em]" {...props} />
     ),
     em: (props: ComponentPropsWithoutRef<'em'>) => (
-        <em className="font-fell italic text-text-mid" {...props} />
+        <em
+            className="font-fell italic text-text-main md:text-text-bright/90 tracking-[0.01em]"
+            {...props}
+        />
     ),
     strong: (props: ComponentPropsWithoutRef<'strong'>) => (
-        <strong className="text-text-bright font-medium" {...props} />
+        <strong
+            className="text-text-bright font-bold tracking-[-0.01em]"
+            {...props}
+        />
     ),
     a: ({ href, children, ...props }: AnchorProps) => {
         if (href?.startsWith('/')) {
@@ -163,7 +169,7 @@ const components = {
         )
         return (
             <code
-                className="bg-bg-card px-[0.25em] py-[0.1em] text-sm"
+                className="bg-bg-card border border-line/60 px-[0.25em] py-[0.1em] text-[0.9em] tracking-[0.02em] font-medium"
                 dangerouslySetInnerHTML={{ __html: codeHTML }}
                 {...props}
             />
