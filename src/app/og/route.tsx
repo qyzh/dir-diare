@@ -14,11 +14,26 @@ function clampSummary(raw: string | null): string | null {
     return cut + '\u2026'
 }
 
+let pixelifyData: ArrayBuffer | null = null
+
+async function getPixelifyFont(): Promise<ArrayBuffer | null> {
+    if (pixelifyData) return pixelifyData
+    try {
+        const res = await fetch(
+            'https://fonts.gstatic.com/s/pixelifysans/v3/CHy2V-3HFUT7aC4iv1TxGDR9DHEserHN25py2TTp0H1Y.ttf'
+        )
+        if (res.ok) pixelifyData = await res.arrayBuffer()
+    } catch {}
+    return pixelifyData
+}
+
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
-    const title = (searchParams.get('title') || 'Dir-diare').trim() || 'Dir-diare'
+    const title =
+        (searchParams.get('title') || 'Dir-diare').trim() || 'Dir-diare'
     const summary = clampSummary(searchParams.get('summary'))
     const hasSummary = !!summary
+    const fontData = await getPixelifyFont()
 
     return new ImageResponse(
         <div
@@ -48,7 +63,7 @@ export async function GET(request: NextRequest) {
                 style={{
                     color: '#ede8e0',
                     fontSize: title.length > 60 ? 48 : 64,
-                    fontStyle: 'italic',
+                    fontFamily: fontData ? '"Pixelify Sans"' : 'serif',
                     fontWeight: 400,
                     margin: '16px 0 0',
                     lineHeight: 1.15,
@@ -97,6 +112,16 @@ export async function GET(request: NextRequest) {
         {
             width: 1200,
             height: 630,
+            fonts: fontData
+                ? [
+                      {
+                          name: 'Pixelify Sans',
+                          data: fontData,
+                          weight: 400 as const,
+                          style: 'normal' as const,
+                      },
+                  ]
+                : undefined,
         }
     )
 }
