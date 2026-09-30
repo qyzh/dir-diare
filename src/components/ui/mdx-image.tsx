@@ -54,8 +54,8 @@ export default function AttractiveImage({
         'group-hover:scale-[1.02] group-hover:shadow-xl group-hover:brightness-105'
 
     return (
-        <figure className="my-8 w-full flex flex-col items-center">
-            <div className="group relative flex justify-center max-w-full">
+        <figure className="my-8 flex w-full max-w-full flex-col items-center sm:-mx-12 sm:w-[calc(100%+6rem)] sm:max-w-[92vw] sm:shrink-0">
+            <div className="group relative flex w-full max-w-none justify-center">
                 {hasDims ? (
                     <Image
                         src={normalizedSrc}
@@ -75,7 +75,7 @@ export default function AttractiveImage({
                         height={1200}
                         priority={priority}
                         quality={quality}
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 720px"
+                        sizes="(max-width: 768px) 92vw, 800px"
                         className={imgClass}
                         style={{
                             width: 'auto',
