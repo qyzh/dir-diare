@@ -49,7 +49,7 @@ export default function AttractiveImage({
     const hasDims = Boolean(width && height)
 
     const imgClass =
-        'block max-w-full h-auto w-auto rounded-xl origin-center will-change-transform ' +
+        'block max-w-full h-auto w-full rounded-xl origin-center will-change-transform ' +
         'transition-[transform,box-shadow,filter] duration-700 ease-in-out ' +
         'group-hover:scale-[1.02] group-hover:shadow-xl group-hover:brightness-105'
 
@@ -65,7 +65,10 @@ export default function AttractiveImage({
                         priority={priority}
                         quality={quality}
                         className={imgClass}
-                        style={{ maxWidth: '100%', height: 'auto' }}
+                        style={{
+                            maxWidth: `min(100%, ${width}px)`,
+                            height: 'auto',
+                        }}
                     />
                 ) : (
                     <Image
@@ -75,10 +78,10 @@ export default function AttractiveImage({
                         height={1200}
                         priority={priority}
                         quality={quality}
-                        sizes="(max-width: 768px) 92vw, 800px"
+                        sizes="(max-width: 768px) 92vw, 900px"
                         className={imgClass}
                         style={{
-                            width: 'auto',
+                            width: '100%',
                             height: 'auto',
                             maxWidth: '100%',
                         }}
