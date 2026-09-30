@@ -143,3 +143,37 @@ fi
 - Do not commit `.env`, `.env.local`, `node_modules/`, or any generated/`.next` artifacts.
 - Do not modify `.github/workflows/*` secrets or inject tokens.
 - When in doubt, open a PR in "draft" mode and request review rather than guessing.
+
+## 6. Worktree Protocol
+
+All feature/hotfix worktrees live **inside the repo** so the path is always relative to the project on any machine:
+
+```
+<repo-root>/.worktrees/<name>
+```
+
+`.worktrees/` is already gitignored — never commit worktree contents from the main checkout, and never force-add ignored files from a worktree.
+
+**Rules:**
+
+- Dir `<name>` is short kebab-case with no `feature/` prefix; it maps to branch `feature/<name>` (or `hotfix/<name>`).
+- Cut from `dev` (`main` only for hotfix) — e.g. `git worktree add -b feature/<name> .worktrees/<name> dev`.
+- Prefer the helper: `npm run wt -- add <name> [base]` / `npm run wt -- remove <name>` (see below).
+- Merges still follow §1: push the feature branch, merge only via PR. Never commit inside a worktree directly to `dev`/`main`.
+- After merge: `git worktree remove .worktrees/<name> && git worktree prune`.
+- Tool-managed worktrees (e.g. `~/.codex/worktrees/`) are out of scope — leave them alone.
+
+**New-worktree setup checklist** (run before first commit inside the worktree):
+
+1. Copy `.env.local` from the main checkout — same machine, same trust boundary. `npm run build` needs the Mongo URI and fresh worktrees don't have it.
+2. Copy the ignored `**/*.test.*` files over — they are gitignored, so fresh worktrees lack them and the pre-commit `vitest run` fails with "No test files found". Keep them uncommitted.
+3. After any `npm install`, check `git status`: `package.json` has no `name` field so npm rewrites `package-lock.json`'s `name` to the directory name — revert that hunk.
+
+**Helper (`npm run wt`):**
+
+```
+npm run wt -- add <name> [base]     # create .worktrees/<name> on feature/<name> from base (default dev),
+                                    # then copy .env.local + local *.test.* files when present
+npm run wt -- remove <name>         # git worktree remove + prune (refuses when dirty unless --force)
+npm run wt -- list                  # git worktree list
+```
