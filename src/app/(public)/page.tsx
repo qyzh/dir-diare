@@ -4,8 +4,9 @@ import { formatDate } from '@/lib/utils'
 import Footer from '@/components/footer'
 import type { Metadata } from 'next'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowUpRight01Icon, Calendar01Icon } from '@hugeicons/core-free-icons'
+import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
 import { SITE_URL } from '@/lib/constants'
+import { JournalPostRow } from '@/components/journal-post-row'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import Image from 'next/image'
 
@@ -303,34 +304,10 @@ export default async function Page() {
                         {recent.length > 0 ? (
                             <div>
                                 {recent.map((post) => (
-                                    <Link
+                                    <JournalPostRow
                                         key={post._id}
-                                        href={`/w/${post.slug}`}
-                                        className="group py-4 block"
-                                    >
-                                        <span className="flex items-center justify-between gap-4 text-xs">
-                                            <span className="flex items-center gap-1.5 leading-none tracking-[0.1em] text-neutral-500">
-                                                <HugeiconsIcon
-                                                    icon={Calendar01Icon}
-                                                    size={14}
-                                                    className="-translate-y-[0.5px]"
-                                                />
-                                                <span>
-                                                    {formatDate(
-                                                        post.publishedAt
-                                                    )}
-                                                </span>
-                                            </span>
-                                        </span>
-                                        <h2 className="text-2xl text-neutral-400 group-hover:text-accent">
-                                            {post.title}
-                                        </h2>
-                                        {post.summary && (
-                                            <p className="text-sm text-neutral-500">
-                                                {post.summary}
-                                            </p>
-                                        )}
-                                    </Link>
+                                        post={post}
+                                    />
                                 ))}
                             </div>
                         ) : (

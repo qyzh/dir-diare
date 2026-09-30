@@ -617,6 +617,21 @@
     .t-shimmer::before {
         animation: none !important;
     }
+    .journal-row,
+    .journal-row::before,
+    .journal-row::after,
+    .journal-row-grain,
+    .journal-row-spot,
+    .journal-row-sheen,
+    .journal-row-content {
+        transition: none !important;
+        animation: none !important;
+    }
+    .journal-row:hover .journal-row-content,
+    .journal-row:focus-visible .journal-row-content,
+    .journal-row:active .journal-row-content {
+        transform: none;
+    }
 }
 
 ::selection {
@@ -739,6 +754,169 @@ pre {
 
 .journal-article-body a:hover {
     text-decoration-color: rgb(196 170 126 / 0.6);
+}
+
+/* journal-row — soft hover for journal list rows (shared: home + /w) */
+.journal-row {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid transparent;
+    transition:
+        background-color var(--duration-medium) var(--ease-smooth-out),
+        border-color var(--duration-medium) var(--ease-smooth-out);
+}
+.journal-row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background-image:
+        radial-gradient(
+            circle,
+            rgba(196, 170, 126, 0.12) 1px,
+            transparent 1.6px
+        ),
+        radial-gradient(
+            ellipse 80% 110% at 8% 50%,
+            rgba(196, 170, 126, 0.1),
+            transparent 70%
+        );
+    background-size:
+        8px 8px,
+        100% 100%;
+    background-position:
+        0 0,
+        0 0;
+    transition: opacity var(--duration-medium) var(--ease-smooth-out);
+}
+.journal-row-grain {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background-image: url('/images/bg-noise.png');
+    background-size: 280px;
+    transition: opacity var(--duration-medium) var(--ease-smooth-out);
+}
+.journal-row-spot {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        140px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(196, 170, 126, 0.16),
+        rgba(196, 170, 126, 0.05) 45%,
+        transparent 70%
+    );
+    transition: opacity var(--duration-medium) var(--ease-smooth-out);
+}
+.journal-row-sheen {
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+        105deg,
+        transparent 42%,
+        rgba(232, 230, 227, 0.055) 50%,
+        transparent 58%
+    );
+    transform: translateX(-30%);
+}
+.journal-row::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 16px;
+    bottom: 16px;
+    width: 2px;
+    border-radius: 2px;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        rgba(196, 170, 126, 0.9),
+        rgba(196, 170, 126, 0.25)
+    );
+    opacity: 0;
+    transform: scaleY(0.4);
+    transform-origin: center;
+    transition:
+        opacity var(--duration-medium) var(--ease-smooth-out),
+        transform var(--duration-medium) var(--ease-smooth-out);
+}
+.journal-row:hover,
+.journal-row:focus-visible,
+.journal-row:active {
+    background-color: rgb(38 38 38 / 0.35);
+    border-color: rgb(63 63 63 / 0.55);
+}
+.journal-row:hover::before,
+.journal-row:focus-visible::before,
+.journal-row:active::before {
+    opacity: 1;
+    animation: journal-dither-drift 8s linear infinite;
+}
+.journal-row:hover .journal-row-grain,
+.journal-row:focus-visible .journal-row-grain,
+.journal-row:active .journal-row-grain {
+    opacity: 0.05;
+}
+.journal-row:hover .journal-row-spot,
+.journal-row:focus-visible .journal-row-spot,
+.journal-row:active .journal-row-spot {
+    opacity: 1;
+}
+.journal-row:hover .journal-row-sheen,
+.journal-row:focus-visible .journal-row-sheen,
+.journal-row:active .journal-row-sheen {
+    opacity: 1;
+    animation: journal-sheen-sweep 1.4s var(--ease-smooth-out) forwards;
+}
+.journal-row:hover::after,
+.journal-row:focus-visible::after,
+.journal-row:active::after {
+    opacity: 1;
+    transform: scaleY(1);
+}
+.journal-row-content {
+    display: block;
+    transition: transform var(--duration-medium) var(--ease-smooth-out);
+}
+.journal-row:hover .journal-row-content,
+.journal-row:focus-visible .journal-row-content,
+.journal-row:active .journal-row-content {
+    transform: translateX(var(--distance-small));
+}
+@keyframes journal-dither-drift {
+    from {
+        background-position:
+            0 0,
+            0 0;
+    }
+    to {
+        background-position:
+            8px 8px,
+            0 0;
+    }
+}
+@keyframes journal-sheen-sweep {
+    from {
+        transform: translateX(-30%);
+    }
+    to {
+        transform: translateX(30%);
+    }
 }
 
 .container {
