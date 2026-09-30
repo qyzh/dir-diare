@@ -1,6 +1,14 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import {
+    useCallback,
+    useEffect,
+    useId,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react'
+import { createPortal } from 'react-dom'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
     Share08Icon,
@@ -10,6 +18,28 @@ import {
     Copy01Icon,
 } from '@hugeicons/core-free-icons'
 import { SITE_URL } from '@/lib/constants'
+import { computeMenuPlacement, type Placement } from '@/lib/popover-placement'
+
+const MENU_ITEM = [
+    'w-full flex items-center gap-2.5 px-2.5 py-3 sm:py-2',
+    'text-left font-mono text-xs tracking-wide text-text-main',
+    'hover:bg-bg-hover transition-colors touch-manipulation',
+    'cursor-pointer',
+].join(' ')
+
+const MENU_ITEM_BUSY =
+    MENU_ITEM + ' disabled:opacity-50 disabled:pointer-events-none'
+
+function samePlacement(a: Placement | null, b: Placement): boolean {
+    if (!a) return false
+    return (
+        a.top === b.top &&
+        a.left === b.left &&
+        a.maxHeight === b.maxHeight &&
+        a.align === b.align &&
+        a.side === b.side
+    )
+}
 
 function clampText(s: string, max: number): string {
     const t = s.trim().replace(/\s+/g, ' ')
@@ -183,6 +213,15 @@ export default function ShareStoryButton(props: ShareStoryProps) {
     const [toast, setToast] = useState<string | null>(null)
     const [copiedKey, setCopiedKey] = useState<null | 'text' | 'link'>(null)
     const rootRef = useRef<HTMLDivElement>(null)
+    const panelRef = useRef<HTMLDivElement>(null)
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
+    const focusedRef = useRef(false)
+    const [placement, setPlacement] = useState<Placement | null>(null)
+    const [mounted, setMounted] = useState(false)
+    const menuId = useId()
+
+    useEffect(() => setMounted(true), [])
 
     const kind = props.kind as 'quote' | 'song' | 'post'
     const id =
@@ -266,26 +305,112 @@ export default function ShareStoryButton(props: ShareStoryProps) {
 
     useEffect(() => {
         if (!open) return
-        const onDown = (e: MouseEvent) => {
-            if (rootRef.current && !rootRef.current.contains(e.target as Node))
-                setOpen(false)
+        const onDown = (e: PointerEvent) => {
+            const t = e.target as Node
+            if (rootRef.current?.contains(t)) return
+            if (panelRef.current?.contains(t)) return
+            setOpen(false)
         }
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setOpen(false)
+            if (e.key !== 'Escape') return
+            setOpen(false)
+            triggerRef.current?.focus()
         }
-        document.addEventListener('mousedown', onDown)
+        document.addEventListener('pointerdown', onDown)
         document.addEventListener('keydown', onKey)
         return () => {
-            document.removeEventListener('mousedown', onDown)
+            document.removeEventListener('pointerdown', onDown)
             document.removeEventListener('keydown', onKey)
         }
     }, [open])
+
+    const measure = useCallback(() => {
+        const trigger = triggerRef.current
+        const panel = panelRef.current
+        if (!trigger || !panel) return
+        const t = trigger.getBoundingClientRect()
+        const m = panel.getBoundingClientRect()
+        const next = computeMenuPlacement({
+            trigger: {
+                top: t.top,
+                left: t.left,
+                right: t.right,
+                bottom: t.bottom,
+            },
+            menu: { width: m.width, height: m.height },
+            viewport: {
+                width: window.innerWidth,
+                height: window.innerHeight,
+            },
+        })
+        setPlacement((prev) => (samePlacement(prev, next) ? prev : next))
+    }, [])
 
     useEffect(() => {
         if (!toast) return
         const t = setTimeout(() => setToast(null), 2400)
         return () => clearTimeout(t)
     }, [toast])
+
+    useLayoutEffect(() => {
+        if (!open) {
+            focusedRef.current = false
+            setPlacement(null)
+            return
+        }
+        measure()
+
+        let frame = 0
+        const reanchor = () => {
+            if (frame) return
+            frame = window.requestAnimationFrame(() => {
+                frame = 0
+                measure()
+            })
+        }
+        window.addEventListener('resize', reanchor)
+        window.addEventListener('orientationchange', reanchor)
+        window.addEventListener('scroll', reanchor, true)
+        return () => {
+            if (frame) window.cancelAnimationFrame(frame)
+            window.removeEventListener('resize', reanchor)
+            window.removeEventListener('orientationchange', reanchor)
+            window.removeEventListener('scroll', reanchor, true)
+        }
+    }, [open, measure])
+
+    // Runs after the panel is measured and made visible, since a
+    // visibility:hidden element cannot take focus.
+    useEffect(() => {
+        if (!open || !placement || focusedRef.current) return
+        focusedRef.current = true
+        itemRefs.current[0]?.focus({ preventScroll: true })
+    }, [open, placement])
+
+    const onPanelKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        const items = itemRefs.current.filter((el): el is HTMLButtonElement =>
+            Boolean(el)
+        )
+        if (items.length === 0) return
+        const index = items.indexOf(document.activeElement as HTMLButtonElement)
+        if (e.key === 'Tab') {
+            setOpen(false)
+            return
+        }
+        if (e.key === 'ArrowDown') {
+            e.preventDefault()
+            items[(index + 1) % items.length].focus()
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault()
+            items[(index - 1 + items.length) % items.length].focus()
+        } else if (e.key === 'Home') {
+            e.preventDefault()
+            items[0].focus()
+        } else if (e.key === 'End') {
+            e.preventDefault()
+            items[items.length - 1].focus()
+        }
+    }
 
     const showToast = (m: string) => setToast(m)
 
@@ -382,6 +507,7 @@ export default function ShareStoryButton(props: ShareStoryProps) {
     return (
         <div ref={rootRef} className="relative inline-flex">
             <button
+                ref={triggerRef}
                 type="button"
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
@@ -393,13 +519,15 @@ export default function ShareStoryButton(props: ShareStoryProps) {
                           : 'Share post'
                 }
                 aria-haspopup="menu"
+                aria-controls={open ? menuId : undefined}
                 className={[
-                    'inline-flex items-center gap-1.5',
+                    'group relative inline-flex items-center gap-1.5',
                     'h-8 px-3',
                     'font-body text-[11px] tracking-wide',
                     'border border-dashed transition-colors duration-200',
                     'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500',
-                    'cursor-pointer select-none',
+                    'cursor-pointer select-none touch-manipulation',
+                    'after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[""]',
                     'border-neutral-700 text-neutral-400 hover:border-neutral-500 hover:text-neutral-200',
                 ].join(' ')}
             >
@@ -411,124 +539,168 @@ export default function ShareStoryButton(props: ShareStoryProps) {
                 Share
             </button>
 
-            {open ? (
-                <div
-                    role="menu"
-                    className={[
-                        'absolute right-0 top-[calc(100%+8px)] z-20',
-                        'min-w-[232px] w-[232px]',
-                        'border border-line bg-bg-card',
-                        'shadow-[0_8px_28px_rgba(0,0,0,0.45)]',
-                        'p-1.5',
-                    ].join(' ')}
-                >
-                    <div className="px-2 pt-1.5 pb-2">
-                        <p className="font-mono text-[10px] tracking-[0.08em] uppercase text-text-muted">
-                            {kind === 'quote'
-                                ? 'Share this quote'
-                                : kind === 'song'
-                                  ? 'Share this song'
-                                  : 'Share this post'}
-                        </p>
-                        <p className="mt-1 font-mono text-[11px] leading-[1.4] text-text-dim line-clamp-2 break-words">
-                            {preview}
-                        </p>
-                    </div>
+            {open && mounted
+                ? createPortal(
+                      <div className="pointer-events-none fixed inset-0 z-[300]">
+                          <div
+                              ref={panelRef}
+                              id={menuId}
+                              role="menu"
+                              onKeyDown={onPanelKeyDown}
+                              style={
+                                  placement
+                                      ? {
+                                            top: placement.top,
+                                            left: placement.left,
+                                            maxHeight: placement.maxHeight,
+                                        }
+                                      : {
+                                            top: 0,
+                                            left: 0,
+                                            visibility: 'hidden',
+                                        }
+                              }
+                              className={[
+                                  'pointer-events-auto absolute overflow-y-auto overscroll-contain',
+                                  'w-[232px] max-w-[calc(100vw-16px)]',
+                                  'border border-line bg-bg-card',
+                                  'shadow-[0_8px_28px_rgba(0,0,0,0.45)]',
+                                  'p-1.5',
+                              ].join(' ')}
+                          >
+                              <div className="px-2 pt-1.5 pb-2">
+                                  <p className="font-mono text-[10px] tracking-[0.08em] uppercase text-text-muted">
+                                      {kind === 'quote'
+                                          ? 'Share this quote'
+                                          : kind === 'song'
+                                            ? 'Share this song'
+                                            : 'Share this post'}
+                                  </p>
+                                  <p className="mt-1 font-mono text-[11px] leading-[1.4] text-text-dim line-clamp-2 break-words">
+                                      {preview}
+                                  </p>
+                              </div>
 
-                    <div className="h-px bg-line/60 my-1" />
+                              <div className="h-px bg-line/60 my-1" />
 
-                    <button
-                        type="button"
-                        role="menuitem"
-                        onClick={onDownload}
-                        disabled={busy !== null}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-2 text-left font-mono text-xs tracking-wide text-text-main hover:bg-bg-hover disabled:opacity-50 disabled:pointer-events-none transition-colors cursor-pointer"
-                    >
-                        <HugeiconsIcon
-                            icon={Download01Icon}
-                            size={14}
-                            className="shrink-0 text-text-mid"
-                        />
-                        <span className="flex-1">
-                            {busy === 'download'
-                                ? 'Preparing…'
-                                : 'Download 1080×1920'}
-                        </span>
-                    </button>
+                              <button
+                                  ref={(el) => {
+                                      itemRefs.current[0] = el
+                                  }}
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={onDownload}
+                                  disabled={busy !== null}
+                                  className={MENU_ITEM_BUSY}
+                              >
+                                  <HugeiconsIcon
+                                      icon={Download01Icon}
+                                      size={14}
+                                      className="shrink-0 text-text-mid"
+                                  />
+                                  <span className="flex-1">
+                                      {busy === 'download'
+                                          ? 'Preparing…'
+                                          : 'Download 1080×1920'}
+                                  </span>
+                              </button>
 
-                    <button
-                        type="button"
-                        role="menuitem"
-                        onClick={onShare}
-                        disabled={busy !== null}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-2 text-left font-mono text-xs tracking-wide text-text-main hover:bg-bg-hover disabled:opacity-50 disabled:pointer-events-none transition-colors cursor-pointer"
-                    >
-                        <HugeiconsIcon
-                            icon={Share08Icon}
-                            size={14}
-                            className="shrink-0 text-text-mid"
-                        />
-                        <span className="flex-1">
-                            {busy === 'share'
-                                ? 'Preparing…'
-                                : canShareFile
-                                  ? 'Share…'
-                                  : 'Share / Download'}
-                        </span>
-                    </button>
-                    {!canShareFile ? (
-                        <p className="px-2.5 pb-1.5 -mt-1 font-mono text-[10px] leading-[1.4] text-text-muted">
-                            Your browser can&apos;t share files — will download
-                            instead.
-                        </p>
-                    ) : null}
+                              <button
+                                  ref={(el) => {
+                                      itemRefs.current[1] = el
+                                  }}
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={onShare}
+                                  disabled={busy !== null}
+                                  className={MENU_ITEM_BUSY}
+                              >
+                                  <HugeiconsIcon
+                                      icon={Share08Icon}
+                                      size={14}
+                                      className="shrink-0 text-text-mid"
+                                  />
+                                  <span className="flex-1">
+                                      {busy === 'share'
+                                          ? 'Preparing…'
+                                          : canShareFile
+                                            ? 'Share…'
+                                            : 'Share / Download'}
+                                  </span>
+                              </button>
+                              {!canShareFile ? (
+                                  <p className="px-2.5 pb-1.5 -mt-1 font-mono text-[10px] leading-[1.4] text-text-muted">
+                                      Your browser can&apos;t share files — will
+                                      download instead.
+                                  </p>
+                              ) : null}
 
-                    <div className="h-px bg-line/60 my-1" />
+                              <div className="h-px bg-line/60 my-1" />
 
-                    <button
-                        type="button"
-                        role="menuitem"
-                        onClick={onCopyText}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-2 text-left font-mono text-xs tracking-wide text-text-main hover:bg-bg-hover transition-colors cursor-pointer"
-                    >
-                        <HugeiconsIcon
-                            icon={
-                                copiedKey === 'text' ? Tick01Icon : Copy01Icon
-                            }
-                            size={14}
-                            className="shrink-0 text-text-mid"
-                        />
-                        <span className="flex-1">
-                            {copiedKey === 'text' ? 'Copied!' : 'Copy text'}
-                        </span>
-                    </button>
-                    <button
-                        type="button"
-                        role="menuitem"
-                        onClick={onCopyLink}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-2 text-left font-mono text-xs tracking-wide text-text-main hover:bg-bg-hover transition-colors cursor-pointer"
-                    >
-                        <HugeiconsIcon
-                            icon={
-                                copiedKey === 'link' ? Tick01Icon : Link01Icon
-                            }
-                            size={14}
-                            className="shrink-0 text-text-mid"
-                        />
-                        <span className="flex-1">
-                            {copiedKey === 'link' ? 'Copied!' : 'Copy link'}
-                        </span>
-                    </button>
-                </div>
-            ) : null}
+                              <button
+                                  ref={(el) => {
+                                      itemRefs.current[2] = el
+                                  }}
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={onCopyText}
+                                  className={MENU_ITEM}
+                              >
+                                  <HugeiconsIcon
+                                      icon={
+                                          copiedKey === 'text'
+                                              ? Tick01Icon
+                                              : Copy01Icon
+                                      }
+                                      size={14}
+                                      className="shrink-0 text-text-mid"
+                                  />
+                                  <span className="flex-1">
+                                      {copiedKey === 'text'
+                                          ? 'Copied!'
+                                          : 'Copy text'}
+                                  </span>
+                              </button>
+                              <button
+                                  ref={(el) => {
+                                      itemRefs.current[3] = el
+                                  }}
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={onCopyLink}
+                                  className={MENU_ITEM}
+                              >
+                                  <HugeiconsIcon
+                                      icon={
+                                          copiedKey === 'link'
+                                              ? Tick01Icon
+                                              : Link01Icon
+                                      }
+                                      size={14}
+                                      className="shrink-0 text-text-mid"
+                                  />
+                                  <span className="flex-1">
+                                      {copiedKey === 'link'
+                                          ? 'Copied!'
+                                          : 'Copy link'}
+                                  </span>
+                              </button>
+                          </div>
+                      </div>,
+                      document.body
+                  )
+                : null}
 
-            {toast ? (
-                <div className="absolute right-0 top-[calc(100%+8px)] pointer-events-none">
-                    <div className="mt-[168px] sm:mt-[132px] border border-line bg-bg-hover px-3 py-2 font-mono text-[11px] tracking-wide text-text-main whitespace-nowrap animate-[toast-in_200ms_ease-out]">
-                        {toast}
-                    </div>
-                </div>
-            ) : null}
+            {mounted && toast
+                ? createPortal(
+                      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[300] flex justify-center px-4 sm:inset-x-auto sm:top-20 sm:right-6 sm:bottom-auto sm:px-0">
+                          <div className="max-w-full border border-line bg-bg-hover px-3 py-2 text-center font-mono text-[11px] tracking-wide text-text-main animate-[toast-in_200ms_ease-out]">
+                              {toast}
+                          </div>
+                      </div>,
+                      document.body
+                  )
+                : null}
         </div>
     )
 }
