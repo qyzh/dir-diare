@@ -13,7 +13,6 @@ export default function PostTOC() {
     const [activeId, setActiveId] = useState<string>('')
 
     useEffect(() => {
-        // Small delay to ensure MDX has finished rendering and rehype-slug has applied IDs
         const timeoutId = setTimeout(() => {
             const elements = Array.from(
                 document.querySelectorAll(
@@ -54,22 +53,46 @@ export default function PostTOC() {
     if (headings.length < 2) return null
 
     return (
-        <details className="group mb-8 border-b border-neutral-800 pb-4">
-            <summary className="flex items-center justify-between cursor-pointer select-none text-sm font-serif uppercase tracking-widest text-text-dim hover:text-text-main">
-                Contents
-                <span className="transition-transform group-open:rotate-90 text-text-muted">
-                    ▸
+        <details className="group mt-6 border-b border-dashed border-line/50 pb-6">
+            <summary className="flex items-center justify-between cursor-pointer select-none list-none py-1 text-[11px] font-body uppercase tracking-[0.14em] text-text-muted hover:text-text-main transition-colors [&::-webkit-details-marker]:hidden">
+                <span className="inline-flex items-center gap-2.5">
+                    <span
+                        className="h-px w-5 bg-line group-open:bg-accent transition-colors duration-200"
+                        aria-hidden="true"
+                    />
+                    Contents
+                    <span className="hidden sm:inline font-mono text-[10px] normal-case tracking-wide text-text-dim tabular-nums">
+                        — {headings.length} sections
+                    </span>
+                </span>
+                <span className="inline-flex items-center gap-2 shrink-0">
+                    <span className="sm:hidden font-mono text-[10px] normal-case tracking-wide text-text-dim tabular-nums">
+                        {headings.length}
+                    </span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full border border-line/60 group-open:border-line text-text-muted group-open:text-text-main group-hover:border-line transition-colors duration-200">
+                        <span className="transition-transform duration-200 group-open:rotate-90 text-[11px] leading-none">
+                            ▸
+                        </span>
+                    </span>
                 </span>
             </summary>
             <nav
                 aria-label="Table of contents"
-                className="mt-3 flex flex-col gap-1"
+                className="mt-4 flex flex-col gap-0.5 border-l border-line/30 ml-[10px] pl-0"
             >
                 {headings.map((heading) => (
                     <a
                         key={heading.id}
                         href={`#${heading.id}`}
-                        className={`${heading.level === 3 ? 'pl-4' : ''} text-sm text-text-dim hover:text-text-main py-1 border-l border-line hover:border-accent pl-2 -ml-0.5 transition-colors ${activeId === heading.id ? 'text-accent border-accent' : ''}`}
+                        className={`block font-body text-[13.5px] leading-snug py-1.5 pl-3 -ml-px border-l-2 transition-colors ${
+                            heading.level === 3
+                                ? 'ml-4 text-[13px] text-text-muted'
+                                : 'text-text-dim'
+                        } hover:text-text-main hover:border-line/60 ${
+                            activeId === heading.id
+                                ? 'border-accent !text-text-main'
+                                : 'border-transparent'
+                        }`}
                         title={heading.text}
                     >
                         {heading.text}
