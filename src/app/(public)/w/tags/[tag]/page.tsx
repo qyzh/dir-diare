@@ -1,12 +1,10 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getAllPublishedPosts } from '@/lib/posts'
 import { getTagBySlug, getAllTags } from '@/lib/tags'
-import { formatDate } from '@/lib/utils'
 import Footer from '@/components/footer'
+import { JournalPostRow } from '@/components/journal-post-row'
 import { tagIcon } from '@/lib/tag-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Calendar01Icon } from '@hugeicons/core-free-icons'
 import type { Metadata } from 'next'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 
@@ -87,32 +85,7 @@ export default async function TagPage({
                 <TStaggerLine index={1} className="block">
                     <div>
                         {posts.map((post) => (
-                            <Link
-                                key={post._id}
-                                href={`/w/${post.slug}`}
-                                className="group block py-4"
-                            >
-                                <div className="flex items-center gap-4 mt-2">
-                                    <div className="flex items-center gap-1.5 leading-none text-[0.7rem] tracking-[0.1em] uppercase text-text-muted">
-                                        <HugeiconsIcon
-                                            icon={Calendar01Icon}
-                                            size={14}
-                                            className="-translate-y-[0.5px]"
-                                        />
-                                        <span>
-                                            {formatDate(post.publishedAt)}
-                                        </span>
-                                    </div>
-                                </div>
-                                <h2 className="font-serif text-xl text-text-main group-hover:text-accent mb-2">
-                                    {post.title}
-                                </h2>
-                                {post.summary && (
-                                    <p className="text-sm text-text-mid">
-                                        {post.summary}
-                                    </p>
-                                )}
-                            </Link>
+                            <JournalPostRow key={post._id} post={post} />
                         ))}
                         {posts.length === 0 && (
                             <p className="text-text-muted text-sm p-7 bg-bg">
