@@ -17,6 +17,7 @@ import PostTOC from './post-toc'
 import PostCitation from './post-citation'
 import { SITE_URL } from '@/lib/constants'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import Footer from '@/components/footer'
 
 const components = useMDXComponents()
 
@@ -175,6 +176,7 @@ export default function PostRenderer({
                     </TStaggerLine>
                 </TStagger>
             </main>
+            <Footer />
         </>
     )
 }

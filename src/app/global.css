@@ -156,6 +156,252 @@
     }
 }
 
+/* ── footer space-shooter (pure CSS, decorative) ── */
+@keyframes footer-stars-scroll {
+    from {
+        background-position: 0 0;
+    }
+    to {
+        background-position: -64px 0;
+    }
+}
+
+@keyframes footer-ship-run {
+    0%,
+    24% {
+        transform: translateY(-50%) translateY(12px);
+    }
+    31%,
+    57% {
+        transform: translateY(-50%) translateY(0);
+    }
+    64%,
+    92% {
+        transform: translateY(-50%) translateY(-12px);
+    }
+    100% {
+        transform: translateY(-50%) translateY(12px);
+    }
+}
+
+@keyframes footer-muzzle {
+    0% {
+        opacity: 1;
+        transform: scale(1.4);
+    }
+    14%,
+    100% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
+@keyframes footer-flame-blink {
+    0%,
+    100% {
+        opacity: 0.65;
+        transform: scaleX(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scaleX(1.35);
+    }
+}
+
+@keyframes footer-bullet-x {
+    0% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+    12% {
+        opacity: 1;
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(560px);
+        opacity: 0;
+    }
+}
+
+@keyframes footer-enemy-drift {
+    0%,
+    100% {
+        transform: translateY(2px) translateX(0);
+    }
+    50% {
+        transform: translateY(-2px) translateX(-3px);
+    }
+}
+
+@keyframes footer-lane-weave {
+    0%,
+    100% {
+        transform: translateY(-6px);
+    }
+    50% {
+        transform: translateY(6px);
+    }
+}
+
+@keyframes footer-victim {
+    0%,
+    78% {
+        opacity: 1;
+        transform: scale(1);
+        filter: brightness(1);
+    }
+    82% {
+        opacity: 1;
+        transform: scale(1.15);
+        filter: brightness(2);
+    }
+    87%,
+    91% {
+        opacity: 0;
+        transform: scale(0.6);
+        filter: brightness(1);
+    }
+    95%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: brightness(1);
+    }
+}
+
+@keyframes footer-boom {
+    0%,
+    80% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    84% {
+        opacity: 1;
+        transform: scale(0.7);
+    }
+    88% {
+        opacity: 1;
+        transform: scale(1.3);
+    }
+    93%,
+    100% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+}
+
+@keyframes footer-boom-ring {
+    0%,
+    80% {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+    85% {
+        opacity: 0.9;
+        transform: scale(0.7);
+    }
+    92%,
+    100% {
+        opacity: 0;
+        transform: scale(1.6);
+    }
+}
+
+@keyframes footer-shake {
+    0%,
+    78%,
+    96%,
+    100% {
+        transform: translate(0, 0);
+    }
+    82% {
+        transform: translate(1.5px, -1px);
+    }
+    85% {
+        transform: translate(-1.5px, 1px);
+    }
+    88% {
+        transform: translate(1px, 0.5px);
+    }
+    91% {
+        transform: translate(-0.5px, -0.5px);
+    }
+}
+
+.footer-stars-far {
+    background-image: radial-gradient(
+        circle,
+        rgba(201, 199, 196, 0.35) 1px,
+        transparent 1.4px
+    );
+    background-size: 32px 22px;
+    animation: footer-stars-scroll 26s linear infinite;
+    will-change: background-position;
+}
+
+.footer-stars-near {
+    background-image: radial-gradient(
+        circle,
+        rgba(196, 170, 126, 0.5) 1px,
+        transparent 1.6px
+    );
+    background-size: 22px 18px;
+    animation: footer-stars-scroll 13s linear infinite;
+    will-change: background-position;
+}
+
+.footer-ship {
+    animation: footer-ship-run 5.4s ease-in-out infinite;
+    will-change: transform;
+}
+
+.footer-muzzle {
+    animation: footer-muzzle 1.8s linear infinite;
+    will-change: transform, opacity;
+}
+
+.footer-flame {
+    animation: footer-flame-blink 0.5s ease-in-out infinite;
+    transform-origin: left center;
+}
+
+.footer-bullet {
+    animation: footer-bullet-x 1.8s linear infinite;
+    will-change: transform, opacity;
+}
+
+.footer-enemy {
+    animation: footer-enemy-drift 3.6s ease-in-out infinite;
+    will-change: transform;
+}
+
+.footer-lane {
+    animation: footer-lane-weave 4.6s ease-in-out infinite;
+    will-change: transform;
+}
+
+.footer-victim {
+    animation: footer-victim 5.4s ease-out infinite;
+    will-change: transform, opacity, filter;
+}
+
+.footer-boom {
+    animation: footer-boom 5.4s ease-out infinite;
+    will-change: transform, opacity;
+}
+
+.footer-boom-ring {
+    animation: footer-boom-ring 5.4s ease-out infinite;
+    will-change: transform, opacity;
+}
+
+.footer-shake {
+    animation: footer-shake 1.8s linear infinite;
+    will-change: transform;
+}
+
 /* ── transitions.dev motion tokens ── */
 :root {
     --pulse-dur: 1000ms;
@@ -631,6 +877,20 @@
     .journal-row:focus-visible .journal-row-content,
     .journal-row:active .journal-row-content {
         transform: none;
+    }
+    .footer-stars-far,
+    .footer-stars-near,
+    .footer-ship,
+    .footer-flame,
+    .footer-bullet,
+    .footer-enemy,
+    .footer-victim,
+    .footer-boom,
+    .footer-boom-ring,
+    .footer-shake,
+    .footer-lane,
+    .footer-muzzle {
+        animation: none !important;
     }
 }
 
