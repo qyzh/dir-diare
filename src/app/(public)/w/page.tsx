@@ -61,6 +61,7 @@ export default async function Page() {
                                 tagsNode={
                                     post.tags && post.tags.length > 0 ? (
                                         <CardTagLinks
+                                            key="tags"
                                             tags={post.tags}
                                             tagData={tagData}
                                         />
