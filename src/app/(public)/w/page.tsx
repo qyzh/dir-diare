@@ -1,11 +1,8 @@
-import Link from 'next/link'
 import { getAllPublishedPosts } from '@/lib/posts'
 import { getAllTags } from '@/lib/tags'
-import { formatDate } from '@/lib/utils'
 import type { Metadata } from 'next'
 import Footer from '@/components/footer'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Calendar01Icon } from '@hugeicons/core-free-icons'
+import { JournalPostRow } from '@/components/journal-post-row'
 import CardTagLinks from './_components/CardTagLinks'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import Image from 'next/image'
@@ -58,38 +55,19 @@ export default async function Page() {
                 <TStaggerLine index={1} className="block">
                     <div>
                         {posts.map((post) => (
-                            <Link
+                            <JournalPostRow
                                 key={post._id}
-                                href={`/w/${post.slug}`}
-                                className="group py-4 block"
-                            >
-                                <span className="flex items-center justify-between gap-4 text-xs transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]">
-                                    <span className="flex items-center gap-1.5 leading-none tracking-[0.1em] text-neutral-500 group-hover:text-accent">
-                                        <HugeiconsIcon
-                                            icon={Calendar01Icon}
-                                            size={14}
-                                            className="-translate-y-[0.5px]"
-                                        />
-                                        <span>
-                                            {formatDate(post.publishedAt)}
-                                        </span>
-                                    </span>
-                                    {post.tags && post.tags.length > 0 && (
+                                post={post}
+                                tagsNode={
+                                    post.tags && post.tags.length > 0 ? (
                                         <CardTagLinks
+                                            key="tags"
                                             tags={post.tags}
                                             tagData={tagData}
                                         />
-                                    )}
-                                </span>
-                                <h2 className="text-2xl text-neutral-400 group-hover:text-accent">
-                                    {post.title}
-                                </h2>
-                                {post.summary && (
-                                    <p className="text-sm text-neutral-500">
-                                        {post.summary}
-                                    </p>
-                                )}
-                            </Link>
+                                    ) : undefined
+                                }
+                            />
                         ))}
                         {posts.length === 0 && (
                             <p className="text-text-muted text-sm p-7 bg-bg">
