@@ -863,21 +863,7 @@
     .t-shimmer::before {
         animation: none !important;
     }
-    .journal-row,
-    .journal-row::before,
-    .journal-row::after,
-    .journal-row-grain,
-    .journal-row-spot,
-    .journal-row-sheen,
-    .journal-row-content {
-        transition: none !important;
-        animation: none !important;
-    }
-    .journal-row:hover .journal-row-content,
-    .journal-row:focus-visible .journal-row-content,
-    .journal-row:active .journal-row-content {
-        transform: none;
-    }
+
     .footer-stars-far,
     .footer-stars-near,
     .footer-ship,
@@ -983,6 +969,8 @@ pre {
     text-wrap: pretty;
     hyphens: auto;
     font-variant-ligatures: none;
+    border-bottom: 1px dashed #3f3f3f;
+    margin-bottom: 1.5rem;
 }
 
 .journal-article-body p {
@@ -1016,83 +1004,36 @@ pre {
     text-decoration-color: rgb(196 170 126 / 0.6);
 }
 
-/* journal-row — soft hover for journal list rows (shared: home + /w) */
+/* journal-row — warm ordered dither, shared by home + /w */
 .journal-row {
     position: relative;
     isolation: isolate;
     overflow: hidden;
     border: 1px solid transparent;
     transition:
-        background-color var(--duration-medium) var(--ease-smooth-out),
-        border-color var(--duration-medium) var(--ease-smooth-out);
+        background-color var(--duration-fast) var(--ease-smooth-out),
+        border-color var(--duration-fast) var(--ease-smooth-out);
 }
-.journal-row::before {
-    content: '';
+.journal-row-dither {
     position: absolute;
-    inset: 0;
+    inset: 0 -8px;
     z-index: -1;
-    border-radius: inherit;
     pointer-events: none;
-    opacity: 0;
-    background-image:
-        radial-gradient(
-            circle,
-            rgba(196, 170, 126, 0.12) 1px,
-            transparent 1.6px
-        ),
-        radial-gradient(
-            ellipse 80% 110% at 8% 50%,
-            rgba(196, 170, 126, 0.1),
-            transparent 70%
-        );
-    background-size:
-        8px 8px,
+    background-color: var(--color-accent);
+    /* Six cells of a 4×4 Bayer tile; the mask carries no palette color. */
+    mask-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM0 2h1v1H0zM2 2h1v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E"),
+        linear-gradient(110deg, black, rgb(0 0 0 / 0.6) 45%, transparent 90%);
+    mask-size:
+        4px 4px,
         100% 100%;
-    background-position:
-        0 0,
-        0 0;
-    transition: opacity var(--duration-medium) var(--ease-smooth-out);
-}
-.journal-row-grain {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
+    mask-repeat: repeat, no-repeat;
+    mask-composite: intersect;
     opacity: 0;
-    background-image: url('/images/bg-noise.png');
-    background-size: 280px;
-    transition: opacity var(--duration-medium) var(--ease-smooth-out);
-}
-.journal-row-spot {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(
-        140px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(196, 170, 126, 0.16),
-        rgba(196, 170, 126, 0.05) 45%,
-        transparent 70%
-    );
-    transition: opacity var(--duration-medium) var(--ease-smooth-out);
-}
-.journal-row-sheen {
-    position: absolute;
-    inset: -1px;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    background: linear-gradient(
-        105deg,
-        transparent 42%,
-        rgba(232, 230, 227, 0.055) 50%,
-        transparent 58%
-    );
-    transform: translateX(-30%);
+    transform: translateX(-8px);
+    transition:
+        opacity var(--duration-medium) var(--ease-smooth-out),
+        transform var(--duration-medium) steps(4, end);
 }
 .journal-row::after {
     content: '';
@@ -1101,81 +1042,56 @@ pre {
     top: 16px;
     bottom: 16px;
     width: 2px;
-    border-radius: 2px;
     pointer-events: none;
-    background: linear-gradient(
-        to bottom,
-        rgba(196, 170, 126, 0.9),
-        rgba(196, 170, 126, 0.25)
-    );
+    background-color: var(--color-accent);
     opacity: 0;
     transform: scaleY(0.4);
-    transform-origin: center;
     transition:
-        opacity var(--duration-medium) var(--ease-smooth-out),
-        transform var(--duration-medium) var(--ease-smooth-out);
+        opacity var(--duration-fast) var(--ease-smooth-out),
+        transform var(--duration-fast) var(--ease-smooth-out);
 }
-.journal-row:hover,
 .journal-row:focus-visible,
 .journal-row:active {
-    background-color: rgb(38 38 38 / 0.35);
-    border-color: rgb(63 63 63 / 0.55);
+    background-color: var(--color-bg-card);
+    border-color: var(--color-line);
 }
-.journal-row:hover::before,
-.journal-row:focus-visible::before,
-.journal-row:active::before {
-    opacity: 1;
-    animation: journal-dither-drift 8s linear infinite;
+.journal-row:focus-visible .journal-row-dither,
+.journal-row:active .journal-row-dither {
+    opacity: 0.18;
+    transform: translateX(0);
 }
-.journal-row:hover .journal-row-grain,
-.journal-row:focus-visible .journal-row-grain,
-.journal-row:active .journal-row-grain {
-    opacity: 0.05;
-}
-.journal-row:hover .journal-row-spot,
-.journal-row:focus-visible .journal-row-spot,
-.journal-row:active .journal-row-spot {
-    opacity: 1;
-}
-.journal-row:hover .journal-row-sheen,
-.journal-row:focus-visible .journal-row-sheen,
-.journal-row:active .journal-row-sheen {
-    opacity: 1;
-    animation: journal-sheen-sweep 1.4s var(--ease-smooth-out) forwards;
-}
-.journal-row:hover::after,
 .journal-row:focus-visible::after,
 .journal-row:active::after {
-    opacity: 1;
+    opacity: 0.8;
     transform: scaleY(1);
 }
 .journal-row-content {
     display: block;
-    transition: transform var(--duration-medium) var(--ease-smooth-out);
 }
-.journal-row:hover .journal-row-content,
-.journal-row:focus-visible .journal-row-content,
-.journal-row:active .journal-row-content {
-    transform: translateX(var(--distance-small));
-}
-@keyframes journal-dither-drift {
-    from {
-        background-position:
-            0 0,
-            0 0;
+@media (hover: hover) and (pointer: fine) {
+    .journal-row:hover {
+        background-color: var(--color-bg-card);
+        border-color: var(--color-line);
     }
-    to {
-        background-position:
-            8px 8px,
-            0 0;
+    .journal-row:hover .journal-row-dither {
+        opacity: 0.18;
+        transform: translateX(0);
+    }
+    .journal-row:hover::after {
+        opacity: 0.8;
+        transform: scaleY(1);
     }
 }
-@keyframes journal-sheen-sweep {
-    from {
-        transform: translateX(-30%);
+@media (prefers-reduced-motion: reduce) {
+    .journal-row,
+    .journal-row::after,
+    .journal-row-dither,
+    .journal-row-content * {
+        transition: none !important;
     }
-    to {
-        transform: translateX(30%);
+    .journal-row-dither,
+    .journal-row::after {
+        transform: none !important;
     }
 }
 

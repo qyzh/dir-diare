@@ -31,13 +31,39 @@ type ButtonProps = ComponentPropsWithoutRef<'button'> & {
     size?: 'sm' | 'md' | 'lg'
 }
 
-const MarkComponent = ({ color = 'yellow', ...props }: MarkProps) => {
-    const classNames: Record<string, string> = {
-        green: 'bg-emerald-400/20 text-text-bright px-[0.25em]',
-        yellow: 'bg-amber-400/20 text-text-bright px-[0.25em]',
-        red: 'bg-red-400/20 text-text-bright px-[0.25em]',
+// Same palette as before (emerald/amber/red-400 @ ~20%), painted like a marker stroke:
+// uneven pressure, a slightly ragged edge, and it hugs the lower part of the line.
+const MARK_RGB: Record<NonNullable<MarkProps['color']>, string> = {
+    green: '52, 211, 153',
+    yellow: '251, 191, 36',
+    red: '248, 113, 113',
+}
+
+const MarkComponent = ({
+    color = 'yellow',
+    className,
+    style,
+    ...props
+}: MarkProps) => {
+    const rgb = MARK_RGB[color] ?? MARK_RGB.yellow
+    const markStyle: React.CSSProperties = {
+        backgroundColor: 'transparent',
+        backgroundImage: `linear-gradient(100deg, rgba(${rgb}, 0.1) 0%, rgba(${rgb}, 0.24) 8%, rgba(${rgb}, 0.18) 55%, rgba(${rgb}, 0.26) 92%, rgba(${rgb}, 0.12) 100%)`,
+        backgroundSize: '100% 82%',
+        backgroundPosition: '0 78%',
+        backgroundRepeat: 'no-repeat',
+        borderRadius: '0.35em 0.8em 0.4em 0.9em / 0.8em 0.35em 0.7em 0.4em',
+        WebkitBoxDecorationBreak: 'clone',
+        boxDecorationBreak: 'clone',
+        ...style,
     }
-    return <mark className={classNames[color]} {...props} />
+    return (
+        <mark
+            className={`text-text-bright px-[0.3em] -mx-[0.05em]${className ? ` ${className}` : ''}`}
+            style={markStyle}
+            {...props}
+        />
+    )
 }
 
 export const BLOCKQUOTE_STYLES: Record<

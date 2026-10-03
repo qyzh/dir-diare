@@ -44,8 +44,8 @@ export default async function ArticleFooter({
     const hasActions = Boolean(slug || copyUrl)
 
     return (
-        <footer
-            className="mt-8 border-t border-line pt-8 space-y-7"
+        <div
+            className=" pt-8 space-y-7"
             role="contentinfo"
             aria-label="Article footer"
         >
@@ -85,28 +85,21 @@ export default async function ArticleFooter({
                 </div>
             )}
 
-            <div className="flex items-center justify-between gap-4">
+            <div className="text-center">
                 <Link
                     href={backHref}
-                    className="group inline-flex items-center gap-2 font-body text-[11px] tracking-[0.08em] uppercase text-text-muted hover:text-text-main transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-0"
+                    className="group inline-flex items-center gap-2 font-body text-[11px] leading-none tracking-[0.08em] uppercase text-text-muted hover:text-text-main transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-0"
                 >
                     <HugeiconsIcon
                         icon={ArrowLeftDoubleIcon}
-                        size={14}
+                        size={12}
                         strokeWidth={1.5}
                         className="shrink-0 opacity-60 group-hover:opacity-100 transition-opacity duration-200"
                         aria-hidden="true"
                     />
                     <span>{backLabel}</span>
                 </Link>
-
-                <span
-                    className="hidden sm:inline font-body text-[10px] tracking-wide text-text-dim select-none"
-                    aria-hidden="true"
-                >
-                    dir-diare
-                </span>
             </div>
-        </footer>
+        </div>
     )
 }
