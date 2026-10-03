@@ -1,6 +1,6 @@
 import './global.css'
 import type { Metadata } from 'next'
-import { Pixelify_Sans, Courier_Prime } from 'next/font/google'
+import { Pixelify_Sans, Courier_Prime, Reenie_Beanie } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import Providers from '@/components/providers'
@@ -34,6 +34,13 @@ const courierPrime = Courier_Prime({
     display: 'swap',
 })
 
+const reenieBeanie = Reenie_Beanie({
+    subsets: ['latin'],
+    weight: '400',
+    variable: '--font-reenie-beanie',
+    display: 'swap',
+})
+
 export default function RootLayout({
     children,
 }: {
@@ -44,7 +51,7 @@ export default function RootLayout({
             lang="en"
             suppressHydrationWarning
             data-scroll-behavior="smooth"
-            className={`scroll-smooth bg-bg ${pixelifySans.variable} ${courierPrime.variable}`}
+            className={`scroll-smooth bg-bg ${pixelifySans.variable} ${courierPrime.variable} ${reenieBeanie.variable}`}
         >
             <body className="antialiased" suppressHydrationWarning>
                 <Providers>{children}</Providers>

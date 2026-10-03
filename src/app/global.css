@@ -808,6 +808,8 @@ pre {
     font-variant-ligatures: none;
     border-bottom: 1px dashed #3f3f3f;
     margin-bottom: 1.5rem;
+    /* Allow side annotations / arrows to paint past the measure */
+    overflow: visible;
 }
 
 .journal-article-body p {
@@ -933,4 +935,204 @@ pre {
 }
 
 .container {
+}
+
+/* ── Red-pen strikethrough ── */
+:root {
+    --color-strike-red: #e5484d;
+    --font-hand: var(--font-reenie-beanie), cursive;
+}
+
+.strike-mark {
+    position: relative;
+    display: inline-block;
+    text-decoration: line-through wavy var(--color-strike-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+    transform: rotate(-1deg);
+    color: inherit;
+}
+
+.strike-mark[data-note] {
+    margin-top: 0.55em;
+}
+
+.strike-mark__note {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 0.5em);
+    transform: translateX(-50%) rotate(-4deg);
+    white-space: nowrap;
+    font-family: var(--font-hand);
+    font-size: 1.4em;
+    line-height: 0.8;
+    color: var(--color-strike-red);
+    text-decoration: none;
+}
+
+/* ── Hand-drawn circle & wavy underline (color via --mark-color) ── */
+.underline-mark {
+    text-decoration-line: underline;
+    text-decoration-style: wavy;
+    text-decoration-color: var(--mark-color, var(--color-strike-red));
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    text-decoration-skip-ink: none;
+}
+
+.circle-mark {
+    position: relative;
+    display: inline-block;
+    padding: 0.05em 0.45em;
+    margin: 0 0.1em;
+    isolation: isolate;
+}
+
+.circle-mark::before,
+.circle-mark::after {
+    content: '';
+    position: absolute;
+    inset: -0.1em -0.05em;
+    z-index: -1;
+    pointer-events: none;
+    border: 2px solid var(--mark-color, var(--color-strike-red));
+}
+
+.circle-mark::before {
+    border-radius: 55% 45% 50% 50% / 60% 50% 50% 40%;
+    transform: rotate(-2deg);
+}
+
+.circle-mark::after {
+    inset: -0.18em -0.12em -0.12em -0.1em;
+    border-radius: 48% 52% 45% 55% / 50% 58% 42% 50%;
+    border-width: 1.5px;
+    opacity: 0.75;
+    transform: rotate(1.5deg);
+}
+
+/* Annotation: handwritten note + angled arrow (may paint past the measure) */
+.annotation-mark {
+    --annotation-line: 2.5em; /* auto = medium */
+    position: relative;
+    display: inline-block;
+    border-bottom: 1.5px dashed var(--mark-color);
+    overflow: visible;
+}
+.annotation-mark[data-line='short'] {
+    --annotation-line: 0.95em;
+}
+.annotation-mark[data-line='long'] {
+    --annotation-line: 5.5em;
+}
+.annotation-mark__tag {
+    position: absolute;
+    top: 0.15em;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    pointer-events: none;
+}
+.annotation-mark[data-position='right'] .annotation-mark__tag {
+    left: 100%;
+    margin-left: 0.15em;
+    transform: translateY(-55%);
+}
+.annotation-mark[data-position='left'] .annotation-mark__tag {
+    right: 100%;
+    margin-right: 0.15em;
+    flex-direction: row-reverse;
+    transform: translateY(-55%);
+}
+.annotation-mark__line {
+    position: relative;
+    flex: none;
+    width: var(--annotation-line);
+    height: 0;
+    border-top: 1.5px solid var(--mark-color);
+}
+.annotation-mark[data-position='right'] .annotation-mark__line {
+    transform: rotate(-9deg);
+    transform-origin: left center;
+}
+.annotation-mark[data-position='left'] .annotation-mark__line {
+    transform: rotate(9deg);
+    transform-origin: right center;
+}
+.annotation-mark__line::before {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    width: 7px;
+    height: 7px;
+    border-left: 1.5px solid var(--mark-color);
+    border-bottom: 1.5px solid var(--mark-color);
+}
+.annotation-mark[data-position='right'] .annotation-mark__line::before {
+    left: -1px;
+    transform: rotate(45deg);
+}
+.annotation-mark[data-position='left'] .annotation-mark__line::before {
+    right: -1px;
+    transform: rotate(-135deg);
+}
+.annotation-mark__note {
+    font-family: var(--font-hand);
+    font-size: 1.35em;
+    line-height: 0.9;
+    white-space: nowrap;
+    color: var(--mark-color);
+}
+.annotation-mark[data-position='right'] .annotation-mark__note {
+    transform: rotate(-3deg);
+}
+.annotation-mark[data-position='left'] .annotation-mark__note {
+    transform: rotate(3deg);
+}
+
+/* Mobile: no side gutter — drop the note under the word with a short down-arrow */
+@media (max-width: 640px) {
+    .annotation-mark {
+        margin-bottom: 1.85em;
+    }
+    .annotation-mark__tag {
+        top: 100%;
+        left: 0;
+        right: auto;
+        margin: 0.1em 0 0 !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.05em;
+        max-width: min(12rem, 70vw);
+        transform: none !important;
+    }
+    .annotation-mark[data-position='left'] .annotation-mark__tag {
+        left: auto;
+        right: 0;
+        align-items: flex-end;
+    }
+    .annotation-mark__line {
+        width: 0;
+        height: 0.65em;
+        border-top: 0;
+        border-left: 1.5px solid var(--mark-color);
+        margin-inline: 0.45em;
+        transform: none !important;
+    }
+    .annotation-mark[data-position] .annotation-mark__line::before {
+        top: -1px;
+        left: -4.5px;
+        right: auto;
+        transform: rotate(135deg);
+    }
+    .annotation-mark__note {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.05;
+        transform: rotate(-2deg) !important;
+    }
+    .annotation-mark[data-position='left'] .annotation-mark__note {
+        transform: rotate(2deg) !important;
+    }
 }
