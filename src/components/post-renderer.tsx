@@ -17,6 +17,7 @@ import PostTOC from './post-toc'
 import PostCitation from './post-citation'
 import { SITE_URL } from '@/lib/constants'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import Footer from '@/components/footer'
 
 const components = useMDXComponents()
 
@@ -79,7 +80,6 @@ export default function PostRenderer({
                         </Link>
                     </div>
                 )}
-                <PostTOC />
                 <PostJsonLd post={post} type={type} />
 
                 {/* Header — texts reveal (18) */}
@@ -117,6 +117,8 @@ export default function PostRenderer({
                         )}
                     </TStagger>
                 </header>
+
+                <PostTOC />
 
                 {/* Body — continues cascade (header 2 lines at 80ms → body 160ms) */}
                 <TStagger delay={160}>
@@ -174,6 +176,7 @@ export default function PostRenderer({
                     </TStaggerLine>
                 </TStagger>
             </main>
+            <Footer />
         </>
     )
 }

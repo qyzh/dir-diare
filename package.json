@@ -9,6 +9,7 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "migrate:icons": "tsx scripts/migrate-tag-icons.ts",
+        "wt": "node scripts/wt.mjs",
         "typecheck": "tsc --noEmit",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
