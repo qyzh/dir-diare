@@ -808,7 +808,6 @@ pre {
     font-variant-ligatures: none;
     border-bottom: 1px dashed #3f3f3f;
     margin-bottom: 1.5rem;
-    /* Allow side annotations / arrows to paint past the measure */
     overflow: visible;
 }
 
@@ -1081,7 +1080,6 @@ pre {
     font-family: var(--font-hand);
     font-size: 1.35em;
     line-height: 0.9;
-    white-space: nowrap;
     color: var(--mark-color);
 }
 .annotation-mark[data-position='right'] .annotation-mark__note {
