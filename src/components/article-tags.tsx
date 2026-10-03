@@ -22,7 +22,7 @@ export function ArticleTag({ tag, meta }: ArticleTagProps) {
                 icon={Icon}
                 size={11}
                 strokeWidth={2}
-                className="shrink-0 block opacity-60 group-hover:opacity-100 transition-opacity duration-150"
+                className="shrink-0 block"
             />
             <span className="leading-none text-md -translate-y-[0.5px]">
                 {tag}
