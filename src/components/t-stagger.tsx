@@ -16,24 +16,54 @@ export function TStagger({
     children,
     className = '',
     delay = 0,
+    revealOnView = false,
 }: {
     children: React.ReactNode
     className?: string
     /** ms to wait before revealing — use to sequence shell → content */
     delay?: number
+    /**
+     * wait until scrolled into view before starting the delay timer.
+     * use for below-fold content (e.g. footer) whose timer would
+     * otherwise fire before the user ever sees it.
+     */
+    revealOnView?: boolean
 }) {
     const ref = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
         const el = ref.current
         if (!el) return
-        const t = window.setTimeout(() => {
-            el.classList.remove('is-hiding')
-            void el.offsetHeight
-            el.classList.add('is-shown')
-        }, delay)
-        return () => window.clearTimeout(t)
-    }, [delay])
+        let t: number | undefined
+        const show = () => {
+            t = window.setTimeout(() => {
+                el.classList.remove('is-hiding')
+                void el.offsetHeight
+                el.classList.add('is-shown')
+            }, delay)
+        }
+        if (!revealOnView || typeof IntersectionObserver === 'undefined') {
+            show()
+            return () => window.clearTimeout(t)
+        }
+        const io = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    io.disconnect()
+                    show()
+                }
+            },
+            // half visible = the user is actually looking at it;
+            // a low threshold fires while only a sliver peeks in and the
+            // reveal finishes before anyone sees it
+            { threshold: 0.5 }
+        )
+        io.observe(el)
+        return () => {
+            io.disconnect()
+            if (t !== undefined) window.clearTimeout(t)
+        }
+    }, [delay, revealOnView])
 
     return (
         <div ref={ref} className={`t-stagger ${className}`}>

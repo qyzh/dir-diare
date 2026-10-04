@@ -13,6 +13,11 @@ import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
 import {
     BoldIcon,
     ItalicIcon,
+    StrikethroughIcon,
+    CircleIcon,
+    TextUnderlineIcon,
+    ArrowLeft02Icon,
+    ArrowRight02Icon,
     Heading02Icon,
     Heading03Icon,
     CodeIcon,
@@ -72,6 +77,12 @@ const TOOLBAR_ACTIONS: ToolbarAction[] = [
         title: 'Italic',
         wrap: ['*', '*'],
         placeholder: 'italic text',
+    },
+    {
+        icon: StrikethroughIcon,
+        title: 'Strikethrough',
+        wrap: ['<Strike note="correction">', '</Strike>'],
+        placeholder: 'wrong text',
     },
     {
         icon: Heading02Icon,
@@ -220,6 +231,46 @@ const MDX_ACTIONS: MdxAction[] = [
         title: 'Mark: red',
         snippet: '<mark color="red">highlighted</mark>',
     },
+    // Hand-drawn circle & wavy underline
+    ...(['yellow', 'green', 'red'] as const).flatMap((color) => {
+        const iconColor = {
+            yellow: '#c9a84e',
+            green: '#6db87a',
+            red: '#c07070',
+        }[color]
+        return [
+            {
+                group: 'circle',
+                icon: CircleIcon,
+                iconColor,
+                title: `Circle: ${color}`,
+                snippet: `<Circle color="${color}">circled</Circle>`,
+            },
+            {
+                group: 'underline',
+                icon: TextUnderlineIcon,
+                iconColor,
+                title: `Underline: ${color}`,
+                snippet: `<Underline color="${color}">underlined</Underline>`,
+            },
+        ]
+    }),
+    // Annotation: note + arrow (color x side; line length defaults to auto)
+    ...(['accent', 'yellow', 'green', 'red'] as const).flatMap((color) => {
+        const iconColor = {
+            accent: '#c4aa7e',
+            yellow: '#c9a84e',
+            green: '#6db87a',
+            red: '#c07070',
+        }[color]
+        return (['left', 'right'] as const).map((position) => ({
+            group: 'annotation',
+            icon: position === 'left' ? ArrowLeft02Icon : ArrowRight02Icon,
+            iconColor,
+            title: `Annotation: ${color}, ${position}`,
+            snippet: `<Annotation note="your note" color="${color}" position="${position}" line="auto">annotated</Annotation>`,
+        }))
+    }),
     // TagUser
     {
         group: 'tag',
@@ -375,43 +426,48 @@ function FormattingToolbar({
                 <span className="shrink-0 pr-1.5 font-mono text-[8px] tracking-[0.12em] uppercase text-line">
                     mdx
                 </span>
-                {['callout', 'button', 'quote', 'mark', 'tag', 'cite'].map(
-                    (group) => (
-                        <span
-                            key={group}
-                            className="mr-1.5 flex shrink-0 items-center gap-px"
-                        >
-                            {MDX_ACTIONS.filter((a) => a.group === group).map(
-                                (action, i) => {
-                                    const Icon = action.icon
-                                    return (
-                                        <button
-                                            key={i}
-                                            type="button"
-                                            title={action.title}
-                                            onMouseDown={saveSelection}
-                                            onClick={() => onMdxAction(action)}
-                                            className={`${iconBtnClass} shrink-0 p-2 opacity-60 hover:opacity-100`}
-                                            style={
-                                                action.iconColor
-                                                    ? {
-                                                          color: action.iconColor,
-                                                      }
-                                                    : undefined
-                                            }
-                                        >
-                                            <HugeiconsIcon
-                                                icon={Icon}
-                                                size={14}
-                                            />
-                                        </button>
-                                    )
-                                }
-                            )}
-                            <span className="mx-1 inline-block h-2.5 w-px shrink-0 bg-line" />
-                        </span>
-                    )
-                )}
+                {[
+                    'callout',
+                    'button',
+                    'quote',
+                    'mark',
+                    'circle',
+                    'underline',
+                    'annotation',
+                    'tag',
+                    'cite',
+                ].map((group) => (
+                    <span
+                        key={group}
+                        className="mr-1.5 flex shrink-0 items-center gap-px"
+                    >
+                        {MDX_ACTIONS.filter((a) => a.group === group).map(
+                            (action, i) => {
+                                const Icon = action.icon
+                                return (
+                                    <button
+                                        key={i}
+                                        type="button"
+                                        title={action.title}
+                                        onMouseDown={saveSelection}
+                                        onClick={() => onMdxAction(action)}
+                                        className={`${iconBtnClass} shrink-0 p-2 opacity-60 hover:opacity-100`}
+                                        style={
+                                            action.iconColor
+                                                ? {
+                                                      color: action.iconColor,
+                                                  }
+                                                : undefined
+                                        }
+                                    >
+                                        <HugeiconsIcon icon={Icon} size={14} />
+                                    </button>
+                                )
+                            }
+                        )}
+                        <span className="mx-1 inline-block h-2.5 w-px shrink-0 bg-line" />
+                    </span>
+                ))}
             </div>
         </>
     )
@@ -599,6 +655,15 @@ export default function MarkdownEditor({
                         />([^<]+)<\/mark>/,
                         `>${selected}</mark>`
                     )
+                } else if (
+                    action.group === 'circle' ||
+                    action.group === 'underline' ||
+                    action.group === 'annotation'
+                ) {
+                    snippet = snippet.replace(
+                        />([^<]+)(<\/\w+>)/,
+                        `>${selected}$2`
+                    )
                 } else if (action.group === 'tag') {
                     snippet = snippet.replace(
                         />([^<]+)<\/TagUser>/,
@@ -734,6 +799,14 @@ export default function MarkdownEditor({
                 return
             }
             // Formatting shortcuts (standard editor keys)
+            if (key === 'x' && e.shiftKey) {
+                e.preventDefault()
+                const a = TOOLBAR_ACTIONS.find(
+                    (x) => x.title === 'Strikethrough'
+                )
+                if (a) applyToolbarAction(a)
+                return
+            }
             if (key === 'b') {
                 e.preventDefault()
                 const a = TOOLBAR_ACTIONS.find((x) => x.title === 'Bold')
@@ -857,7 +930,7 @@ export default function MarkdownEditor({
 
                 {tab === 'preview' && (
                     <div
-                        className="px-6 py-5"
+                        className="overflow-x-auto px-10 py-5 sm:px-14"
                         style={{ minHeight: `${rows * 1.5}rem` }}
                     >
                         <Preview value={value} />
@@ -953,7 +1026,8 @@ export default function MarkdownEditor({
                         )}
                         {tab === 'preview' && (
                             <div className="flex flex-1 justify-center overflow-auto">
-                                <div className="w-full max-w-[740px] px-8 py-12">
+                                {/* Extra side pad so annotation arrows can overrun the measure */}
+                                <div className="w-full max-w-[740px] px-16 py-12 sm:px-20">
                                     <Preview value={value} />
                                 </div>
                             </div>

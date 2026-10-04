@@ -26,19 +26,154 @@ type MarkProps = ComponentPropsWithoutRef<'mark'> & {
 type CalloutProps = ComponentPropsWithoutRef<'div'> & {
     type?: 'info' | 'warning' | 'error' | 'success' | 'important'
 }
+type StrikeProps = ComponentPropsWithoutRef<'del'> & { note?: string }
 type ButtonProps = ComponentPropsWithoutRef<'button'> & {
     variant?: 'primary' | 'secondary' | 'outline'
     size?: 'sm' | 'md' | 'lg'
 }
 
-const MarkComponent = ({ color = 'yellow', ...props }: MarkProps) => {
-    const classNames: Record<string, string> = {
-        green: 'bg-emerald-400/20 text-text-bright px-[0.25em]',
-        yellow: 'bg-amber-400/20 text-text-bright px-[0.25em]',
-        red: 'bg-red-400/20 text-text-bright px-[0.25em]',
-    }
-    return <mark className={classNames[color]} {...props} />
+// Same palette as before (emerald/amber/red-400 @ ~20%), painted like a marker stroke:
+// uneven pressure, a slightly ragged edge, and it hugs the lower part of the line.
+const MARK_RGB: Record<NonNullable<MarkProps['color']>, string> = {
+    green: '52, 211, 153',
+    yellow: '251, 191, 36',
+    red: '248, 113, 113',
 }
+
+const MarkComponent = ({
+    color = 'yellow',
+    className,
+    style,
+    ...props
+}: MarkProps) => {
+    const rgb = MARK_RGB[color] ?? MARK_RGB.yellow
+    const markStyle: React.CSSProperties = {
+        backgroundColor: 'transparent',
+        backgroundImage: `linear-gradient(100deg, rgba(${rgb}, 0.1) 0%, rgba(${rgb}, 0.24) 8%, rgba(${rgb}, 0.18) 55%, rgba(${rgb}, 0.26) 92%, rgba(${rgb}, 0.12) 100%)`,
+        backgroundSize: '100% 82%',
+        backgroundPosition: '0 78%',
+        backgroundRepeat: 'no-repeat',
+        borderRadius: '0.35em 0.8em 0.4em 0.9em / 0.8em 0.35em 0.7em 0.4em',
+        WebkitBoxDecorationBreak: 'clone',
+        boxDecorationBreak: 'clone',
+        ...style,
+    }
+    return (
+        <mark
+            className={`text-text-bright px-[0.3em] -mx-[0.05em]${className ? ` ${className}` : ''}`}
+            style={markStyle}
+            {...props}
+        />
+    )
+}
+
+export const StrikeComponent = ({
+    note,
+    className,
+    children,
+    ...props
+}: StrikeProps) => (
+    <del
+        className={`strike-mark${className ? ` ${className}` : ''}`}
+        data-note={note ? '' : undefined}
+        {...props}
+    >
+        {note && (
+            <span
+                className="strike-mark__note"
+                aria-label={`correction: ${note}`}
+            >
+                {note}
+            </span>
+        )}
+        {children}
+    </del>
+)
+
+type AnnotationProps = ComponentPropsWithoutRef<'span'> & {
+    color?: MarkProps['color']
+}
+
+type NoteColor = NonNullable<MarkProps['color']> | 'accent'
+
+const NOTE_RGB: Record<NoteColor, string> = {
+    ...MARK_RGB,
+    accent: '196, 170, 126',
+}
+
+const annotationStyle = (
+    color: NoteColor | undefined,
+    style: React.CSSProperties | undefined
+) =>
+    ({
+        '--mark-color': `rgb(${NOTE_RGB[color ?? 'red'] ?? NOTE_RGB.red})`,
+        ...style,
+    }) as React.CSSProperties
+
+type NoteProps = ComponentPropsWithoutRef<'span'> & {
+    note?: string
+    color?: NoteColor
+    position?: 'left' | 'right'
+    line?: 'auto' | 'short' | 'long'
+}
+
+export const AnnotationComponent = ({
+    note,
+    color = 'accent',
+    position = 'right',
+    line = 'auto',
+    className,
+    style,
+    children,
+    ...props
+}: NoteProps) => (
+    <span
+        className={`annotation-mark${className ? ` ${className}` : ''}`}
+        data-position={position === 'left' ? 'left' : 'right'}
+        data-line={line === 'short' || line === 'long' ? line : 'auto'}
+        style={annotationStyle(color, style)}
+        {...props}
+    >
+        {children}
+        {note && (
+            <span
+                className="annotation-mark__tag"
+                aria-label={`annotation: ${note}`}
+            >
+                <span className="annotation-mark__line" aria-hidden="true" />
+                <span className="annotation-mark__note" aria-hidden="true">
+                    {note}
+                </span>
+            </span>
+        )}
+    </span>
+)
+
+export const CircleComponent = ({
+    color = 'red',
+    className,
+    style,
+    ...props
+}: AnnotationProps) => (
+    <span
+        className={`circle-mark${className ? ` ${className}` : ''}`}
+        style={annotationStyle(color, style)}
+        {...props}
+    />
+)
+
+export const UnderlineComponent = ({
+    color = 'red',
+    className,
+    style,
+    ...props
+}: AnnotationProps) => (
+    <span
+        className={`underline-mark${className ? ` ${className}` : ''}`}
+        style={annotationStyle(color, style)}
+        {...props}
+    />
+)
 
 export const BLOCKQUOTE_STYLES: Record<
     NonNullable<BlockquoteProps['model']>,
@@ -240,6 +375,14 @@ const components = {
             {children}
         </UKButton>
     ),
+    del: StrikeComponent,
+    s: StrikeComponent,
+    strike: StrikeComponent,
+    Strike: StrikeComponent,
+    Circle: CircleComponent,
+    Annotation: AnnotationComponent,
+    Underline: UnderlineComponent,
+    u: UnderlineComponent,
     mark: MarkComponent,
     Mark: MarkComponent,
     TagUser: ({ children, ...props }: TagUserProps) => (

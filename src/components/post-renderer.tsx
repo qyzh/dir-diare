@@ -124,7 +124,7 @@ export default function PostRenderer({
                 <TStagger delay={160}>
                     <TStaggerLine index={1} className="block">
                         <div className="pt-8">
-                            <article className="journal-article-body max-w-[68ch] mx-auto">
+                            <article className="journal-article-body max-w-[68ch] mx-auto overflow-visible">
                                 <MDXRemote
                                     source={post.content}
                                     components={components}
@@ -176,7 +176,11 @@ export default function PostRenderer({
                     </TStaggerLine>
                 </TStagger>
             </main>
-            <Footer />
+            <TStagger delay={120} revealOnView>
+                <TStaggerLine index={1} className="block">
+                    <Footer />
+                </TStaggerLine>
+            </TStagger>
         </>
     )
 }
