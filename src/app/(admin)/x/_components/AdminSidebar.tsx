@@ -9,6 +9,7 @@ import {
     Note01Icon,
     MusicNote01Icon,
     Image01Icon,
+    ImageUploadIcon,
     Tag01Icon,
     ArrowUpRight01Icon,
     Logout01Icon,
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
     { href: '/x/noteqs', label: 'Notes', exact: false, icon: Note01Icon },
     { href: '/x/songs', label: 'Songs', exact: false, icon: MusicNote01Icon },
     { href: '/x/artposts', label: 'Art', exact: false, icon: Image01Icon },
+    { href: '/x/images', label: 'Images', exact: false, icon: ImageUploadIcon },
     { href: '/x/tags', label: 'Tags', exact: false, icon: Tag01Icon },
 ]
 

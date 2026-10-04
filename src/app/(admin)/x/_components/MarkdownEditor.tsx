@@ -26,6 +26,7 @@ import {
     MinusSignIcon,
     Link02Icon,
     ImageUploadIcon,
+    Image01Icon,
     InformationCircleIcon,
     Alert02Icon,
     CancelCircleIcon,
@@ -341,12 +342,14 @@ function EditorHeader({
     onTabChange,
     isUploading,
     onUploadOpen,
+    onPickerOpen,
     rightSlot,
 }: {
     tab: 'write' | 'preview'
     onTabChange: (t: 'write' | 'preview') => void
     isUploading: boolean
     onUploadOpen: () => void
+    onPickerOpen?: () => void
     rightSlot?: React.ReactNode
 }) {
     return (
@@ -371,6 +374,17 @@ function EditorHeader({
                 <HugeiconsIcon icon={ImageUploadIcon} size={13} />
                 {isUploading ? 'uploading...' : ''}
             </button>
+            {onPickerOpen && (
+                <button
+                    type="button"
+                    onClick={onPickerOpen}
+                    title="Select from uploaded images"
+                    className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2.5 py-2 font-mono text-[9px] tracking-[0.08em] uppercase text-text-dim transition-colors duration-150 hover:text-text-mid"
+                >
+                    <HugeiconsIcon icon={Image01Icon} size={13} />
+                    pick
+                </button>
+            )}
             {rightSlot}
         </div>
     )
@@ -485,6 +499,11 @@ export default function MarkdownEditor({
     const [isFocusMode, setIsFocusMode] = useState(false)
     const [isUploadingImage, setIsUploadingImage] = useState(false)
     const [uploadError, setUploadError] = useState<string | null>(null)
+    const [isPickerOpen, setIsPickerOpen] = useState(false)
+    const [dbImages, setDbImages] = useState<
+        { id: string; url: string; filename: string }[]
+    >([])
+    const [pickerLoading, setPickerLoading] = useState(false)
     const textareaRef = useRef<HTMLTextAreaElement | null>(null)
     const fileInputRef = useRef<HTMLInputElement | null>(null)
     // Preserve selection when toolbar buttons steal focus from the textarea
@@ -858,6 +877,42 @@ export default function MarkdownEditor({
         if (file) uploadImage(file)
     }
 
+    const openImagePicker = async () => {
+        setIsPickerOpen(true)
+        setPickerLoading(true)
+        try {
+            const res = await fetch('/api/images')
+            const payload = await res.json()
+            const images = (payload?.images || []) as {
+                id: string
+                url?: string
+                filename?: string
+                contentType?: string
+                uploadDate?: string
+            }[]
+            setDbImages(
+                images.map((img) => ({
+                    id: img.id,
+                    url: `/api/images/${img.id}`,
+                    filename: img.filename || `image-${img.id}`,
+                }))
+            )
+        } catch {
+            setDbImages([])
+        } finally {
+            setPickerLoading(false)
+        }
+    }
+
+    const selectDatabaseImage = (img: {
+        id: string
+        url: string
+        filename: string
+    }) => {
+        insertAtCursor(`\n\n![${img.filename}](${img.url})\n\n`)
+        setIsPickerOpen(false)
+    }
+
     const wc = wordCount(value)
     const charCount = value.length
 
@@ -876,6 +931,7 @@ export default function MarkdownEditor({
                     onTabChange={setTab}
                     isUploading={isUploadingImage}
                     onUploadOpen={() => fileInputRef.current?.click()}
+                    onPickerOpen={() => openImagePicker()}
                     rightSlot={
                         <div className="ml-auto flex items-center gap-0 pr-1">
                             <span className="pr-3 font-mono text-[9px] tracking-[0.08em] text-line">
@@ -966,6 +1022,67 @@ export default function MarkdownEditor({
                 </div>
             </div>
 
+            {/* Image picker modal */}
+            {isPickerOpen && (
+                <div
+                    className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50"
+                    onClick={() => setIsPickerOpen(false)}
+                >
+                    <div
+                        className="relative max-h-[80vh] w-[90vw] max-w-[640px] overflow-y-auto rounded border border-line bg-bg-card p-5 shadow-xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="mb-3 flex items-center justify-between">
+                            <h3 className="font-mono text-[11px] tracking-[0.1em] uppercase text-text-main">
+                                Select uploaded image
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={() => setIsPickerOpen(false)}
+                                className="text-text-dim hover:text-text-main"
+                                title="Close"
+                            >
+                                <HugeiconsIcon
+                                    icon={CancelCircleIcon}
+                                    size={16}
+                                />
+                            </button>
+                        </div>
+                        {pickerLoading ? (
+                            <p className="font-mono text-xs text-text-dim">
+                                Loading images...
+                            </p>
+                        ) : dbImages.length === 0 ? (
+                            <p className="font-mono text-xs text-text-dim">
+                                No uploaded images found.
+                            </p>
+                        ) : (
+                            <div className="grid grid-cols-3 gap-3">
+                                {dbImages.map((img) => (
+                                    <button
+                                        key={img.id}
+                                        type="button"
+                                        onClick={() => selectDatabaseImage(img)}
+                                        className="group flex flex-col items-center gap-2 rounded border border-line bg-bg p-3 text-center transition-colors hover:border-accent hover:bg-bg-hover"
+                                        title={img.filename}
+                                    >
+                                        <img
+                                            src={img.url}
+                                            alt={img.filename}
+                                            className="h-20 w-full rounded object-cover border border-line"
+                                            loading="lazy"
+                                        />
+                                        <span className="block w-full truncate font-mono text-[9px] text-text-mid">
+                                            {img.filename}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
             {/* Focus mode overlay — rendered via portal */}
             {isFocusMode &&
                 typeof document !== 'undefined' &&
@@ -976,6 +1093,7 @@ export default function MarkdownEditor({
                             onTabChange={setTab}
                             isUploading={isUploadingImage}
                             onUploadOpen={() => fileInputRef.current?.click()}
+                            onPickerOpen={() => openImagePicker()}
                             rightSlot={
                                 <>
                                     <div className="flex-1" />
