@@ -111,7 +111,11 @@ export default async function Page() {
                 </TStaggerLine>
             </TStagger>
 
-            <Footer />
+            <TStagger delay={120} revealOnView>
+                <TStaggerLine index={1} className="block">
+                    <Footer />
+                </TStaggerLine>
+            </TStagger>
         </main>
     )
 }
