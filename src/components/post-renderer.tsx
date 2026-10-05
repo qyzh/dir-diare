@@ -18,6 +18,7 @@ import PostCitation from './post-citation'
 import { SITE_URL } from '@/lib/constants'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import Footer from '@/components/footer'
+import SelectionShare from '@/components/selection-share'
 
 const components = useMDXComponents()
 
@@ -175,6 +176,13 @@ export default function PostRenderer({
                         />
                     </TStaggerLine>
                 </TStagger>
+                {!isArt && (
+                    <SelectionShare
+                        slug={post.slug}
+                        author={post.author}
+                        title={post.title}
+                    />
+                )}
             </main>
             <TStagger delay={120} revealOnView>
                 <TStaggerLine index={1} className="block">
