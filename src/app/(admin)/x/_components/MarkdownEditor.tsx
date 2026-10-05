@@ -8,6 +8,12 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import MdxPreview from './MdxPreview'
+import PreviewSelectionToolbar, {
+    readPreviewSelection,
+    type PreviewFormatAction,
+    type PreviewSelection,
+} from './PreviewSelectionToolbar'
+import { splitMarkdownBlocks, wrapFirstOccurrence } from './markdownBlocks'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
 import {
@@ -53,6 +59,11 @@ interface MarkdownEditorProps {
     placeholder?: string
     /** localStorage key prefix for autosave. Defaults to the current pathname. */
     autoSaveKey?: string
+    /**
+     * Pilot: select text in preview to reveal a floating format toolbar.
+     * Opt-in per page (posts first) — other editors keep legacy behavior.
+     */
+    previewToolbar?: boolean
 }
 
 type ToolbarAction = {
@@ -494,6 +505,7 @@ export default function MarkdownEditor({
     required,
     placeholder,
     autoSaveKey,
+    previewToolbar = false,
 }: MarkdownEditorProps) {
     const [tab, setTab] = useState<'write' | 'preview'>('write')
     const [isFocusMode, setIsFocusMode] = useState(false)
@@ -510,6 +522,45 @@ export default function MarkdownEditor({
     const savedSelectionRef = useRef<{ start: number; end: number } | null>(
         null
     )
+    // ── Preview select-to-format (pilot) ─────────────────────────────────────
+    const [previewSel, setPreviewSel] = useState<PreviewSelection | null>(null)
+    const inlinePreviewWrapRef = useRef<HTMLDivElement | null>(null)
+    const focusPreviewWrapRef = useRef<HTMLDivElement | null>(null)
+
+    const handlePreviewPointerUp = useCallback(
+        (wrapRef: React.RefObject<HTMLDivElement | null>) => () => {
+            if (!previewToolbar) return
+            // Selection isn't updated synchronously on mouseup/touchend.
+            requestAnimationFrame(() => {
+                const wrap = wrapRef.current
+                if (!wrap) return
+                setPreviewSel(readPreviewSelection(wrap))
+            })
+        },
+        [previewToolbar]
+    )
+
+    // Stale anchors: dismiss when the tab, source, or focus mode changes.
+    useEffect(() => {
+        setPreviewSel(null)
+    }, [tab, value, isFocusMode])
+
+    useEffect(() => {
+        if (!previewSel) return
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setPreviewSel(null)
+        }
+        const onDown = (e: MouseEvent) => {
+            if (!(e.target as HTMLElement).closest?.('[data-preview-wrap]'))
+                setPreviewSel(null)
+        }
+        window.addEventListener('keydown', onKey)
+        document.addEventListener('mousedown', onDown)
+        return () => {
+            window.removeEventListener('keydown', onKey)
+            document.removeEventListener('mousedown', onDown)
+        }
+    }, [previewSel])
 
     // ── Autosave to localStorage ─────────────────────────────────────────────
     type AutoSaveStatus = 'idle' | 'pending' | 'saved'
@@ -581,6 +632,50 @@ export default function MarkdownEditor({
             historyIdxRef.current = next.length - 1
         }, 400)
     }, [])
+
+    // Splice open + selected + close into the matching source block.
+    // Falls back to a whole-value search when the anchor can't be mapped
+    // (e.g. text inside custom component roots). No-ops rather than corrupt.
+    const applyPreviewFormat = useCallback(
+        (action: PreviewFormatAction) => {
+            const sel = previewSel
+            setPreviewSel(null)
+            if (!sel) return
+            let next: string | null = null
+            const blocks = splitMarkdownBlocks(value)
+            const block =
+                sel.blockIndex >= 0 && sel.blockIndex < blocks.length
+                    ? blocks[sel.blockIndex]
+                    : null
+            if (block && block.kind !== 'code') {
+                const wrapped = wrapFirstOccurrence(
+                    block.text,
+                    sel.text,
+                    action.open,
+                    action.close
+                )
+                if (wrapped)
+                    next =
+                        value.slice(0, block.start) +
+                        wrapped +
+                        value.slice(block.end)
+            }
+            if (!next) {
+                const wrapped = wrapFirstOccurrence(
+                    value,
+                    sel.text,
+                    action.open,
+                    action.close
+                )
+                if (wrapped) next = wrapped
+            }
+            if (!next) return
+            commitHistory(value)
+            onChange(next)
+            scheduleHistoryPush(next)
+        },
+        [previewSel, value, onChange, commitHistory, scheduleHistoryPush]
+    )
 
     const undo = useCallback(() => {
         if (pendingPushRef.current) {
@@ -986,10 +1081,25 @@ export default function MarkdownEditor({
 
                 {tab === 'preview' && (
                     <div
-                        className="overflow-x-auto px-10 py-5 sm:px-14"
+                        ref={inlinePreviewWrapRef}
+                        data-preview-wrap
+                        onMouseUp={handlePreviewPointerUp(inlinePreviewWrapRef)}
+                        onTouchEnd={handlePreviewPointerUp(
+                            inlinePreviewWrapRef
+                        )}
+                        onScrollCapture={() => setPreviewSel(null)}
+                        className="relative overflow-x-auto px-10 py-5 sm:px-14"
                         style={{ minHeight: `${rows * 1.5}rem` }}
                     >
                         <Preview value={value} />
+                        {previewToolbar && previewSel && (
+                            <PreviewSelectionToolbar
+                                top={previewSel.top}
+                                left={previewSel.left}
+                                below={previewSel.below}
+                                onPick={applyPreviewFormat}
+                            />
+                        )}
                     </div>
                 )}
 
@@ -1145,8 +1255,27 @@ export default function MarkdownEditor({
                         {tab === 'preview' && (
                             <div className="flex flex-1 justify-center overflow-auto">
                                 {/* Extra side pad so annotation arrows can overrun the measure */}
-                                <div className="w-full max-w-[740px] px-16 py-12 sm:px-20">
+                                <div
+                                    ref={focusPreviewWrapRef}
+                                    data-preview-wrap
+                                    onMouseUp={handlePreviewPointerUp(
+                                        focusPreviewWrapRef
+                                    )}
+                                    onTouchEnd={handlePreviewPointerUp(
+                                        focusPreviewWrapRef
+                                    )}
+                                    onScrollCapture={() => setPreviewSel(null)}
+                                    className="relative w-full max-w-[740px] px-16 py-12 sm:px-20"
+                                >
                                     <Preview value={value} />
+                                    {previewToolbar && previewSel && (
+                                        <PreviewSelectionToolbar
+                                            top={previewSel.top}
+                                            left={previewSel.left}
+                                            below={previewSel.below}
+                                            onPick={applyPreviewFormat}
+                                        />
+                                    )}
                                 </div>
                             </div>
                         )}
