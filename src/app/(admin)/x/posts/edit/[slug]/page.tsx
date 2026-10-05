@@ -285,7 +285,6 @@ export default function EditPostPage({
                                             value={content}
                                             onChange={setContent}
                                             rows={22}
-                                            previewToolbar
                                             placeholder="Write your story…
 
 Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01Icon and Cite wrap the selection."
