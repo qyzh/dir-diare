@@ -4,9 +4,23 @@ import {
     MAX_IMAGE_SIZE_BYTES,
     normalizeImageContentType,
     uploadImageBuffer,
+    listImages,
 } from '@/lib/images'
 
 export const runtime = 'nodejs'
+
+export async function GET(request: NextRequest) {
+    const authResult = await checkAuth()
+    if (!authResult.authorized) {
+        return authResult.response
+    }
+    try {
+        const images = await listImages()
+        return NextResponse.json({ images })
+    } catch (error) {
+        return createErrorResponse('Failed to list images', error as Error, 500)
+    }
+}
 
 export async function POST(request: NextRequest) {
     const authResult = await checkAuth()

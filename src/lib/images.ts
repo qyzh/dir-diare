@@ -118,6 +118,36 @@ export async function getImageFileById(
     return fileDoc
 }
 
+export async function listImages(): Promise<UploadedImage[]> {
+    const db = await getDb()
+    const files = await db
+        .collection<ImageFileDocument>(`${IMAGE_BUCKET_NAME}.files`)
+        .find({})
+        .sort({ uploadDate: -1 })
+        .toArray()
+    return files.map((f) => ({
+        id: f._id.toString(),
+        filename: f.filename || f.metadata?.contentType || 'image',
+        contentType: f.contentType || f.metadata?.contentType || '',
+        size: f.length || 0,
+        uploadDate: f.uploadDate
+            ? f.uploadDate.toISOString()
+            : new Date().toISOString(),
+    }))
+}
+
+export async function deleteImage(imageId: ObjectId): Promise<boolean> {
+    const db = await getDb()
+    const bucket = new GridFSBucket(db, { bucketName: IMAGE_BUCKET_NAME })
+    try {
+        await bucket.delete(imageId)
+        return true
+    } catch (error) {
+        // GridFS delete throws if file not found
+        return false
+    }
+}
+
 export async function openImageDownloadStream(imageId: ObjectId) {
     const db = await getDb()
     const bucket = new GridFSBucket(db, { bucketName: IMAGE_BUCKET_NAME })

@@ -1,6 +1,7 @@
 /**
- * Authorized user constant
- * This user has full access to create, edit, and delete content
+ * Display-only author handle (byline, fallbacks, og authors).
+ * NOT used for auth — access is gated by numeric GitHub id
+ * (ADMIN_GITHUB_ID) in src/lib/auth.ts + src/lib/api-helpers.ts.
  */
 export const AUTHORIZED_USER = 'qyzh'
 

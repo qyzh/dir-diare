@@ -1,13 +1,49 @@
 import { Readable } from 'stream'
 import { NextRequest, NextResponse } from 'next/server'
-import { createErrorResponse, createNotFoundResponse } from '@/lib/api-helpers'
+import {
+    checkAuth,
+    createErrorResponse,
+    createNotFoundResponse,
+} from '@/lib/api-helpers'
 import {
     getImageFileById,
     openImageDownloadStream,
     parseImageObjectId,
+    deleteImage,
 } from '@/lib/images'
 
 export const runtime = 'nodejs'
+
+export async function DELETE(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const authResult = await checkAuth()
+    if (!authResult.authorized) {
+        return authResult.response
+    }
+    try {
+        const { id } = await params
+        const imageId = parseImageObjectId(id)
+        if (!imageId) {
+            return NextResponse.json(
+                { error: 'Invalid image id' },
+                { status: 400 }
+            )
+        }
+        const deleted = await deleteImage(imageId)
+        if (!deleted) {
+            return createNotFoundResponse('Image not found')
+        }
+        return NextResponse.json({ success: true })
+    } catch (error) {
+        return createErrorResponse(
+            'Failed to delete image',
+            error as Error,
+            500
+        )
+    }
+}
 
 export async function GET(
     request: NextRequest,

@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
     const rawText = searchParams.get('text')?.trim() ?? ''
     const rawBy = searchParams.get('by')?.trim() ?? ''
     const rawId = searchParams.get('id')?.trim() ?? ''
+    const rawPath = searchParams.get('path')?.trim() ?? ''
 
     if (!rawText) {
         return new Response('Missing text', { status: 400 })
@@ -45,12 +46,15 @@ export async function GET(request: NextRequest) {
     const by = rawBy ? (clamp(rawBy, 120) ?? rawBy) : ''
     const idLabel = rawId ? rawId.slice(0, 24) : ''
     const fontData = await getPixelifyFont()
-    const shortPath =
-        kind === 'song'
-            ? `/m#${rawId}`
-            : kind === 'post'
-              ? `/w/${rawId}`
-              : `/n#${rawId}`
+    const shortPath = rawPath
+        ? rawPath.startsWith('/')
+            ? rawPath
+            : `/${rawPath}`
+        : kind === 'song'
+          ? `/m#${rawId}`
+          : kind === 'post'
+            ? `/w/${rawId}`
+            : `/n#${rawId}`
 
     return new ImageResponse(
         <div

@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
+import { requireAdminSession } from '@/lib/admin-auth'
 import AdminSessionProvider from '@/components/admin-session-provider'
 import ToastProvider from './x/_components/ui/Toaster'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
     title: {
@@ -10,11 +13,15 @@ export const metadata: Metadata = {
     robots: { index: false, follow: false },
 }
 
-export default function AdminLayout({
+export default async function AdminLayout({
     children,
 }: {
     children: React.ReactNode
 }) {
+    // Server guard: no admin HTML/JS ships to non-admin users.
+    // AdminShell keeps its client check as fallback for expired sessions.
+    await requireAdminSession()
+
     return (
         <div className="min-h-screen">
             <AdminSessionProvider>

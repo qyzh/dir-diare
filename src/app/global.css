@@ -1090,25 +1090,21 @@ pre {
 }
 
 /* Mobile: no side gutter — drop the note under the word with a short down-arrow */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .annotation-mark {
         margin-bottom: 1.85em;
     }
-    .annotation-mark__tag {
+    .annotation-mark[data-position] .annotation-mark__tag {
         top: 100%;
-        left: 0;
-        right: auto;
-        margin: 0.1em 0 0 !important;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.05em;
-        max-width: min(12rem, 70vw);
-        transform: none !important;
-    }
-    .annotation-mark[data-position='left'] .annotation-mark__tag {
         left: auto;
         right: 0;
+        margin: 0.1em 0 0 !important;
+        flex-direction: column;
         align-items: flex-end;
+        gap: 0.05em;
+        width: max-content;
+        max-width: min(12rem, 60vw);
+        transform: none !important;
     }
     .annotation-mark__line {
         width: 0;

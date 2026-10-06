@@ -7,7 +7,8 @@ import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { AUTHORIZED_USER, SITE_URL } from '@/lib/constants'
+import { isAdminSession } from '@/lib/admin-auth'
+import { SITE_URL } from '@/lib/constants'
 import PostRenderer from '@/components/post-renderer'
 
 export async function generateMetadata({
@@ -28,7 +29,8 @@ export async function generateMetadata({
     // SECURITY: must check status — caller-gated (plan Q1-B, Q4)
     if (post.status !== 'published') {
         const session = await getServerSession(authOptions)
-        const isAuthor = session?.user?.name === AUTHORIZED_USER
+        // Fail-closed via isAdminSession: missing/empty env denies preview.
+        const isAuthor = isAdminSession(session)
         if (!isAuthor) {
             return {
                 title: 'Post Not Found',
@@ -96,7 +98,8 @@ export default async function Page({
 
     // SECURITY: must check status — caller-gated (plan Q1-B, Q2-A)
     const session = await getServerSession(authOptions)
-    const isAuthor = session?.user?.name === AUTHORIZED_USER
+    // Fail-closed via isAdminSession: missing/empty env denies preview.
+    const isAuthor = isAdminSession(session)
     if (post.status !== 'published' && !isAuthor) {
         notFound()
     }
