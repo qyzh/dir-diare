@@ -6,6 +6,7 @@ import UKButton from '@/components/ui/ukbtn'
 import UKTagUser from '@/components/ui/uktaguser'
 import UKCite from '@/components/ui/ukcite'
 import AttractiveImage from '@/components/ui/mdx-image'
+import Hr from '@/components/ui/mdx-hr'
 
 type HeadingProps = ComponentPropsWithoutRef<'h1'>
 type ParagraphProps = ComponentPropsWithoutRef<'p'>
@@ -390,6 +391,9 @@ const components = {
     ),
     Cite: UKCite,
     Citation: UKCite,
+    hr: Hr,
+    Hr,
+    Divider: Hr,
     img: AttractiveImage,
     Image: AttractiveImage,
 }

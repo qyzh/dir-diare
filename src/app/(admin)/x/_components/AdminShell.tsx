@@ -98,7 +98,7 @@ export default function AdminShell({
             <AdminSidebar />
 
             {/* Page heading — simple, not sticky, centered like public layout */}
-            <div className="mx-auto max-w-3xl px-5 sm:px-8">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                 <header className="flex flex-wrap items-center justify-between gap-4 mt-6">
                     <div className="flex min-w-0 items-center gap-3">
                         {backHref && (
@@ -126,7 +126,7 @@ export default function AdminShell({
             </div>
 
             {/* Content — public width, not sidebar layout, no sticky, mobile bottom-nav padding */}
-            <main className="mx-auto w-full max-w-3xl px-5 pb-20 pt-6 sm:px-8 md:pb-8">
+            <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-6 sm:px-6 md:pb-8 lg:px-8">
                 {children}
             </main>
         </div>

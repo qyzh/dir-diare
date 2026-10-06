@@ -81,7 +81,7 @@ export default function AdminSidebar() {
 
             {/* Desktop: horizontal top bar — mirrors public site-shell width, no sticky */}
             <div className="hidden md:block border-b border-line/60 bg-bg">
-                <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-8 py-3">
+                <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3 lg:px-8">
                     <nav
                         aria-label="Admin primary"
                         className="flex items-center gap-1"
