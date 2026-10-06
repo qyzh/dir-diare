@@ -41,9 +41,9 @@ next-env.d.ts
 # production
 /apidev/
 /docs/
+.idea
 
 # AI
-
 .agents/
 skills-lock.json
 .superpowers/
