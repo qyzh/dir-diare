@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from './auth'
-import { AUTHORIZED_USER } from './constants'
+import { isAdminSession } from './admin-auth'
 
 /**
  * Check if the current user is authorized
@@ -11,7 +11,8 @@ import { AUTHORIZED_USER } from './constants'
 export async function checkAuth() {
     const session = await getServerSession(authOptions)
 
-    if (!session || session.user?.name !== AUTHORIZED_USER) {
+    // Fail-closed via isAdminSession: missing/empty env denies all writes.
+    if (!isAdminSession(session)) {
         return {
             authorized: false,
             response: new NextResponse('Unauthorized', { status: 401 }),

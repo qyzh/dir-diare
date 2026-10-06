@@ -8,7 +8,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Add01Icon, ArrowLeft01Icon } from '@hugeicons/core-free-icons'
 import AdminSidebar from './AdminSidebar'
 import UKButton from '@/components/ui/ukbtn'
-import { AUTHORIZED_USER } from '@/lib/constants'
 
 interface AdminShellProps {
     title: string
@@ -81,7 +80,9 @@ export default function AdminShell({
         )
     }
 
-    if (session?.user?.name !== AUTHORIZED_USER) {
+    // Fail-closed: missing/empty env denies access.
+    const adminId = process.env.NEXT_PUBLIC_ADMIN_GITHUB_ID ?? ''
+    if (!adminId || session?.user?.githubId !== adminId) {
         return (
             <div className="flex h-screen items-center justify-center bg-bg font-mono text-[11px] tracking-[0.12em] text-text-dim">
                 not authorized.

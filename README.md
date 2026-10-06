@@ -77,6 +77,13 @@ GITHUB_SECRET=your_github_client_secret
 NEXTAUTH_SECRET=your_nextauth_secret
 NEXTAUTH_URL=http://localhost:3000
 
+# Admin allowlist — immutable GitHub numeric id (fail-closed if unset).
+# Look up via https://api.github.com/users/<username> ("id" field).
+ADMIN_GITHUB_ID=4543282
+# Same value, exposed to the browser for the /x client gate.
+# The numeric id is public (visible on api.github.com), not a secret.
+NEXT_PUBLIC_ADMIN_GITHUB_ID=4543282
+
 # Optional integrations
 UNSPLASH_ACCESS_KEY=your_unsplash_access_key
 UNSPLASH_USERNAME=your_unsplash_username
