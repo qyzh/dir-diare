@@ -75,21 +75,19 @@ function isAnchorInArticle(
 export interface SelectionShareProps {
     /** Post slug — used for the source URL and the OG image id label. */
     slug: string
-    /** Post author — shown as the quote attribution in the image/link payload. */
-    author?: string
-    /** Post title — used for the shared file title. */
+    /** Post title — shown below the quote in the image/link payload. */
     title?: string
 }
 
 /** Quoted-selection + source link payload copied as plain text. */
 export function buildQuoteLinkPayload(
     text: string,
-    author: string | undefined,
+    attribution: string | undefined,
     postUrl: string
 ): string {
     const note = clampText(text, CLAMP_LINK)
-    const attribution = author ? ` — ${author}` : ''
-    return `“${note}”${attribution}\n— via ${postUrl}`
+    const by = attribution ? ` — ${attribution}` : ''
+    return `“${note}”${by}\n— via ${postUrl}`
 }
 
 /** `URLSearchParams` string for the `/og/story` quote image of a selection. */
@@ -97,7 +95,7 @@ export function buildQuoteStorySearch(
     slug: string,
     shortPath: string,
     text: string,
-    author: string | undefined
+    attribution: string | undefined
 ): string {
     const params = new URLSearchParams({
         kind: 'quote',
@@ -105,7 +103,7 @@ export function buildQuoteStorySearch(
         id: slug,
         path: shortPath,
     })
-    const by = author ?? ''
+    const by = attribution ?? ''
     if (by) params.set('by', by)
     return params.toString()
 }
@@ -119,7 +117,6 @@ export function buildQuoteFilename(slug: string): string {
 
 export default function SelectionShare({
     slug,
-    author = 'qyzh',
     title = slug,
 }: SelectionShareProps) {
     const [open, setOpen] = useState(false)
@@ -206,7 +203,7 @@ export default function SelectionShare({
         actionGuardRef.current = true
         setBusy('link')
         try {
-            const payload = buildQuoteLinkPayload(text, author, postUrl)
+            const payload = buildQuoteLinkPayload(text, title, postUrl)
             const ok = await copyText(payload)
             if (ok) {
                 flashCopied('link')
@@ -223,10 +220,10 @@ export default function SelectionShare({
 
     const onShareImage = async () => {
         if (busy) return
-        const storyUrl = `/og/story?${buildQuoteStorySearch(slug, shortPath, text, author)}`
+        const storyUrl = `/og/story?${buildQuoteStorySearch(slug, shortPath, text, title)}`
         const filename = buildQuoteFilename(slug)
         const shareTitle = `${title} — dir-diare`
-        const shareText = `“${clampText(text, 140)}”${author ? ` — ${author}` : ''}`
+        const shareText = `“${clampText(text, 140)}”${title ? ` — ${title}` : ''}`
         actionGuardRef.current = true
         setBusy('share')
         try {

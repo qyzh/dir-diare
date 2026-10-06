@@ -177,11 +177,7 @@ export default function PostRenderer({
                     </TStaggerLine>
                 </TStagger>
                 {!isArt && (
-                    <SelectionShare
-                        slug={post.slug}
-                        author={post.author}
-                        title={post.title}
-                    />
+                    <SelectionShare slug={post.slug} title={post.title} />
                 )}
             </main>
             <TStagger delay={120} revealOnView>
