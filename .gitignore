@@ -67,6 +67,7 @@ app/w/\[slug\]/post-page.tsx
 graphify-out/
 
 # archify - local diagrams, do not commit
+.archify/
 archify-*.html
 archify-*.visual-check.*
 archify-*.visual-check.json
