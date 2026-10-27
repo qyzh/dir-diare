@@ -9,11 +9,11 @@ Applies to all coding agents in this repository. Read `CLAUDE.md` for Claude-spe
 3. Make focused changes and run checks according to §4. Investigate failures; distinguish introduced problems from existing or environment-related failures.
 4. Before handoff, inspect the diff and report changed files, checks actually run, remaining limitations, and commit/PR status.
 
-Commit, push, create PRs, merge, and publish tags only when requested or already authorized for this task. Reuse existing authorization; do not ask again for the same action. Stage only task-related files or hunks and inspect the staged diff before committing.
+Commit, push, create PRs, and merge only when requested or already authorized for this task. Reuse existing authorization; do not ask again for the same action. Stage only task-related files or hunks and inspect the staged diff before committing.
 
 ## 1. Branch & Merge Protocol
 
-**All branch integration must use Pull Requests.** Never push directly to `main`/`dev` or merge locally onto them. Authorized pushes to feature/hotfix branches and release tags are allowed.
+**All branch integration must use Pull Requests.** Never push directly to `main`/`dev` or merge locally onto them. Authorized pushes to feature/hotfix branches are allowed.
 
 | Branch      | Start from | PR target          | Purpose              |
 | ----------- | ---------- | ------------------ | -------------------- |
@@ -22,7 +22,7 @@ Commit, push, create PRs, merge, and publish tags only when requested or already
 | `dev`       | —          | `main`             | Versioned release    |
 | `main`      | —          | —                  | Protected production |
 
-For a release, version bump, release tag, or hotfix reconciliation, read [.github/RELEASING.md](.github/RELEASING.md) before acting. It defines SemVer selection, synchronized version fields, PR order, and tagging.
+For a release, version bump, or hotfix reconciliation, read [.github/RELEASING.md](.github/RELEASING.md) before acting. It defines SemVer selection, synchronized version fields, PR order, and versioned commit/PR messages. Do not create Git tags or GitHub Releases.
 
 ## 2. Commit & PR Messages
 

@@ -1,19 +1,25 @@
 import { beforeEach, expect, it, vi } from 'vitest'
+import { Writable } from 'node:stream'
 import { MongoRuntimeError, ObjectId } from 'mongodb'
 import { NextRequest } from 'next/server'
+import sharp from 'sharp'
 import { DELETE } from '@/app/api/images/[id]/route'
+import { POST } from '@/app/api/images/route'
 import { deleteImage } from './images'
 
 const storage = vi.hoisted(() => ({
     delete: vi.fn(),
     getDb: vi.fn(),
     auth: vi.fn(),
+    upload: vi.fn(),
+    write: vi.fn(),
 }))
 vi.mock('./db-helpers', () => ({ getDb: storage.getDb }))
 vi.mock('mongodb', async (importOriginal) => ({
     ...(await importOriginal<typeof import('mongodb')>()),
     GridFSBucket: class {
         delete = storage.delete
+        openUploadStream = storage.upload
     },
 }))
 vi.mock('@/lib/api-helpers', async (importOriginal) => ({
@@ -26,6 +32,84 @@ beforeEach(() => {
     storage.getDb.mockResolvedValue({})
     storage.delete.mockResolvedValue(undefined)
     storage.auth.mockResolvedValue({ authorized: true })
+    storage.upload.mockImplementation(() =>
+        Object.assign(
+            new Writable({
+                write(chunk, _encoding, callback) {
+                    storage.write(chunk)
+                    callback()
+                },
+            }),
+            { id: new ObjectId() }
+        )
+    )
+})
+
+function uploadRequest(
+    buffer: Buffer,
+    type = 'image/png',
+    filename = 'art.png'
+) {
+    const form = new FormData()
+    form.append('file', new Blob([new Uint8Array(buffer)], { type }), filename)
+    return new NextRequest('https://example.test/api/images', {
+        method: 'POST',
+        body: form,
+    })
+}
+
+it('returns 400 for invalid images before touching storage', async () => {
+    const response = await POST(uploadRequest(Buffer.from('fake PNG')))
+    expect(response?.status).toBe(400)
+    expect(await response!.json()).toHaveProperty('error')
+    expect(storage.getDb).not.toHaveBeenCalled()
+    expect(storage.upload).not.toHaveBeenCalled()
+})
+
+it('stores optimized bytes and returns matching file metadata', async () => {
+    const png = await sharp({
+        create: {
+            width: 128,
+            height: 128,
+            channels: 4,
+            background: '#ff000080',
+        },
+    })
+        .png()
+        .toBuffer()
+    const response = await POST(uploadRequest(png))
+    expect(response?.status).toBe(201)
+    const payload = await response!.json()
+    const stored = storage.write.mock.calls[0][0] as Buffer
+    expect(payload.filename).toBe('art.webp')
+    expect(payload.contentType).toBe('image/webp')
+    expect(payload.size).toBe(stored.length)
+    expect(stored.length).toBeLessThan(png.length)
+    expect(storage.upload).toHaveBeenCalledWith('art.webp', {
+        metadata: { contentType: 'image/webp' },
+    })
+    expect(payload.url).toBe(`/api/images/${payload.id}`)
+})
+
+it('preserves upload authentication and storage failure outcomes', async () => {
+    storage.auth.mockResolvedValueOnce({
+        authorized: false,
+        response: new Response('Unauthorized', { status: 401 }),
+    })
+    expect((await POST(uploadRequest(Buffer.from('fake'))))?.status).toBe(401)
+    expect(storage.getDb).not.toHaveBeenCalled()
+    const png = await sharp({
+        create: { width: 8, height: 8, channels: 3, background: 'red' },
+    })
+        .png()
+        .toBuffer()
+    storage.getDb.mockRejectedValueOnce(new Error('Storage unavailable'))
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+        expect((await POST(uploadRequest(png)))?.status).toBe(500)
+    } finally {
+        log.mockRestore()
+    }
 })
 
 it('returns false only for the GridFS missing-file outcome', async () => {

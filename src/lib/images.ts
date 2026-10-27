@@ -1,8 +1,10 @@
 import { GridFSBucket, MongoRuntimeError, ObjectId } from 'mongodb'
 import { getDb } from './db-helpers'
+import { prepareImageUpload } from './image-upload'
+
+export { MAX_IMAGE_SIZE_BYTES } from './image-upload'
 
 export const IMAGE_BUCKET_NAME = 'images'
-export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
 export const ALLOWED_IMAGE_TYPES = new Set([
     'image/jpeg',
     'image/jpg',
@@ -79,18 +81,19 @@ export async function uploadImageBuffer(
     filename: string,
     contentType: string
 ): Promise<UploadedImage> {
+    const prepared = await prepareImageUpload(buffer, filename, contentType)
     const db = await getDb()
     const bucket = new GridFSBucket(db, { bucketName: IMAGE_BUCKET_NAME })
-    const normalizedFilename = normalizeFilename(filename)
+    const normalizedFilename = normalizeFilename(prepared.filename)
 
     const uploadStream = bucket.openUploadStream(normalizedFilename, {
-        metadata: { contentType },
+        metadata: { contentType: prepared.contentType },
     })
 
     await new Promise<void>((resolve, reject) => {
         uploadStream.on('error', reject)
         uploadStream.on('finish', () => resolve())
-        uploadStream.end(buffer)
+        uploadStream.end(prepared.buffer)
     })
 
     const fileId = uploadStream.id
@@ -102,8 +105,8 @@ export async function uploadImageBuffer(
     return {
         id: objectId.toString(),
         filename: normalizedFilename,
-        contentType,
-        size: buffer.length,
+        contentType: prepared.contentType,
+        size: prepared.buffer.length,
         uploadDate: new Date().toISOString(),
     }
 }
