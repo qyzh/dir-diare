@@ -14,7 +14,7 @@ The name is a play on **"directory"** and **"diary"**. In programming, a directo
 
 The project features a "pixel terminal" theme redesign:
 
-- **Typography**: Pixelify Sans (headings) paired with Courier Prime (body/code) for a retro terminal feel.
+- **Typography**: Pixelify Sans (headings) paired with Courier Prime (body/code) and Reenie Beanie (handwriting) for a retro terminal feel.
 - **Color Palette**: Dark tones (`#1e1e1e` background) with a warm gold accent (`#c4aa7e`) and muted text scales.
 - **UI Components**: Custom `uk*`-prefixed components (buttons, callouts, tag users, badges) that mimic CLI elements and terminal windows.
 
@@ -22,9 +22,11 @@ The project features a "pixel terminal" theme redesign:
 
 - **Journal (`/w`)**: MDX articles and long-form thoughts on technology and life, with tags, syntax-highlighted code, and TOC.
 - **Art Showcase (`/l`)**: A collection of things crafted or worked on, with per-post detail pages.
+- **Songs (`/m`)**: Favourite tracks, grouped by date, with covers and shareable story cards.
 - **NoteQ (`/n`)**: Quick quotes and snippets, with clickable source links.
 - **Gallery (`/g`)**: A visual archive of photographs, served from the user's Unsplash account.
-- **Admin Dashboard (`/x`)**: A secure, GitHub OAuth-protected panel for full CRUD operations of posts, art posts, noteqs, and tags.
+- **About (`/about`)**: Who's behind the site, and what writing, art, notes, and music live here.
+- **Admin Dashboard (`/x`)**: A secure, GitHub OAuth-protected panel for CRUD of posts, art posts, notes, tags, songs, and images.
 - **Kudos**: Readers can give kudos to journal posts.
 
 ## Tech Stack
@@ -37,34 +39,8 @@ Built for performance and a modern developer experience:
 - **Authentication**: [NextAuth.js](https://next-auth.js.org/) (GitHub OAuth with restricted access)
 - **MDX**: [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) with [sugar-high](https://github.com/huozhi/sugar-high) syntax highlighting
 - **Icons**: [Hugeicons Free](https://hugeicons.com/) (`@hugeicons/core-free-icons` Stroke Rounded + `@hugeicons/react`)
-- **Typography**: Google Fonts (Pixelify Sans, Courier Prime)
+- **Typography**: Google Fonts (Pixelify Sans, Courier Prime, Reenie Beanie)
 - **Deployment**: [Vercel](https://vercel.com) (with Analytics and Speed Insights)
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js**: 24.x
-- **npm**: 11.x
-- **MongoDB**: Local or Atlas instance
-- **GitHub App**: For authentication
-- **Unsplash account**: For the gallery (`/g`)
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/dir-diare.git
-
-# Navigate to the directory
-cd dir-diare
-
-# Install dependencies
-npm install
-
-# Start the development server
-npm run dev
-```
 
 ## Environment Setup
 
@@ -84,23 +60,13 @@ ADMIN_GITHUB_ID=4543282
 # The numeric id is public (visible on api.github.com), not a secret.
 NEXT_PUBLIC_ADMIN_GITHUB_ID=4543282
 
+# Optional: HMAC secret for kudos cookies. Unset, kudos identity is a no-op.
+KUDOS_SECRET=your_kudos_secret
+
 # Optional integrations
 UNSPLASH_ACCESS_KEY=your_unsplash_access_key
 UNSPLASH_USERNAME=your_unsplash_username
 ```
-
-## Development & Workflow
-
-This project follows a structured branch and release workflow:
-
-- **`main`**: Production-ready code only.
-- **`dev`**: Integration branch for new features and fixes.
-- **`feat/*`**: Feature branches (from `dev`).
-- **`fix/*`**: Bug fix branches (from `dev`).
-
-### Release Cycle
-
-Merges from `dev` to `main` trigger a new release. We use semantic versioning (`vMAJOR.MINOR.PATCH`) for tagging releases.
 
 ## License
 
