@@ -156,97 +156,231 @@
     }
 }
 
-/* Character-only launch scene; all motion stays on the compositor. */
+/* A character-built launchpad that launches once when it enters view. */
 .footer-launch {
     container-type: inline-size;
-    margin-top: 24px;
+    margin: 36px 0 20px;
+    border-top: 1px solid var(--color-line);
+    font-family: var(--font-body);
+}
+
+.footer-launch-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 16px;
+    color: var(--color-text-main);
+    font-size: 12px;
+}
+
+.footer-launch-heading > :last-child {
+    color: var(--color-text-dim);
+    font-size: 10px;
+    align-self: center;
 }
 
 .footer-launch-scene {
     position: relative;
-    display: grid;
-    justify-items: center;
+    isolation: isolate;
     overflow: hidden;
-    color: var(--color-text-bright);
-    font-size: min(1.48cqw, 9px);
+    margin-top: 12px;
+    color: var(--color-text-main);
+    font-size: min(1.6cqw, 9px);
+    line-height: 1.15;
+    height: 48.3em;
     mask-image: linear-gradient(
         to bottom,
         transparent,
         black 8%,
-        black 78%,
+        black 88%,
         transparent
     );
 }
 
 .footer-launch-scene pre {
-    grid-area: 1 / 1;
     margin: 0;
     padding: 0;
     border: 0;
+    border-radius: 0;
     background: none;
     color: inherit;
     font-family: 'Courier New', monospace;
     font-size: inherit;
-    line-height: 1.1;
+    line-height: inherit;
     letter-spacing: 0;
     white-space: pre;
+    overflow: visible;
     user-select: none;
     pointer-events: none;
 }
 
-.footer-launch-scene .footer-launch-sky {
-    opacity: 0.35;
-    transform-origin: 50% 40%;
-    animation: footer-launch-orbit 12s ease-in-out infinite;
+.footer-launch-sky,
+.footer-launch-ground,
+.footer-launch-smoke {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100ch;
+    margin-left: -50ch !important;
 }
 
-.footer-launch-scene .footer-launch-terrain {
-    opacity: 0.4;
+.footer-launch-sky {
+    opacity: 0.55;
+    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.footer-launch-exhaust {
-    animation: footer-launch-burn 1.6s steps(1, end) infinite;
+.footer-launch-ground {
+    opacity: 0.6;
 }
 
-.footer-launch-exhaust-1 {
+.footer-launch-scene .footer-launch-smoke {
+    color: var(--color-accent);
     opacity: 0;
-    animation-delay: -0.8s;
+}
+
+.footer-launch-vehicle {
+    position: absolute;
+    top: 20.7em;
+    left: 50%;
+    width: 15ch;
+    margin-left: -7.5ch;
+    color: var(--color-accent);
 }
 
 .footer-launch-scene .footer-launch-rocket {
-    position: absolute;
-    top: 14.3em;
-    left: 50%;
-    transform: translateX(-50%);
-    animation: footer-launch-rise 4s ease-in-out infinite;
+    color: var(--color-text-bright);
 }
 
-@keyframes footer-launch-orbit {
-    0%,
-    100% {
-        transform: scale(1);
+.footer-launch-flame {
+    opacity: 0;
+}
+
+.footer-launch-coordinate,
+.footer-launch-signal {
+    position: absolute;
+    font-size: 1.1em;
+    color: var(--color-text-dim);
+}
+
+.footer-launch-coordinate {
+    left: 5%;
+    top: 17%;
+    max-width: 12ch;
+    line-height: 1.5;
+}
+
+.footer-launch-signal {
+    right: 8%;
+    top: 63%;
+    color: var(--color-accent);
+}
+
+.footer-launch-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0 16px;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.footer-launch-status p {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--color-text-mid);
+}
+
+.footer-launch-status-dot {
+    color: var(--color-accent);
+    font-size: 8px;
+}
+
+.footer-launch[data-phase='countdown'] .footer-launch-flame {
+    opacity: 0.65;
+    transform: scaleY(0.45);
+    transform-origin: top;
+}
+
+.footer-launch[data-phase='flight'] .footer-launch-vehicle {
+    animation: footer-launch-liftoff 2800ms cubic-bezier(0.77, 0, 0.175, 1)
+        forwards;
+}
+
+.footer-launch[data-phase='flight'] .footer-launch-flame {
+    animation: footer-launch-burn 180ms steps(2, end) infinite;
+}
+
+.footer-launch[data-phase='flight'] .footer-launch-smoke {
+    animation: footer-launch-smoke 2800ms cubic-bezier(0.23, 1, 0.32, 1)
+        forwards;
+}
+
+.footer-launch[data-phase='complete'] .footer-launch-vehicle {
+    opacity: 0;
+}
+
+@keyframes footer-launch-liftoff {
+    0% {
+        transform: translateY(0);
     }
-    50% {
-        transform: scale(1.025);
+    12% {
+        transform: translateY(-0.4em);
+    }
+    100% {
+        transform: translateY(-48em);
     }
 }
 
 @keyframes footer-launch-burn {
-    0% {
-        opacity: 0.9;
+    from {
+        opacity: 0.7;
+        transform: scaleY(0.85);
     }
-    50% {
-        opacity: 0;
+    to {
+        opacity: 1;
+        transform: scaleY(1.1);
     }
 }
 
-@keyframes footer-launch-rise {
-    0%,
-    100% {
-        transform: translateX(-50%) translateY(0);
+@keyframes footer-launch-smoke {
+    0% {
+        opacity: 0;
+        transform: translateY(0);
     }
-    50% {
-        transform: translateX(-50%) translateY(-0.2em);
+    20% {
+        opacity: 0.85;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(1em);
+    }
+}
+
+@container (max-width: 380px) {
+    .footer-launch-heading > :last-child {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer-launch-scene .footer-launch-sky {
+        transform: none !important;
+        transition: none;
+    }
+    .footer-launch[data-phase='flight'] .footer-launch-vehicle {
+        animation: none;
+        opacity: 0;
+    }
+    .footer-launch[data-phase='flight'] .footer-launch-smoke {
+        animation: none;
+        opacity: 0.4;
+    }
+    .footer-launch[data-phase='flight'] .footer-launch-flame {
+        animation: none;
     }
 }
 
@@ -711,10 +845,6 @@
     .t-shimmer::before {
         animation: none !important;
     }
-
-    .footer-launch-scene pre {
-        animation: none !important;
-    }
 }
 
 ::selection {
@@ -936,78 +1066,101 @@ pre {
 .container {
 }
 
-/* ── Red-pen strikethrough ── */
+/* Ink is fully readable without animation; only the pen strokes reveal. */
 :root {
     --color-strike-red: #e5484d;
     --font-hand: var(--font-reenie-beanie), cursive;
+    --ink-delay: 0ms;
+}
+
+/* Let the existing article reveal finish before putting ink on the page. */
+.t-stagger .journal-article-body {
+    --ink-delay: calc(var(--stagger-dur) + 160ms);
+}
+
+.marker-mark {
+    animation: ink-marker 550ms var(--stagger-ease) var(--ink-delay) backwards;
 }
 
 .strike-mark {
     position: relative;
     display: inline-block;
-    text-decoration: line-through wavy var(--color-strike-red);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 2px;
-    transform: rotate(-1deg);
+    text-decoration: none;
     color: inherit;
 }
-
-.strike-mark[data-note] {
-    margin-top: 0.55em;
+.strike-mark__text {
+    position: relative;
 }
-
+.strike-mark__text::after {
+    content: '';
+    position: absolute;
+    left: -0.05em;
+    right: -0.05em;
+    top: 50%;
+    border-top: 2px solid var(--color-strike-red);
+    transform: rotate(-2deg);
+    pointer-events: none;
+    animation: ink-write 400ms var(--stagger-ease) var(--ink-delay) backwards;
+}
+.strike-mark[data-note] {
+    margin-top: 0.75em;
+}
 .strike-mark__note {
     position: absolute;
     left: 50%;
-    bottom: calc(100% - 0.5em);
+    bottom: calc(100% - 0.25em);
     transform: translateX(-50%) rotate(-4deg);
     white-space: nowrap;
     font-family: var(--font-hand);
     font-size: 1.4em;
-    line-height: 0.8;
+    line-height: 1.05;
     color: var(--color-strike-red);
-    text-decoration: none;
+    animation: ink-write 650ms steps(18, end) calc(var(--ink-delay) + 280ms)
+        backwards;
 }
 
-/* ── Hand-drawn circle & wavy underline (color via --mark-color) ── */
 .underline-mark {
-    text-decoration-line: underline;
-    text-decoration-style: wavy;
-    text-decoration-color: var(--mark-color, var(--color-strike-red));
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-    text-decoration-skip-ink: none;
+    text-decoration: none;
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    background-size: 100% 0.35em;
+    padding-bottom: 0.15em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    animation: ink-underline 550ms var(--stagger-ease) var(--ink-delay)
+        backwards;
 }
 
 .circle-mark {
     position: relative;
     display: inline-block;
+    max-width: 100%;
     padding: 0.05em 0.45em;
     margin: 0 0.1em;
-    isolation: isolate;
+    overflow-wrap: anywhere;
 }
-
-.circle-mark::before,
-.circle-mark::after {
-    content: '';
+.circle-mark__ink {
     position: absolute;
-    inset: -0.1em -0.05em;
-    z-index: -1;
+    inset: -0.15em -0.1em;
+    width: calc(100% + 0.2em);
+    height: calc(100% + 0.3em);
+    overflow: visible;
     pointer-events: none;
-    border: 2px solid var(--mark-color, var(--color-strike-red));
+    fill: none;
+    stroke: var(--mark-color, var(--color-strike-red));
+    stroke-width: 1.5;
 }
-
-.circle-mark::before {
-    border-radius: 55% 45% 50% 50% / 60% 50% 50% 40%;
-    transform: rotate(-2deg);
+.circle-mark__ink path {
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: ink-circle 650ms var(--stagger-ease) var(--ink-delay) backwards;
 }
-
-.circle-mark::after {
-    inset: -0.18em -0.12em -0.12em -0.1em;
-    border-radius: 48% 52% 45% 55% / 50% 58% 42% 50%;
-    border-width: 1.5px;
-    opacity: 0.75;
-    transform: rotate(1.5deg);
+.circle-mark__ink path + path {
+    opacity: 0.6;
+    stroke-width: 1;
+    animation-delay: calc(var(--ink-delay) + 120ms);
 }
 
 /* Annotation: handwritten note + angled arrow (may paint past the measure) */
@@ -1050,6 +1203,7 @@ pre {
     width: var(--annotation-line);
     height: 0;
     border-top: 1.5px solid var(--mark-color);
+    animation: ink-write 400ms var(--stagger-ease) var(--ink-delay) backwards;
 }
 .annotation-mark[data-position='right'] .annotation-mark__line {
     transform: rotate(-9deg);
@@ -1081,6 +1235,8 @@ pre {
     font-size: 1.35em;
     line-height: 0.9;
     color: var(--mark-color);
+    animation: ink-write 650ms steps(18, end) calc(var(--ink-delay) + 280ms)
+        backwards;
 }
 .annotation-mark[data-position='right'] .annotation-mark__note {
     transform: rotate(-3deg);
@@ -1089,44 +1245,147 @@ pre {
     transform: rotate(3deg);
 }
 
-/* Mobile: no side gutter — drop the note under the word with a short down-arrow */
+/* Mobile keeps floating, angled side notes; placement fits the reading width. */
 @media (max-width: 768px) {
     .annotation-mark {
-        margin-bottom: 1.85em;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+    .annotation-mark[data-note] {
+        margin-top: var(--annotation-space, 2.5em);
     }
     .annotation-mark[data-position] .annotation-mark__tag {
-        top: 100%;
-        left: auto;
-        right: 0;
-        margin: 0.1em 0 0 !important;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 0.05em;
+        top: var(--annotation-note-top, -2.5em);
+        left: var(--annotation-note-left, 0px);
+        right: auto;
+        margin: 0;
+        display: block;
         width: max-content;
-        max-width: min(12rem, 60vw);
-        transform: none !important;
+        max-width: min(12rem, 55vw, var(--annotation-max-width, 100vw));
+        transform: none;
     }
-    .annotation-mark__line {
-        width: 0;
-        height: 0.65em;
-        border-top: 0;
-        border-left: 1.5px solid var(--mark-color);
-        margin-inline: 0.45em;
-        transform: none !important;
+    .annotation-mark[data-position] .annotation-mark__line {
+        position: absolute;
+        left: var(--annotation-arrow-x, 0px);
+        top: var(--annotation-arrow-y, 100%);
+        width: var(--annotation-arrow-length, 1.5em);
+        height: 0;
+        margin: 0;
+        transform: rotate(var(--annotation-arrow-angle, -20deg));
+        transform-origin: left center;
     }
     .annotation-mark[data-position] .annotation-mark__line::before {
-        top: -1px;
-        left: -4.5px;
+        left: -1px;
         right: auto;
-        transform: rotate(135deg);
+        transform: rotate(45deg);
     }
     .annotation-mark__note {
+        display: block;
         white-space: normal;
         overflow-wrap: anywhere;
         line-height: 1.05;
-        transform: rotate(-2deg) !important;
     }
-    .annotation-mark[data-position='left'] .annotation-mark__note {
-        transform: rotate(2deg) !important;
+    .annotation-mark[data-mobile-side='right'] .annotation-mark__note {
+        transform: rotate(-3deg);
+    }
+    .annotation-mark[data-mobile-side='left'] .annotation-mark__note {
+        transform: rotate(3deg);
+    }
+}
+
+/* Correction notes keep the safe wrapping added alongside the ink effects. */
+@media (min-width: 769px) {
+    .strike-mark[data-note] {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 100%;
+        margin-top: 0;
+        vertical-align: bottom;
+    }
+    .strike-mark__note {
+        position: static;
+        max-width: 12rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        transform: none;
+    }
+}
+@media (max-width: 768px) {
+    .strike-mark[data-note] {
+        display: inline-flex;
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        vertical-align: top;
+        max-width: 100%;
+        margin: 0.1em 0 0.35em;
+        overflow-wrap: anywhere;
+    }
+    .strike-mark__note {
+        position: static;
+        max-width: min(12rem, 100%);
+        margin-top: 0.15em;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.15;
+        transform: none;
+    }
+}
+
+.t-stagger:not(.is-shown)
+    .journal-article-body
+    :is(
+        .marker-mark,
+        .underline-mark,
+        .strike-mark__note,
+        .annotation-mark__line,
+        .annotation-mark__note,
+        .circle-mark__ink path
+    ),
+.t-stagger:not(.is-shown) .journal-article-body .strike-mark__text::after {
+    animation-play-state: paused;
+}
+
+@keyframes ink-write {
+    from {
+        clip-path: inset(-0.3em 100% -0.3em -0.3em);
+    }
+    to {
+        clip-path: inset(-0.3em);
+    }
+}
+@keyframes ink-marker {
+    from {
+        background-size: 0% 82%;
+    }
+    to {
+        background-size: 100% 82%;
+    }
+}
+@keyframes ink-underline {
+    from {
+        background-size: 0% 0.35em;
+    }
+    to {
+        background-size: 100% 0.35em;
+    }
+}
+@keyframes ink-circle {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .marker-mark,
+    .underline-mark,
+    .strike-mark__text::after,
+    .strike-mark__note,
+    .annotation-mark__line,
+    .annotation-mark__note,
+    .circle-mark__ink path {
+        animation: none;
     }
 }
