@@ -7,6 +7,7 @@ import UKTagUser from '@/components/ui/uktaguser'
 import UKCite from '@/components/ui/ukcite'
 import AttractiveImage from '@/components/ui/mdx-image'
 import Hr from '@/components/ui/mdx-hr'
+import AnnotationMark from '@/components/ui/annotation-mark'
 
 type HeadingProps = ComponentPropsWithoutRef<'h1'>
 type ParagraphProps = ComponentPropsWithoutRef<'p'>
@@ -41,7 +42,7 @@ const MARK_RGB: Record<NonNullable<MarkProps['color']>, string> = {
     red: '248, 113, 113',
 }
 
-const MarkComponent = ({
+export const MarkComponent = ({
     color = 'yellow',
     className,
     style,
@@ -61,7 +62,7 @@ const MarkComponent = ({
     }
     return (
         <mark
-            className={`text-text-bright px-[0.3em] -mx-[0.05em]${className ? ` ${className}` : ''}`}
+            className={`marker-mark text-text-bright px-[0.3em] -mx-[0.05em]${className ? ` ${className}` : ''}`}
             style={markStyle}
             {...props}
         />
@@ -87,7 +88,7 @@ export const StrikeComponent = ({
                 {note}
             </span>
         )}
-        {children}
+        <span className="strike-mark__text">{children}</span>
     </del>
 )
 
@@ -128,8 +129,9 @@ export const AnnotationComponent = ({
     children,
     ...props
 }: NoteProps) => (
-    <span
+    <AnnotationMark
         className={`annotation-mark${className ? ` ${className}` : ''}`}
+        data-note={note ? '' : undefined}
         data-position={position === 'left' ? 'left' : 'right'}
         data-line={line === 'short' || line === 'long' ? line : 'auto'}
         style={annotationStyle(color, style)}
@@ -147,20 +149,39 @@ export const AnnotationComponent = ({
                 </span>
             </span>
         )}
-    </span>
+    </AnnotationMark>
 )
 
 export const CircleComponent = ({
     color = 'red',
     className,
     style,
+    children,
     ...props
 }: AnnotationProps) => (
     <span
         className={`circle-mark${className ? ` ${className}` : ''}`}
         style={annotationStyle(color, style)}
         {...props}
-    />
+    >
+        {children}
+        <svg
+            className="circle-mark__ink"
+            viewBox="0 0 100 40"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+        >
+            <path
+                pathLength="1"
+                d="M 48 3 C 80 -2 100 9 97 23 C 95 38 64 40 35 37 C 8 36 -2 27 3 16 C 7 5 28 1 52 3"
+            />
+            <path
+                pathLength="1"
+                d="M 54 2 C 25 -1 2 8 1 21 C 0 35 28 41 59 38 C 90 37 102 26 98 14 C 94 4 74 1 47 2"
+            />
+        </svg>
+    </span>
 )
 
 export const UnderlineComponent = ({
@@ -168,13 +189,23 @@ export const UnderlineComponent = ({
     className,
     style,
     ...props
-}: AnnotationProps) => (
-    <span
-        className={`underline-mark${className ? ` ${className}` : ''}`}
-        style={annotationStyle(color, style)}
-        {...props}
-    />
-)
+}: AnnotationProps) => {
+    const ink = NOTE_RGB[color ?? 'red'] ?? NOTE_RGB.red
+    const wave = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 6" preserveAspectRatio="none"><path d="M0 3 Q4 0 8 3 T16 3 T24 3 T32 3 T40 3 T48 3 T56 3 T64 3 T72 3 T80 3 T88 3 T96 3 T104 3" fill="none" stroke="rgb(${ink})" stroke-width="1.5"/></svg>`
+    )
+    return (
+        <span
+            className={`underline-mark${className ? ` ${className}` : ''}`}
+            style={{
+                ...annotationStyle(color, undefined),
+                backgroundImage: `url("data:image/svg+xml,${wave}")`,
+                ...style,
+            }}
+            {...props}
+        />
+    )
+}
 
 export const BLOCKQUOTE_STYLES: Record<
     NonNullable<BlockquoteProps['model']>,
