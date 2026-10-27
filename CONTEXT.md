@@ -1,0 +1,19 @@
+# dir-diare
+
+A personal diary collecting journal writing, creative work, quotations, music, and photographs.
+
+## Language
+
+**Post**: A long-form journal entry, either a private draft or published writing. ArtPost is a separate kind of content.
+
+**ArtPost**: A published entry about creative work or a project, with its own title, body, and optional image.
+
+**Note**: A short quotation or snippet with optional author and source attribution. NoteQ is the existing collection name; its author describes attribution rather than the diary's author.
+
+**Song**: A saved music entry naming a title and singer, with an optional lyric and cover image, grouped by date.
+
+**Tag**: A named topic used to group journal writing, with an optional description and icon.
+
+**Uploaded image**: An image added by the diary's author for use in content. It can remain referenced by older writing after leaving the current editor.
+
+**Share source**: The original Post, ArtPost, Note, or Song behind a shared link or story image. A selected excerpt retains the source of the writing it came from.

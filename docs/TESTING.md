@@ -1,28 +1,38 @@
 # Testing
 
-## Test Strategy
+Run `npm run test` for Vitest, `npm run typecheck` for TypeScript, and `npm run format:check` when targeting dev/main. Run `npm run build` for substantial runtime changes and before a commit or PR.
 
-**Pyramid:** Unit characterization tests at `src/lib/*` (pure + mocked seams) → integration via `AdminShell` client fetches is deferred until Phase 1 net holds. No E2E yet.
+Regression test sources and fixtures belong in Git. Only generated output is ignored. Fresh worktrees receive tests from Git; the worktree helper copies only the ignored local environment file. Include new test sources with the code change before publishing.
 
-**Tooling:** `vitest` 4.x (globals, jsdom not needed — node env), `pnpm test` (`vitest run`), `pnpm test:watch` for loop. Config `vitest.config.ts` aliases `@ → ./src`. MongoDB seam is `src/lib/mongodb.ts` default export (`clientPromise`); it is mocked via `vi.mock('@/lib/mongodb')` — import seam (link seam via `next/cache` `unstable_cache` is mocked to identity: `vi.mock('next/cache', () => ({ unstable_cache: (fn) => fn }))`).
+## Safety-net map
 
-**What "green" gates:** Phase 1 suite `src/lib/posts.characterization.test.ts` (5 probes) must run `pnpm test` green before any later phase touches `lib/posts.ts` or `lib/db-helpers.ts`. `npx tsc --noEmit` + `pnpm build` remain co-gates.
+| Test file                                | Exercised behavior                                                                                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/lib/posts.test.ts`                  | Published filter/order, missing slugs, related-post projection/exclusion/limit, document ids and immutable-id updates                                                    |
+| `src/lib/content-writes.test.ts`         | Domain write defaults, allowlists, required fields, publication transitions, citation clearing, attribution, dates, partial edits and rejection before the Mongo adapter |
+| `src/lib/content-routes.test.ts`         | Existing create-form payloads, invalid input, malformed JSON, unauthorized create/edit requests, successful cache invalidation and generic storage errors                |
+| `src/lib/share-utils.test.ts`            | Journal/art/note/song source identity, attribution, native-share success/cancellation, one-fetch fallback, download and HTTP failure                                     |
+| `src/components/article-footer.test.tsx` | Art source path retained without a journal kudos slug                                                                                                                    |
+| `src/components/share-story.test.tsx`    | SSR trigger and closed-menu behavior                                                                                                                                     |
+| `src/lib/image-list.test.ts`             | Valid/empty/malformed image lists, unauthorized/500 responses and network failure                                                                                        |
+| `src/lib/images.test.ts`                 | GridFS missing-file distinction and 401/400/404/500 deletion responses                                                                                                   |
+| `src/lib/mdx.test.tsx`                   | Matching fixture output through publication and authenticated preview adapters; headings, tables, frontmatter, smart quotes, marks and annotations                       |
+| `src/lib/popover-placement.test.ts`      | Desktop/mobile viewport clamping, flipping and custom spacing                                                                                                            |
+| `src/components/ui/ukcite.test.tsx`      | Citation anchors, bibliography and author formatting                                                                                                                     |
 
-## Safety Net Map
-| Module | Pinned behaviors | Test files | Gaps |
-|---|---|---|---|
-| `src/lib/posts.ts` (`getPostBySlug`, `getAllPublishedPosts`, `getRelatedPosts`, `documentToObject`) | `getPostBySlug` returns doc when slug matches, `null` on miss; `getRelatedPosts` short-circuits on `undefined`/empty tags (no DB call) and otherwise queries `tags: { $in }` with `slug: { $ne: currentSlug }`, `status: published`, `limit: 3` sorted `publishedAt -1`; `getAllPublishedPosts` delegates to `getAllDocuments` with `status: published` filter sorted `publishedAt -1`; `documentToObject` stringifies `_id` | `src/lib/posts.characterization.test.ts` | `getRelatedPosts` projection (`slug title summary publishedAt author tags`) not asserted field-by-field; `getAllPublishedPosts` filter args asserted loosely via mock spy (next: assert exact `find` filter); `createPost`/`updatePost`/`deletePost` write paths not pinned (sprout candidates) |
-| `src/lib/db-helpers.ts` (`documentToObject`, `getAllDocuments`, `getDocumentByField`) | `documentToObject` preserves fields and converts `ObjectId` to string `_id` | `src/lib/posts.characterization.test.ts` (via import) | Full `getAllDocuments` sort/filter mapping, `createDocument` timestamp branching, `updateDocumentByField` `delete(_id)` guard, `deleteDocumentByField` return boolean — in backlog |
-| `src/lib/song.ts`, `src/lib/noteq.ts`, `src/lib/artpost.ts`, `src/lib/tags.ts` | New `unstable_cache` wrappers for `songs`/`noteqs`/`artposts`/`tags` reuse the same `getAllDocuments`/`getDocumentByField` seams — covered transitively by posts + Phase 5 boundary check | — | No direct pin yet; covered when starting module fans out to `lib/tags.ts` rename `noteQ` |
+The Mongo adapter and Next cache are replaced at their existing import seams. No production writes are required. The interface is the test surface: content tests exercise the actual domain writes and document operations, and route tests retain HTTP translation and authorization checks.
 
-## Characterization Backlog
-- [ ] `lib/db-helpers.ts` — `getDocumentByField` ObjectId coercion on `_id` string path (risk: medium, priority: next touch)
-- [ ] `lib/db-helpers.ts` — `createDocument` timestamp branching (`publishedAt`/`updatedAt`) (risk: medium)
-- [ ] `lib/posts.ts` — `createPost` default `status: draft` pin
-- [ ] `lib/song.ts` / `src/lib/noteq.ts` — `getAllSongs`/`getNoteQ` sorted `date -1` / `_id -1` (note: `_id` sort is suspect per audit) — sprout candidate
-- [ ] `src/app/(admin)/x/_components/useContentActions.ts` — `runAction`/`requestDelete`/`confirmDelete` branching and error-toast paths (requires `next/cache` + fetch mock — backlog)
+## Validation limits
 
-## CI Gates
-- [ ] `pnpm test` green on every commit touching `src/lib/*` (after Phase 1, add to pre-commit)
-- [ ] `npx tsc --noEmit` green
-- [ ] `pnpm build` green
+A passing mocked suite does not prove hosted database permissions, live writes, GitHub OAuth, operating-system sharing support or touch/keyboard behavior. Build success and browser checks should be reported separately. Native sharing still needs a real device/browser check; cancellation and fallback are covered with controlled browser adapters.
+
+The old `posts.characterization.test.ts` mentioned in earlier notes is superseded by the actual files above. The suite uses the versions installed from package-lock.json; consult package.json for current commands instead of older pnpm instructions.
+
+## Architecture cleanup verification — 2026-10-27
+
+Final test, typecheck and production-build verification uses Node 24.21.0 and npm 11.19.0.
+
+- `npm run test`: 90 checks pass across 11 files. The same suite passes from a source snapshot containing Git-visible source files (including pending additions), existing installed dependencies, and no environment file or ignored local tests.
+- `npm run build`: production compilation, TypeScript and generation of 34 pages pass. The existing Edge Runtime deprecation warning remains.
+- Controlled browser fixtures exercise the actual manager and editor picker on 500/retry, selected-image insertion, preview responses arriving out of order or after clearing, the actual ArtPost copy-link menu, and read-only author fields in art create/edit and journal edit. No browser errors are reported.
+- OAuth, native operating-system sharing and live database writes are not exercised. The production build performs its normal database reads.

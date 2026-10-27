@@ -62,7 +62,7 @@ Run full gates on the final candidate rather than on every edit. Reuse passing r
 
 The tracked pre-commit hook runs lint-staged, typecheck, and tests. It does not replace the build gate. The tracked style CI checks formatting; its passing status does not prove build or test success.
 
-**Current test limitation:** `.test.*` and `.spec.*` files are ignored, so a fresh clone lacks the local suite. Follow §6 to copy available tests. If none are available, report the blocked test gate; do not treat “No test files found” as success or bypass the hook. Tracking maintained regression tests requires a separate test-infrastructure change; do not force-add arbitrary local tests.
+Keep maintained regression tests and fixtures in Git so a fresh clone can run the test suite. Do not treat “No test files found” as success or bypass the hook.
 
 ## 5. Agent Safety
 
@@ -94,7 +94,7 @@ git worktree add -b hotfix/<name> .worktrees/<name> origin/main
 ### Setup before verification or the first commit
 
 1. Copy `.env.local` from the main checkout when present, within the same machine/trust boundary. The build needs Mongo configuration. The helper performs this copy; manual hotfix setup must do it explicitly.
-2. Copy available local tests, preserving paths. The helper copies only `.test.*` files under `src/` and `tests/`; copy `.spec.*` files there manually as needed by `vitest.config.ts`. Keep these local files uncommitted under the current ignore policy. Missing tests remain a reproducibility limitation (§4).
+2. Run the tracked regression tests; the worktree helper does not copy local test files.
 3. Install dependencies as described in §4. After installation, inspect `git status`: the manifest has no `name`, so npm may change the lockfile name to the worktree directory name. Remove only that incidental change while preserving intentional dependency edits.
 
 After the PR is merged, remove the task worktree only after checking for uncommitted or valuable ignored files and confirming its work was incorporated. Use the helper without `--force`; do not discard local-only work to make cleanup succeed.

@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getNoteQById, updateNoteQ, deleteNoteQ, Note } from '@/lib/noteq'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import {
+    readContentBody,
     checkAuth,
     createErrorResponse,
     createNotFoundResponse,
 } from '@/lib/api-helpers'
-import { revalidatePath, revalidateTag } from 'next/cache'
+import { getNoteQById, updateNoteQ, deleteNoteQ } from '@/lib/noteq'
 
 export async function GET(
     request: NextRequest,
@@ -36,8 +37,8 @@ export async function PUT(
 
     try {
         const { id } = await params
-        const body = await request.json()
-        const updatedNoteQ = await updateNoteQ(id, body as Partial<Note>)
+        const body = await readContentBody(request)
+        const updatedNoteQ = await updateNoteQ(id, body)
 
         if (!updatedNoteQ) {
             return createNotFoundResponse('Note not found')

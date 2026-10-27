@@ -1,6 +1,7 @@
-import { getAllDocuments, getDocumentByField, makeCrud } from './db-helpers'
 import { unstable_cache } from 'next/cache'
+import { getAllDocuments, getDocumentByField, makeCrud } from './db-helpers'
 import { toTagSlug } from './tag-slug'
+import { contentSlug, requiredText, textFields } from './content-validation'
 
 export { toTagSlug } from './tag-slug'
 
@@ -28,37 +29,37 @@ export const getTagBySlug = unstable_cache(
     { tags: ['tags'] }
 )
 
-function slugify(name: string): string {
-    return toTagSlug(name)
+function tagFields(name: unknown, description?: unknown, icon?: unknown) {
+    const normalizedName = requiredText(name, 'name').trim()
+    const fields = textFields({ description, icon }, ['description', 'icon'])
+    return {
+        name: normalizedName,
+        slug: contentSlug(toTagSlug(normalizedName)),
+        ...Object.fromEntries(
+            Object.entries(fields).map(([key, value]) => [key, value.trim()])
+        ),
+    }
 }
 
 export async function createTag(
-    name: string,
-    description?: string,
-    icon?: string
+    name: unknown,
+    description?: unknown,
+    icon?: unknown
 ): Promise<Tag> {
     const now = new Date().toISOString()
     return crud.create({
-        name,
-        slug: slugify(name),
-        description,
-        icon,
+        ...tagFields(name, description, icon),
         createdAt: now,
     })
 }
 
 export async function updateTag(
     id: string,
-    name: string,
-    description?: string,
-    icon?: string
+    name: unknown,
+    description?: unknown,
+    icon?: unknown
 ): Promise<Tag | null> {
-    return crud.updateByField('_id', id, {
-        name,
-        slug: slugify(name),
-        description,
-        icon,
-    })
+    return crud.updateByField('_id', id, tagFields(name, description, icon))
 }
 
 export const deleteTag = (id: string) => crud.deleteByField('_id', id)

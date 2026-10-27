@@ -1,20 +1,28 @@
+import { unstable_cache } from 'next/cache'
+import type { WithId, Document } from 'mongodb'
 import {
     getAllDocuments,
     getDocumentByField,
     createDocument,
-    updateDocumentByField,
-    deleteDocumentByField,
     getDb,
     documentToObject,
     makeCrud,
 } from './db-helpers'
-import { unstable_cache } from 'next/cache'
-import type { WithId, Document } from 'mongodb'
-import { MAX_RELATED_POSTS } from './constants'
+import { AUTHORIZED_USER, MAX_RELATED_POSTS } from './constants'
+import {
+    ContentValidationError,
+    contentRecord,
+    requiredText,
+    textFields,
+    contentDate,
+    contentTags,
+    contentSlug,
+} from './content-validation'
+import { parseCitations } from './citations'
+import type { PostCitation } from './citations'
 
 export type { PostCitation } from './citations'
 export { normalizeCitations, hasCitationData } from './citations'
-import type { PostCitation } from './citations'
 
 export interface Post {
     _id: string
@@ -28,7 +36,7 @@ export interface Post {
     author: string
     status: 'draft' | 'published'
     kudos?: number
-    citation?: PostCitation | PostCitation[]
+    citation?: PostCitation | PostCitation[] | null
 }
 
 const COLLECTION_NAME = 'dirpost'
@@ -36,8 +44,8 @@ const COLLECTION_NAME = 'dirpost'
 const crud = makeCrud<Post>(COLLECTION_NAME, { timestamps: true })
 
 export const getAllPosts = crud.getAll
-export const updatePost = (slug: string, post: Partial<Post>) =>
-    crud.updateByField('slug', slug, post)
+export const updatePost = async (slug: string, input: unknown) =>
+    crud.updateByField('slug', slug, postFields(input))
 export const deletePost = (slug: string) => crud.deleteByField('slug', slug)
 
 export const getAllPublishedPosts = unstable_cache(
@@ -56,10 +64,48 @@ export const getPostBySlug = unstable_cache(
     { tags: ['posts'] }
 )
 
-export async function createPost(post: Omit<Post, '_id'>): Promise<Post> {
+function postFields(
+    input: unknown
+): Partial<Post> & { title: string; content: string; author: string } {
+    const body = contentRecord(input)
+    const status = body.status
+    if (status !== undefined && status !== 'draft' && status !== 'published')
+        throw new ContentValidationError('status must be draft or published')
+    return {
+        ...textFields(body, ['summary']),
+        title: requiredText(body.title, 'title'),
+        content: requiredText(body.content, 'content'),
+        author: AUTHORIZED_USER,
+        ...(status !== undefined ? { status } : {}),
+        ...(body.tags !== undefined ? { tags: contentTags(body.tags) } : {}),
+        ...(body.citation !== undefined
+            ? { citation: parseCitations(body.citation) }
+            : {}),
+    }
+}
+
+export async function createPost(input: unknown): Promise<Post> {
+    const body = contentRecord(input)
+    const fields = postFields(body)
+    const generatedSlug = fields.title
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[/?#%\\]/g, '')
     const postWithDefaults = {
-        ...post,
-        status: post.status || 'draft',
+        ...fields,
+        slug: contentSlug(
+            body.slug === undefined || body.slug === ''
+                ? generatedSlug
+                : body.slug
+        ),
+        publishedAt:
+            body.publishedAt === undefined || body.publishedAt === ''
+                ? new Date().toISOString()
+                : contentDate(body.publishedAt, 'publishedAt'),
+        status: fields.status ?? 'draft',
+        summary: fields.summary ?? '',
+        tags: fields.tags ?? [],
     }
     return createDocument<Post>(COLLECTION_NAME, postWithDefaults, true)
 }

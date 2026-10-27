@@ -1,60 +1,40 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import {
-    ImageUploadIcon,
-    Image01Icon,
-    Delete02Icon,
-} from '@hugeicons/core-free-icons'
+import { Delete02Icon } from '@hugeicons/core-free-icons'
+import { loadImageList, type ImageListItem } from '@/lib/image-list'
 import AdminShell from '../_components/AdminShell'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { useToast } from '../_components/ui/Toaster'
 
-interface ImageItem {
-    id: string
-    url: string
-    filename: string
-    contentType: string
-    size: number
-    uploadDate: string
-}
-
 export default function ImagesManagePage() {
-    const [images, setImages] = useState<ImageItem[]>([])
+    const [images, setImages] = useState<ImageListItem[]>([])
     const [loading, setLoading] = useState(true)
-    const [pendingDelete, setPendingDelete] = useState<ImageItem | null>(null)
+    const [error, setError] = useState<string | null>(null)
+    const [pendingDelete, setPendingDelete] = useState<ImageListItem | null>(
+        null
+    )
     const [deleting, setDeleting] = useState(false)
     const { toast } = useToast()
 
     const loadImages = useCallback(async () => {
         setLoading(true)
+        setError(null)
         try {
-            const res = await fetch('/api/images')
-            const payload = await res.json()
-            const list = (payload?.images || []) as ImageItem[]
-            setImages(
-                list.map((img: any) => ({
-                    id: img.id,
-                    url: `/api/images/${img.id}`,
-                    filename: img.filename || `image-${img.id}`,
-                    contentType: img.contentType || '',
-                    size: img.size || 0,
-                    uploadDate: img.uploadDate || '',
-                }))
+            setImages(await loadImageList())
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : 'Failed to load images'
             )
-        } catch {
-            toast('danger', 'Failed to load images')
         } finally {
             setLoading(false)
         }
-    }, [toast])
+    }, [])
 
     useEffect(() => {
-        loadImages()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+        void loadImages()
+    }, [loadImages])
 
     const confirmDelete = useCallback(async () => {
         if (!pendingDelete || deleting) return
@@ -85,8 +65,12 @@ export default function ImagesManagePage() {
                         Uploaded images
                     </h2>
                     <p className="mt-1 font-mono text-xs text-text-muted">
-                        {images.length} image{images.length === 1 ? '' : 's'} ·
-                        Admin only
+                        {error
+                            ? 'Image list unavailable'
+                            : loading
+                              ? 'Loading images'
+                              : `${images.length} image${images.length === 1 ? '' : 's'}`}{' '}
+                        · Admin only
                     </p>
                 </div>
             </div>
@@ -95,6 +79,20 @@ export default function ImagesManagePage() {
                 <p className="font-mono text-xs text-text-dim">
                     Loading images...
                 </p>
+            ) : error ? (
+                <div
+                    role="alert"
+                    className="space-y-2 font-mono text-xs text-danger"
+                >
+                    <p>{error}</p>
+                    <button
+                        type="button"
+                        onClick={() => void loadImages()}
+                        className="min-h-10 cursor-pointer underline underline-offset-4 focus-visible:outline focus-visible:outline-accent"
+                    >
+                        Try again
+                    </button>
+                </div>
             ) : images.length === 0 ? (
                 <p className="font-mono text-xs text-text-dim">
                     No uploaded images.

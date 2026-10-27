@@ -1,47 +1,37 @@
 import Link from 'next/link'
-import KudosButton from './kudos-button'
-import ShareStoryButton from './share-story'
-import { getAllTags } from '@/lib/tags'
-import ArticleTags from './article-tags'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeftDoubleIcon } from '@hugeicons/core-free-icons'
+import type { ShareStorySource } from '@/lib/share-utils'
+import { getAllTags } from '@/lib/tags'
+import KudosButton from './kudos-button'
+import ShareStoryButton from './share-story'
+import ArticleTags from './article-tags'
 
 interface ArticleFooterProps {
-    publishedAt?: string
     /** Optional tags */
     tags?: string[]
     /** Back link href (default '/w') */
     backHref?: string
     /** Back link label (default 'back to journal') */
     backLabel?: string
-    /** If set, renders a share button beside kudos (replaces old CopyUrl) */
-    copyUrl?: string
     /** Post slug — if set, renders a KudosButton */
     slug?: string
     /** Initial kudos count */
     kudos?: number
-    /** When true, render as post share (Story image + copy) */
-    shareKind?: 'post'
-    /** Post title for share card */
-    shareTitle?: string
-    /** Post summary for share card */
-    shareSummary?: string
+    share: Extract<ShareStorySource, { kind: 'post' }>
 }
 
 export default async function ArticleFooter({
     tags,
     backHref = '/w',
     backLabel = 'back to journal',
-    copyUrl,
     slug,
     kudos = 0,
-    shareKind,
-    shareTitle,
-    shareSummary,
+    share,
 }: ArticleFooterProps) {
     const tagData = tags && tags.length > 0 ? await getAllTags() : []
     const hasTags = tags && tags.length > 0
-    const hasActions = Boolean(slug || copyUrl)
+    const hasActions = Boolean(slug || share)
 
     return (
         <div
@@ -63,23 +53,7 @@ export default async function ArticleFooter({
                             {slug && (
                                 <KudosButton slug={slug} initialCount={kudos} />
                             )}
-                            {shareKind === 'post' && shareTitle && slug ? (
-                                <ShareStoryButton
-                                    kind="post"
-                                    slug={slug}
-                                    title={shareTitle}
-                                    summary={shareSummary}
-                                />
-                            ) : copyUrl ? (
-                                <ShareStoryButton
-                                    kind="post"
-                                    slug={
-                                        slug ?? copyUrl.split('/').pop() ?? ''
-                                    }
-                                    title={shareTitle ?? slug ?? 'Post'}
-                                    summary={shareSummary}
-                                />
-                            ) : null}
+                            <ShareStoryButton {...share} />
                         </div>
                     )}
                 </div>

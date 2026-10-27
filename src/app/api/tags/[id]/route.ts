@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { updateTag, deleteTag } from '@/lib/tags'
-import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
 import { revalidatePath, revalidateTag } from 'next/cache'
+import {
+    readContentBody,
+    checkAuth,
+    createErrorResponse,
+} from '@/lib/api-helpers'
+import { contentRecord } from '@/lib/content-validation'
+import { updateTag, deleteTag } from '@/lib/tags'
 
 export async function PUT(
     request: NextRequest,
@@ -12,19 +17,8 @@ export async function PUT(
 
     try {
         const { id } = await params
-        const body = await request.json()
-        if (!body.name?.trim()) {
-            return NextResponse.json(
-                { error: 'Name is required' },
-                { status: 400 }
-            )
-        }
-        const tag = await updateTag(
-            id,
-            body.name.trim(),
-            body.description?.trim(),
-            body.icon?.trim()
-        )
+        const body = contentRecord(await readContentBody(request))
+        const tag = await updateTag(id, body.name, body.description, body.icon)
         if (!tag)
             return NextResponse.json(
                 { error: 'Tag not found' },

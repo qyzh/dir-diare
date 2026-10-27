@@ -2,7 +2,7 @@
 // Worktree helper — keeps every worktree at <repo-root>/.worktrees/<name>.
 // See AGENTS.md §6. Usage: npm run wt -- add <name> [base] | remove <name> [--force] | list
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { cpSync, existsSync } from 'node:fs'
 import path from 'node:path'
 
 const repoRoot = execFileSync('git', ['rev-parse', '--show-toplevel'], {
@@ -27,19 +27,6 @@ function branchExists(branch) {
     } catch {
         return false
     }
-}
-
-function collectTestFiles(dir, out = []) {
-    if (!existsSync(dir)) return out
-    for (const entry of readdirSync(dir)) {
-        const full = path.join(dir, entry)
-        if (statSync(full).isDirectory()) {
-            collectTestFiles(full, out)
-        } else if (/\.test\.[cm]?[jt]sx?$/.test(entry)) {
-            out.push(full)
-        }
-    }
-    return out
 }
 
 function cmdAdd(name, base = 'dev') {
@@ -67,17 +54,6 @@ function cmdAdd(name, base = 'dev') {
         cpSync(envLocal, path.join(target, '.env.local'))
         console.log('copied .env.local')
     }
-    let copiedTests = 0
-    for (const dir of ['src', 'tests']) {
-        for (const src of collectTestFiles(path.join(repoRoot, dir))) {
-            const rel = path.relative(repoRoot, src)
-            const dest = path.join(target, rel)
-            cpSync(src, dest, { recursive: true })
-            copiedTests += 1
-        }
-    }
-    if (copiedTests > 0)
-        console.log(`copied ${copiedTests} ignored test file(s)`)
     console.log(`\nready: .worktrees/${name} on ${branch}`)
     console.log(`work in ${target}, then open a PR (${branch} → ${base})`)
 }
