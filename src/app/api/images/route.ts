@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
+import { ImageUploadError } from '@/lib/image-upload'
 import {
     MAX_IMAGE_SIZE_BYTES,
     normalizeImageContentType,
@@ -95,6 +96,9 @@ export async function POST(request: NextRequest) {
             { status: 201 }
         )
     } catch (error) {
+        if (error instanceof ImageUploadError) {
+            return NextResponse.json({ error: error.message }, { status: 400 })
+        }
         return createErrorResponse(
             'Failed to upload image',
             error as Error,
