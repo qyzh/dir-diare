@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath, revalidateTag } from 'next/cache'
+import {
+    readContentBody,
+    checkAuth,
+    createErrorResponse,
+} from '@/lib/api-helpers'
 import { createPost, getAllPosts, getAllPublishedPosts } from '@/lib/posts'
-import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
-import { AUTHORIZED_USER } from '@/lib/constants'
 
 export async function GET(request: NextRequest) {
     try {
@@ -24,30 +27,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const body = await request.json()
-
-        // Simple validation
-        if (!body.title || !body.content) {
-            return NextResponse.json(
-                { error: 'Title and content are required fields' },
-                { status: 400 }
-            )
-        }
-
-        const slug = body.slug || body.title.toLowerCase().replace(/\s+/g, '-')
-
-        // Create a new post
-        const newPost = await createPost({
-            title: body.title,
-            slug: slug,
-            content: body.content,
-            summary: body.summary || '',
-            publishedAt: body.publishedAt || new Date().toISOString(),
-            tags: body.tags || [],
-            author: AUTHORIZED_USER,
-            status: body.status || 'draft',
-            ...(body.citation ? { citation: body.citation } : {}),
-        })
+        const newPost = await createPost(await readContentBody(request))
 
         // Purge the post list cache so the new post appears immediately
         revalidateTag('posts', 'default')

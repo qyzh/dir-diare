@@ -1,4 +1,5 @@
 'use client'
+
 import {
     type ChangeEvent,
     useRef,
@@ -7,7 +8,6 @@ import {
     useEffect,
 } from 'react'
 import { createPortal } from 'react-dom'
-import MdxPreview from './MdxPreview'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
 import {
@@ -44,6 +44,8 @@ import {
     Maximize01Icon,
     Minimize01Icon,
 } from '@hugeicons/core-free-icons'
+import { loadImageList, type ImageListItem } from '@/lib/image-list'
+import MdxPreview from './MdxPreview'
 
 interface MarkdownEditorProps {
     value: string
@@ -500,10 +502,9 @@ export default function MarkdownEditor({
     const [isUploadingImage, setIsUploadingImage] = useState(false)
     const [uploadError, setUploadError] = useState<string | null>(null)
     const [isPickerOpen, setIsPickerOpen] = useState(false)
-    const [dbImages, setDbImages] = useState<
-        { id: string; url: string; filename: string }[]
-    >([])
+    const [dbImages, setDbImages] = useState<ImageListItem[]>([])
     const [pickerLoading, setPickerLoading] = useState(false)
+    const [pickerError, setPickerError] = useState<string | null>(null)
     const textareaRef = useRef<HTMLTextAreaElement | null>(null)
     const fileInputRef = useRef<HTMLInputElement | null>(null)
     // Preserve selection when toolbar buttons steal focus from the textarea
@@ -880,25 +881,13 @@ export default function MarkdownEditor({
     const openImagePicker = async () => {
         setIsPickerOpen(true)
         setPickerLoading(true)
+        setPickerError(null)
         try {
-            const res = await fetch('/api/images')
-            const payload = await res.json()
-            const images = (payload?.images || []) as {
-                id: string
-                url?: string
-                filename?: string
-                contentType?: string
-                uploadDate?: string
-            }[]
-            setDbImages(
-                images.map((img) => ({
-                    id: img.id,
-                    url: `/api/images/${img.id}`,
-                    filename: img.filename || `image-${img.id}`,
-                }))
+            setDbImages(await loadImageList())
+        } catch (err) {
+            setPickerError(
+                err instanceof Error ? err.message : 'Failed to load images'
             )
-        } catch {
-            setDbImages([])
         } finally {
             setPickerLoading(false)
         }
@@ -1052,6 +1041,20 @@ export default function MarkdownEditor({
                             <p className="font-mono text-xs text-text-dim">
                                 Loading images...
                             </p>
+                        ) : pickerError ? (
+                            <div
+                                role="alert"
+                                className="space-y-2 font-mono text-xs text-danger"
+                            >
+                                <p>{pickerError}</p>
+                                <button
+                                    type="button"
+                                    onClick={() => void openImagePicker()}
+                                    className="min-h-10 cursor-pointer underline underline-offset-4 focus-visible:outline focus-visible:outline-accent"
+                                >
+                                    Try again
+                                </button>
+                            </div>
                         ) : dbImages.length === 0 ? (
                             <p className="font-mono text-xs text-text-dim">
                                 No uploaded images found.

@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getAllTags, createTag } from '@/lib/tags'
-import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
 import { revalidatePath, revalidateTag } from 'next/cache'
+import {
+    readContentBody,
+    checkAuth,
+    createErrorResponse,
+} from '@/lib/api-helpers'
+import { contentRecord } from '@/lib/content-validation'
+import { getAllTags, createTag } from '@/lib/tags'
 
 export async function GET() {
     try {
@@ -17,18 +22,8 @@ export async function POST(request: NextRequest) {
     if (!authResult.authorized) return authResult.response
 
     try {
-        const body = await request.json()
-        if (!body.name?.trim()) {
-            return NextResponse.json(
-                { error: 'Name is required' },
-                { status: 400 }
-            )
-        }
-        const tag = await createTag(
-            body.name.trim(),
-            body.description?.trim(),
-            body.icon?.trim()
-        )
+        const body = contentRecord(await readContentBody(request))
+        const tag = await createTag(body.name, body.description, body.icon)
         revalidateTag('tags', 'default')
         revalidatePath('/w')
         return NextResponse.json(tag, { status: 201 })

@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server'
-import { getAllSongs, createSong, Song } from '@/lib/song'
-import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
 import { revalidatePath, revalidateTag } from 'next/cache'
+import {
+    readContentBody,
+    checkAuth,
+    createErrorResponse,
+} from '@/lib/api-helpers'
+import { getAllSongs, createSong } from '@/lib/song'
 
 export async function GET() {
     const songs = await getAllSongs()
@@ -15,8 +19,8 @@ export async function POST(request: Request) {
     }
 
     try {
-        const body = await request.json()
-        const newSong = await createSong(body as Omit<Song, '_id'>)
+        const body = await readContentBody(request)
+        const newSong = await createSong(body)
         revalidateTag('songs', 'default')
         revalidatePath('/m')
         return NextResponse.json(newSong, { status: 201 })

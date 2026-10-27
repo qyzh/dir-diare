@@ -2,9 +2,19 @@
 
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+    ArrowUpRight01Icon,
+    Clock01Icon,
+    File01Icon,
+    HashIcon,
+    Upload01Icon,
+} from '@hugeicons/core-free-icons'
+import UKButton from '@/components/ui/ukbtn'
+import { AUTHORIZED_USER, SUMMARY_PREVIEW_LENGTH } from '@/lib/constants'
+import type { PostCitation } from '@/lib/posts'
 import AdminShell from '../../../_components/AdminShell'
 import MarkdownEditor from '../../../_components/MarkdownEditor'
-import UKButton from '@/components/ui/ukbtn'
 import {
     readOnlyInputClassName,
     inputClassName,
@@ -15,16 +25,6 @@ import CitationEditor from '../../../_components/CitationEditor'
 import FormActionBar from '../../../_components/ui/FormActionBar'
 import SegmentedControl from '../../../_components/ui/SegmentedControl'
 import { useToast } from '../../../_components/ui/Toaster'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-    ArrowUpRight01Icon,
-    Clock01Icon,
-    File01Icon,
-    HashIcon,
-    Upload01Icon,
-} from '@hugeicons/core-free-icons'
-import { SUMMARY_PREVIEW_LENGTH } from '@/lib/constants'
-import type { PostCitation } from '@/lib/posts'
 
 type PostStatus = 'draft' | 'published'
 
@@ -43,7 +43,6 @@ export default function EditPostPage({
     const [content, setContent] = useState('')
     const [summary, setSummary] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
-    const [author, setAuthor] = useState('')
     const [status, setPostStatus] = useState<PostStatus>('draft')
     const [updatedAt, setUpdatedAt] = useState('')
     const [citation, setCitation] = useState<
@@ -71,7 +70,6 @@ export default function EditPostPage({
                         setContent(data.content)
                         setSummary(data.summary || '')
                         setPublishedAt(data.publishedAt)
-                        setAuthor(data.author || '')
                         setPostStatus(data.status || 'draft')
                         setUpdatedAt(data.updatedAt || '')
                         setCitation(data.citation ?? undefined)
@@ -98,7 +96,6 @@ export default function EditPostPage({
                     tags,
                     content,
                     summary,
-                    author,
                     status,
                     citation: citation ?? null,
                 }),
@@ -427,11 +424,9 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                                     </label>
                                     <input
                                         type="text"
-                                        value={author}
-                                        onChange={(e) =>
-                                            setAuthor(e.target.value)
-                                        }
-                                        className={inputClassName}
+                                        value={AUTHORIZED_USER}
+                                        readOnly
+                                        className={readOnlyInputClassName}
                                     />
                                 </div>
 

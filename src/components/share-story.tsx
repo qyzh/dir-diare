@@ -17,13 +17,13 @@ import {
     Tick01Icon,
     Copy01Icon,
 } from '@hugeicons/core-free-icons'
-import { SITE_URL } from '@/lib/constants'
 import { computeMenuPlacement, type Placement } from '@/lib/popover-placement'
 import {
-    clampText,
+    getStoryShare,
+    type ShareStorySource,
     copyText,
-    triggerDownload,
-    trySystemShare,
+    downloadStoryImage,
+    shareStoryImage,
 } from '@/lib/share-utils'
 
 const MENU_ITEM = [
@@ -47,94 +47,7 @@ function samePlacement(a: Placement | null, b: Placement): boolean {
     )
 }
 
-function formatSongLyric(d: string): string {
-    return clampText(d, 140)
-}
-
-function formatQuote(d: string): string {
-    return clampText(d, 220)
-}
-
-function buildShareUrl(kind: 'quote' | 'song' | 'post', id: string): string {
-    const base = SITE_URL.replace(/\/$/, '')
-    if (kind === 'song') return `${base}/m#${id}`
-    if (kind === 'post') return `${base}/w/${id}`
-    return `${base}/n#${id}`
-}
-
-function buildCopyPayload(
-    kind: 'quote' | 'song' | 'post',
-    data: {
-        title?: string
-        singer?: string
-        note?: string
-        author?: string
-        source?: string
-        summary?: string
-    },
-    shareUrl: string
-): string {
-    if (kind === 'quote') {
-        const note = formatQuote(data.note ?? '')
-        const author = data.author?.trim()
-        const source = data.source?.trim()
-        const attribution = [author, source].filter(Boolean).join(' — ')
-        const head = `\u201C${note}\u201D`
-        if (attribution)
-            return `${head} \u2014 ${attribution}\n\u2014 via ${shareUrl}`
-        return `${head}\n\u2014 via ${shareUrl}`
-    }
-    if (kind === 'song') {
-        const title = (data.title ?? '').trim()
-        const singer = (data.singer ?? '').trim()
-        const lyric = data.note ? formatSongLyric(data.note) : ''
-        const header = singer ? `${title} \u2014 ${singer}` : title
-        if (lyric) return `${header}\n\u201C${lyric}\u201D\nvia ${shareUrl}`
-        return `${header}\nvia ${shareUrl}`
-    }
-    const title = (data.title ?? '').trim()
-    const summary = data.summary ? clampText(data.summary, 140) : ''
-    if (summary) return `${title}\n${summary}\nvia ${shareUrl}`
-    return `${title}\nvia ${shareUrl}`
-}
-
-function buildStoryUrl(
-    kind: 'quote' | 'song' | 'post',
-    text: string,
-    by: string,
-    id: string
-): string {
-    const p = new URLSearchParams()
-    p.set('kind', kind)
-    p.set('text', text)
-    if (by) p.set('by', by)
-    if (id) p.set('id', id)
-    return `/og/story?${p.toString()}`
-}
-
-type ShareStoryProps =
-    | {
-          kind: 'quote'
-          id: string
-          note: string
-          author?: string
-          source?: string
-      }
-    | {
-          kind: 'song'
-          id: string
-          title: string
-          singer: string
-          lyric?: string
-      }
-    | {
-          kind: 'post'
-          slug: string
-          title: string
-          summary?: string
-      }
-
-export default function ShareStoryButton(props: ShareStoryProps) {
+export default function ShareStoryButton(props: ShareStorySource) {
     const [open, setOpen] = useState(false)
     const [busy, setBusy] = useState<null | 'download' | 'share'>(null)
     const [toast, setToast] = useState<string | null>(null)
@@ -150,85 +63,18 @@ export default function ShareStoryButton(props: ShareStoryProps) {
 
     useEffect(() => setMounted(true), [])
 
-    const kind = props.kind as 'quote' | 'song' | 'post'
-    const id =
-        kind === 'post'
-            ? (props as Extract<ShareStoryProps, { kind: 'post' }>).slug
-            : (props as Extract<ShareStoryProps, { kind: 'quote' | 'song' }>).id
-    const textForImage =
-        kind === 'quote'
-            ? ((props as Extract<ShareStoryProps, { kind: 'quote' }>).note ??
-              '')
-            : kind === 'song'
-              ? ((props as Extract<ShareStoryProps, { kind: 'song' }>).lyric ??
-                (props as Extract<ShareStoryProps, { kind: 'song' }>).title)
-              : ((props as Extract<ShareStoryProps, { kind: 'post' }>).title ??
-                '')
-    const byForImage =
-        kind === 'quote'
-            ? [
-                  (props as Extract<ShareStoryProps, { kind: 'quote' }>).author,
-                  (props as Extract<ShareStoryProps, { kind: 'quote' }>).source,
-              ]
-                  .filter(Boolean)
-                  .join(' — ')
-            : kind === 'song'
-              ? `${(props as Extract<ShareStoryProps, { kind: 'song' }>).title} — ${(props as Extract<ShareStoryProps, { kind: 'song' }>).singer}`
-              : ((props as Extract<ShareStoryProps, { kind: 'post' }>)
-                    .summary ?? '')
-    const storyUrl = buildStoryUrl(kind, textForImage, byForImage, id)
-    const shareUrl = buildShareUrl(kind, id)
-    const shareFilename = `dir-diare-${kind}-${id.slice(0, 24).replace(/[^a-z0-9-]/gi, '-')}.png`
+    const story = getStoryShare(props)
+    const {
+        kind,
+        shareUrl,
+        storyUrl,
+        filename: shareFilename,
+        text: copyPayload,
+        preview,
+    } = story
     const canShareFile =
         typeof navigator !== 'undefined' &&
-        typeof (navigator as unknown as { canShare?: unknown }).canShare ===
-            'function'
-
-    const copyPayload =
-        kind === 'quote'
-            ? buildCopyPayload(
-                  kind,
-                  {
-                      note: (
-                          props as Extract<ShareStoryProps, { kind: 'quote' }>
-                      ).note,
-                      author: (
-                          props as Extract<ShareStoryProps, { kind: 'quote' }>
-                      ).author,
-                      source: (
-                          props as Extract<ShareStoryProps, { kind: 'quote' }>
-                      ).source,
-                  },
-                  shareUrl
-              )
-            : kind === 'song'
-              ? buildCopyPayload(
-                    kind,
-                    {
-                        title: (
-                            props as Extract<ShareStoryProps, { kind: 'song' }>
-                        ).title,
-                        singer: (
-                            props as Extract<ShareStoryProps, { kind: 'song' }>
-                        ).singer,
-                        note: (
-                            props as Extract<ShareStoryProps, { kind: 'song' }>
-                        ).lyric,
-                    },
-                    shareUrl
-                )
-              : buildCopyPayload(
-                    kind,
-                    {
-                        title: (
-                            props as Extract<ShareStoryProps, { kind: 'post' }>
-                        ).title,
-                        summary: (
-                            props as Extract<ShareStoryProps, { kind: 'post' }>
-                        ).summary,
-                    },
-                    shareUrl
-                )
+        typeof navigator.canShare === 'function'
 
     useEffect(() => {
         if (!open) return
@@ -371,9 +217,11 @@ export default function ShareStoryButton(props: ShareStoryProps) {
         if (busy) return
         setBusy('download')
         try {
-            const opened = await triggerDownload(storyUrl, shareFilename)
+            const opened = await downloadStoryImage(storyUrl, shareFilename)
             showToast(
-                opened ? 'Image saved' : 'Opened in new tab — hold to save'
+                opened === 'downloaded'
+                    ? 'Image saved'
+                    : 'Opened in new tab — hold to save'
             )
         } finally {
             setBusy(null)
@@ -384,52 +232,19 @@ export default function ShareStoryButton(props: ShareStoryProps) {
         if (busy) return
         setBusy('share')
         try {
-            const res = await fetch(storyUrl)
-            if (!res.ok) throw new Error(String(res.status))
-            const blob = await res.blob()
-            const file = new File([blob], shareFilename, {
-                type: blob.type || 'image/png',
-            })
-            const title =
-                kind === 'quote'
-                    ? 'Quote — dir-diare'
-                    : kind === 'song'
-                      ? `${(props as Extract<ShareStoryProps, { kind: 'song' }>).title} — dir-diare`
-                      : `${(props as Extract<ShareStoryProps, { kind: 'post' }>).title} — dir-diare`
-            const ok = await trySystemShare(file, title, copyPayload)
-            if (ok) showToast('Shared')
-            else {
-                const saved = await triggerDownload(storyUrl, shareFilename)
+            const outcome = await shareStoryImage(story)
+            if (outcome !== 'cancelled')
                 showToast(
-                    saved
-                        ? 'Downloaded — open Instagram to post'
-                        : 'Opened — save then post to Story'
+                    outcome === 'shared'
+                        ? 'Shared'
+                        : outcome === 'downloaded'
+                          ? 'Downloaded — open Instagram to post'
+                          : 'Opened — save then post to Story'
                 )
-            }
-        } catch {
-            window.open(storyUrl, '_blank', 'noopener,noreferrer')
-            showToast('Tap & hold the image to save')
         } finally {
             setBusy(null)
         }
     }
-
-    const preview =
-        kind === 'quote'
-            ? formatQuote(
-                  (props as Extract<ShareStoryProps, { kind: 'quote' }>).note
-              )
-            : kind === 'song'
-              ? (props as Extract<ShareStoryProps, { kind: 'song' }>).lyric
-                  ? formatSongLyric(
-                        (props as Extract<ShareStoryProps, { kind: 'song' }>)
-                            .lyric!
-                    )
-                  : `${(props as Extract<ShareStoryProps, { kind: 'song' }>).title} — ${(props as Extract<ShareStoryProps, { kind: 'song' }>).singer}`
-              : clampText(
-                    (props as Extract<ShareStoryProps, { kind: 'post' }>).title,
-                    64
-                )
 
     return (
         <div ref={rootRef} className="relative inline-flex">

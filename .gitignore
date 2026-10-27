@@ -59,10 +59,6 @@ CLAUDE.md
 app/w/\[slug\]/post-page.tsx
 .worktrees/
 
-# testing - ignore local test files (kept untracked)
-**/*.test.*
-**/*.spec.*
-
 # graphify 
 graphify-out/
 

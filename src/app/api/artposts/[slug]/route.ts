@@ -1,17 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import {
-    getArtPostBySlug,
-    updateArtPost,
-    deleteArtPost,
-    ArtPost,
-} from '@/lib/artpost'
-import {
+    readContentBody,
     checkAuth,
     createErrorResponse,
     createNotFoundResponse,
 } from '@/lib/api-helpers'
-import { AUTHORIZED_USER } from '@/lib/constants'
+import { getArtPostBySlug, updateArtPost, deleteArtPost } from '@/lib/artpost'
 
 export async function GET(
     request: NextRequest,
@@ -46,11 +41,10 @@ export async function PUT(
 
     try {
         const { slug } = await params
-        const body = await request.json()
-        const updatedArtPost = await updateArtPost(slug, {
-            ...body,
-            author: AUTHORIZED_USER,
-        } as Partial<ArtPost>)
+        const updatedArtPost = await updateArtPost(
+            slug,
+            await readContentBody(request)
+        )
 
         if (!updatedArtPost) {
             return createNotFoundResponse('Art Post not found')

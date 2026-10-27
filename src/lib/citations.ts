@@ -1,3 +1,5 @@
+import { contentRecord, textFields } from './content-validation'
+
 export interface PostCitation {
     author?: string
     title?: string
@@ -5,6 +7,22 @@ export interface PostCitation {
     publisher?: string
     year?: string
     note?: string
+}
+
+export function parseCitations(
+    value: unknown
+): PostCitation | PostCitation[] | null {
+    if (value === null) return null
+    const parse = (entry: unknown): PostCitation =>
+        textFields(contentRecord(entry), [
+            'author',
+            'title',
+            'url',
+            'publisher',
+            'year',
+            'note',
+        ])
+    return Array.isArray(value) ? value.map(parse) : parse(value)
 }
 
 export function hasCitationData(c: PostCitation): boolean {

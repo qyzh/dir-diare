@@ -2,13 +2,6 @@
 
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import AdminShell from '../../_components/AdminShell'
-import MarkdownEditor from '../../_components/MarkdownEditor'
-import UKButton from '@/components/ui/ukbtn'
-import { AUTHORIZED_USER } from '@/lib/constants'
-import { inputClassName, labelClassName } from '../../_components/formStyles'
-import FormActionBar from '../../_components/ui/FormActionBar'
-import { useToast } from '../../_components/ui/Toaster'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
     ArrowUpRight01Icon,
@@ -19,6 +12,17 @@ import {
     Upload01Icon,
     ViewIcon,
 } from '@hugeicons/core-free-icons'
+import UKButton from '@/components/ui/ukbtn'
+import { AUTHORIZED_USER } from '@/lib/constants'
+import AdminShell from '../../_components/AdminShell'
+import MarkdownEditor from '../../_components/MarkdownEditor'
+import {
+    readOnlyInputClassName,
+    inputClassName,
+    labelClassName,
+} from '../../_components/formStyles'
+import FormActionBar from '../../_components/ui/FormActionBar'
+import { useToast } from '../../_components/ui/Toaster'
 
 function wordCount(text: string) {
     return text.trim() ? text.trim().split(/\s+/).length : 0
@@ -39,7 +43,6 @@ export default function CreateArtPostPage() {
     const [tags, setTags] = useState('')
     const [content, setContent] = useState('')
     const [summary, setSummary] = useState('')
-    const [author, setAuthor] = useState(AUTHORIZED_USER)
     const [image, setImage] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
     const [isUploadingImage, setIsUploadingImage] = useState(false)
@@ -83,7 +86,6 @@ export default function CreateArtPostPage() {
                         .filter(Boolean),
                     content,
                     summary,
-                    author,
                     image,
                     publishedAt: publishedAt || new Date().toISOString(),
                 }),
@@ -428,11 +430,9 @@ export default function CreateArtPostPage() {
                                     </label>
                                     <input
                                         type="text"
-                                        value={author}
-                                        onChange={(e) =>
-                                            setAuthor(e.target.value)
-                                        }
-                                        className={inputClassName}
+                                        value={AUTHORIZED_USER}
+                                        readOnly
+                                        className={readOnlyInputClassName}
                                         placeholder={AUTHORIZED_USER}
                                     />
                                 </div>

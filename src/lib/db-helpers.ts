@@ -1,5 +1,5 @@
-import clientPromise from './mongodb'
 import { ObjectId, WithId, Document, Filter, OptionalId } from 'mongodb'
+import clientPromise from './mongodb'
 
 /**
  * Get the main database instance
@@ -171,8 +171,6 @@ export function makeCrud<T extends { _id: string }>(
                 sort?.field ?? 'publishedAt',
                 sort?.order ?? -1
             ),
-        getByField: (fieldName: string, fieldValue: string | ObjectId) =>
-            getDocumentByField<T>(collectionName, fieldName, fieldValue),
         create: (data: Omit<T, '_id'>) =>
             createDocument<T>(collectionName, data, timestamps),
         updateByField: (
