@@ -1,5 +1,5 @@
 {
-    "version": "1.15.2",
+    "version": "1.15.3",
     "type": "module",
     "private": true,
     "scripts": {
@@ -8,7 +8,6 @@
         "start": "next start",
         "test": "vitest run",
         "test:watch": "vitest",
-        "migrate:icons": "tsx scripts/migrate-tag-icons.ts",
         "wt": "node scripts/wt.mjs",
         "typecheck": "tsc --noEmit",
         "format": "prettier --write .",

@@ -2,13 +2,6 @@
 
 import { type ChangeEvent, use, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import AdminShell from '../../../_components/AdminShell'
-import MarkdownEditor from '../../../_components/MarkdownEditor'
-import UKButton from '@/components/ui/ukbtn'
-import { inputClassName, labelClassName } from '../../../_components/formStyles'
-import FormActionBar from '../../../_components/ui/FormActionBar'
-import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
-import { useToast } from '../../../_components/ui/Toaster'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
     ArrowUpRight01Icon,
@@ -20,6 +13,18 @@ import {
     Upload01Icon,
     ViewIcon,
 } from '@hugeicons/core-free-icons'
+import UKButton from '@/components/ui/ukbtn'
+import { AUTHORIZED_USER } from '@/lib/constants'
+import AdminShell from '../../../_components/AdminShell'
+import MarkdownEditor from '../../../_components/MarkdownEditor'
+import {
+    readOnlyInputClassName,
+    inputClassName,
+    labelClassName,
+} from '../../../_components/formStyles'
+import FormActionBar from '../../../_components/ui/FormActionBar'
+import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
+import { useToast } from '../../../_components/ui/Toaster'
 
 function wordCount(text: string) {
     return text.trim() ? text.trim().split(/\s+/).length : 0
@@ -37,7 +42,6 @@ export default function EditArtPostPage({
     const [content, setContent] = useState('')
     const [summary, setSummary] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
-    const [author, setAuthor] = useState('')
     const [image, setImage] = useState('')
     const [updatedAt, setUpdatedAt] = useState('')
     const [isUploadingImage, setIsUploadingImage] = useState(false)
@@ -74,7 +78,6 @@ export default function EditArtPostPage({
                         setContent(data.content)
                         setSummary(data.summary || '')
                         setPublishedAt(data.publishedAt)
-                        setAuthor(data.author || '')
                         setImage(data.image || '')
                         setUpdatedAt(data.updatedAt || '')
                     }
@@ -104,7 +107,6 @@ export default function EditArtPostPage({
                         .filter(Boolean),
                     content,
                     summary,
-                    author,
                     image,
                 }),
             })
@@ -513,11 +515,9 @@ export default function EditArtPostPage({
                                     </label>
                                     <input
                                         type="text"
-                                        value={author}
-                                        onChange={(e) =>
-                                            setAuthor(e.target.value)
-                                        }
-                                        className={inputClassName}
+                                        value={AUTHORIZED_USER}
+                                        readOnly
+                                        className={readOnlyInputClassName}
                                     />
                                 </div>
                                 <div>

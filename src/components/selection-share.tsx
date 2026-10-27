@@ -21,12 +21,7 @@ import {
     type Placement,
     type TriggerRect,
 } from '@/lib/popover-placement'
-import {
-    clampText,
-    copyText,
-    triggerDownload,
-    trySystemShare,
-} from '@/lib/share-utils'
+import { clampText, copyText, shareStoryImage } from '@/lib/share-utils'
 
 const ARTICLE_SELECTOR = 'article.journal-article-body'
 const MIN_LENGTH = 35
@@ -227,27 +222,21 @@ export default function SelectionShare({
         actionGuardRef.current = true
         setBusy('share')
         try {
-            const res = await fetch(storyUrl)
-            if (!res.ok) throw new Error(String(res.status))
-            const blob = await res.blob()
-            const file = new File([blob], filename, {
-                type: blob.type || 'image/png',
+            const outcome = await shareStoryImage({
+                storyUrl,
+                filename,
+                title: shareTitle,
+                text: shareText,
             })
-            const ok = await trySystemShare(file, shareTitle, shareText)
-            if (ok) {
-                showToast('Shared')
-            } else {
-                const saved = await triggerDownload(storyUrl, filename)
+            if (outcome !== 'cancelled')
                 showToast(
-                    saved
-                        ? 'Downloaded — open Instagram to post'
-                        : 'Opened — save then post to Story'
+                    outcome === 'shared'
+                        ? 'Shared'
+                        : outcome === 'downloaded'
+                          ? 'Downloaded — open Instagram to post'
+                          : 'Opened — save then post to Story'
                 )
-            }
             dismiss()
-        } catch {
-            window.open(storyUrl, '_blank', 'noopener,noreferrer')
-            showToast('Tap & hold the image to save')
         } finally {
             setBusy(null)
             actionGuardRef.current = false

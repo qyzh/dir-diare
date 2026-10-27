@@ -2,6 +2,15 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from './auth'
 import { isAdminSession } from './admin-auth'
+import { ContentValidationError } from './content-validation'
+
+export async function readContentBody(request: Request): Promise<unknown> {
+    try {
+        return await request.json()
+    } catch {
+        throw new ContentValidationError('Request body must contain valid JSON')
+    }
+}
 
 /**
  * Check if the current user is authorized
@@ -30,6 +39,8 @@ export function createErrorResponse(
     error?: Error,
     status: number = 500
 ) {
+    if (error instanceof ContentValidationError)
+        return NextResponse.json({ error: error.message }, { status: 400 })
     console.error(message, error)
     // Do not return internal error.message/stack to the client — it can leak
     // host, connection and path details. Logs (above) capture them server-side.

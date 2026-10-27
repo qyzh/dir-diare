@@ -1,45 +1,20 @@
 import { MDXRemote } from 'next-mdx-remote/rsc'
-import { useMDXComponents } from '../../mdx-components'
+import Link from 'next/link'
+import { mdxOptions } from '@/lib/mdx'
 import { formatDate } from '@/lib/utils'
 import type { RelatedPost } from '@/lib/posts'
-import Image from 'next/image'
+import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import Footer from '@/components/footer'
+import SelectionShare from '@/components/selection-share'
+import { useMDXComponents } from '../../mdx-components'
 import ArticleProgress from './article-progress'
-import Link from 'next/link'
-import remarkGfm from 'remark-gfm'
-import remarkFrontmatter from 'remark-frontmatter'
-import rehypeSlug from 'rehype-slug'
-import rehypeAutolinkHeadings from 'rehype-autolink-headings'
-import { rehypeSmartQuotes } from '@/lib/rehype-smart-quotes'
 import ArticleFooter from './article-footer'
 import RelatedPosts from './related-posts'
 import PostJsonLd from './post-json-ld'
 import PostTOC from './post-toc'
 import PostCitation from './post-citation'
-import { SITE_URL } from '@/lib/constants'
-import { TStagger, TStaggerLine } from '@/components/t-stagger'
-import Footer from '@/components/footer'
-import SelectionShare from '@/components/selection-share'
 
 const components = useMDXComponents()
-
-// Raw HTML `<mark>` in MDX compiles to a literal `<mark>` element, bypassing the
-// custom components map. Rename to `<Mark>` so MDX routes it through `components.Mark`.
-function rehypeRenameMark() {
-    return (tree: any) => {
-        const walk = (node: any) => {
-            if (!node) return
-            if (
-                (node.type === 'mdxJsxTextElement' ||
-                    node.type === 'mdxJsxFlowElement') &&
-                node.name === 'mark'
-            ) {
-                node.name = 'Mark'
-            }
-            if (node.children) node.children.forEach(walk)
-        }
-        walk(tree)
-    }
-}
 
 export default function PostRenderer({
     post,
@@ -129,20 +104,7 @@ export default function PostRenderer({
                                 <MDXRemote
                                     source={post.content}
                                     components={components}
-                                    options={{
-                                        mdxOptions: {
-                                            remarkPlugins: [
-                                                remarkGfm,
-                                                remarkFrontmatter,
-                                            ],
-                                            rehypePlugins: [
-                                                rehypeSlug,
-                                                rehypeAutolinkHeadings,
-                                                rehypeSmartQuotes,
-                                                rehypeRenameMark,
-                                            ],
-                                        },
-                                    }}
+                                    options={{ mdxOptions }}
                                 />
                             </article>
                         </div>
@@ -164,15 +126,17 @@ export default function PostRenderer({
                                 isArt ? 'Back to Art' : 'back to journal'
                             }
                             tags={tags}
-                            publishedAt={formattedDate}
-                            copyUrl={`${SITE_URL}/${isArt ? 'l' : 'w'}/${post.slug}`}
                             slug={
                                 isArt || isDraftPreview ? undefined : post.slug
                             }
                             kudos={post.kudos ?? 0}
-                            shareKind="post"
-                            shareTitle={post.title}
-                            shareSummary={post.summary}
+                            share={{
+                                kind: 'post',
+                                slug: post.slug,
+                                title: post.title,
+                                summary: post.summary,
+                                path: `/${isArt ? 'l' : 'w'}/${post.slug}`,
+                            }}
                         />
                     </TStaggerLine>
                 </TStagger>

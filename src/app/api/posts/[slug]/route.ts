@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath, revalidateTag } from 'next/cache'
-import { deletePost, getPostBySlug, updatePost } from '@/lib/posts'
 import {
+    readContentBody,
     checkAuth,
     createErrorResponse,
     createNotFoundResponse,
 } from '@/lib/api-helpers'
+import { deletePost, getPostBySlug, updatePost } from '@/lib/posts'
 
 export async function GET(
     request: NextRequest,
@@ -41,30 +42,10 @@ export async function PUT(
 
     try {
         const { slug } = await params
-        const body = await request.json()
-        const { title, content, tags, summary, author, status, citation } = body
-
-        if (!title || !content) {
-            return NextResponse.json(
-                { error: 'Title and content are required' },
-                { status: 400 }
-            )
-        }
-
-        const updatedPost = await updatePost(slug, {
-            title,
-            content,
-            tags,
-            summary,
-            author,
-            status,
-            // citation=null means explicitly cleared; citation=object means set it
-            ...(citation === null
-                ? { citation: undefined }
-                : citation !== undefined
-                  ? { citation }
-                  : {}),
-        })
+        const updatedPost = await updatePost(
+            slug,
+            await readContentBody(request)
+        )
 
         if (!updatedPost) {
             return createNotFoundResponse('Post not found')

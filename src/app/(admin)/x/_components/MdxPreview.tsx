@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MDXRemote, type MDXRemoteSerializeResult } from 'next-mdx-remote'
 import { useMDXComponents } from '../../../../../mdx-components'
 import { serializeMdx } from './mdxActions'
@@ -12,7 +12,6 @@ export default function MdxPreview({ source }: { source: string }) {
         null
     )
     const [error, setError] = useState<string | null>(null)
-    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const components = useMDXComponents()
 
     useEffect(() => {
@@ -22,14 +21,15 @@ export default function MdxPreview({ source }: { source: string }) {
             return
         }
 
-        if (timerRef.current) clearTimeout(timerRef.current)
-
-        timerRef.current = setTimeout(async () => {
+        let active = true
+        const timer = setTimeout(async () => {
             try {
                 const result = await serializeMdx(source)
+                if (!active) return
                 setMdxSource(result)
                 setError(null)
             } catch (err) {
+                if (!active) return
                 setError(
                     err instanceof Error ? err.message : 'MDX compile error'
                 )
@@ -37,7 +37,8 @@ export default function MdxPreview({ source }: { source: string }) {
         }, DEBOUNCE_MS)
 
         return () => {
-            if (timerRef.current) clearTimeout(timerRef.current)
+            active = false
+            clearTimeout(timer)
         }
     }, [source])
 

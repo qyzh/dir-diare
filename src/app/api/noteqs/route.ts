@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server'
-import { getNoteQ, createNoteQ, Note } from '@/lib/noteq'
-import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
 import { revalidatePath, revalidateTag } from 'next/cache'
+import {
+    readContentBody,
+    checkAuth,
+    createErrorResponse,
+} from '@/lib/api-helpers'
+import { getNoteQ, createNoteQ } from '@/lib/noteq'
 
 export async function GET() {
     const notes = await getNoteQ()
@@ -15,8 +19,8 @@ export async function POST(request: Request) {
     }
 
     try {
-        const body = await request.json()
-        const newNoteQ = await createNoteQ(body as Omit<Note, '_id'>)
+        const body = await readContentBody(request)
+        const newNoteQ = await createNoteQ(body)
         revalidateTag('noteqs', 'default')
         revalidatePath('/n')
         return NextResponse.json(newNoteQ, { status: 201 })

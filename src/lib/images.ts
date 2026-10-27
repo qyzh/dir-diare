@@ -1,4 +1,4 @@
-import { GridFSBucket, ObjectId } from 'mongodb'
+import { GridFSBucket, MongoRuntimeError, ObjectId } from 'mongodb'
 import { getDb } from './db-helpers'
 
 export const IMAGE_BUCKET_NAME = 'images'
@@ -143,8 +143,13 @@ export async function deleteImage(imageId: ObjectId): Promise<boolean> {
         await bucket.delete(imageId)
         return true
     } catch (error) {
-        // GridFS delete throws if file not found
-        return false
+        // The driver has no dedicated GridFS missing-file error type.
+        if (
+            error instanceof MongoRuntimeError &&
+            error.message === `File not found for id ${imageId}`
+        )
+            return false
+        throw error
     }
 }
 

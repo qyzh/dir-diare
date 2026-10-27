@@ -1,179 +1,100 @@
 # Agent Rules — dir-diare
 
-> Applied to **all coding agents** (Claude Code, OpenAI Codex, OpenCode, Hermes subagents) operating in this repository.  
-> See `CLAUDE.md` for Claude Code-specific instructions.
+Applies to all coding agents in this repository. Read `CLAUDE.md` for Claude-specific instructions when that local file exists.
+
+## Start and finish each task
+
+1. Inspect `git status --short`, the current branch, and `git worktree list`. Read applicable instructions before editing; preserve unrelated changes.
+2. Reuse a suitable existing task branch/worktree. For new feature or hotfix work, follow §6. Resolve routine implementation choices within the requested scope.
+3. Make focused changes and run checks according to §4. Investigate failures; distinguish introduced problems from existing or environment-related failures.
+4. Before handoff, inspect the diff and report changed files, checks actually run, remaining limitations, and commit/PR status.
+
+Commit, push, create PRs, merge, and publish tags only when requested or already authorized for this task. Reuse existing authorization; do not ask again for the same action. Stage only task-related files or hunks and inspect the staged diff before committing.
 
 ## 1. Branch & Merge Protocol
 
-**All merges between `main`, `dev`, and any other branch must use a Pull Request.** This is non-negotiable.
+**All branch integration must use Pull Requests.** Never push directly to `main`/`dev` or merge locally onto them. Authorized pushes to feature/hotfix branches and release tags are allowed.
 
-```
-NO direct git push       → to any branch
-NO direct git merge      → onto main or dev
-YES:  git push           → to a feature branch
-YES:  gh pr create       → open a PR
-YES:  gh pr merge        → merge only via PR
-```
+| Branch      | Start from | PR target          | Purpose              |
+| ----------- | ---------- | ------------------ | -------------------- |
+| `feature/*` | `dev`      | `dev`              | Normal development   |
+| `hotfix/*`  | `main`     | `main`, then `dev` | Urgent fixes         |
+| `dev`       | —          | `main`             | Versioned release    |
+| `main`      | —          | —                  | Protected production |
 
-### Branch Topology
+For a release, version bump, release tag, or hotfix reconciliation, read [.github/RELEASING.md](.github/RELEASING.md) before acting. It defines SemVer selection, synchronized version fields, PR order, and tagging.
 
-| Branch      | Source      | Target         | Notes                  |
-| ----------- | ----------- | -------------- | ---------------------- |
-| `main`      | `dev`       | —              | Production; protected  |
-| `dev`       | `feature/*` | —              | Integration; protected |
-| `feature/x` | `dev`       | `dev`          | Use a descriptive name |
-| `hotfix/x`  | `main`      | `main` + `dev` | Urgent fixes only      |
+## 2. Commit & PR Messages
 
-> The `dev` → `main` sync is a **versioned release** and follows: `chore(release): vX.Y.Z — <summary>` (e.g. `chore(release): v1.5.0 — next 16.3, nav active state`). See §2.1.
+Use Conventional Commits: `<type>(scope): <subject>`. Use `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, or `chore` as appropriate; `merge` is reserved for non-release branch synchronization.
 
-## 2. Commit & PR Message Convention
+- Use a lowercase subject, at most 72 characters, without a trailing period.
+- Write an imperative body when needed; wrap it at 100 characters. Reference related issues when applicable.
+- Include the PR number in the final merge/squash commit when known. Do not invent a number or require one for local commits before a PR exists.
+- Release PR titles follow `chore(release): vX.Y.Z — <summary>` and the merge policy in the release guide.
 
-Follow [Conventional Commits](https://www.conventionalcommits.org/).
+### PR descriptions
 
-```
-<type>(scope): <subject>
-
-<body — wrap at 100 chars, imperative mood>
-
-<Refs #123 | Fixes #123 | Closes #123>
-```
-
-| Type       | Use for                                    |
-| ---------- | ------------------------------------------ |
-| `feat`     | New feature                                |
-| `fix`      | Bug fix                                    |
-| `chore`    | Tooling, config, deps (no runtime change)  |
-| `docs`     | Doc-only changes                           |
-| `style`    | Whitespace, formatting, missing semicolons |
-| `refactor` | Restructure, no functional change          |
-| `perf`     | Performance improvement                    |
-| `test`     | Add/fix tests                              |
-| `build`    | Build system or dep changes                |
-| `ci`       | CI/CD changes                              |
-| `merge`    | Branch synchronization                     |
-
-**Rules:**
-
-- Subject line is lowercase, ≤ 72 chars, no trailing `.`
-- Reference the PR number: `feat(parser): handle nested arrays (#164)`
-- For a `dev` → `main` sync, title is `chore(release): vX.Y.Z — <summary>` per §2.1 (squash-merge, then tag `vX.Y.Z`)
-
-### 2.1 Release Versioning (dev → main)
-
-**Version lives in two places (must stay in sync):**
-
-- `package.json:version` — e.g. `"version": "1.5.0"`
-- git tag `vX.Y.Z` — created on the merge commit of the `dev` → `main` PR (`git tag vX.Y.Z && git push origin vX.Y.Z`)
-
-**Strict SemVer (`MAJOR.MINOR.PATCH`):**
-
-| Bump            | When                                                                    | Example           |
-| --------------- | ----------------------------------------------------------------------- | ----------------- |
-| `MAJOR` `X.0.0` | Breaking change (API/DB/schema, requires migration)                     | `1.4.9` → `2.0.0` |
-| `MINOR` `X.Y.0` | New feature, non-breaking (`feat`, `refactor` with user-visible change) | `1.4.9` → `1.5.0` |
-| `PATCH` `X.Y.Z` | Bug fix / chore / deps / docs only (`fix`, `chore`, `ci`)               | `1.5.0` → `1.5.1` |
-
-**dev → main PR procedure:**
-
-```
-1. Bump version: edit package.json:version → X.Y.Z
-2. git log origin/main..origin/dev --oneline  # review commits since last release
-3. Decide bump by highest change: breaking → MAJOR, else feat → MINOR, else PATCH
-4. PR base=main head=dev title=chore(release): vX.Y.Z — <human summary>
-   body must list: version, SemVer reason, included PRs (#190, #191, #188 etc.)
-5. Merge with --merge (preserve merge commit) OR --squash (single release commit)
-   Recommended: --merge for traceability
-6. Tag: git checkout main && git pull && git tag vX.Y.Z -m "release vX.Y.Z" && git push origin vX.Y.Z
-7. (Optional) Create GitHub Release from tag with changelog
-```
-
-**Commit history naming:**
-
-```
-main:  b08d26d merge: sync dev with main — remove Claude Code (#190)  # old style
-main:  chore(release): v1.5.0 — next 16.3, nav active state, claude removal (#192)  # new style ✓
-dev:   feat scopes per Conventional Commits (unchanged)
-```
-
-Tags give `git log --oneline --decorate` and `gh release list` clear history; `package.json:version` is source for `npm`/`Vercel` and `next.config` if needed.
-
-PR descriptions are branch-aware:
-
-- **Target `dev` or `main`** (incl. `feature/*` → `dev` and `dev` → `main`): must fully populate the default template `.github/PULL_REQUEST_TEMPLATE.md` (Description, Related Issues, Type of Change, Testing, Screenshots, Checklist — all boxes green before merge). `dev` → `main` release PRs additionally list version, SemVer reason, and included PRs per §2.1 step 4.
-- **Other bases** (feature ↔ feature, etc.): may use the lightweight template `.github/PULL_REQUEST_TEMPLATE/simple.md` (Summary / Changes / Testing) and follow what changed — no need to fill unrelated sections.
+- **Base `dev` or `main`:** use [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md). Fill every section; select only applicable change types. Complete applicable checklist items and mark others `N/A` with a reason. Use `None` for no related issue and explain when screenshots are unnecessary.
+- **Other bases:** use [.github/PULL_REQUEST_TEMPLATE/simple.md](.github/PULL_REQUEST_TEMPLATE/simple.md).
+- Report actual verification results. An unchecked requirement or failed required gate is not a completed check. If PR creation is authorized but work remains, use a draft and state what blocks readiness.
 
 ## 3. Code Style
 
-Matches `.prettierrc` in `package.json`:
+The `prettier` field in `package.json` is authoritative: four spaces, no semicolons, single quotes, and ES5 trailing commas. Order imports as external dependencies → internal modules → relative imports.
 
-```json
-{
-    "trailingComma": "es5",
-    "tabWidth": 4,
-    "semi": false,
-    "singleQuote": true
-}
-```
-
-- 4-space indentation
-- No semicolons
-- Single quotes (double only for strings containing single quotes)
-- `import`/function ordering: external deps → internal modules → relative imports
+Format changed files first with the installed Prettier (`npx --no-install prettier --write <files>`). Reserve repository-wide `npm run format` for an intentional formatting task; preserve unrelated edits.
 
 ## 4. Quality Gates
 
-**Do not run a full build on every edit.** Full verification is only required for substantial changes and before publishing:
+Use the Node/npm versions declared in `package.json`. When dependency installation is needed, use `npm ci` for an unchanged lockfile; use `npm install` for intentional dependency updates and review the manifest/lockfile diff.
 
-- **Big refactor / runtime code change:** run `npm install` (if deps changed), `npm run build` (Next.js must pass) and `npm run typecheck` before declaring done.
-- **Before commit or PR (any scope):** full gates must pass — `npm run build` + `npm run typecheck` (plus `next lint` if configured). Fix all errors introduced by your changes.
-- **Small / doc / style-only changes:** lightweight `npm run typecheck` is sufficient; do not block every intermediate edit with a full build.
+| Stage or change                             | Required verification                                                                            |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Iterating                                   | Focused tests/checks relevant to the change; format touched files                                |
+| Docs/style-only handoff, without publishing | `npm run typecheck` and formatting check of changed files                                        |
+| Runtime change or substantial refactor      | Relevant tests, `npm run build`, and `npm run typecheck`                                         |
+| Before any commit or PR                     | `npm run build`, `npm run typecheck`, and `npm run test`; run a lint script if one is configured |
 
-**Prettier (branch-gated):** style compliance `npm run format:check` is **only required on `dev` or `main`** — i.e. when `git branch --show-current` is `dev`/`main` or the PR base is `dev`/`main`. Feature branches may skip the check; run `npm run format` before opening a PR to `dev` to normalize. Staged files are formatted automatically by the Husky pre-commit hook.
+Run full gates on the final candidate rather than on every edit. Reuse passing results while the checked content and environment remain unchanged; after further edits, rerun affected gates. Review any changes made by formatting or hooks before relying on earlier results.
 
-```bash
-# branch-gated check (use in CI and locally)
-if [[ "$(git branch --show-current)" == "dev" || "$(git branch --show-current)" == "main" ]]; then
-    npm run format:check
-fi
-```
+**Formatting gate:** `npm run format:check` is required when the current branch is `dev`/`main` **or the PR base is `dev`/`main`**. For other branches without such a PR, checking changed files is sufficient. Resolve reported formatting issues without silently reformatting unrelated work.
 
-## 5. AI Agent Specific Rules
+The tracked pre-commit hook runs lint-staged, typecheck, and tests. It does not replace the build gate. The tracked style CI checks formatting; its passing status does not prove build or test success.
 
-- **Never** add `Co-authored-by: Claude` or similar trailer — a pre-commit hook blocks this and will fail the commit.
-- Do not commit `.env`, `.env.local`, `node_modules/`, or any generated/`.next` artifacts.
-- Do not modify `.github/workflows/*` secrets or inject tokens.
-- When in doubt, open a PR in "draft" mode and request review rather than guessing.
+Keep maintained regression tests and fixtures in Git so a fresh clone can run the test suite. Do not treat “No test files found” as success or bypass the hook.
+
+## 5. Agent Safety
+
+- Omit AI co-author trailers such as `Co-authored-by: Claude`. This is a policy, not an enforcement claim about the tracked hooks.
+- Keep environment files, credentials, `node_modules/`, and generated build artifacts uncommitted. Do not print secrets while inspecting or copying configuration.
+- Do not modify workflow secrets or inject tokens into `.github/workflows/*`.
+- Preserve unrelated edits. Avoid destructive cleanup or history rewrites unless explicitly authorized.
 
 ## 6. Worktree Protocol
 
-All feature/hotfix worktrees live **inside the repo** so the path is always relative to the project on any machine:
+New feature/hotfix worktrees belong in `<repo-root>/.worktrees/<short-kebab-name>`. `.worktrees/` is ignored; never force-add its contents from the main checkout. Leave tool-managed worktrees outside the repository alone.
 
+Before creating a worktree, fetch the relevant remote refs and verify the base is current. Use `origin/dev` for a new feature or `origin/main` for a hotfix; if fetching fails, report that freshness could not be verified. Reuse an existing suitable task worktree instead of nesting or duplicating it.
+
+Run the helper from the **main checkout**; it resolves paths relative to the current checkout:
+
+```bash
+npm run wt -- add <name> origin/dev
+npm run wt -- list
+npm run wt -- remove <name>
 ```
-<repo-root>/.worktrees/<name>
+
+The helper defaults to local `dev` when no base is supplied, always uses `feature/<name>`, and attaches an existing branch without rebasing it onto the requested base. Inspect that branch before reusing it. For a hotfix, create `hotfix/<name>` explicitly:
+
+```bash
+git worktree add -b hotfix/<name> .worktrees/<name> origin/main
 ```
 
-`.worktrees/` is already gitignored — never commit worktree contents from the main checkout, and never force-add ignored files from a worktree.
+### Setup before verification or the first commit
 
-**Rules:**
+1. Copy `.env.local` from the main checkout when present, within the same machine/trust boundary. The build needs Mongo configuration. The helper performs this copy; manual hotfix setup must do it explicitly.
+2. Run the tracked regression tests; the worktree helper does not copy local test files.
+3. Install dependencies as described in §4. After installation, inspect `git status`: the manifest has no `name`, so npm may change the lockfile name to the worktree directory name. Remove only that incidental change while preserving intentional dependency edits.
 
-- Dir `<name>` is short kebab-case with no `feature/` prefix; it maps to branch `feature/<name>` (or `hotfix/<name>`).
-- Cut from `dev` (`main` only for hotfix) — e.g. `git worktree add -b feature/<name> .worktrees/<name> dev`.
-- Prefer the helper: `npm run wt -- add <name> [base]` / `npm run wt -- remove <name>` (see below).
-- Merges still follow §1: push the feature branch, merge only via PR. Never commit inside a worktree directly to `dev`/`main`.
-- After merge: `git worktree remove .worktrees/<name> && git worktree prune`.
-- Tool-managed worktrees (e.g. `~/.codex/worktrees/`) are out of scope — leave them alone.
-
-**New-worktree setup checklist** (run before first commit inside the worktree):
-
-1. Copy `.env.local` from the main checkout — same machine, same trust boundary. `npm run build` needs the Mongo URI and fresh worktrees don't have it.
-2. Copy the ignored `**/*.test.*` files over — they are gitignored, so fresh worktrees lack them and the pre-commit `vitest run` fails with "No test files found". Keep them uncommitted.
-3. After any `npm install`, check `git status`: `package.json` has no `name` field so npm rewrites `package-lock.json`'s `name` to the directory name — revert that hunk.
-
-**Helper (`npm run wt`):**
-
-```
-npm run wt -- add <name> [base]     # create .worktrees/<name> on feature/<name> from base (default dev),
-                                    # then copy .env.local + local *.test.* files when present
-npm run wt -- remove <name>         # git worktree remove + prune (refuses when dirty unless --force)
-npm run wt -- list                  # git worktree list
-```
+After the PR is merged, remove the task worktree only after checking for uncommitted or valuable ignored files and confirming its work was incorporated. Use the helper without `--force`; do not discard local-only work to make cleanup succeed.

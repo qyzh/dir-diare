@@ -1,13 +1,12 @@
 'use client'
 
-import { ReactNode, useState } from 'react'
+import { ReactNode } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Add01Icon, ArrowLeft01Icon } from '@hugeicons/core-free-icons'
-import AdminSidebar from './AdminSidebar'
+import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
 import UKButton from '@/components/ui/ukbtn'
+import AdminSidebar from './AdminSidebar'
 
 interface AdminShellProps {
     title: string
@@ -52,8 +51,6 @@ export default function AdminShell({
     children,
 }: AdminShellProps) {
     const { data: session, status } = useSession()
-    const pathname = usePathname()
-    const [quickCreateOpen, setQuickCreateOpen] = useState(false)
 
     if (status === 'loading') {
         return <Skeleton />
@@ -89,9 +86,6 @@ export default function AdminShell({
             </div>
         )
     }
-
-    // Hide the quick-create "+" on the create pages themselves
-    const isCreatePage = pathname.endsWith('/create')
 
     return (
         <div className="min-h-screen text-text-main">

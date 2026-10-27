@@ -1,5 +1,11 @@
-import { getDocumentByField, makeCrud } from './db-helpers'
 import { unstable_cache } from 'next/cache'
+import { getDocumentByField, makeCrud } from './db-helpers'
+import {
+    contentRecord,
+    requiredText,
+    textFields,
+    contentDate,
+} from './content-validation'
 
 export interface Note {
     _id: string
@@ -8,8 +14,6 @@ export interface Note {
     author?: string
     source?: string
 }
-
-export type Quote = Note
 
 const COLLECTION_NAME = 'dirnote'
 const CACHE_TAG = 'noteqs'
@@ -33,15 +37,32 @@ export const getNoteById = unstable_cache(
     { tags: [CACHE_TAG] }
 )
 
-export const createNoteQ = crud.create
+function noteFields(input: unknown): Partial<Note> {
+    const body = contentRecord(input)
+    const fields = textFields(body, ['note', 'author', 'source'])
+    if (fields.note !== undefined) requiredText(fields.note, 'note')
+    return {
+        ...fields,
+        ...(body.date !== undefined
+            ? { date: contentDate(body.date, 'date') }
+            : {}),
+    }
+}
 
-export const updateNoteQ = (id: string, note: Partial<Note>) =>
-    crud.updateByField('_id', id, note)
+export async function createNoteQ(input: unknown): Promise<Note> {
+    const fields = noteFields(input)
+    return crud.create({
+        ...fields,
+        note: requiredText(fields.note, 'note'),
+        date: fields.date ?? new Date().toISOString(),
+    })
+}
+
+export const updateNoteQ = async (id: string, input: unknown) =>
+    crud.updateByField('_id', id, noteFields(input))
 
 export const deleteNoteQ = (id: string) => crud.deleteByField('_id', id)
 
 export const getNoteQ = getAllNotes
 
 export const getNoteQById = getNoteById
-
-export type NoteQ = Note

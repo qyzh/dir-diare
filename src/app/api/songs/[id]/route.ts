@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSongById, updateSong, deleteSong, Song } from '@/lib/song'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import {
+    readContentBody,
     checkAuth,
     createErrorResponse,
     createNotFoundResponse,
 } from '@/lib/api-helpers'
-import { revalidatePath, revalidateTag } from 'next/cache'
+import { getSongById, updateSong, deleteSong } from '@/lib/song'
 
 export async function GET(
     request: NextRequest,
@@ -36,8 +37,8 @@ export async function PUT(
 
     try {
         const { id } = await params
-        const body = await request.json()
-        const updated = await updateSong(id, body as Partial<Song>)
+        const body = await readContentBody(request)
+        const updated = await updateSong(id, body)
 
         if (!updated) {
             return createNotFoundResponse('Song not found')

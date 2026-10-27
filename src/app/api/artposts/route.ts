@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
 import { revalidatePath, revalidateTag } from 'next/cache'
-import { getAllArtPosts, createArtPost, ArtPost } from '@/lib/artpost'
-import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
-import { AUTHORIZED_USER } from '@/lib/constants'
+import {
+    readContentBody,
+    checkAuth,
+    createErrorResponse,
+} from '@/lib/api-helpers'
+import { getAllArtPosts, createArtPost } from '@/lib/artpost'
 
 export async function GET() {
     const posts = await getAllArtPosts()
@@ -16,11 +19,7 @@ export async function POST(request: Request) {
     }
 
     try {
-        const body = await request.json()
-        const newArtPost = await createArtPost({
-            ...body,
-            author: AUTHORIZED_USER,
-        } as Omit<ArtPost, '_id'>)
+        const newArtPost = await createArtPost(await readContentBody(request))
 
         // Purge the art post list cache so the new post appears immediately
         revalidateTag('artposts', 'default')
