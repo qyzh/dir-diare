@@ -1,9 +1,9 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import { Writable } from 'node:stream'
+import { Readable, Writable } from 'node:stream'
 import { MongoRuntimeError, ObjectId } from 'mongodb'
 import { NextRequest } from 'next/server'
 import sharp from 'sharp'
-import { DELETE } from '@/app/api/images/[id]/route'
+import { DELETE, GET } from '@/app/api/images/[id]/route'
 import { POST } from '@/app/api/images/route'
 import { deleteImage } from './images'
 
@@ -12,6 +12,7 @@ const storage = vi.hoisted(() => ({
     getDb: vi.fn(),
     auth: vi.fn(),
     upload: vi.fn(),
+    download: vi.fn(),
     write: vi.fn(),
 }))
 vi.mock('./db-helpers', () => ({ getDb: storage.getDb }))
@@ -20,6 +21,7 @@ vi.mock('mongodb', async (importOriginal) => ({
     GridFSBucket: class {
         delete = storage.delete
         openUploadStream = storage.upload
+        openDownloadStream = storage.download
     },
 }))
 vi.mock('@/lib/api-helpers', async (importOriginal) => ({
@@ -156,4 +158,98 @@ it('keeps missing, storage failure, invalid id and unauthorized outcomes distinc
     })
     expect((await DELETE(request, params))?.status).toBe(401)
     expect(storage.delete).not.toHaveBeenCalled()
+})
+
+const GOOD_ID = String(new ObjectId())
+
+it.each([
+    ['an empty file', new Blob([]), 'image/png', 'art.png', 'cannot be empty'],
+    [
+        'an oversized file',
+        new Blob([new Uint8Array(5 * 1024 * 1024 + 1)]),
+        'image/png',
+        'art.png',
+        '5MB',
+    ],
+    [
+        'an unsupported type',
+        new Blob(['x']),
+        'application/pdf',
+        'doc.pdf',
+        'Allowed: image/jpeg, image/png, image/webp, image/gif',
+    ],
+])(
+    'rejects %s with one 400 before storage',
+    async (_name, blob, type, name, message) => {
+        const form = new FormData()
+        form.append('file', new Blob([blob], { type }), name)
+        const response = await POST(
+            new NextRequest('https://example.test/api/images', {
+                method: 'POST',
+                body: form,
+            })
+        )
+        expect(response?.status).toBe(400)
+        expect((await response!.json()).error).toContain(message)
+        expect(storage.getDb).not.toHaveBeenCalled()
+    }
+)
+
+it('requires a file entry named "file"', async () => {
+    const form = new FormData()
+    form.append('file', 'not a file')
+    const response = await POST(
+        new NextRequest('https://example.test/api/images', {
+            method: 'POST',
+            body: form,
+        })
+    )
+    expect(response?.status).toBe(400)
+    expect((await response!.json()).error).toContain('"file" field')
+})
+
+it('answers a successful delete with 204 and no body', async () => {
+    const response = await DELETE(
+        new NextRequest(`https://example.test/api/images/${GOOD_ID}`, {
+            method: 'DELETE',
+        }),
+        { params: Promise.resolve({ id: GOOD_ID }) }
+    )
+    expect(response?.status).toBe(204)
+    expect(await response!.text()).toBe('')
+})
+
+it('serves a stored image with the metadata content type and nosniff', async () => {
+    const findOne = vi.fn().mockResolvedValue({
+        _id: new ObjectId(GOOD_ID),
+        length: 3,
+        metadata: { contentType: 'image/webp' },
+    })
+    storage.getDb.mockResolvedValue({ collection: () => ({ findOne }) })
+    storage.download.mockReturnValue(Readable.from([Buffer.from('abc')]))
+    const response = await GET(
+        new NextRequest(`https://example.test/api/images/${GOOD_ID}`),
+        { params: Promise.resolve({ id: GOOD_ID }) }
+    )
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Type')).toBe('image/webp')
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(response.headers.get('Content-Length')).toBe('3')
+    expect(await response.text()).toBe('abc')
+})
+
+it('returns 404 when the stored image is missing and 400 for a bad id', async () => {
+    storage.getDb.mockResolvedValue({
+        collection: () => ({ findOne: vi.fn().mockResolvedValue(null) }),
+    })
+    const request = new NextRequest(
+        `https://example.test/api/images/${GOOD_ID}`
+    )
+    expect(
+        (await GET(request, { params: Promise.resolve({ id: GOOD_ID }) }))
+            .status
+    ).toBe(404)
+    expect(
+        (await GET(request, { params: Promise.resolve({ id: 'nope' }) })).status
+    ).toBe(400)
 })

@@ -1,17 +1,11 @@
 import sharp from 'sharp'
+import { MAX_IMAGE_SIZE_BYTES, MIME_BY_FORMAT } from './image-formats'
 
-export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
+export { MAX_IMAGE_SIZE_BYTES }
 export const MAX_IMAGE_PIXELS = 40_000_000
 export const MAX_IMAGE_DIMENSION = 12_000
 
 export class ImageUploadError extends Error {}
-
-const MIME_BY_FORMAT: Record<string, string> = {
-    jpeg: 'image/jpeg',
-    png: 'image/png',
-    webp: 'image/webp',
-    gif: 'image/gif',
-}
 
 // libvips does not decode APNG animation. Reject it rather than flattening it.
 function isAnimatedPng(buffer: Buffer): boolean {
@@ -26,14 +20,18 @@ function isAnimatedPng(buffer: Buffer): boolean {
     return false
 }
 
+export function assertImageSize(size: number) {
+    if (!size) throw new ImageUploadError('Image file cannot be empty')
+    if (size > MAX_IMAGE_SIZE_BYTES)
+        throw new ImageUploadError('Image exceeds 5MB limit')
+}
+
 export async function prepareImageUpload(
     buffer: Buffer,
     filename: string,
     contentType: string
 ) {
-    if (!buffer.length) throw new ImageUploadError('Image file cannot be empty')
-    if (buffer.length > MAX_IMAGE_SIZE_BYTES)
-        throw new ImageUploadError('Image exceeds 5MB limit')
+    assertImageSize(buffer.length)
 
     try {
         const image = sharp(buffer, {

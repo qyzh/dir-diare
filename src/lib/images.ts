@@ -1,25 +1,21 @@
 import { GridFSBucket, MongoRuntimeError, ObjectId } from 'mongodb'
 import { getDb } from './db-helpers'
-import { prepareImageUpload } from './image-upload'
+import {
+    ALLOWED_MIME_LIST,
+    imageUrl,
+    normalizeImageContentType,
+    type UploadedImage,
+} from './image-formats'
+import {
+    ImageUploadError,
+    assertImageSize,
+    prepareImageUpload,
+} from './image-upload'
 
-export { MAX_IMAGE_SIZE_BYTES } from './image-upload'
+export type { UploadedImage } from './image-formats'
+export { ImageUploadError } from './image-upload'
 
-export const IMAGE_BUCKET_NAME = 'images'
-export const ALLOWED_IMAGE_TYPES = new Set([
-    'image/jpeg',
-    'image/jpg',
-    'image/png',
-    'image/webp',
-    'image/gif',
-])
-
-const EXTENSION_TO_MIME: Record<string, string> = {
-    jpg: 'image/jpeg',
-    jpeg: 'image/jpeg',
-    png: 'image/png',
-    webp: 'image/webp',
-    gif: 'image/gif',
-}
+const IMAGE_BUCKET_NAME = 'images'
 
 type ImageFileDocument = {
     _id: ObjectId
@@ -32,36 +28,16 @@ type ImageFileDocument = {
     }
 }
 
-export type UploadedImage = {
-    id: string
-    filename: string
-    contentType: string
-    size: number
-    uploadDate: string
-}
+const contentTypeOf = (file: ImageFileDocument) =>
+    file.contentType || file.metadata?.contentType || ''
 
-export function isAllowedImageType(contentType: string): boolean {
-    return ALLOWED_IMAGE_TYPES.has(contentType)
-}
+const filesCollection = async () =>
+    (await getDb()).collection<ImageFileDocument>(`${IMAGE_BUCKET_NAME}.files`)
 
-export function normalizeImageContentType(
-    contentType: string,
-    filename: string
-): string | null {
-    const normalizedType = contentType.trim().toLowerCase()
-    if (normalizedType) {
-        if (normalizedType === 'image/jpg') {
-            return 'image/jpeg'
-        }
-        return isAllowedImageType(normalizedType) ? normalizedType : null
-    }
+const bucket = async () =>
+    new GridFSBucket(await getDb(), { bucketName: IMAGE_BUCKET_NAME })
 
-    const extension = filename.trim().split('.').pop()?.toLowerCase() || ''
-    const mapped = EXTENSION_TO_MIME[extension]
-    return mapped || null
-}
-
-export function normalizeFilename(filename: string): string {
+function normalizeFilename(filename: string): string {
     const trimmed = filename.trim()
     if (!trimmed) {
         return 'upload-image'
@@ -70,23 +46,38 @@ export function normalizeFilename(filename: string): string {
 }
 
 export function parseImageObjectId(value: string): ObjectId | null {
-    if (!ObjectId.isValid(value)) {
-        return null
-    }
-    return new ObjectId(value)
+    return ObjectId.isValid(value) ? new ObjectId(value) : null
 }
 
-export async function uploadImageBuffer(
-    buffer: Buffer,
-    filename: string,
-    contentType: string
+/**
+ * Validates, optimizes and stores one form-data file entry. Every rejection
+ * is an `ImageUploadError`; nothing reaches storage until the bytes pass.
+ */
+export async function acceptImageUpload(
+    entry: unknown
 ): Promise<UploadedImage> {
-    const prepared = await prepareImageUpload(buffer, filename, contentType)
-    const db = await getDb()
-    const bucket = new GridFSBucket(db, { bucketName: IMAGE_BUCKET_NAME })
-    const normalizedFilename = normalizeFilename(prepared.filename)
+    if (
+        !entry ||
+        typeof entry === 'string' ||
+        typeof (entry as File).arrayBuffer !== 'function'
+    )
+        throw new ImageUploadError('Image file is required in "file" field')
+    const file = entry as File
 
-    const uploadStream = bucket.openUploadStream(normalizedFilename, {
+    assertImageSize(file.size)
+    const contentType = normalizeImageContentType(file.type || '', file.name)
+    if (!contentType)
+        throw new ImageUploadError(
+            `Unsupported image type: ${file.type || 'unknown'}. Allowed: ${ALLOWED_MIME_LIST}`
+        )
+
+    const prepared = await prepareImageUpload(
+        Buffer.from(await file.arrayBuffer()),
+        file.name,
+        contentType
+    )
+    const filename = normalizeFilename(prepared.filename)
+    const uploadStream = (await bucket()).openUploadStream(filename, {
         metadata: { contentType: prepared.contentType },
     })
 
@@ -96,54 +87,53 @@ export async function uploadImageBuffer(
         uploadStream.end(prepared.buffer)
     })
 
-    const fileId = uploadStream.id
-    const objectId =
-        typeof fileId === 'object' && fileId instanceof ObjectId
-            ? fileId
-            : new ObjectId(String(fileId))
-
+    const id = String(uploadStream.id)
     return {
-        id: objectId.toString(),
-        filename: normalizedFilename,
+        id,
+        url: imageUrl(id),
+        filename,
         contentType: prepared.contentType,
         size: prepared.buffer.length,
         uploadDate: new Date().toISOString(),
     }
 }
 
-export async function getImageFileById(
-    imageId: ObjectId
-): Promise<ImageFileDocument | null> {
-    const db = await getDb()
-    const fileDoc = await db
-        .collection<ImageFileDocument>(`${IMAGE_BUCKET_NAME}.files`)
-        .findOne({ _id: imageId })
-    return fileDoc
-}
-
 export async function listImages(): Promise<UploadedImage[]> {
-    const db = await getDb()
-    const files = await db
-        .collection<ImageFileDocument>(`${IMAGE_BUCKET_NAME}.files`)
+    const files = await (
+        await filesCollection()
+    )
         .find({})
         .sort({ uploadDate: -1 })
         .toArray()
-    return files.map((f) => ({
-        id: f._id.toString(),
-        filename: f.filename || f.metadata?.contentType || 'image',
-        contentType: f.contentType || f.metadata?.contentType || '',
-        size: f.length || 0,
-        uploadDate: f.uploadDate
-            ? f.uploadDate.toISOString()
-            : new Date().toISOString(),
-    }))
+    return files.map((f) => {
+        const id = f._id.toString()
+        return {
+            id,
+            url: imageUrl(id),
+            filename: f.filename || f.metadata?.contentType || 'image',
+            contentType: contentTypeOf(f),
+            size: f.length || 0,
+            uploadDate: f.uploadDate
+                ? f.uploadDate.toISOString()
+                : new Date().toISOString(),
+        }
+    })
+}
+
+/** Opens a stored image for serving, or returns null when it does not exist. */
+export async function openImage(imageId: ObjectId) {
+    const file = await (await filesCollection()).findOne({ _id: imageId })
+    if (!file) return null
+    return {
+        contentType: contentTypeOf(file) || 'application/octet-stream',
+        length: file.length,
+        stream: (await bucket()).openDownloadStream(imageId),
+    }
 }
 
 export async function deleteImage(imageId: ObjectId): Promise<boolean> {
-    const db = await getDb()
-    const bucket = new GridFSBucket(db, { bucketName: IMAGE_BUCKET_NAME })
     try {
-        await bucket.delete(imageId)
+        await (await bucket()).delete(imageId)
         return true
     } catch (error) {
         // The driver has no dedicated GridFS missing-file error type.
@@ -154,10 +144,4 @@ export async function deleteImage(imageId: ObjectId): Promise<boolean> {
             return false
         throw error
     }
-}
-
-export async function openImageDownloadStream(imageId: ObjectId) {
-    const db = await getDb()
-    const bucket = new GridFSBucket(db, { bucketName: IMAGE_BUCKET_NAME })
-    return bucket.openDownloadStream(imageId)
 }
