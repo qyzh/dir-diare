@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+    clampSummary,
+    clampText,
+    describeShareOutcome,
     downloadStoryImage,
     getStoryShare,
+    parseStoryParams,
     shareStoryImage,
 } from './share-utils'
 
@@ -75,6 +79,131 @@ describe('Sharing source identity', () => {
     })
 })
 
+describe('A selected excerpt keeps its Share source', () => {
+    const excerpt = {
+        kind: 'excerpt' as const,
+        slug: 'hello-world',
+        title: 'Hello World',
+        text: 'word '.repeat(80),
+        path: '/w/hello-world',
+    }
+
+    it('links back to the Post it was selected from', () => {
+        const story = getStoryShare(excerpt)
+        expect(story.kind).toBe('quote')
+        expect(story.shareUrl).toBe('https://dir.kyxis.my.id/w/hello-world')
+        expect(story.text).toMatch(/— Hello World\n— via https:\/\//)
+        expect(story.title).toBe('Hello World — dir-diare')
+        expect(story.filename).toBe('dir-diare-quote-hello-world.png')
+        const params = new URL(story.storyUrl, 'https://x.test').searchParams
+        expect(params.get('id')).toBe('hello-world')
+        expect(params.get('path')).toBe('/w/hello-world')
+        expect(params.get('by')).toBe('Hello World')
+    })
+
+    it('clamps copy, system-share and image text to their own limits', () => {
+        const story = getStoryShare(excerpt)
+        const quoted = (text: string) => /“(.*)”/.exec(text)![1]
+        expect(quoted(story.text).length).toBeLessThanOrEqual(281)
+        expect(quoted(story.shareText).length).toBeLessThanOrEqual(141)
+        expect(story.shareText).not.toContain('via')
+        expect(story.preview.length).toBeLessThanOrEqual(65)
+        const image = new URL(story.storyUrl, 'https://x.test').searchParams
+        expect(image.get('text')!.length).toBeLessThanOrEqual(221)
+    })
+
+    it('links an excerpt of an art post to its own path', () => {
+        const story = getStoryShare({ ...excerpt, path: '/l/hello-world' })
+        expect(story.shareUrl).toBe('https://dir.kyxis.my.id/l/hello-world')
+    })
+})
+
+describe('Story query-string contract', () => {
+    it.each([
+        { kind: 'quote' as const, id: 'n1', note: 'A note', author: 'Me' },
+        {
+            kind: 'song' as const,
+            id: 's1',
+            title: 'T',
+            singer: 'S',
+            lyric: 'La',
+        },
+        { kind: 'post' as const, slug: 'p', title: 'P', path: '/l/p' },
+    ])('is read back the way it was written for a $kind', (source) => {
+        const story = getStoryShare(source)
+        const read = parseStoryParams(
+            new URL(story.storyUrl, 'https://x.test').searchParams
+        )
+        expect(read).toMatchObject({ kind: source.kind })
+        expect(read!.path).toBe(
+            new URL(story.shareUrl).pathname +
+                (source.kind === 'song'
+                    ? '#s1'
+                    : source.kind === 'quote'
+                      ? '#n1'
+                      : '')
+        )
+    })
+
+    it('rejects a missing text and fills defaults for a missing path', () => {
+        expect(
+            parseStoryParams(new URLSearchParams({ kind: 'song' }))
+        ).toBeNull()
+        expect(
+            parseStoryParams(
+                new URLSearchParams({ kind: 'song', text: 'x', id: 'a' })
+            )!.path
+        ).toBe('/m#a')
+        expect(
+            parseStoryParams(new URLSearchParams({ text: 'x', id: 'b' }))!.path
+        ).toBe('/n#b')
+        expect(
+            parseStoryParams(
+                new URLSearchParams({ kind: 'post', text: 'x', id: 'c' })
+            )!.path
+        ).toBe('/w/c')
+        expect(
+            parseStoryParams(new URLSearchParams({ text: 'x', path: 'w/z' }))!
+                .path
+        ).toBe('/w/z')
+    })
+
+    it('clamps text by kind and caps the id label', () => {
+        const long = 'word '.repeat(100)
+        const lengths = (kind: string) =>
+            parseStoryParams(new URLSearchParams({ kind, text: long }))!.text
+                .length
+        expect(lengths('quote')).toBeLessThanOrEqual(221)
+        expect(lengths('post')).toBeLessThanOrEqual(161)
+        expect(lengths('song')).toBeLessThanOrEqual(141)
+        expect(
+            parseStoryParams(
+                new URLSearchParams({ text: 'x', id: 'a'.repeat(40) })
+            )!.idLabel
+        ).toHaveLength(24)
+    })
+})
+
+describe('Shared text helpers', () => {
+    it('clamps on a word boundary and collapses whitespace', () => {
+        expect(clampText('  a   b  ', 10)).toBe('a b')
+        expect(clampText('alpha beta gamma delta', 12)).toBe('alpha beta\u2026')
+    })
+
+    it('treats an empty card summary as absent', () => {
+        expect(clampSummary(null)).toBeNull()
+        expect(clampSummary('   ')).toBeNull()
+        expect(clampSummary('Short')).toBe('Short')
+    })
+
+    it('words each share outcome once and stays silent on cancel', () => {
+        expect(describeShareOutcome('shared')).toBe('Shared')
+        expect(describeShareOutcome('downloaded')).toMatch(/^Downloaded/)
+        expect(describeShareOutcome('opened')).toMatch(/^Opened/)
+        expect(describeShareOutcome('cancelled')).toBeNull()
+    })
+})
+
 describe('Story image delivery through browser adapters', () => {
     const story = {
         storyUrl: '/og/story?text=Hello',
@@ -127,6 +256,13 @@ describe('Story image delivery through browser adapters', () => {
             text: story.text,
         })
         expect(click).not.toHaveBeenCalled()
+    })
+
+    it('hands the system share sheet the shorter text when a source has one', async () => {
+        await shareStoryImage({ ...story, shareText: 'Short' })
+        expect(share).toHaveBeenCalledWith(
+            expect.objectContaining({ text: 'Short' })
+        )
     })
 
     it('treats cancellation as cancellation without downloading', async () => {
