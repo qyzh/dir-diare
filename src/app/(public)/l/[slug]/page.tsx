@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getArtPostBySlug, getAllArtPosts } from '@/lib/artpost'
 import PostRenderer from '@/components/post-renderer'
 import { SITE_URL } from '@/lib/constants'
+import { clampSummary } from '@/lib/share-utils'
 
 export async function generateStaticParams() {
     const posts = await getAllArtPosts()
@@ -29,15 +30,9 @@ export async function generateMetadata({
 
     const { title, publishedAt: publishedTime, summary } = post
     const description = summary || undefined
-    const clampForOg = (s: string) => {
-        const t = s.trim().replace(/\s+/g, ' ')
-        if (t.length <= 140) return t
-        const sliced = t.slice(0, 140)
-        const idx = sliced.lastIndexOf(' ')
-        return (idx > 80 ? sliced.slice(0, idx) : sliced) + '\u2026'
-    }
     const ogParams = new URLSearchParams({ title })
-    if (summary?.trim()) ogParams.set('summary', clampForOg(summary))
+    const ogSummary = clampSummary(summary)
+    if (ogSummary) ogParams.set('summary', ogSummary)
     const ogImage = `${SITE_URL}/og?${ogParams.toString()}`
 
     return {

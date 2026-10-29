@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { computeMenuPlacement } from './popover-placement'
+import { computeMenuPlacement, samePlacement } from './popover-placement'
 
 // A 360x640 phone. The trigger sits at the left content edge (x=32),
 // which is where the /n and /m share buttons live.
@@ -87,5 +87,33 @@ describe('computeMenuPlacement', () => {
         })
         expect(p.top).toBe(EDGE.bottom + 4)
         expect(p.maxHeight).toBe(PHONE.height - EDGE.bottom - 4)
+    })
+})
+
+describe('samePlacement', () => {
+    const placement = computeMenuPlacement({
+        trigger: EDGE,
+        menu: MENU,
+        viewport: PHONE,
+    })
+
+    it('is false without a previous placement and true for an equal one', () => {
+        expect(samePlacement(null, placement)).toBe(false)
+        expect(samePlacement({ ...placement }, placement)).toBe(true)
+    })
+
+    it('is false when any field moves', () => {
+        expect(
+            samePlacement({ ...placement, top: placement.top + 1 }, placement)
+        ).toBe(false)
+        expect(
+            samePlacement(
+                {
+                    ...placement,
+                    side: placement.side === 'above' ? 'below' : 'above',
+                },
+                placement
+            )
+        ).toBe(false)
     })
 })

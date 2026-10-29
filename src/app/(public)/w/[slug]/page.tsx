@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { getViewer } from '@/lib/admin-auth'
 import { SITE_URL } from '@/lib/constants'
+import { clampSummary } from '@/lib/share-utils'
 import PostRenderer from '@/components/post-renderer'
 
 export async function generateMetadata({
@@ -39,15 +40,9 @@ export async function generateMetadata({
 
     const description =
         post.summary || `Read ${post.title} by ${post.author || 'qyzh'}`
-    const clampForOg = (s: string) => {
-        const t = s.trim().replace(/\s+/g, ' ')
-        if (t.length <= 140) return t
-        const sliced = t.slice(0, 140)
-        const idx = sliced.lastIndexOf(' ')
-        return (idx > 80 ? sliced.slice(0, idx) : sliced) + '\u2026'
-    }
     const ogParams = new URLSearchParams({ title: post.title })
-    if (post.summary?.trim()) ogParams.set('summary', clampForOg(post.summary))
+    const ogSummary = clampSummary(post.summary)
+    if (ogSummary) ogParams.set('summary', ogSummary)
     const ogImage = `${SITE_URL}/og?${ogParams.toString()}`
 
     return {

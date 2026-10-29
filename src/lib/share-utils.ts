@@ -23,20 +23,52 @@ export type ShareStorySource =
           summary?: string
           path: string
       }
+    | {
+          /** A selected passage; it keeps the Post it was selected from. */
+          kind: 'excerpt'
+          slug: string
+          title: string
+          text: string
+          path: string
+      }
+
+/** The kind the `/og/story` image renders; an excerpt renders as a quote. */
+export type StoryKind = 'quote' | 'song' | 'post'
+
+const STORY_TEXT_MAX: Record<StoryKind, number> = {
+    quote: 220,
+    song: 140,
+    post: 160,
+}
+const STORY_BY_MAX = 120
+const OG_SUMMARY_MAX = 140
+
+/** Where a source lives when the caller does not say. */
+function defaultStoryPath(kind: StoryKind, id: string): string {
+    return kind === 'song'
+        ? `/m#${id}`
+        : kind === 'post'
+          ? `/w/${id}`
+          : `/n#${id}`
+}
 
 export function getStoryShare(source: ShareStorySource) {
-    const kind = source.kind
-    const id = kind === 'post' ? source.slug : source.id
+    const kind: StoryKind = source.kind === 'excerpt' ? 'quote' : source.kind
+    const id =
+        source.kind === 'post' || source.kind === 'excerpt'
+            ? source.slug
+            : source.id
     const path =
-        kind === 'post'
+        source.kind === 'post' || source.kind === 'excerpt'
             ? source.path
-            : kind === 'song'
-              ? `/m#${id}`
-              : (source.path ?? `/n#${id}`)
+            : source.kind === 'song'
+              ? defaultStoryPath('song', id)
+              : (source.path ?? defaultStoryPath('quote', id))
     const shareUrl = `${SITE_URL.replace(/\/$/, '')}${path}`
     let text: string
     let by: string
     let copyPayload: string
+    let shareText: string | undefined
     let preview: string
     if (source.kind === 'quote') {
         text = source.note
@@ -45,6 +77,12 @@ export function getStoryShare(source: ShareStorySource) {
             .join(' — ')
         preview = clampText(text, 220)
         copyPayload = `“${preview}”${by ? ` — ${by}` : ''}\n— via ${shareUrl}`
+    } else if (source.kind === 'excerpt') {
+        text = source.text
+        by = source.title
+        copyPayload = `“${clampText(text, 280)}”${by ? ` — ${by}` : ''}\n— via ${shareUrl}`
+        shareText = `“${clampText(text, 140)}”${by ? ` — ${by}` : ''}`
+        preview = clampText(text, 64)
     } else if (source.kind === 'song') {
         text = source.lyric || source.title
         by = `${source.title} — ${source.singer}`
@@ -57,7 +95,13 @@ export function getStoryShare(source: ShareStorySource) {
         copyPayload = `${source.title.trim()}${source.summary ? `\n${clampText(source.summary, 140)}` : ''}\nvia ${shareUrl}`
         preview = clampText(source.title, 64)
     }
-    const params = new URLSearchParams({ kind, text, id, path })
+    const storyText = clampText(text, STORY_TEXT_MAX[kind])
+    const params = new URLSearchParams({
+        kind,
+        text: source.kind === 'excerpt' ? storyText : text,
+        id,
+        path,
+    })
     if (by) params.set('by', by)
     return {
         kind,
@@ -65,9 +109,43 @@ export function getStoryShare(source: ShareStorySource) {
         storyUrl: `/og/story?${params}`,
         filename: `dir-diare-${kind}-${id.slice(0, 24).replace(/[^a-z0-9-]/gi, '-')}.png`,
         title: `${source.kind === 'quote' ? 'Quote' : source.title} — dir-diare`,
+        /** Plain text for the clipboard, ending with the source link. */
         text: copyPayload,
+        /** Shorter text handed to the system share sheet with the image. */
+        shareText: shareText ?? copyPayload,
         preview,
     }
+}
+
+/**
+ * Reads the `/og/story` query string written by `getStoryShare`. Returns
+ * null when there is nothing to render; otherwise every field is clamped.
+ */
+export function parseStoryParams(params: URLSearchParams) {
+    const kindParam = params.get('kind')
+    const kind: StoryKind =
+        kindParam === 'song' ? 'song' : kindParam === 'post' ? 'post' : 'quote'
+    const text = params.get('text')?.trim() ?? ''
+    if (!text) return null
+    const by = params.get('by')?.trim() ?? ''
+    const id = params.get('id')?.trim() ?? ''
+    const path = params.get('path')?.trim() ?? ''
+    return {
+        kind,
+        text: clampText(text, STORY_TEXT_MAX[kind]),
+        by: by ? clampText(by, STORY_BY_MAX) : '',
+        idLabel: id.slice(0, 24),
+        path: path
+            ? path.startsWith('/')
+                ? path
+                : `/${path}`
+            : defaultStoryPath(kind, id),
+    }
+}
+
+/** Clamps text for an `/og` card summary; null when there is nothing to show. */
+export function clampSummary(raw: string | null | undefined): string | null {
+    return raw?.trim() ? clampText(raw, OG_SUMMARY_MAX) : null
 }
 
 export function clampText(s: string, max: number): string {
@@ -161,12 +239,29 @@ async function trySystemShare(
     }
 }
 
+export type ShareOutcome = 'shared' | 'cancelled' | 'downloaded' | 'opened'
+
+/** Toast wording for a finished share; null when the user cancelled. */
+export function describeShareOutcome(outcome: ShareOutcome): string | null {
+    switch (outcome) {
+        case 'shared':
+            return 'Shared'
+        case 'downloaded':
+            return 'Downloaded — open Instagram to post'
+        case 'opened':
+            return 'Opened — save then post to Story'
+        case 'cancelled':
+            return null
+    }
+}
+
 export async function shareStoryImage(story: {
     storyUrl: string
     filename: string
     title: string
     text: string
-}) {
+    shareText?: string
+}): Promise<ShareOutcome> {
     try {
         const blob = await fetchImage(story.storyUrl)
         const outcome =
@@ -177,7 +272,7 @@ export async function shareStoryImage(story: {
                           type: blob.type || 'image/png',
                       }),
                       story.title,
-                      story.text
+                      story.shareText ?? story.text
                   )
         return outcome ?? downloadBlob(blob, story.filename)
     } catch {

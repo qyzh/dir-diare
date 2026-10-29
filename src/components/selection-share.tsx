@@ -15,20 +15,22 @@ import {
     Share08Icon,
     Tick01Icon,
 } from '@hugeicons/core-free-icons'
-import { SITE_URL } from '@/lib/constants'
 import {
     computeMenuPlacement,
+    samePlacement,
     type Placement,
     type TriggerRect,
 } from '@/lib/popover-placement'
-import { clampText, copyText, shareStoryImage } from '@/lib/share-utils'
+import {
+    copyText,
+    describeShareOutcome,
+    getStoryShare,
+    shareStoryImage,
+} from '@/lib/share-utils'
 
 const ARTICLE_SELECTOR = 'article.journal-article-body'
 const MIN_LENGTH = 35
 const MAX_LENGTH = 1200
-const CLAMP_LINK = 280
-const CLAMP_IMAGE = 220
-const CLAMP_PREVIEW = 64
 
 const ITEM = [
     'w-full flex items-center gap-2.5 px-2.5 py-3 sm:py-2',
@@ -38,17 +40,6 @@ const ITEM = [
 ].join(' ')
 
 const ITEM_BUSY = ITEM + ' disabled:opacity-50 disabled:pointer-events-none'
-
-function samePlacement(a: Placement | null, b: Placement): boolean {
-    if (!a) return false
-    return (
-        a.top === b.top &&
-        a.left === b.left &&
-        a.maxHeight === b.maxHeight &&
-        a.align === b.align &&
-        a.side === b.side
-    )
-}
 
 function sameAnchor(a: TriggerRect | null, b: TriggerRect): boolean {
     if (!a) return false
@@ -72,47 +63,14 @@ export interface SelectionShareProps {
     slug: string
     /** Post title — shown below the quote in the image/link payload. */
     title?: string
-}
-
-/** Quoted-selection + source link payload copied as plain text. */
-export function buildQuoteLinkPayload(
-    text: string,
-    attribution: string | undefined,
-    postUrl: string
-): string {
-    const note = clampText(text, CLAMP_LINK)
-    const by = attribution ? ` — ${attribution}` : ''
-    return `“${note}”${by}\n— via ${postUrl}`
-}
-
-/** `URLSearchParams` string for the `/og/story` quote image of a selection. */
-export function buildQuoteStorySearch(
-    slug: string,
-    shortPath: string,
-    text: string,
-    attribution: string | undefined
-): string {
-    const params = new URLSearchParams({
-        kind: 'quote',
-        text: clampText(text, CLAMP_IMAGE),
-        id: slug,
-        path: shortPath,
-    })
-    const by = attribution ?? ''
-    if (by) params.set('by', by)
-    return params.toString()
-}
-
-/** Filename for a downloaded quote image. */
-export function buildQuoteFilename(slug: string): string {
-    return `dir-diare-quote-${slug
-        .slice(0, 24)
-        .replace(/[^a-z0-9-]/gi, '-')}.png`
+    /** Where the Post is served from; the excerpt links back to it. */
+    basePath?: string
 }
 
 export default function SelectionShare({
     slug,
     title = slug,
+    basePath = '/w',
 }: SelectionShareProps) {
     const [open, setOpen] = useState(false)
     const [text, setText] = useState('')
@@ -141,8 +99,13 @@ export default function SelectionShare({
         }
     }, [])
 
-    const postUrl = `${SITE_URL.replace(/\/$/, '')}/w/${slug}`
-    const shortPath = `/w/${slug}`
+    const story = getStoryShare({
+        kind: 'excerpt',
+        slug,
+        title,
+        text,
+        path: `${basePath}/${slug}`,
+    })
 
     const canShareFile =
         typeof navigator !== 'undefined' &&
@@ -198,8 +161,7 @@ export default function SelectionShare({
         actionGuardRef.current = true
         setBusy('link')
         try {
-            const payload = buildQuoteLinkPayload(text, title, postUrl)
-            const ok = await copyText(payload)
+            const ok = await copyText(story.text)
             if (ok) {
                 flashCopied('link')
                 showToast('Copied to clipboard')
@@ -215,27 +177,11 @@ export default function SelectionShare({
 
     const onShareImage = async () => {
         if (busy) return
-        const storyUrl = `/og/story?${buildQuoteStorySearch(slug, shortPath, text, title)}`
-        const filename = buildQuoteFilename(slug)
-        const shareTitle = `${title} — dir-diare`
-        const shareText = `“${clampText(text, 140)}”${title ? ` — ${title}` : ''}`
         actionGuardRef.current = true
         setBusy('share')
         try {
-            const outcome = await shareStoryImage({
-                storyUrl,
-                filename,
-                title: shareTitle,
-                text: shareText,
-            })
-            if (outcome !== 'cancelled')
-                showToast(
-                    outcome === 'shared'
-                        ? 'Shared'
-                        : outcome === 'downloaded'
-                          ? 'Downloaded — open Instagram to post'
-                          : 'Opened — save then post to Story'
-                )
+            const message = describeShareOutcome(await shareStoryImage(story))
+            if (message) showToast(message)
             dismiss()
         } finally {
             setBusy(null)
@@ -391,8 +337,6 @@ export default function SelectionShare({
         }
     }, [open, placement])
 
-    const preview = clampText(text, CLAMP_PREVIEW)
-
     if (!mounted) return null
 
     return (
@@ -431,7 +375,7 @@ export default function SelectionShare({
                                       Share selection
                                   </p>
                                   <p className="mt-1 font-mono text-[11px] leading-[1.4] text-text-dim line-clamp-2 break-words">
-                                      {preview}
+                                      {story.preview}
                                   </p>
                               </div>
 

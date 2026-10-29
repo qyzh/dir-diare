@@ -17,11 +17,16 @@ import {
     Tick01Icon,
     Copy01Icon,
 } from '@hugeicons/core-free-icons'
-import { computeMenuPlacement, type Placement } from '@/lib/popover-placement'
+import {
+    computeMenuPlacement,
+    samePlacement,
+    type Placement,
+} from '@/lib/popover-placement'
 import {
     getStoryShare,
     type ShareStorySource,
     copyText,
+    describeShareOutcome,
     downloadStoryImage,
     shareStoryImage,
 } from '@/lib/share-utils'
@@ -35,17 +40,6 @@ const MENU_ITEM = [
 
 const MENU_ITEM_BUSY =
     MENU_ITEM + ' disabled:opacity-50 disabled:pointer-events-none'
-
-function samePlacement(a: Placement | null, b: Placement): boolean {
-    if (!a) return false
-    return (
-        a.top === b.top &&
-        a.left === b.left &&
-        a.maxHeight === b.maxHeight &&
-        a.align === b.align &&
-        a.side === b.side
-    )
-}
 
 export default function ShareStoryButton(props: ShareStorySource) {
     const [open, setOpen] = useState(false)
@@ -233,14 +227,8 @@ export default function ShareStoryButton(props: ShareStorySource) {
         setBusy('share')
         try {
             const outcome = await shareStoryImage(story)
-            if (outcome !== 'cancelled')
-                showToast(
-                    outcome === 'shared'
-                        ? 'Shared'
-                        : outcome === 'downloaded'
-                          ? 'Downloaded — open Instagram to post'
-                          : 'Opened — save then post to Story'
-                )
+            const message = describeShareOutcome(outcome)
+            if (message) showToast(message)
         } finally {
             setBusy(null)
         }

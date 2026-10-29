@@ -65,3 +65,14 @@ export function computeMenuPlacement({
 
     return { top, left, maxHeight, align, side }
 }
+
+export function samePlacement(a: Placement | null, b: Placement): boolean {
+    if (!a) return false
+    return (
+        a.top === b.top &&
+        a.left === b.left &&
+        a.maxHeight === b.maxHeight &&
+        a.align === b.align &&
+        a.side === b.side
+    )
+}

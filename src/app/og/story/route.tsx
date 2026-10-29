@@ -1,18 +1,8 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
+import { parseStoryParams } from '@/lib/share-utils'
 
 export const runtime = 'edge'
-
-function clamp(raw: string | null, max: number): string | null {
-    if (!raw) return null
-    const t = raw.trim().replace(/\s+/g, ' ')
-    if (!t) return null
-    if (t.length <= max) return t
-    const sliced = t.slice(0, max)
-    const lastSpace = sliced.lastIndexOf(' ')
-    const cut = lastSpace > max * 0.6 ? sliced.slice(0, lastSpace) : sliced
-    return cut + '\u2026'
-}
 
 let pixelifyData: ArrayBuffer | null = null
 
@@ -29,32 +19,12 @@ async function getPixelifyFont(): Promise<ArrayBuffer | null> {
 
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
-    const kindParam = searchParams.get('kind')
-    const kind =
-        kindParam === 'song' ? 'song' : kindParam === 'post' ? 'post' : 'quote'
-    const rawText = searchParams.get('text')?.trim() ?? ''
-    const rawBy = searchParams.get('by')?.trim() ?? ''
-    const rawId = searchParams.get('id')?.trim() ?? ''
-    const rawPath = searchParams.get('path')?.trim() ?? ''
-
-    if (!rawText) {
+    const story = parseStoryParams(searchParams)
+    if (!story) {
         return new Response('Missing text', { status: 400 })
     }
-
-    const max = kind === 'song' ? 140 : kind === 'post' ? 160 : 220
-    const text = clamp(rawText, max) ?? rawText.trim().replace(/\s+/g, ' ')
-    const by = rawBy ? (clamp(rawBy, 120) ?? rawBy) : ''
-    const idLabel = rawId ? rawId.slice(0, 24) : ''
+    const { kind, text, by, idLabel, path: shortPath } = story
     const fontData = await getPixelifyFont()
-    const shortPath = rawPath
-        ? rawPath.startsWith('/')
-            ? rawPath
-            : `/${rawPath}`
-        : kind === 'song'
-          ? `/m#${rawId}`
-          : kind === 'post'
-            ? `/w/${rawId}`
-            : `/n#${rawId}`
 
     return new ImageResponse(
         <div
@@ -195,7 +165,7 @@ export async function GET(request: NextRequest) {
                         >
                             dir.kyxis.my.id
                         </p>
-                        {rawId ? (
+                        {idLabel ? (
                             <p
                                 style={{
                                     color: '#666666',
