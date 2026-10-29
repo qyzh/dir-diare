@@ -21,6 +21,10 @@ import {
     inputClassName,
     labelClassName,
 } from '../../../_components/formStyles'
+import {
+    toDateTimeLocal,
+    fromDateTimeLocal,
+} from '../../../_components/dateTimeLocal'
 import TagPicker from '../../../_components/TagPicker'
 import CitationEditor from '../../../_components/CitationEditor'
 import FormActionBar from '../../../_components/ui/FormActionBar'
@@ -46,6 +50,7 @@ export default function EditPostPage({
     const [publishedAt, setPublishedAt] = useState('')
     const [status, setPostStatus] = useState<PostStatus>('draft')
     const [updatedAt, setUpdatedAt] = useState('')
+    const [loadedUpdatedAt, setLoadedUpdatedAt] = useState('')
     const [citation, setCitation] = useState<
         PostCitation | PostCitation[] | undefined
     >(undefined)
@@ -69,7 +74,9 @@ export default function EditPostPage({
                         setSummary(data.summary || '')
                         setPublishedAt(data.publishedAt)
                         setPostStatus(data.status || 'draft')
-                        setUpdatedAt(data.updatedAt || '')
+                        const loaded = toDateTimeLocal(data.updatedAt || '')
+                        setUpdatedAt(loaded)
+                        setLoadedUpdatedAt(loaded)
                         setCitation(data.citation ?? undefined)
                     }
                     setIsLoading(false)
@@ -93,6 +100,10 @@ export default function EditPostPage({
                 summary,
                 status,
                 citation: citation ?? null,
+                updatedAt:
+                    updatedAt !== loadedUpdatedAt
+                        ? fromDateTimeLocal(updatedAt)
+                        : undefined,
             })
             toast('success', `“${title || 'Post'}” updated`)
             router.push('/x/posts')
@@ -541,10 +552,20 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                                         size={11}
                                         className="text-text-dim"
                                     />{' '}
-                                    Updated —{' '}
-                                    {updatedAt
-                                        ? new Date(updatedAt).toLocaleString()
-                                        : '—'}
+                                    Updated
+                                </p>
+                                <input
+                                    type="datetime-local"
+                                    aria-label="Updated date"
+                                    value={updatedAt}
+                                    onChange={(e) =>
+                                        setUpdatedAt(e.target.value)
+                                    }
+                                    className={inputClassName}
+                                />
+                                <p className="text-text-dim">
+                                    Leave as is to stamp the current time on
+                                    save.
                                 </p>
                             </div>
                         </div>

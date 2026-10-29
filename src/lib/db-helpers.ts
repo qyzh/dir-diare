@@ -83,7 +83,7 @@ export async function createDocument<T extends { _id: string }>(
               ...data,
               publishedAt:
                   (data as { publishedAt?: string }).publishedAt || now,
-              updatedAt: now,
+              updatedAt: (data as { updatedAt?: string }).updatedAt || now,
           }
         : data
 
@@ -114,7 +114,7 @@ export async function updateDocumentByField<T extends { _id: string }>(
     const { _id: _ignored, ...update } = updates
 
     const updateData = addTimestamp
-        ? { ...update, updatedAt: new Date().toISOString() }
+        ? { updatedAt: new Date().toISOString(), ...update }
         : update
 
     const result = await db
@@ -148,7 +148,7 @@ export async function deleteDocumentByField(
 }
 
 interface CrudOptions {
-    /** add publishedAt/updatedAt timestamps on create, updatedAt on update */
+    /** stamp publishedAt/updatedAt on create and updatedAt on update unless the caller supplies one */
     timestamps?: boolean
     /** default sort for getAll: field + order (-1 desc, 1 asc) */
     sort?: { field: string; order: -1 | 1 }

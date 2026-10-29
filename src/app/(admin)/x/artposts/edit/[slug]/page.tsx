@@ -23,6 +23,10 @@ import {
     inputClassName,
     labelClassName,
 } from '../../../_components/formStyles'
+import {
+    toDateTimeLocal,
+    fromDateTimeLocal,
+} from '../../../_components/dateTimeLocal'
 import FormActionBar from '../../../_components/ui/FormActionBar'
 import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
 import { useToast } from '../../../_components/ui/Toaster'
@@ -45,6 +49,7 @@ export default function EditArtPostPage({
     const [publishedAt, setPublishedAt] = useState('')
     const [image, setImage] = useState('')
     const [updatedAt, setUpdatedAt] = useState('')
+    const [loadedUpdatedAt, setLoadedUpdatedAt] = useState('')
     const [isUploadingImage, setIsUploadingImage] = useState(false)
     const [imageUploadError, setImageUploadError] = useState<string | null>(
         null
@@ -76,7 +81,9 @@ export default function EditArtPostPage({
                         setSummary(data.summary || '')
                         setPublishedAt(data.publishedAt)
                         setImage(data.image || '')
-                        setUpdatedAt(data.updatedAt || '')
+                        const loaded = toDateTimeLocal(data.updatedAt || '')
+                        setUpdatedAt(loaded)
+                        setLoadedUpdatedAt(loaded)
                     }
                     setIsFetching(false)
                 })
@@ -102,6 +109,10 @@ export default function EditArtPostPage({
                 content,
                 summary,
                 image,
+                updatedAt:
+                    updatedAt !== loadedUpdatedAt
+                        ? fromDateTimeLocal(updatedAt)
+                        : undefined,
             })
             toast('success', `“${title || 'Art post'}” updated`)
             router.push('/x/artposts')
@@ -575,10 +586,20 @@ export default function EditArtPostPage({
                                         size={11}
                                         className="text-text-dim"
                                     />{' '}
-                                    Updated —{' '}
-                                    {updatedAt
-                                        ? new Date(updatedAt).toLocaleString()
-                                        : '—'}
+                                    Updated
+                                </p>
+                                <input
+                                    type="datetime-local"
+                                    aria-label="Updated date"
+                                    value={updatedAt}
+                                    onChange={(e) =>
+                                        setUpdatedAt(e.target.value)
+                                    }
+                                    className={inputClassName}
+                                />
+                                <p className="text-text-dim">
+                                    Leave as is to stamp the current time on
+                                    save.
                                 </p>
                             </div>
                         </div>

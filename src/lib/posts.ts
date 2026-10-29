@@ -95,6 +95,9 @@ function postFields(
         author: AUTHORIZED_USER,
         ...(status !== undefined ? { status } : {}),
         ...(body.tags !== undefined ? { tags: contentTags(body.tags) } : {}),
+        ...(body.updatedAt !== undefined
+            ? { updatedAt: contentDate(body.updatedAt, 'updatedAt') }
+            : {}),
         ...(body.citation !== undefined
             ? { citation: parseCitations(body.citation) }
             : {}),
