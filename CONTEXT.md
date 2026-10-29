@@ -12,7 +12,7 @@ A personal diary collecting journal writing, creative work, quotations, music, a
 
 **Song**: A saved music entry naming a title and singer, with an optional lyric and cover image, grouped by date.
 
-**Tag**: A named topic used to group journal writing, with an optional description and icon.
+**Tag**: A named topic used to group journal writing, with an optional description and icon. Posts carry a Tag by its name, and its slug is unique. Renaming a Tag renames it on every Post; a Tag still carried by a Post cannot be deleted.
 
 **Uploaded image**: An image added by the diary's author for use in content. It can remain referenced by older writing after leaving the current editor.
 

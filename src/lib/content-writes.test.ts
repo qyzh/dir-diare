@@ -8,6 +8,7 @@ import { createTag } from './tags'
 import { ContentValidationError } from './content-validation'
 
 const db = vi.hoisted(() => ({
+    findOne: vi.fn(),
     insert: vi.fn(),
     update: vi.fn(),
     collection: vi.fn(),
@@ -22,9 +23,11 @@ beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-27T08:00:00Z'))
     db.collection.mockReturnValue({
+        findOne: db.findOne,
         insertOne: db.insert,
         findOneAndUpdate: db.update,
     })
+    db.findOne.mockResolvedValue(null)
     db.insert.mockResolvedValue({ insertedId: new ObjectId() })
     db.update.mockResolvedValue({ _id: new ObjectId() })
 })

@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server'
 import { getServerSession, type Session } from 'next-auth'
 import { authOptions } from './auth'
 import { isAdminSession } from './admin-auth'
-import { ContentValidationError } from './content-validation'
+import {
+    ContentConflictError,
+    ContentValidationError,
+} from './content-validation'
 
 export async function readContentBody(request: Request): Promise<unknown> {
     try {
@@ -47,6 +50,8 @@ export function createErrorResponse(
 ) {
     if (error instanceof ContentValidationError)
         return NextResponse.json({ error: error.message }, { status: 400 })
+    if (error instanceof ContentConflictError)
+        return NextResponse.json({ error: error.message }, { status: 409 })
     console.error(message, error)
     // Do not return internal error.message/stack to the client — it can leak
     // host, connection and path details. Logs (above) capture them server-side.

@@ -1,5 +1,8 @@
 export class ContentValidationError extends Error {}
 
+/** The request is well-formed but clashes with existing content (HTTP 409). */
+export class ContentConflictError extends Error {}
+
 export function contentRecord(value: unknown): Record<string, unknown> {
     if (!value || typeof value !== 'object' || Array.isArray(value))
         throw new ContentValidationError('Content must be an object')

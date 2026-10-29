@@ -2,11 +2,13 @@ import { unstable_cache } from 'next/cache'
 import { getAllDocuments, getDocumentByField, makeCrud } from './db-helpers'
 import { toTagSlug } from './tag-slug'
 import {
+    ContentConflictError,
     contentRecord,
     contentSlug,
     requiredText,
     textFields,
 } from './content-validation'
+import { countPostsWithTag, renamePostTag } from './posts'
 import type { ContentKind } from './content-kind'
 
 export { toTagSlug } from './tag-slug'
@@ -49,34 +51,62 @@ function tagFields(name: unknown, description?: unknown, icon?: unknown) {
     }
 }
 
+/** A slug names exactly one Tag; Posts and links resolve a Tag by it. */
+async function assertSlugFree(slug: string, exceptId?: string) {
+    const owner = await getDocumentByField<Tag>('dirtags', 'slug', slug)
+    if (owner && owner._id !== exceptId)
+        throw new ContentConflictError(
+            `Another tag already uses the slug "${slug}"`
+        )
+}
+
 export async function createTag(
     name: unknown,
     description?: unknown,
     icon?: unknown
 ): Promise<Tag> {
-    const now = new Date().toISOString()
-    return crud.create({
-        ...tagFields(name, description, icon),
-        createdAt: now,
-    })
+    const fields = tagFields(name, description, icon)
+    await assertSlugFree(fields.slug)
+    return crud.create({ ...fields, createdAt: new Date().toISOString() })
 }
 
+/**
+ * Posts carry a Tag by name, so a rename rewrites the name on every Post
+ * first. If the Tag update then fails, retrying the rename finishes it.
+ */
 export async function updateTag(
     id: string,
     name: unknown,
     description?: unknown,
     icon?: unknown
 ): Promise<Tag | null> {
-    return crud.updateByField('_id', id, tagFields(name, description, icon))
+    const fields = tagFields(name, description, icon)
+    const existing = await getDocumentByField<Tag>('dirtags', '_id', id)
+    if (!existing) return null
+    await assertSlugFree(fields.slug, existing._id)
+    if (existing.name !== fields.name)
+        await renamePostTag(existing.name, fields.name)
+    return crud.updateByField('_id', id, fields)
 }
 
-export const deleteTag = (id: string) => crud.deleteByField('_id', id)
+/** A Tag still carried by any Post cannot be deleted. */
+export async function deleteTag(id: string): Promise<boolean> {
+    const existing = await getDocumentByField<Tag>('dirtags', '_id', id)
+    if (!existing) return false
+    const used = await countPostsWithTag(existing.name)
+    if (used > 0)
+        throw new ContentConflictError(
+            `Tag "${existing.name}" is used by ${used} ${used === 1 ? 'post' : 'posts'}. Remove it from them first.`
+        )
+    return crud.deleteByField('_id', id)
+}
 
 export const tagKind: ContentKind<Tag> = {
     noun: 'tag',
     plural: 'tags',
     param: 'id',
     cacheTag: CACHE_TAG,
+    relatedCacheTags: ['posts'],
     listPath: '/w',
     detailPaths: ({ item }) => (item?.slug ? [`/w/tags/${item.slug}`] : []),
     list: () => getAllTags(),

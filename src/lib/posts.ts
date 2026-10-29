@@ -127,6 +127,48 @@ export async function createPost(input: unknown): Promise<Post> {
     return createDocument<Post>(COLLECTION_NAME, postWithDefaults, true)
 }
 
+/** Number of Posts, draft or published, that carry this tag name. */
+export async function countPostsWithTag(name: string): Promise<number> {
+    const db = await getDb()
+    return db.collection(COLLECTION_NAME).countDocuments({ tags: name })
+}
+
+/** Rewrites a tag name on every Post that carries it, dropping duplicates. */
+export async function renamePostTag(from: string, to: string): Promise<void> {
+    const db = await getDb()
+    await db.collection(COLLECTION_NAME).updateMany({ tags: from }, [
+        {
+            $set: {
+                tags: {
+                    $reduce: {
+                        input: {
+                            $map: {
+                                input: '$tags',
+                                as: 'tag',
+                                in: {
+                                    $cond: [
+                                        { $eq: ['$$tag', from] },
+                                        to,
+                                        '$$tag',
+                                    ],
+                                },
+                            },
+                        },
+                        initialValue: [],
+                        in: {
+                            $cond: [
+                                { $in: ['$$this', '$$value'] },
+                                '$$value',
+                                { $concatArrays: ['$$value', ['$$this']] },
+                            ],
+                        },
+                    },
+                },
+            },
+        },
+    ])
+}
+
 export type RelatedPost = Pick<
     Post,
     '_id' | 'slug' | 'title' | 'summary' | 'publishedAt' | 'author' | 'tags'
