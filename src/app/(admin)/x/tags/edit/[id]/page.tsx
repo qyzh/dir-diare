@@ -1,5 +1,6 @@
 'use client'
 
+import { tagsApi } from '@/lib/admin-api'
 import { useState, useEffect, use, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -11,7 +12,6 @@ import { inputClassName, labelClassName } from '../../../_components/formStyles'
 import IconPicker from '../../../_components/IconPicker'
 import FormActionBar from '../../../_components/ui/FormActionBar'
 import { useToast } from '../../../_components/ui/Toaster'
-import type { Tag } from '@/lib/tags'
 
 function slugify(input: string) {
     return input
@@ -42,9 +42,9 @@ export default function EditTagPage({
     const { toast } = useToast()
 
     useEffect(() => {
-        fetch('/api/tags')
-            .then((r) => r.json())
-            .then((tags: Tag[]) => {
+        tagsApi
+            .list()
+            .then((tags) => {
                 const tag = tags.find((t) => t._id === id)
                 if (tag) {
                     setName(tag.name)
@@ -78,19 +78,11 @@ export default function EditTagPage({
         setIsSubmitting(true)
         setSubmitError(null)
         try {
-            const res = await fetch(`/api/tags/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name: name.trim(),
-                    description: description.trim(),
-                    icon,
-                }),
+            await tagsApi.update(id, {
+                name: name.trim(),
+                description: description.trim(),
+                icon,
             })
-            if (!res.ok) {
-                const data = await res.json()
-                throw new Error(data.error || 'Failed to update tag')
-            }
             toast('success', `“${name.trim() || 'Tag'}” updated`)
             router.push('/x/tags')
         } catch (err) {

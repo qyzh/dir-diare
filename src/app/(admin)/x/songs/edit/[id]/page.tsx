@@ -1,5 +1,6 @@
 'use client'
 
+import { songsApi, uploadImageFile } from '@/lib/admin-api'
 import { useState, useEffect, use, useRef, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import AdminShell from '../../../_components/AdminShell'
@@ -60,11 +61,8 @@ export default function EditSongPage({
 
     useEffect(() => {
         if (id) {
-            fetch(`/api/songs/${id}`)
-                .then((r) => {
-                    if (!r.ok) throw new Error('Failed to fetch')
-                    return r.json()
-                })
+            songsApi
+                .get(id)
                 .then((d) => {
                     setTitle(d.title)
                     setSinger(d.singer)
@@ -86,15 +84,7 @@ export default function EditSongPage({
         setUploading(true)
         setError(null)
         try {
-            const formData = new FormData()
-            formData.append('file', file)
-            const res = await fetch('/api/images', {
-                method: 'POST',
-                body: formData,
-            })
-            if (!res.ok) throw new Error('Image upload failed')
-            const data = await res.json()
-            setCover(data.url)
+            setCover((await uploadImageFile(file)).url)
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Unknown error')
         } finally {
@@ -108,12 +98,7 @@ export default function EditSongPage({
         setSubmitting(true)
         setError(null)
         try {
-            const res = await fetch(`/api/songs/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title, singer, lyric, cover, date }),
-            })
-            if (!res.ok) throw new Error('Failed to update song')
+            await songsApi.update(id, { title, singer, lyric, cover, date })
             toast('success', `“${title || 'Song'}” updated`)
             router.push('/x/songs')
         } catch (err) {
@@ -128,8 +113,7 @@ export default function EditSongPage({
     const handleDelete = async () => {
         setIsDeleting(true)
         try {
-            const res = await fetch(`/api/songs/${id}`, { method: 'DELETE' })
-            if (!res.ok) throw new Error('Failed to delete song')
+            await songsApi.remove(id)
             toast('success', `“${title || 'Song'}” deleted`)
             router.push('/x/songs')
         } catch (err) {

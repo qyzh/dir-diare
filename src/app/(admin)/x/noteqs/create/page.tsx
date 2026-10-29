@@ -1,5 +1,6 @@
 'use client'
 
+import { noteqsApi } from '@/lib/admin-api'
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import AdminShell from '../../_components/AdminShell'
@@ -47,17 +48,12 @@ export default function CreateNoteQPage() {
         setSubmitting(true)
         setError(null)
         try {
-            const res = await fetch('/api/noteqs', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    date: date || new Date().toISOString(),
-                    note,
-                    author,
-                    source,
-                }),
+            await noteqsApi.create({
+                date: date || new Date().toISOString(),
+                note,
+                author,
+                source,
             })
-            if (!res.ok) throw new Error('Failed to create note')
             toast('success', 'Note created')
             router.push('/x/noteqs')
         } catch (err) {
