@@ -12,8 +12,12 @@ A personal diary collecting journal writing, creative work, quotations, music, a
 
 **Song**: A saved music entry naming a title and singer, with an optional lyric and cover image, grouped by date.
 
-**Tag**: A named topic used to group journal writing, with an optional description and icon.
+**Tag**: A named topic used to group journal writing, with an optional description and icon. Posts carry a Tag by its name, and its slug is unique. Renaming a Tag renames it on every Post; a Tag still carried by a Post cannot be deleted.
 
 **Uploaded image**: An image added by the diary's author for use in content. It can remain referenced by older writing after leaving the current editor.
 
 **Share source**: The original Post, ArtPost, Note, or Song behind a shared link or story image. A selected excerpt retains the source of the writing it came from.
+
+**Content kind**: One of Post, ArtPost, Note, Song, or Tag as the HTTP layer sees it: its routes, cache tag, and the pages that must be purged when it changes.
+
+**Viewer**: Whoever is reading a request. Only an admin Viewer may see a draft Post; every other Viewer sees published writing only.

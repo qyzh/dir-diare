@@ -1,5 +1,6 @@
 'use client'
 
+import { tagsApi } from '@/lib/admin-api'
 import { useState, useEffect } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { resolveHugeIcon } from '@/lib/icon-registry'
@@ -16,8 +17,8 @@ export default function TagPicker({ selected, onChange }: TagPickerProps) {
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        fetch('/api/tags')
-            .then((r) => r.json())
+        tagsApi
+            .list()
             .then((data) => {
                 setTags(data)
                 setLoading(false)

@@ -1,5 +1,6 @@
 'use client'
 
+import { artPostsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { ArtPost } from '@/lib/artpost'
@@ -98,17 +99,8 @@ export default function ArtPostsPage() {
                                         id: post._id,
                                         title: post.title,
                                         noun: 'art post',
-                                        run: async () => {
-                                            const response = await fetch(
-                                                `/api/artposts/${post.slug}`,
-                                                { method: 'DELETE' }
-                                            )
-                                            if (!response.ok) {
-                                                throw new Error(
-                                                    'Failed to delete art post'
-                                                )
-                                            }
-                                        },
+                                        run: () =>
+                                            artPostsApi.remove(post.slug),
                                     })
                                 }
                             />

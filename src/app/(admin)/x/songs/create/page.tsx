@@ -1,5 +1,6 @@
 'use client'
 
+import { songsApi, uploadImageFile } from '@/lib/admin-api'
 import { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import AdminShell from '../../_components/AdminShell'
@@ -61,15 +62,7 @@ export default function CreateSongPage() {
         setUploading(true)
         setError(null)
         try {
-            const formData = new FormData()
-            formData.append('file', file)
-            const res = await fetch('/api/images', {
-                method: 'POST',
-                body: formData,
-            })
-            if (!res.ok) throw new Error('Image upload failed')
-            const data = await res.json()
-            setCover(data.url)
+            setCover((await uploadImageFile(file)).url)
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Unknown error')
         } finally {
@@ -83,18 +76,13 @@ export default function CreateSongPage() {
         setSubmitting(true)
         setError(null)
         try {
-            const res = await fetch('/api/songs', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title,
-                    singer,
-                    lyric,
-                    cover,
-                    date: date || new Date().toISOString(),
-                }),
+            await songsApi.create({
+                title,
+                singer,
+                lyric,
+                cover,
+                date: date || new Date().toISOString(),
             })
-            if (!res.ok) throw new Error('Failed to create song')
             toast('success', `“${title || 'Song'}” created`)
             router.push('/x/songs')
         } catch (err) {

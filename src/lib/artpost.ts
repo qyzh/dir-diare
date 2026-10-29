@@ -9,6 +9,7 @@ import {
     contentTags,
     contentSlug,
 } from './content-validation'
+import type { ContentKind } from './content-kind'
 
 export interface ArtPost {
     _id: string
@@ -23,20 +24,22 @@ export interface ArtPost {
     image?: string
 }
 
+const CACHE_TAG = 'artposts'
+
 const crud = makeCrud<ArtPost>('dirart', { timestamps: true })
 
 export const getAllArtPosts = unstable_cache(
     async (): Promise<ArtPost[]> =>
         getAllDocuments<ArtPost>('dirart', 'publishedAt', -1),
     ['artposts-list'],
-    { tags: ['artposts'] }
+    { tags: [CACHE_TAG] }
 )
 
 export const getArtPostBySlug = unstable_cache(
     async (slug: string): Promise<ArtPost | null> =>
         getDocumentByField<ArtPost>('dirart', 'slug', slug),
     ['artpost-by-slug'],
-    { tags: ['artposts'] }
+    { tags: [CACHE_TAG] }
 )
 function artPostFields(input: unknown): Partial<ArtPost> {
     const body = contentRecord(input)
@@ -50,6 +53,9 @@ function artPostFields(input: unknown): Partial<ArtPost> {
         ...(body.tags !== undefined ? { tags: contentTags(body.tags) } : {}),
         ...(body.publishedAt !== undefined
             ? { publishedAt: contentDate(body.publishedAt, 'publishedAt') }
+            : {}),
+        ...(body.updatedAt !== undefined
+            ? { updatedAt: contentDate(body.updatedAt, 'updatedAt') }
             : {}),
     }
 }
@@ -69,3 +75,17 @@ export async function createArtPost(input: unknown): Promise<ArtPost> {
 export const updateArtPost = async (slug: string, input: unknown) =>
     crud.updateByField('slug', slug, artPostFields(input))
 export const deleteArtPost = (slug: string) => crud.deleteByField('slug', slug)
+
+export const artPostKind: ContentKind<ArtPost> = {
+    noun: 'art post',
+    plural: 'art posts',
+    param: 'slug',
+    cacheTag: CACHE_TAG,
+    listPath: '/l',
+    detailPaths: ({ key }) => (key ? [`/l/${key}`] : []),
+    list: () => getAllArtPosts(),
+    get: (slug) => getArtPostBySlug(slug),
+    create: createArtPost,
+    update: updateArtPost,
+    remove: deleteArtPost,
+}

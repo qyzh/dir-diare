@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
+import { getServerSession, type Session } from 'next-auth'
 import { authOptions } from './auth'
 import { isAdminSession } from './admin-auth'
-import { ContentValidationError } from './content-validation'
+import {
+    ContentConflictError,
+    ContentValidationError,
+} from './content-validation'
 
 export async function readContentBody(request: Request): Promise<unknown> {
     try {
@@ -17,18 +20,24 @@ export async function readContentBody(request: Request): Promise<unknown> {
  * @returns {{ authorized: false, response: NextResponse } | { authorized: true, session: Session }}
  * A discriminated union - when authorized is false, response property is present; when true, session property is present
  */
-export async function checkAuth() {
+export async function checkAuth(): Promise<
+    | { authorized: false; response: Response }
+    | { authorized: true; session: Session }
+> {
     const session = await getServerSession(authOptions)
 
     // Fail-closed via isAdminSession: missing/empty env denies all writes.
     if (!isAdminSession(session)) {
         return {
             authorized: false,
-            response: new NextResponse('Unauthorized', { status: 401 }),
+            response: NextResponse.json(
+                { error: 'Unauthorized' },
+                { status: 401 }
+            ),
         }
     }
 
-    return { authorized: true, session }
+    return { authorized: true, session: session as Session }
 }
 
 /**
@@ -41,6 +50,8 @@ export function createErrorResponse(
 ) {
     if (error instanceof ContentValidationError)
         return NextResponse.json({ error: error.message }, { status: 400 })
+    if (error instanceof ContentConflictError)
+        return NextResponse.json({ error: error.message }, { status: 409 })
     console.error(message, error)
     // Do not return internal error.message/stack to the client — it can leak
     // host, connection and path details. Logs (above) capture them server-side.
@@ -59,5 +70,5 @@ export function createErrorResponse(
  * Create a not found response
  */
 export function createNotFoundResponse(message: string = 'Not found') {
-    return new NextResponse(message, { status: 404 })
+    return NextResponse.json({ error: message }, { status: 404 })
 }

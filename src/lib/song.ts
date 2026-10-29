@@ -6,6 +6,7 @@ import {
     textFields,
     contentDate,
 } from './content-validation'
+import type { ContentKind } from './content-kind'
 
 export interface Song {
     _id: string
@@ -16,19 +17,21 @@ export interface Song {
     date: string
 }
 
+const CACHE_TAG = 'songs'
+
 const crud = makeCrud<Song>('dirmsong', { sort: { field: 'date', order: -1 } })
 
 export const getAllSongs = unstable_cache(
     async (): Promise<Song[]> => getAllDocuments<Song>('dirmsong', 'date', -1),
     ['songs-list'],
-    { tags: ['songs'] }
+    { tags: [CACHE_TAG] }
 )
 
 export const getSongById = unstable_cache(
     async (id: string): Promise<Song | null> =>
         getDocumentByField<Song>('dirmsong', '_id', id),
     ['song-by-id'],
-    { tags: ['songs'] }
+    { tags: [CACHE_TAG] }
 )
 
 function songFields(input: unknown): Partial<Song> {
@@ -57,3 +60,16 @@ export async function createSong(input: unknown): Promise<Song> {
 export const updateSong = async (id: string, input: unknown) =>
     crud.updateByField('_id', id, songFields(input))
 export const deleteSong = (id: string) => crud.deleteByField('_id', id)
+
+export const songKind: ContentKind<Song> = {
+    noun: 'song',
+    plural: 'songs',
+    param: 'id',
+    cacheTag: CACHE_TAG,
+    listPath: '/m',
+    list: () => getAllSongs(),
+    get: (id) => getSongById(id),
+    create: createSong,
+    update: updateSong,
+    remove: deleteSong,
+}

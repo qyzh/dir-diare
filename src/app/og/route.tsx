@@ -1,18 +1,8 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
+import { clampSummary } from '@/lib/share-utils'
 
 export const runtime = 'edge'
-
-function clampSummary(raw: string | null): string | null {
-    if (!raw) return null
-    const t = raw.trim().replace(/\s+/g, ' ')
-    if (!t) return null
-    if (t.length <= 140) return t
-    const sliced = t.slice(0, 140)
-    const lastSpace = sliced.lastIndexOf(' ')
-    const cut = lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced
-    return cut + '\u2026'
-}
 
 let pixelifyData: ArrayBuffer | null = null
 

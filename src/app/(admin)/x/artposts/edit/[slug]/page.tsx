@@ -1,5 +1,6 @@
 'use client'
 
+import { artPostsApi, uploadImageFile } from '@/lib/admin-api'
 import { type ChangeEvent, use, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -22,6 +23,10 @@ import {
     inputClassName,
     labelClassName,
 } from '../../../_components/formStyles'
+import {
+    toDateTimeLocal,
+    fromDateTimeLocal,
+} from '../../../_components/dateTimeLocal'
 import FormActionBar from '../../../_components/ui/FormActionBar'
 import ConfirmDialog from '../../../_components/ui/ConfirmDialog'
 import { useToast } from '../../../_components/ui/Toaster'
@@ -42,8 +47,10 @@ export default function EditArtPostPage({
     const [content, setContent] = useState('')
     const [summary, setSummary] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
+    const [loadedPublishedAt, setLoadedPublishedAt] = useState('')
     const [image, setImage] = useState('')
     const [updatedAt, setUpdatedAt] = useState('')
+    const [loadedUpdatedAt, setLoadedUpdatedAt] = useState('')
     const [isUploadingImage, setIsUploadingImage] = useState(false)
     const [imageUploadError, setImageUploadError] = useState<string | null>(
         null
@@ -60,12 +67,8 @@ export default function EditArtPostPage({
 
     useEffect(() => {
         if (slug) {
-            fetch(`/api/artposts/${slug}`)
-                .then((res) => {
-                    if (!res.ok)
-                        throw new Error('Failed to fetch art post data')
-                    return res.json()
-                })
+            artPostsApi
+                .get(slug)
                 .then((data) => {
                     if (data) {
                         setTitle(data.title)
@@ -77,9 +80,15 @@ export default function EditArtPostPage({
                         )
                         setContent(data.content)
                         setSummary(data.summary || '')
-                        setPublishedAt(data.publishedAt)
+                        const loadedPublished = toDateTimeLocal(
+                            data.publishedAt || ''
+                        )
+                        setPublishedAt(loadedPublished)
+                        setLoadedPublishedAt(loadedPublished)
                         setImage(data.image || '')
-                        setUpdatedAt(data.updatedAt || '')
+                        const loaded = toDateTimeLocal(data.updatedAt || '')
+                        setUpdatedAt(loaded)
+                        setLoadedUpdatedAt(loaded)
                     }
                     setIsFetching(false)
                 })
@@ -95,22 +104,25 @@ export default function EditArtPostPage({
         setIsSubmitting(true)
         setError(null)
         try {
-            const response = await fetch(`/api/artposts/${slug}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title,
-                    slug: currentSlug,
-                    tags: tags
-                        .split(',')
-                        .map((tag) => tag.trim())
-                        .filter(Boolean),
-                    content,
-                    summary,
-                    image,
-                }),
+            await artPostsApi.update(slug, {
+                title,
+                slug: currentSlug,
+                tags: tags
+                    .split(',')
+                    .map((tag) => tag.trim())
+                    .filter(Boolean),
+                content,
+                summary,
+                image,
+                publishedAt:
+                    publishedAt !== loadedPublishedAt
+                        ? fromDateTimeLocal(publishedAt)
+                        : undefined,
+                updatedAt:
+                    updatedAt !== loadedUpdatedAt
+                        ? fromDateTimeLocal(updatedAt)
+                        : undefined,
             })
-            if (!response.ok) throw new Error('Failed to update art post')
             toast('success', `“${title || 'Art post'}” updated`)
             router.push('/x/artposts')
         } catch (err) {
@@ -127,10 +139,7 @@ export default function EditArtPostPage({
         setIsDeleting(true)
         setError(null)
         try {
-            const response = await fetch(`/api/artposts/${slug}`, {
-                method: 'DELETE',
-            })
-            if (!response.ok) throw new Error('Failed to delete art post')
+            await artPostsApi.remove(slug)
             toast('success', `“${title || 'Art post'}” deleted`)
             router.push('/x/artposts')
         } catch (err) {
@@ -148,16 +157,7 @@ export default function EditArtPostPage({
         setIsUploadingImage(true)
         setImageUploadError(null)
         try {
-            const formData = new FormData()
-            formData.append('file', file)
-            const response = await fetch('/api/images', {
-                method: 'POST',
-                body: formData,
-            })
-            const payload = await response.json()
-            if (!response.ok)
-                throw new Error(payload?.error || 'Failed to upload image')
-            setImage(payload.url)
+            setImage((await uploadImageFile(file)).url)
         } catch (err) {
             setImageUploadError(
                 err instanceof Error ? err.message : 'An unknown error occurred'
@@ -584,21 +584,37 @@ export default function EditArtPostPage({
                                         size={11}
                                         className="text-text-dim"
                                     />{' '}
-                                    Published —{' '}
-                                    {publishedAt
-                                        ? new Date(publishedAt).toLocaleString()
-                                        : '—'}
+                                    Published
                                 </p>
+                                <input
+                                    type="datetime-local"
+                                    aria-label="Published date"
+                                    value={publishedAt}
+                                    onChange={(e) =>
+                                        setPublishedAt(e.target.value)
+                                    }
+                                    className={inputClassName}
+                                />
                                 <p className="flex items-center gap-1.5">
                                     <HugeiconsIcon
                                         icon={Clock01Icon}
                                         size={11}
                                         className="text-text-dim"
                                     />{' '}
-                                    Updated —{' '}
-                                    {updatedAt
-                                        ? new Date(updatedAt).toLocaleString()
-                                        : '—'}
+                                    Updated
+                                </p>
+                                <input
+                                    type="datetime-local"
+                                    aria-label="Updated date"
+                                    value={updatedAt}
+                                    onChange={(e) =>
+                                        setUpdatedAt(e.target.value)
+                                    }
+                                    className={inputClassName}
+                                />
+                                <p className="text-text-dim">
+                                    Leave as is to stamp the current time on
+                                    save.
                                 </p>
                             </div>
                         </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { uploadImageFile } from '@/lib/admin-api'
 import {
     type ChangeEvent,
     useRef,
@@ -853,16 +854,8 @@ export default function MarkdownEditor({
         setIsUploadingImage(true)
         setUploadError(null)
         try {
-            const formData = new FormData()
-            formData.append('file', file)
-            const response = await fetch('/api/images', {
-                method: 'POST',
-                body: formData,
-            })
-            const payload = await response.json()
-            if (!response.ok)
-                throw new Error(payload?.error || 'Failed to upload image')
-            insertAtCursor(`\n\n![${file.name}](${payload.url})\n\n`)
+            const { url } = await uploadImageFile(file)
+            insertAtCursor(`\n\n![${file.name}](${url})\n\n`)
         } catch (error) {
             setUploadError(
                 error instanceof Error ? error.message : 'Unknown upload error'

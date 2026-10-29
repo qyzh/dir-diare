@@ -1,6 +1,7 @@
 import { getServerSession, type Session } from 'next-auth'
 import { redirect } from 'next/navigation'
 import { authOptions } from './auth'
+import type { Viewer } from './content-kind'
 
 /**
  * Single source of truth for the admin allowlist check.
@@ -16,6 +17,11 @@ export function isAdminSession(
     adminId: string | undefined = process.env.ADMIN_GITHUB_ID
 ): boolean {
     return !!adminId && !!session && session.user?.githubId === adminId
+}
+
+/** Who is reading the current request. Server-only. */
+export async function getViewer(): Promise<Viewer> {
+    return { isAdmin: isAdminSession(await getServerSession(authOptions)) }
 }
 
 /**

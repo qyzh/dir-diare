@@ -1,5 +1,6 @@
 'use client'
 
+import { noteqsApi } from '@/lib/admin-api'
 import { useState, useEffect, use, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import AdminShell from '../../../_components/AdminShell'
@@ -45,11 +46,8 @@ export default function EditNoteQPage({
 
     useEffect(() => {
         if (id) {
-            fetch(`/api/noteqs/${id}`)
-                .then((r) => {
-                    if (!r.ok) throw new Error('Failed to fetch')
-                    return r.json()
-                })
+            noteqsApi
+                .get(id)
                 .then((d) => {
                     setDate(d.date)
                     setNote(d.note)
@@ -69,12 +67,7 @@ export default function EditNoteQPage({
         setSubmitting(true)
         setError(null)
         try {
-            const res = await fetch(`/api/noteqs/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ date, note, author, source }),
-            })
-            if (!res.ok) throw new Error('Failed to update note')
+            await noteqsApi.update(id, { date, note, author, source })
             toast('success', 'Note updated')
             router.push('/x/noteqs')
         } catch (err) {
@@ -89,8 +82,7 @@ export default function EditNoteQPage({
     const handleDelete = async () => {
         setIsDeleting(true)
         try {
-            const res = await fetch(`/api/noteqs/${id}`, { method: 'DELETE' })
-            if (!res.ok) throw new Error('Failed to delete note')
+            await noteqsApi.remove(id)
             toast('success', '“Note” deleted')
             router.push('/x/noteqs')
         } catch (err) {

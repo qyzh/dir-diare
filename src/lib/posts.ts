@@ -19,6 +19,7 @@ import {
     contentSlug,
 } from './content-validation'
 import { parseCitations } from './citations'
+import type { ContentKind, Viewer } from './content-kind'
 import type { PostCitation } from './citations'
 
 export type { PostCitation } from './citations'
@@ -40,10 +41,10 @@ export interface Post {
 }
 
 const COLLECTION_NAME = 'dirpost'
+const CACHE_TAG = 'posts'
 
 const crud = makeCrud<Post>(COLLECTION_NAME, { timestamps: true })
 
-export const getAllPosts = crud.getAll
 export const updatePost = async (slug: string, input: unknown) =>
     crud.updateByField('slug', slug, postFields(input))
 export const deletePost = (slug: string) => crud.deleteByField('slug', slug)
@@ -54,15 +55,31 @@ export const getAllPublishedPosts = unstable_cache(
             status: 'published',
         }),
     ['posts-list'],
-    { tags: ['posts'] }
+    { tags: [CACHE_TAG] }
 )
 
-export const getPostBySlug = unstable_cache(
+const readPostBySlug = unstable_cache(
     async (slug: string): Promise<Post | null> =>
         getDocumentByField<Post>(COLLECTION_NAME, 'slug', slug),
     ['post-by-slug'],
-    { tags: ['posts'] }
+    { tags: [CACHE_TAG] }
 )
+
+/**
+ * The only reads that may return a draft. A draft is visible to admin
+ * viewers alone; any other viewer gets the published list or `null`.
+ */
+export async function getVisiblePosts(viewer: Viewer): Promise<Post[]> {
+    return viewer.isAdmin ? crud.getAll() : getAllPublishedPosts()
+}
+
+export async function getVisiblePost(
+    slug: string,
+    viewer: Viewer
+): Promise<Post | null> {
+    const post = await readPostBySlug(slug)
+    return post && (post.status === 'published' || viewer.isAdmin) ? post : null
+}
 
 function postFields(
     input: unknown
@@ -78,6 +95,12 @@ function postFields(
         author: AUTHORIZED_USER,
         ...(status !== undefined ? { status } : {}),
         ...(body.tags !== undefined ? { tags: contentTags(body.tags) } : {}),
+        ...(body.publishedAt !== undefined && body.publishedAt !== ''
+            ? { publishedAt: contentDate(body.publishedAt, 'publishedAt') }
+            : {}),
+        ...(body.updatedAt !== undefined
+            ? { updatedAt: contentDate(body.updatedAt, 'updatedAt') }
+            : {}),
         ...(body.citation !== undefined
             ? { citation: parseCitations(body.citation) }
             : {}),
@@ -99,15 +122,54 @@ export async function createPost(input: unknown): Promise<Post> {
                 ? generatedSlug
                 : body.slug
         ),
-        publishedAt:
-            body.publishedAt === undefined || body.publishedAt === ''
-                ? new Date().toISOString()
-                : contentDate(body.publishedAt, 'publishedAt'),
+        publishedAt: fields.publishedAt ?? new Date().toISOString(),
         status: fields.status ?? 'draft',
         summary: fields.summary ?? '',
         tags: fields.tags ?? [],
     }
     return createDocument<Post>(COLLECTION_NAME, postWithDefaults, true)
+}
+
+/** Number of Posts, draft or published, that carry this tag name. */
+export async function countPostsWithTag(name: string): Promise<number> {
+    const db = await getDb()
+    return db.collection(COLLECTION_NAME).countDocuments({ tags: name })
+}
+
+/** Rewrites a tag name on every Post that carries it, dropping duplicates. */
+export async function renamePostTag(from: string, to: string): Promise<void> {
+    const db = await getDb()
+    await db.collection(COLLECTION_NAME).updateMany({ tags: from }, [
+        {
+            $set: {
+                tags: {
+                    $reduce: {
+                        input: {
+                            $map: {
+                                input: '$tags',
+                                as: 'tag',
+                                in: {
+                                    $cond: [
+                                        { $eq: ['$$tag', from] },
+                                        to,
+                                        '$$tag',
+                                    ],
+                                },
+                            },
+                        },
+                        initialValue: [],
+                        in: {
+                            $cond: [
+                                { $in: ['$$this', '$$value'] },
+                                '$$value',
+                                { $concatArrays: ['$$value', ['$$this']] },
+                            ],
+                        },
+                    },
+                },
+            },
+        },
+    ])
 }
 
 export type RelatedPost = Pick<
@@ -145,5 +207,19 @@ export const getRelatedPosts = unstable_cache(
         )
     },
     ['related-posts'],
-    { tags: ['posts'] }
+    { tags: [CACHE_TAG] }
 )
+
+export const postKind: ContentKind<Post> = {
+    noun: 'post',
+    plural: 'posts',
+    param: 'slug',
+    cacheTag: CACHE_TAG,
+    listPath: '/w',
+    detailPaths: ({ key }) => (key ? [`/w/${key}`] : []),
+    list: getVisiblePosts,
+    get: getVisiblePost,
+    create: createPost,
+    update: updatePost,
+    remove: deletePost,
+}

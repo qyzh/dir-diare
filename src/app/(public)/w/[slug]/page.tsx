@@ -1,14 +1,13 @@
 import {
-    getPostBySlug,
+    getVisiblePost,
     getAllPublishedPosts,
     getRelatedPosts,
 } from '@/lib/posts'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
-import { isAdminSession } from '@/lib/admin-auth'
+import { getViewer } from '@/lib/admin-auth'
 import { SITE_URL } from '@/lib/constants'
+import { clampSummary } from '@/lib/share-utils'
 import PostRenderer from '@/components/post-renderer'
 
 export async function generateMetadata({
@@ -17,7 +16,8 @@ export async function generateMetadata({
     params: Promise<{ slug: string }>
 }): Promise<Metadata> {
     const { slug } = await params
-    const post = await getPostBySlug(slug)
+    // A draft comes back only for an admin viewer.
+    const post = await getVisiblePost(slug, await getViewer())
 
     if (!post) {
         return {
@@ -26,17 +26,7 @@ export async function generateMetadata({
         }
     }
 
-    // SECURITY: must check status — caller-gated (plan Q1-B, Q4)
     if (post.status !== 'published') {
-        const session = await getServerSession(authOptions)
-        // Fail-closed via isAdminSession: missing/empty env denies preview.
-        const isAuthor = isAdminSession(session)
-        if (!isAuthor) {
-            return {
-                title: 'Post Not Found',
-                description: 'The requested post could not be found',
-            }
-        }
         // draft preview for author — real title but noindex, no og leak beyond title
         return {
             title: post.title,
@@ -50,15 +40,9 @@ export async function generateMetadata({
 
     const description =
         post.summary || `Read ${post.title} by ${post.author || 'qyzh'}`
-    const clampForOg = (s: string) => {
-        const t = s.trim().replace(/\s+/g, ' ')
-        if (t.length <= 140) return t
-        const sliced = t.slice(0, 140)
-        const idx = sliced.lastIndexOf(' ')
-        return (idx > 80 ? sliced.slice(0, idx) : sliced) + '\u2026'
-    }
     const ogParams = new URLSearchParams({ title: post.title })
-    if (post.summary?.trim()) ogParams.set('summary', clampForOg(post.summary))
+    const ogSummary = clampSummary(post.summary)
+    if (ogSummary) ogParams.set('summary', ogSummary)
     const ogImage = `${SITE_URL}/og?${ogParams.toString()}`
 
     return {
@@ -90,17 +74,9 @@ export default async function Page({
     params: Promise<{ slug: string }>
 }) {
     const { slug } = await params
-    const post = await getPostBySlug(slug)
+    const post = await getVisiblePost(slug, await getViewer())
 
     if (!post) {
-        notFound()
-    }
-
-    // SECURITY: must check status — caller-gated (plan Q1-B, Q2-A)
-    const session = await getServerSession(authOptions)
-    // Fail-closed via isAdminSession: missing/empty env denies preview.
-    const isAuthor = isAdminSession(session)
-    if (post.status !== 'published' && !isAuthor) {
         notFound()
     }
     const isDraftPreview = post.status !== 'published'

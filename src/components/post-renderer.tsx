@@ -2,7 +2,8 @@ import { MDXRemote } from 'next-mdx-remote/rsc'
 import Link from 'next/link'
 import { mdxOptions } from '@/lib/mdx'
 import { formatDate } from '@/lib/utils'
-import type { RelatedPost } from '@/lib/posts'
+import type { ArtPost } from '@/lib/artpost'
+import type { Post, RelatedPost } from '@/lib/posts'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import Footer from '@/components/footer'
 import SelectionShare from '@/components/selection-share'
@@ -16,17 +17,21 @@ import PostCitation from './post-citation'
 
 const components = useMDXComponents()
 
-export default function PostRenderer({
-    post,
-    type,
-    relatedPosts,
-    isDraftPreview,
-}: {
-    post: any
-    type: 'art' | 'writing'
-    relatedPosts?: RelatedPost[]
-    isDraftPreview?: boolean
-}) {
+type PostRendererProps =
+    | {
+          type: 'writing'
+          post: Post
+          relatedPosts?: RelatedPost[]
+          isDraftPreview?: boolean
+      }
+    | { type: 'art'; post: ArtPost }
+
+export default function PostRenderer(props: PostRendererProps) {
+    const { post, type } = props
+    const writing = props.type === 'writing' ? props : null
+    const relatedPosts = writing?.relatedPosts
+    const isDraftPreview = writing?.isDraftPreview
+    const citation = writing?.post.citation
     const formattedDate = post.publishedAt
         ? formatDate(post.publishedAt)
         : 'Unknown date'
@@ -109,9 +114,9 @@ export default function PostRenderer({
                             </article>
                         </div>
                     </TStaggerLine>
-                    {post.citation && (
+                    {citation && (
                         <TStaggerLine index={2} className="block">
-                            <PostCitation citation={post.citation} />
+                            <PostCitation citation={citation} />
                         </TStaggerLine>
                     )}
                     {!isArt && relatedPosts && relatedPosts.length > 0 && (
@@ -129,7 +134,7 @@ export default function PostRenderer({
                             slug={
                                 isArt || isDraftPreview ? undefined : post.slug
                             }
-                            kudos={post.kudos ?? 0}
+                            kudos={writing?.post.kudos ?? 0}
                             share={{
                                 kind: 'post',
                                 slug: post.slug,

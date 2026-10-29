@@ -1,5 +1,6 @@
 'use client'
 
+import { deleteImage } from '@/lib/admin-api'
 import { useCallback, useEffect, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon } from '@hugeicons/core-free-icons'
@@ -40,10 +41,7 @@ export default function ImagesManagePage() {
         if (!pendingDelete || deleting) return
         setDeleting(true)
         try {
-            const res = await fetch(`/api/images/${pendingDelete.id}`, {
-                method: 'DELETE',
-            })
-            if (!res.ok) throw new Error('Failed to delete image')
+            await deleteImage(pendingDelete.id)
             setImages((prev) => prev.filter((i) => i.id !== pendingDelete.id))
             toast('success', 'Image deleted')
             setPendingDelete(null)

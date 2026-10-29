@@ -1,5 +1,6 @@
 'use client'
 
+import { artPostsApi, uploadImageFile } from '@/lib/admin-api'
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -74,23 +75,18 @@ export default function CreateArtPostPage() {
         setIsLoading(true)
         setError(null)
         try {
-            const response = await fetch('/api/artposts', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title,
-                    slug,
-                    tags: tags
-                        .split(',')
-                        .map((tag) => tag.trim())
-                        .filter(Boolean),
-                    content,
-                    summary,
-                    image,
-                    publishedAt: publishedAt || new Date().toISOString(),
-                }),
+            await artPostsApi.create({
+                title,
+                slug,
+                tags: tags
+                    .split(',')
+                    .map((tag) => tag.trim())
+                    .filter(Boolean),
+                content,
+                summary,
+                image,
+                publishedAt: publishedAt || new Date().toISOString(),
             })
-            if (!response.ok) throw new Error('Failed to create art post')
             toast('success', `“${title || 'Art post'}” created`)
             router.push('/x/artposts')
         } catch (err) {
@@ -107,16 +103,7 @@ export default function CreateArtPostPage() {
         setIsUploadingImage(true)
         setImageUploadError(null)
         try {
-            const formData = new FormData()
-            formData.append('file', file)
-            const response = await fetch('/api/images', {
-                method: 'POST',
-                body: formData,
-            })
-            const payload = await response.json()
-            if (!response.ok)
-                throw new Error(payload?.error || 'Failed to upload image')
-            setImage(payload.url)
+            setImage((await uploadImageFile(file)).url)
         } catch (err) {
             setImageUploadError(
                 err instanceof Error ? err.message : 'An unknown error occurred'

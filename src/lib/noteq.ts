@@ -6,6 +6,7 @@ import {
     textFields,
     contentDate,
 } from './content-validation'
+import type { ContentKind } from './content-kind'
 
 export interface Note {
     _id: string
@@ -63,6 +64,15 @@ export const updateNoteQ = async (id: string, input: unknown) =>
 
 export const deleteNoteQ = (id: string) => crud.deleteByField('_id', id)
 
-export const getNoteQ = getAllNotes
-
-export const getNoteQById = getNoteById
+export const noteKind: ContentKind<Note> = {
+    noun: 'note',
+    plural: 'notes',
+    param: 'id',
+    cacheTag: CACHE_TAG,
+    listPath: '/n',
+    list: () => getAllNotes(),
+    get: (id) => getNoteById(id),
+    create: createNoteQ,
+    update: updateNoteQ,
+    remove: deleteNoteQ,
+}

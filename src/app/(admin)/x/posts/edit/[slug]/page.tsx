@@ -1,5 +1,6 @@
 'use client'
 
+import { postsApi } from '@/lib/admin-api'
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -20,6 +21,10 @@ import {
     inputClassName,
     labelClassName,
 } from '../../../_components/formStyles'
+import {
+    toDateTimeLocal,
+    fromDateTimeLocal,
+} from '../../../_components/dateTimeLocal'
 import TagPicker from '../../../_components/TagPicker'
 import CitationEditor from '../../../_components/CitationEditor'
 import FormActionBar from '../../../_components/ui/FormActionBar'
@@ -43,8 +48,10 @@ export default function EditPostPage({
     const [content, setContent] = useState('')
     const [summary, setSummary] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
+    const [loadedPublishedAt, setLoadedPublishedAt] = useState('')
     const [status, setPostStatus] = useState<PostStatus>('draft')
     const [updatedAt, setUpdatedAt] = useState('')
+    const [loadedUpdatedAt, setLoadedUpdatedAt] = useState('')
     const [citation, setCitation] = useState<
         PostCitation | PostCitation[] | undefined
     >(undefined)
@@ -58,20 +65,23 @@ export default function EditPostPage({
 
     useEffect(() => {
         if (slug) {
-            fetch(`/api/posts/${slug}`)
-                .then((res) => {
-                    if (!res.ok) throw new Error('Failed to fetch post data')
-                    return res.json()
-                })
+            postsApi
+                .get(slug)
                 .then((data) => {
                     if (data) {
                         setTitle(data.title)
                         setTags(Array.isArray(data.tags) ? data.tags : [])
                         setContent(data.content)
                         setSummary(data.summary || '')
-                        setPublishedAt(data.publishedAt)
+                        const loadedPublished = toDateTimeLocal(
+                            data.publishedAt || ''
+                        )
+                        setPublishedAt(loadedPublished)
+                        setLoadedPublishedAt(loadedPublished)
                         setPostStatus(data.status || 'draft')
-                        setUpdatedAt(data.updatedAt || '')
+                        const loaded = toDateTimeLocal(data.updatedAt || '')
+                        setUpdatedAt(loaded)
+                        setLoadedUpdatedAt(loaded)
                         setCitation(data.citation ?? undefined)
                     }
                     setIsLoading(false)
@@ -88,19 +98,22 @@ export default function EditPostPage({
         setIsSubmitting(true)
         setSubmissionError(null)
         try {
-            const response = await fetch(`/api/posts/${slug}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title,
-                    tags,
-                    content,
-                    summary,
-                    status,
-                    citation: citation ?? null,
-                }),
+            await postsApi.update(slug, {
+                title,
+                tags,
+                content,
+                summary,
+                status,
+                citation: citation ?? null,
+                publishedAt:
+                    publishedAt !== loadedPublishedAt
+                        ? fromDateTimeLocal(publishedAt)
+                        : undefined,
+                updatedAt:
+                    updatedAt !== loadedUpdatedAt
+                        ? fromDateTimeLocal(updatedAt)
+                        : undefined,
             })
-            if (!response.ok) throw new Error('Failed to update post')
             toast('success', `“${title || 'Post'}” updated`)
             router.push('/x/posts')
         } catch (err) {
@@ -537,21 +550,37 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                                         size={11}
                                         className="text-text-dim"
                                     />{' '}
-                                    Published —{' '}
-                                    {publishedAt
-                                        ? new Date(publishedAt).toLocaleString()
-                                        : '—'}
+                                    Published
                                 </p>
+                                <input
+                                    type="datetime-local"
+                                    aria-label="Published date"
+                                    value={publishedAt}
+                                    onChange={(e) =>
+                                        setPublishedAt(e.target.value)
+                                    }
+                                    className={inputClassName}
+                                />
                                 <p className="flex items-center gap-1.5">
                                     <HugeiconsIcon
                                         icon={Clock01Icon}
                                         size={11}
                                         className="text-text-dim"
                                     />{' '}
-                                    Updated —{' '}
-                                    {updatedAt
-                                        ? new Date(updatedAt).toLocaleString()
-                                        : '—'}
+                                    Updated
+                                </p>
+                                <input
+                                    type="datetime-local"
+                                    aria-label="Updated date"
+                                    value={updatedAt}
+                                    onChange={(e) =>
+                                        setUpdatedAt(e.target.value)
+                                    }
+                                    className={inputClassName}
+                                />
+                                <p className="text-text-dim">
+                                    Leave as is to stamp the current time on
+                                    save.
                                 </p>
                             </div>
                         </div>
