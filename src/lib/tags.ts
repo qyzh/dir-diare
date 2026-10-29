@@ -1,7 +1,13 @@
 import { unstable_cache } from 'next/cache'
 import { getAllDocuments, getDocumentByField, makeCrud } from './db-helpers'
 import { toTagSlug } from './tag-slug'
-import { contentSlug, requiredText, textFields } from './content-validation'
+import {
+    contentRecord,
+    contentSlug,
+    requiredText,
+    textFields,
+} from './content-validation'
+import type { ContentKind } from './content-kind'
 
 export { toTagSlug } from './tag-slug'
 
@@ -14,19 +20,21 @@ export interface Tag {
     createdAt: string
 }
 
+const CACHE_TAG = 'tags'
+
 const crud = makeCrud<Tag>('dirtags', { sort: { field: 'name', order: 1 } })
 
 export const getAllTags = unstable_cache(
     async (): Promise<Tag[]> => getAllDocuments<Tag>('dirtags', 'name', 1),
     ['tags-list'],
-    { tags: ['tags'] }
+    { tags: [CACHE_TAG] }
 )
 
 export const getTagBySlug = unstable_cache(
     async (slug: string): Promise<Tag | null> =>
         getDocumentByField<Tag>('dirtags', 'slug', slug),
     ['tag-by-slug'],
-    { tags: ['tags'] }
+    { tags: [CACHE_TAG] }
 )
 
 function tagFields(name: unknown, description?: unknown, icon?: unknown) {
@@ -63,3 +71,22 @@ export async function updateTag(
 }
 
 export const deleteTag = (id: string) => crud.deleteByField('_id', id)
+
+export const tagKind: ContentKind<Tag> = {
+    noun: 'tag',
+    plural: 'tags',
+    param: 'id',
+    cacheTag: CACHE_TAG,
+    listPath: '/w',
+    detailPaths: ({ item }) => (item?.slug ? [`/w/tags/${item.slug}`] : []),
+    list: () => getAllTags(),
+    create: (input) => {
+        const body = contentRecord(input)
+        return createTag(body.name, body.description, body.icon)
+    },
+    update: (id, input) => {
+        const body = contentRecord(input)
+        return updateTag(id, body.name, body.description, body.icon)
+    },
+    remove: deleteTag,
+}

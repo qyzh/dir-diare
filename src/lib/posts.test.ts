@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ObjectId } from 'mongodb'
-import { getAllPublishedPosts, getPostBySlug, getRelatedPosts } from './posts'
+import {
+    getAllPublishedPosts,
+    getVisiblePost,
+    getVisiblePosts,
+    getRelatedPosts,
+} from './posts'
 import { documentToObject, updateDocumentByField } from './db-helpers'
 
 const db = vi.hoisted(() => {
@@ -40,17 +45,42 @@ describe('Post reads through the Mongo adapter', () => {
 
     it('maps stored ids and handles a missing slug', async () => {
         const _id = new ObjectId()
+        const admin = { isAdmin: true }
         db.collection.findOne.mockResolvedValueOnce({ _id, slug: 'hello' })
-        expect(await getPostBySlug('hello')).toEqual({
+        expect(await getVisiblePost('hello', admin)).toEqual({
             _id: String(_id),
             slug: 'hello',
         })
         expect(db.collection.findOne).toHaveBeenCalledWith({ slug: 'hello' })
-        expect(await getPostBySlug('missing')).toBeNull()
+        expect(await getVisiblePost('missing', admin)).toBeNull()
         expect(documentToObject({ _id, title: 'Hello' })).toEqual({
             _id: String(_id),
             title: 'Hello',
         })
+    })
+
+    it('shows a draft Post to an admin viewer only', async () => {
+        const draft = { _id: new ObjectId(), slug: 'wip', status: 'draft' }
+        db.collection.findOne.mockResolvedValue(draft)
+        expect(await getVisiblePost('wip', { isAdmin: false })).toBeNull()
+        expect(await getVisiblePost('wip', { isAdmin: true })).toMatchObject({
+            slug: 'wip',
+            status: 'draft',
+        })
+        const published = { ...draft, status: 'published' }
+        db.collection.findOne.mockResolvedValue(published)
+        expect(await getVisiblePost('wip', { isAdmin: false })).toMatchObject({
+            slug: 'wip',
+        })
+    })
+
+    it('lists drafts for an admin viewer and published Posts for everyone else', async () => {
+        await getVisiblePosts({ isAdmin: false })
+        expect(db.collection.find).toHaveBeenLastCalledWith({
+            status: 'published',
+        })
+        await getVisiblePosts({ isAdmin: true })
+        expect(db.collection.find).toHaveBeenLastCalledWith({})
     })
 
     it('skips the adapter when related tags are absent', async () => {

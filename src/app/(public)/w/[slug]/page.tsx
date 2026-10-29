@@ -1,13 +1,11 @@
 import {
-    getPostBySlug,
+    getVisiblePost,
     getAllPublishedPosts,
     getRelatedPosts,
 } from '@/lib/posts'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
-import { isAdminSession } from '@/lib/admin-auth'
+import { getViewer } from '@/lib/admin-auth'
 import { SITE_URL } from '@/lib/constants'
 import PostRenderer from '@/components/post-renderer'
 
@@ -17,7 +15,8 @@ export async function generateMetadata({
     params: Promise<{ slug: string }>
 }): Promise<Metadata> {
     const { slug } = await params
-    const post = await getPostBySlug(slug)
+    // A draft comes back only for an admin viewer.
+    const post = await getVisiblePost(slug, await getViewer())
 
     if (!post) {
         return {
@@ -26,17 +25,7 @@ export async function generateMetadata({
         }
     }
 
-    // SECURITY: must check status — caller-gated (plan Q1-B, Q4)
     if (post.status !== 'published') {
-        const session = await getServerSession(authOptions)
-        // Fail-closed via isAdminSession: missing/empty env denies preview.
-        const isAuthor = isAdminSession(session)
-        if (!isAuthor) {
-            return {
-                title: 'Post Not Found',
-                description: 'The requested post could not be found',
-            }
-        }
         // draft preview for author — real title but noindex, no og leak beyond title
         return {
             title: post.title,
@@ -90,17 +79,9 @@ export default async function Page({
     params: Promise<{ slug: string }>
 }) {
     const { slug } = await params
-    const post = await getPostBySlug(slug)
+    const post = await getVisiblePost(slug, await getViewer())
 
     if (!post) {
-        notFound()
-    }
-
-    // SECURITY: must check status — caller-gated (plan Q1-B, Q2-A)
-    const session = await getServerSession(authOptions)
-    // Fail-closed via isAdminSession: missing/empty env denies preview.
-    const isAuthor = isAdminSession(session)
-    if (post.status !== 'published' && !isAuthor) {
         notFound()
     }
     const isDraftPreview = post.status !== 'published'
