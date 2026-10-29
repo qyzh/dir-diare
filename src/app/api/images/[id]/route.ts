@@ -5,12 +5,7 @@ import {
     createErrorResponse,
     createNotFoundResponse,
 } from '@/lib/api-helpers'
-import {
-    getImageFileById,
-    openImageDownloadStream,
-    parseImageObjectId,
-    deleteImage,
-} from '@/lib/images'
+import { openImage, parseImageObjectId, deleteImage } from '@/lib/images'
 
 export const runtime = 'nodejs'
 
@@ -35,7 +30,7 @@ export async function DELETE(
         if (!deleted) {
             return createNotFoundResponse('Image not found')
         }
-        return NextResponse.json({ success: true })
+        return new NextResponse(null, { status: 204 })
     } catch (error) {
         return createErrorResponse(
             'Failed to delete image',
@@ -59,29 +54,25 @@ export async function GET(
             )
         }
 
-        const fileDoc = await getImageFileById(imageId)
-        if (!fileDoc) {
+        const image = await openImage(imageId)
+        if (!image) {
             return createNotFoundResponse('Image not found')
         }
 
-        const contentType =
-            fileDoc.contentType ||
-            fileDoc.metadata?.contentType ||
-            'application/octet-stream'
-        const stream = await openImageDownloadStream(imageId)
-        const body = Readable.toWeb(stream) as ReadableStream
-
-        return new NextResponse(body, {
-            status: 200,
-            headers: {
-                'Content-Type': contentType,
-                'X-Content-Type-Options': 'nosniff',
-                'Cache-Control': 'public, max-age=31536000, immutable',
-                ...(typeof fileDoc.length === 'number'
-                    ? { 'Content-Length': String(fileDoc.length) }
-                    : {}),
-            },
-        })
+        return new NextResponse(
+            Readable.toWeb(image.stream) as ReadableStream,
+            {
+                status: 200,
+                headers: {
+                    'Content-Type': image.contentType,
+                    'X-Content-Type-Options': 'nosniff',
+                    'Cache-Control': 'public, max-age=31536000, immutable',
+                    ...(typeof image.length === 'number'
+                        ? { 'Content-Length': String(image.length) }
+                        : {}),
+                },
+            }
+        )
     } catch (error) {
         return createErrorResponse('Failed to load image', error as Error, 500)
     }

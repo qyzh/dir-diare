@@ -1,6 +1,6 @@
-import type { UploadedImage } from './images'
+import { imageUrl, type UploadedImage } from './image-formats'
 
-export type ImageListItem = UploadedImage & { url: string }
+export type ImageListItem = UploadedImage
 
 export async function loadImageList(): Promise<ImageListItem[]> {
     const response = await fetch('/api/images')
@@ -28,7 +28,7 @@ export async function loadImageList(): Promise<ImageListItem[]> {
         const item = image as Record<string, unknown> & { id: string }
         return {
             id: item.id,
-            url: `/api/images/${item.id}`,
+            url: imageUrl(item.id),
             filename:
                 typeof item.filename === 'string' && item.filename
                     ? item.filename
