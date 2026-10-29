@@ -20,7 +20,8 @@ function invalidate<T>(
     kind: ContentKind<T>,
     ref: { key?: string; item?: T | null }
 ) {
-    revalidateTag(kind.cacheTag, 'default')
+    for (const tag of [kind.cacheTag, ...(kind.relatedCacheTags ?? [])])
+        revalidateTag(tag, 'default')
     const paths = [kind.listPath, ...(kind.detailPaths?.(ref) ?? [])]
     for (const path of new Set(paths)) revalidatePath(path)
 }

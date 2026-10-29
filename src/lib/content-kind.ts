@@ -15,6 +15,8 @@ export interface ContentKind<T> {
     /** Name of the dynamic route segment: /api/posts/[slug] → "slug". */
     param: 'slug' | 'id'
     cacheTag: string
+    /** Other kinds' cache tags this kind's writes also make stale. */
+    relatedCacheTags?: string[]
     listPath: string
     /** Extra pages to purge when one item changes. */
     detailPaths?: (ref: { key?: string; item?: T | null }) => string[]

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { collectionRoute, itemRoute } from './content-api'
+import { ContentConflictError } from './content-validation'
 import type { ContentKind } from './content-kind'
 
 const adapter = vi.hoisted(() => ({
@@ -111,6 +112,33 @@ describe('Content-kind HTTP interface', () => {
         for (const response of await Promise.all(writes))
             expect(response.status).toBe(401)
         expect(adapter.tag).not.toHaveBeenCalled()
+    })
+
+    it('reports a conflict as a 409 with its own message and purges nothing', async () => {
+        const guarded = itemRoute({
+            ...thingKind,
+            remove: async () => {
+                throw new ContentConflictError('Thing is still in use')
+            },
+        })
+        const response = await guarded.DELETE(anyRequest, at('a'))
+        expect(response.status).toBe(409)
+        expect(await response.json()).toEqual({
+            error: 'Thing is still in use',
+        })
+        expect(adapter.tag).not.toHaveBeenCalled()
+    })
+
+    it('also purges the cache tags a kind declares as related', async () => {
+        const tags = collectionRoute({
+            ...thingKind,
+            relatedCacheTags: ['posts'],
+        })
+        await tags.POST(post({}))
+        expect(adapter.tag.mock.calls).toEqual([
+            ['things', 'default'],
+            ['posts', 'default'],
+        ])
     })
 
     it('hides internal errors behind a generic 500', async () => {

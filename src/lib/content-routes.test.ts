@@ -14,6 +14,7 @@ import { PUT as editTag } from '@/app/api/tags/[id]/route'
 
 const adapter = vi.hoisted(() => ({
     auth: vi.fn(),
+    findOne: vi.fn(),
     insert: vi.fn(),
     update: vi.fn(),
     collection: vi.fn(),
@@ -92,7 +93,9 @@ function request(body: unknown) {
 beforeEach(() => {
     vi.clearAllMocks()
     adapter.auth.mockResolvedValue({ authorized: true })
+    adapter.findOne.mockResolvedValue(null)
     adapter.collection.mockReturnValue({
+        findOne: adapter.findOne,
         insertOne: adapter.insert,
         findOneAndUpdate: adapter.update,
     })
