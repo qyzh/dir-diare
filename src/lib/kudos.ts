@@ -21,14 +21,6 @@ export function ensureKudosIndexes(): Promise<void> {
     return indexesPromise
 }
 
-export async function postExists(slug: string): Promise<boolean> {
-    const db = await getDb()
-    const doc = await db
-        .collection(DIRPOST_COLLECTION)
-        .findOne({ slug }, { projection: { _id: 1 } })
-    return Boolean(doc)
-}
-
 export async function publishedPostExists(slug: string): Promise<boolean> {
     const db = await getDb()
     const doc = await db

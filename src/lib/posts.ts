@@ -19,6 +19,7 @@ import {
     contentSlug,
 } from './content-validation'
 import { parseCitations } from './citations'
+import type { ContentKind, Viewer } from './content-kind'
 import type { PostCitation } from './citations'
 
 export type { PostCitation } from './citations'
@@ -40,10 +41,10 @@ export interface Post {
 }
 
 const COLLECTION_NAME = 'dirpost'
+const CACHE_TAG = 'posts'
 
 const crud = makeCrud<Post>(COLLECTION_NAME, { timestamps: true })
 
-export const getAllPosts = crud.getAll
 export const updatePost = async (slug: string, input: unknown) =>
     crud.updateByField('slug', slug, postFields(input))
 export const deletePost = (slug: string) => crud.deleteByField('slug', slug)
@@ -54,15 +55,31 @@ export const getAllPublishedPosts = unstable_cache(
             status: 'published',
         }),
     ['posts-list'],
-    { tags: ['posts'] }
+    { tags: [CACHE_TAG] }
 )
 
-export const getPostBySlug = unstable_cache(
+const readPostBySlug = unstable_cache(
     async (slug: string): Promise<Post | null> =>
         getDocumentByField<Post>(COLLECTION_NAME, 'slug', slug),
     ['post-by-slug'],
-    { tags: ['posts'] }
+    { tags: [CACHE_TAG] }
 )
+
+/**
+ * The only reads that may return a draft. A draft is visible to admin
+ * viewers alone; any other viewer gets the published list or `null`.
+ */
+export async function getVisiblePosts(viewer: Viewer): Promise<Post[]> {
+    return viewer.isAdmin ? crud.getAll() : getAllPublishedPosts()
+}
+
+export async function getVisiblePost(
+    slug: string,
+    viewer: Viewer
+): Promise<Post | null> {
+    const post = await readPostBySlug(slug)
+    return post && (post.status === 'published' || viewer.isAdmin) ? post : null
+}
 
 function postFields(
     input: unknown
@@ -145,5 +162,19 @@ export const getRelatedPosts = unstable_cache(
         )
     },
     ['related-posts'],
-    { tags: ['posts'] }
+    { tags: [CACHE_TAG] }
 )
+
+export const postKind: ContentKind<Post> = {
+    noun: 'post',
+    plural: 'posts',
+    param: 'slug',
+    cacheTag: CACHE_TAG,
+    listPath: '/w',
+    detailPaths: ({ key }) => (key ? [`/w/${key}`] : []),
+    list: getVisiblePosts,
+    get: getVisiblePost,
+    create: createPost,
+    update: updatePost,
+    remove: deletePost,
+}

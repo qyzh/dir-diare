@@ -1,4 +1,4 @@
-import { getNoteQ } from '@/lib/noteq'
+import { getAllNotes } from '@/lib/noteq'
 import type { Metadata } from 'next'
 import Footer from '@/components/footer'
 import type { Note } from '@/lib/noteq'
@@ -183,7 +183,7 @@ function PageHeader({ count }: { count: number }) {
 }
 
 export default async function Page() {
-    const notes = await getNoteQ()
+    const notes = await getAllNotes()
 
     return (
         <main>
