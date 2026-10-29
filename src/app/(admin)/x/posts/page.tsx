@@ -1,5 +1,6 @@
 'use client'
 
+import { postsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -74,25 +75,20 @@ export default function PostsManagePage() {
         await actions.runAction(
             post._id,
             async () => {
-                const response = await fetch(`/api/posts/${post.slug}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
+                await postsApi.update(
+                    post.slug,
+                    {
                         title: post.title,
                         content: post.content,
                         tags: post.tags || [],
                         summary: post.summary || '',
                         author: post.author,
                         status: nextStatus,
-                    }),
-                })
-                if (!response.ok) {
-                    throw new Error(
-                        nextStatus === 'published'
-                            ? 'Failed to publish post'
-                            : 'Failed to move post to draft'
-                    )
-                }
+                    },
+                    nextStatus === 'published'
+                        ? 'Failed to publish post'
+                        : 'Failed to move post to draft'
+                )
             },
             nextStatus === 'published'
                 ? `“${post.title}” published`
@@ -194,17 +190,7 @@ export default function PostsManagePage() {
                                         id: post._id,
                                         title: post.title,
                                         noun: 'post',
-                                        run: async () => {
-                                            const response = await fetch(
-                                                `/api/posts/${post.slug}`,
-                                                { method: 'DELETE' }
-                                            )
-                                            if (!response.ok) {
-                                                throw new Error(
-                                                    'Failed to delete post'
-                                                )
-                                            }
-                                        },
+                                        run: () => postsApi.remove(post.slug),
                                     })
                                 }
                             />

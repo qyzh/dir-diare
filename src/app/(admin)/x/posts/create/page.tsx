@@ -1,5 +1,6 @@
 'use client'
 
+import { postsApi } from '@/lib/admin-api'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import AdminShell from '../../_components/AdminShell'
@@ -65,22 +66,14 @@ export default function CreatePostPage() {
         setError(null)
 
         try {
-            const response = await fetch('/api/posts', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title,
-                    tags,
-                    content,
-                    summary,
-                    status: postStatus,
-                    ...(citation ? { citation } : {}),
-                }),
+            await postsApi.create({
+                title,
+                tags,
+                content,
+                summary,
+                status: postStatus,
+                ...(citation ? { citation } : {}),
             })
-
-            if (!response.ok) {
-                throw new Error('Failed to create post')
-            }
 
             toast('success', `“${title || 'Post'}” created`)
             router.push('/x/posts')

@@ -1,5 +1,6 @@
 'use client'
 
+import { artPostsApi, uploadImageFile } from '@/lib/admin-api'
 import { type ChangeEvent, use, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -60,12 +61,8 @@ export default function EditArtPostPage({
 
     useEffect(() => {
         if (slug) {
-            fetch(`/api/artposts/${slug}`)
-                .then((res) => {
-                    if (!res.ok)
-                        throw new Error('Failed to fetch art post data')
-                    return res.json()
-                })
+            artPostsApi
+                .get(slug)
                 .then((data) => {
                     if (data) {
                         setTitle(data.title)
@@ -95,22 +92,17 @@ export default function EditArtPostPage({
         setIsSubmitting(true)
         setError(null)
         try {
-            const response = await fetch(`/api/artposts/${slug}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title,
-                    slug: currentSlug,
-                    tags: tags
-                        .split(',')
-                        .map((tag) => tag.trim())
-                        .filter(Boolean),
-                    content,
-                    summary,
-                    image,
-                }),
+            await artPostsApi.update(slug, {
+                title,
+                slug: currentSlug,
+                tags: tags
+                    .split(',')
+                    .map((tag) => tag.trim())
+                    .filter(Boolean),
+                content,
+                summary,
+                image,
             })
-            if (!response.ok) throw new Error('Failed to update art post')
             toast('success', `“${title || 'Art post'}” updated`)
             router.push('/x/artposts')
         } catch (err) {
@@ -127,10 +119,7 @@ export default function EditArtPostPage({
         setIsDeleting(true)
         setError(null)
         try {
-            const response = await fetch(`/api/artposts/${slug}`, {
-                method: 'DELETE',
-            })
-            if (!response.ok) throw new Error('Failed to delete art post')
+            await artPostsApi.remove(slug)
             toast('success', `“${title || 'Art post'}” deleted`)
             router.push('/x/artposts')
         } catch (err) {
@@ -148,16 +137,7 @@ export default function EditArtPostPage({
         setIsUploadingImage(true)
         setImageUploadError(null)
         try {
-            const formData = new FormData()
-            formData.append('file', file)
-            const response = await fetch('/api/images', {
-                method: 'POST',
-                body: formData,
-            })
-            const payload = await response.json()
-            if (!response.ok)
-                throw new Error(payload?.error || 'Failed to upload image')
-            setImage(payload.url)
+            setImage((await uploadImageFile(file)).url)
         } catch (err) {
             setImageUploadError(
                 err instanceof Error ? err.message : 'An unknown error occurred'

@@ -1,5 +1,6 @@
 'use client'
 
+import { tagsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -189,16 +190,7 @@ export default function TagsManagePage() {
                                             id: tag._id,
                                             title: tag.name,
                                             noun: 'tag',
-                                            run: async () => {
-                                                const res = await fetch(
-                                                    `/api/tags/${tag._id}`,
-                                                    { method: 'DELETE' }
-                                                )
-                                                if (!res.ok)
-                                                    throw new Error(
-                                                        'Failed to delete tag'
-                                                    )
-                                            },
+                                            run: () => tagsApi.remove(tag._id),
                                         })
                                     }
                                     disabled={actions.rowBusy === tag._id}

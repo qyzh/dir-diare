@@ -1,5 +1,6 @@
 'use client'
 
+import { tagsApi } from '@/lib/admin-api'
 import { useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -47,19 +48,11 @@ export default function CreateTagPage() {
         setIsLoading(true)
         setError(null)
         try {
-            const res = await fetch('/api/tags', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name: name.trim(),
-                    description: description.trim(),
-                    icon,
-                }),
+            await tagsApi.create({
+                name: name.trim(),
+                description: description.trim(),
+                icon,
             })
-            if (!res.ok) {
-                const data = await res.json()
-                throw new Error(data.error || 'Failed to create tag')
-            }
             toast('success', `“${name.trim() || 'Tag'}” created`)
             router.push('/x/tags')
         } catch (err) {

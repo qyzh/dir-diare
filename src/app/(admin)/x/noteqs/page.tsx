@@ -1,5 +1,6 @@
 'use client'
 
+import { noteqsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -103,17 +104,8 @@ export default function NoteQsPage() {
                                             id: note._id,
                                             title: note.note.slice(0, 60),
                                             noun: 'note',
-                                            run: async () => {
-                                                const response = await fetch(
-                                                    `/api/noteqs/${note._id}`,
-                                                    { method: 'DELETE' }
-                                                )
-                                                if (!response.ok) {
-                                                    throw new Error(
-                                                        'Failed to delete note'
-                                                    )
-                                                }
-                                            },
+                                            run: () =>
+                                                noteqsApi.remove(note._id),
                                         })
                                     }
                                 />

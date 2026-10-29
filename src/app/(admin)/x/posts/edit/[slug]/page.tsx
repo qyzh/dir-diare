@@ -1,5 +1,6 @@
 'use client'
 
+import { postsApi } from '@/lib/admin-api'
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -58,11 +59,8 @@ export default function EditPostPage({
 
     useEffect(() => {
         if (slug) {
-            fetch(`/api/posts/${slug}`)
-                .then((res) => {
-                    if (!res.ok) throw new Error('Failed to fetch post data')
-                    return res.json()
-                })
+            postsApi
+                .get(slug)
                 .then((data) => {
                     if (data) {
                         setTitle(data.title)
@@ -88,19 +86,14 @@ export default function EditPostPage({
         setIsSubmitting(true)
         setSubmissionError(null)
         try {
-            const response = await fetch(`/api/posts/${slug}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title,
-                    tags,
-                    content,
-                    summary,
-                    status,
-                    citation: citation ?? null,
-                }),
+            await postsApi.update(slug, {
+                title,
+                tags,
+                content,
+                summary,
+                status,
+                citation: citation ?? null,
             })
-            if (!response.ok) throw new Error('Failed to update post')
             toast('success', `“${title || 'Post'}” updated`)
             router.push('/x/posts')
         } catch (err) {
