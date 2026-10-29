@@ -21,6 +21,13 @@ export function documentToObject<T extends { _id: string }>(
     } as T
 }
 
+/** Matches one field; a string `_id` is cast to an ObjectId first. */
+function fieldFilter(fieldName: string, fieldValue: string | ObjectId) {
+    return fieldName === '_id' && typeof fieldValue === 'string'
+        ? { [fieldName]: new ObjectId(fieldValue) }
+        : { [fieldName]: fieldValue }
+}
+
 /**
  * Generic function to get all documents from a collection
  */
@@ -49,10 +56,7 @@ export async function getDocumentByField<T extends { _id: string }>(
     fieldValue: string | ObjectId
 ): Promise<T | null> {
     const db = await getDb()
-    const filter =
-        fieldName === '_id' && typeof fieldValue === 'string'
-            ? { [fieldName]: new ObjectId(fieldValue) }
-            : { [fieldName]: fieldValue }
+    const filter = fieldFilter(fieldName, fieldValue)
 
     const doc = await db.collection(collectionName).findOne(filter)
 
@@ -77,7 +81,8 @@ export async function createDocument<T extends { _id: string }>(
     const docToInsert = addTimestamps
         ? {
               ...data,
-              publishedAt: (data as any).publishedAt || now,
+              publishedAt:
+                  (data as { publishedAt?: string }).publishedAt || now,
               updatedAt: now,
           }
         : data
@@ -103,13 +108,10 @@ export async function updateDocumentByField<T extends { _id: string }>(
     addTimestamp: boolean = false
 ): Promise<T | null> {
     const db = await getDb()
-    const filter =
-        fieldName === '_id' && typeof fieldValue === 'string'
-            ? { [fieldName]: new ObjectId(fieldValue) }
-            : { [fieldName]: fieldValue }
+    const filter = fieldFilter(fieldName, fieldValue)
 
-    const update = { ...updates }
-    delete (update as any)._id // Remove _id if present as it cannot be updated
+    // _id cannot be updated, so drop it if present.
+    const { _id: _ignored, ...update } = updates
 
     const updateData = addTimestamp
         ? { ...update, updatedAt: new Date().toISOString() }
@@ -139,10 +141,7 @@ export async function deleteDocumentByField(
     fieldValue: string | ObjectId
 ): Promise<boolean> {
     const db = await getDb()
-    const filter =
-        fieldName === '_id' && typeof fieldValue === 'string'
-            ? { [fieldName]: new ObjectId(fieldValue) }
-            : { [fieldName]: fieldValue }
+    const filter = fieldFilter(fieldName, fieldValue)
 
     const result = await db.collection(collectionName).deleteOne(filter)
     return result.deletedCount === 1
