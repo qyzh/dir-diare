@@ -65,8 +65,8 @@ describe('Content-owned write rules', () => {
             author: 'forged',
             slug: 'replacement',
             kudos: 999,
-            publishedAt: 'forged',
-            updatedAt: 'forged',
+            publishedAt: '2025-12-31T23:00:00.000Z',
+            updatedAt: '2026-01-02T03:04:00.000Z',
             _id: 'forged',
             citation: null,
         })
@@ -76,13 +76,14 @@ describe('Content-owned write rules', () => {
             status: 'published',
             author: 'qyzh',
             citation: null,
-            updatedAt: '2026-10-27T08:00:00.000Z',
+            publishedAt: '2025-12-31T23:00:00.000Z',
+            updatedAt: '2026-01-02T03:04:00.000Z',
         })
-        for (const key of ['slug', '_id', 'kudos', 'publishedAt'])
+        for (const key of ['slug', '_id', 'kudos'])
             expect(update.$set).not.toHaveProperty(key)
     })
 
-    it('allows supported art fields and partial edits without client-owned timestamps', async () => {
+    it('allows supported art fields and partial edits that auto-stamp updatedAt', async () => {
         await createArtPost({
             title: 'Work',
             content: 'Art',
@@ -100,7 +101,6 @@ describe('Content-owned write rules', () => {
         await updateArtPost('work', {
             slug: 'new-work',
             image: '',
-            updatedAt: 'forged',
             unknown: 'ignored',
         })
         expect(db.update.mock.calls[0][1].$set).toEqual({
@@ -220,6 +220,28 @@ describe('Content-owned write rules', () => {
             () => createSong({ title: 'Title', singer: 'Singer', date: 123 }),
         ],
         ['non-text tag', () => createTag(123)],
+        [
+            'invalid post publishedAt',
+            () =>
+                updatePost('slug', {
+                    title: 'T',
+                    content: 'C',
+                    publishedAt: 'forged',
+                }),
+        ],
+        [
+            'invalid post updatedAt',
+            () =>
+                updatePost('slug', {
+                    title: 'T',
+                    content: 'C',
+                    updatedAt: 'forged',
+                }),
+        ],
+        [
+            'invalid art updatedAt',
+            () => updateArtPost('slug', { updatedAt: 'forged' }),
+        ],
     ] as const)(
         'rejects %s before reaching the Mongo adapter',
         async (_label, write) => {

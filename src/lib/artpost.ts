@@ -54,6 +54,9 @@ function artPostFields(input: unknown): Partial<ArtPost> {
         ...(body.publishedAt !== undefined
             ? { publishedAt: contentDate(body.publishedAt, 'publishedAt') }
             : {}),
+        ...(body.updatedAt !== undefined
+            ? { updatedAt: contentDate(body.updatedAt, 'updatedAt') }
+            : {}),
     }
 }
 

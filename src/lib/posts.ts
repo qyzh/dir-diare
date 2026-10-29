@@ -95,6 +95,12 @@ function postFields(
         author: AUTHORIZED_USER,
         ...(status !== undefined ? { status } : {}),
         ...(body.tags !== undefined ? { tags: contentTags(body.tags) } : {}),
+        ...(body.publishedAt !== undefined && body.publishedAt !== ''
+            ? { publishedAt: contentDate(body.publishedAt, 'publishedAt') }
+            : {}),
+        ...(body.updatedAt !== undefined
+            ? { updatedAt: contentDate(body.updatedAt, 'updatedAt') }
+            : {}),
         ...(body.citation !== undefined
             ? { citation: parseCitations(body.citation) }
             : {}),
@@ -116,10 +122,7 @@ export async function createPost(input: unknown): Promise<Post> {
                 ? generatedSlug
                 : body.slug
         ),
-        publishedAt:
-            body.publishedAt === undefined || body.publishedAt === ''
-                ? new Date().toISOString()
-                : contentDate(body.publishedAt, 'publishedAt'),
+        publishedAt: fields.publishedAt ?? new Date().toISOString(),
         status: fields.status ?? 'draft',
         summary: fields.summary ?? '',
         tags: fields.tags ?? [],

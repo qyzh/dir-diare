@@ -56,4 +56,14 @@ it('never writes _id on update and only stamps updatedAt when asked', async () =
         x: 1,
         updatedAt: expect.any(String),
     })
+    await updateDocumentByField(
+        'c',
+        'slug',
+        'a',
+        { x: 1, updatedAt: '2026-01-02T03:04:00.000Z' } as never,
+        true
+    )
+    expect(db.findOneAndUpdate.mock.calls[2][1].$set.updatedAt).toBe(
+        '2026-01-02T03:04:00.000Z'
+    )
 })
