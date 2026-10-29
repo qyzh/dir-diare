@@ -48,6 +48,7 @@ export default function EditPostPage({
     const [content, setContent] = useState('')
     const [summary, setSummary] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
+    const [loadedPublishedAt, setLoadedPublishedAt] = useState('')
     const [status, setPostStatus] = useState<PostStatus>('draft')
     const [updatedAt, setUpdatedAt] = useState('')
     const [loadedUpdatedAt, setLoadedUpdatedAt] = useState('')
@@ -72,7 +73,11 @@ export default function EditPostPage({
                         setTags(Array.isArray(data.tags) ? data.tags : [])
                         setContent(data.content)
                         setSummary(data.summary || '')
-                        setPublishedAt(data.publishedAt)
+                        const loadedPublished = toDateTimeLocal(
+                            data.publishedAt || ''
+                        )
+                        setPublishedAt(loadedPublished)
+                        setLoadedPublishedAt(loadedPublished)
                         setPostStatus(data.status || 'draft')
                         const loaded = toDateTimeLocal(data.updatedAt || '')
                         setUpdatedAt(loaded)
@@ -100,6 +105,10 @@ export default function EditPostPage({
                 summary,
                 status,
                 citation: citation ?? null,
+                publishedAt:
+                    publishedAt !== loadedPublishedAt
+                        ? fromDateTimeLocal(publishedAt)
+                        : undefined,
                 updatedAt:
                     updatedAt !== loadedUpdatedAt
                         ? fromDateTimeLocal(updatedAt)
@@ -541,11 +550,17 @@ Tip: select text then hit a toolbar chip — callouts, quotes, marks, TagUser01I
                                         size={11}
                                         className="text-text-dim"
                                     />{' '}
-                                    Published —{' '}
-                                    {publishedAt
-                                        ? new Date(publishedAt).toLocaleString()
-                                        : '—'}
+                                    Published
                                 </p>
+                                <input
+                                    type="datetime-local"
+                                    aria-label="Published date"
+                                    value={publishedAt}
+                                    onChange={(e) =>
+                                        setPublishedAt(e.target.value)
+                                    }
+                                    className={inputClassName}
+                                />
                                 <p className="flex items-center gap-1.5">
                                     <HugeiconsIcon
                                         icon={Clock01Icon}

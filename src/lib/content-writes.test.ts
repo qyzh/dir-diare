@@ -65,7 +65,7 @@ describe('Content-owned write rules', () => {
             author: 'forged',
             slug: 'replacement',
             kudos: 999,
-            publishedAt: 'forged',
+            publishedAt: '2025-12-31T23:00:00.000Z',
             updatedAt: '2026-01-02T03:04:00.000Z',
             _id: 'forged',
             citation: null,
@@ -76,9 +76,10 @@ describe('Content-owned write rules', () => {
             status: 'published',
             author: 'qyzh',
             citation: null,
+            publishedAt: '2025-12-31T23:00:00.000Z',
             updatedAt: '2026-01-02T03:04:00.000Z',
         })
-        for (const key of ['slug', '_id', 'kudos', 'publishedAt'])
+        for (const key of ['slug', '_id', 'kudos'])
             expect(update.$set).not.toHaveProperty(key)
     })
 
@@ -219,6 +220,15 @@ describe('Content-owned write rules', () => {
             () => createSong({ title: 'Title', singer: 'Singer', date: 123 }),
         ],
         ['non-text tag', () => createTag(123)],
+        [
+            'invalid post publishedAt',
+            () =>
+                updatePost('slug', {
+                    title: 'T',
+                    content: 'C',
+                    publishedAt: 'forged',
+                }),
+        ],
         [
             'invalid post updatedAt',
             () =>

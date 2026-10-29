@@ -47,6 +47,7 @@ export default function EditArtPostPage({
     const [content, setContent] = useState('')
     const [summary, setSummary] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
+    const [loadedPublishedAt, setLoadedPublishedAt] = useState('')
     const [image, setImage] = useState('')
     const [updatedAt, setUpdatedAt] = useState('')
     const [loadedUpdatedAt, setLoadedUpdatedAt] = useState('')
@@ -79,7 +80,11 @@ export default function EditArtPostPage({
                         )
                         setContent(data.content)
                         setSummary(data.summary || '')
-                        setPublishedAt(data.publishedAt)
+                        const loadedPublished = toDateTimeLocal(
+                            data.publishedAt || ''
+                        )
+                        setPublishedAt(loadedPublished)
+                        setLoadedPublishedAt(loadedPublished)
                         setImage(data.image || '')
                         const loaded = toDateTimeLocal(data.updatedAt || '')
                         setUpdatedAt(loaded)
@@ -109,6 +114,10 @@ export default function EditArtPostPage({
                 content,
                 summary,
                 image,
+                publishedAt:
+                    publishedAt !== loadedPublishedAt
+                        ? fromDateTimeLocal(publishedAt)
+                        : undefined,
                 updatedAt:
                     updatedAt !== loadedUpdatedAt
                         ? fromDateTimeLocal(updatedAt)
@@ -575,11 +584,17 @@ export default function EditArtPostPage({
                                         size={11}
                                         className="text-text-dim"
                                     />{' '}
-                                    Published —{' '}
-                                    {publishedAt
-                                        ? new Date(publishedAt).toLocaleString()
-                                        : '—'}
+                                    Published
                                 </p>
+                                <input
+                                    type="datetime-local"
+                                    aria-label="Published date"
+                                    value={publishedAt}
+                                    onChange={(e) =>
+                                        setPublishedAt(e.target.value)
+                                    }
+                                    className={inputClassName}
+                                />
                                 <p className="flex items-center gap-1.5">
                                     <HugeiconsIcon
                                         icon={Clock01Icon}
