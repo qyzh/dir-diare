@@ -72,11 +72,11 @@ export function getStoryShare(source: ShareStorySource) {
     let preview: string
     if (source.kind === 'quote') {
         text = source.note
-        by = [source.author?.trim(), source.source?.trim()]
-            .filter(Boolean)
-            .join(' — ')
+        // The story image credits the author alone; copied text keeps the source.
+        by = source.author?.trim() ?? ''
+        const credit = [by, source.source?.trim()].filter(Boolean).join(' — ')
         preview = clampText(text, 220)
-        copyPayload = `“${preview}”${by ? ` — ${by}` : ''}\n— via ${shareUrl}`
+        copyPayload = `“${preview}”${credit ? ` — ${credit}` : ''}\n— via ${shareUrl}`
     } else if (source.kind === 'excerpt') {
         text = source.text
         by = source.title

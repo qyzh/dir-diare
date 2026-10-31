@@ -77,6 +77,22 @@ describe('Sharing source identity', () => {
             )
         ).toBe('Title')
     })
+
+    it('credits only the author on a quote story image', () => {
+        const story = (author?: string) =>
+            new URL(
+                getStoryShare({
+                    kind: 'quote',
+                    id: 'q',
+                    note: 'A note',
+                    author,
+                    source: 'Book',
+                }).storyUrl,
+                'https://example.test'
+            ).searchParams.get('by')
+        expect(story('Writer')).toBe('Writer')
+        expect(story(undefined)).toBeNull()
+    })
 })
 
 describe('A selected excerpt keeps its Share source', () => {
