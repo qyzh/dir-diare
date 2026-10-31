@@ -6,6 +6,8 @@ import SongsJsonLd from '@/components/songs-json-ld'
 import Image from 'next/image'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import { TTilt } from '@/components/t-tilt'
+import { PageHeader } from '@/components/page-header'
+import { formatDate } from '@/lib/utils'
 import ShareStoryButton from '@/components/share-story'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Calendar01Icon, MusicNote01Icon } from '@hugeicons/core-free-icons'
@@ -54,48 +56,31 @@ export default async function Page() {
         <>
             <SongsJsonLd songs={songs} />
             <main>
-                {/* Header — synced with shell (shell owns 0/40ms → page starts at 80ms) */}
-                <div className="mb-8">
-                    <TStagger delay={80}>
-                        <TStaggerLine
-                            index={1}
-                            className="font-serif text-3xl text-text-main mb-1"
-                        >
-                            <span className="inline-flex items-center gap-3">
-                                <span>Songs</span>
-                                <Image
-                                    src="/images/dirhorn.png"
-                                    alt=""
-                                    width={41}
-                                    height={29}
-                                    className="h-10 w-10 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
-                                    aria-hidden
-                                />
-                            </span>
-                        </TStaggerLine>
-                        <TStaggerLine
-                            index={2}
-                            className="text-sm text-text-muted font-normal leading-relaxed"
-                        >
-                            Songs that hit me different, whenever they did.
-                        </TStaggerLine>
-                        {total > 0 && (
-                            <TStaggerLine
-                                index={3}
-                                className="text-xs font-mono tracking-[0.08em] text-text-dim mt-2 block"
-                            >
-                                {total} {total === 1 ? 'track' : 'tracks'} ·{' '}
-                                {groups.length}{' '}
-                                {groups.length === 1 ? 'moment' : 'moments'}
-                            </TStaggerLine>
-                        )}
-                    </TStagger>
-                </div>
+                <PageHeader
+                    title="Songs"
+                    sprite={{
+                        src: '/images/dirhorn.png',
+                        width: 41,
+                        height: 29,
+                    }}
+                    description="Songs that hit me different, whenever they did."
+                    note={
+                        groups[0]
+                            ? `the latest on ${formatDate(groups[0].date)}`
+                            : null
+                    }
+                    command="ls ~/m"
+                    count={
+                        total > 0
+                            ? `${total} ${total === 1 ? 'track' : 'tracks'}, ${groups.length} ${groups.length === 1 ? 'moment' : 'moments'}`
+                            : null
+                    }
+                />
 
                 {/* Timeline — continues cascade (header 3 lines → 200ms) */}
                 <TStagger delay={200}>
                     <TStaggerLine index={1} className="block">
-                        <div>
+                        <div className="mt-6">
                             {groups.map((g) => (
                                 <section
                                     key={g.date}
@@ -106,7 +91,7 @@ export default async function Page() {
                                         {/* Date column — mono, muted, sticky on desktop */}
                                         <div className="md:w-[132px] shrink-0 md:sticky md:top-24 self-start mb-3 md:mb-0">
                                             <div className="flex items-center gap-2.5 md:flex-col md:items-start md:gap-1.5">
-                                                <time className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.08em] text-text-dim">
+                                                <time className="inline-flex items-center gap-1.5 text-xs tracking-[0.08em] text-text-dim">
                                                     <HugeiconsIcon
                                                         icon={Calendar01Icon}
                                                         size={14}
@@ -118,7 +103,7 @@ export default async function Page() {
                                                     className="hidden md:block h-px w-7 border-t border-dashed border-line"
                                                     aria-hidden
                                                 />
-                                                <span className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide text-text-muted">
+                                                <span className="inline-flex items-center gap-1.5 text-xs tracking-wide text-text-muted">
                                                     <span className="hidden sm:inline md:hidden h-px w-6 border-t border-dashed border-line/60" />
                                                     {g.songs.length}{' '}
                                                     {g.songs.length === 1
@@ -146,7 +131,7 @@ export default async function Page() {
                                                                 <h3 className="font-serif text-[17px] leading-[1.3] text-text-main group-hover:text-accent transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]">
                                                                     {song.title}
                                                                 </h3>
-                                                                <span className="text-xs font-mono tracking-wide text-text-mid">
+                                                                <span className="text-xs tracking-wide text-text-mid">
                                                                     —{' '}
                                                                     {
                                                                         song.singer
@@ -154,7 +139,7 @@ export default async function Page() {
                                                                 </span>
                                                             </div>
                                                             {song.lyric && (
-                                                                <p className="mt-1.5 text-[13px] leading-[1.7] text-neutral-400 group-hover:text-accent italic max-w-[58ch] whitespace-pre-wrap break-words">
+                                                                <p className="mt-1.5 text-[13px] leading-[1.7] text-text-dim group-hover:text-accent italic max-w-[58ch] whitespace-pre-wrap break-words">
                                                                     &ldquo;
                                                                     {song.lyric}
                                                                     &rdquo;
@@ -195,7 +180,7 @@ export default async function Page() {
                                     <p className="font-serif text-text-main text-sm">
                                         No songs yet.
                                     </p>
-                                    <p className="text-xs font-mono text-text-muted mt-1">
+                                    <p className="text-xs text-text-muted mt-1">
                                         Tracks will appear here once added.
                                     </p>
                                 </div>

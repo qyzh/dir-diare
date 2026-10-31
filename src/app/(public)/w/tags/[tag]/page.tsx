@@ -7,6 +7,8 @@ import { tagIcon } from '@/lib/tag-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { Metadata } from 'next'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import { PageHeader } from '@/components/page-header'
+import { formatDate } from '@/lib/utils'
 
 export async function generateMetadata({
     params,
@@ -47,49 +49,41 @@ export default async function TagPage({
 
     return (
         <main>
-            <section className="mb-4">
-                <TStagger delay={80}>
-                    <TStaggerLine
-                        index={1}
-                        className="text-xl mb-1 leading-none flex items-center gap-1"
-                    >
-                        <span className="flex items-center gap-1">
-                            {TagIcon && (
-                                <HugeiconsIcon
-                                    icon={TagIcon}
-                                    size={18}
-                                    className="-translate-y-px"
-                                />
-                            )}
-                            {tagDoc.name}
-                        </span>
-                    </TStaggerLine>
-                    <TStaggerLine
-                        index={2}
-                        className="text-sm text-neutral-500 font-normal block"
-                    >
-                        {tagDoc.description
-                            ? tagDoc.description
-                            : `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'} tagged with ${tagDoc.name}`}
-                    </TStaggerLine>
-                </TStagger>
-                {tagDoc.description && (
-                    <p className="text-sm text-text-muted mt-1 opacity-60">
-                        {posts.length}{' '}
-                        {posts.length === 1 ? 'entry' : 'entries'}
-                    </p>
-                )}
-            </section>
-
+            <PageHeader
+                title={
+                    <span className="inline-flex items-center gap-3">
+                        {TagIcon && (
+                            <HugeiconsIcon
+                                icon={TagIcon}
+                                size={40}
+                                className="shrink-0 text-accent"
+                            />
+                        )}
+                        {tagDoc.name}
+                    </span>
+                }
+                sprite={{ src: '/images/dirpen.png', width: 32, height: 34 }}
+                description={
+                    tagDoc.description ||
+                    `Journal entries tagged ${tagDoc.name}.`
+                }
+                note={
+                    posts[0]
+                        ? `the latest on ${formatDate(posts[0].publishedAt)}`
+                        : null
+                }
+                command={`ls -t ~/w/tags/${tagDoc.slug}`}
+                count={`${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`}
+            />
             <TStagger delay={160}>
                 <TStaggerLine index={1} className="block">
-                    <div>
+                    <div className="mt-2">
                         {posts.map((post) => (
                             <JournalPostRow key={post._id} post={post} />
                         ))}
                         {posts.length === 0 && (
-                            <p className="text-text-muted text-sm p-7 bg-bg">
-                                No posts with this tag yet.
+                            <p className="mt-4 text-sm text-text-muted">
+                                No entries with this tag yet.
                             </p>
                         )}
                     </div>

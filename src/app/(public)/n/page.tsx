@@ -3,10 +3,11 @@ import type { Metadata } from 'next'
 import Footer from '@/components/footer'
 import type { Note } from '@/lib/noteq'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import { PageHeader } from '@/components/page-header'
+import { formatDate } from '@/lib/utils'
 import ShareStoryButton from '@/components/share-story'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Note01Icon } from '@hugeicons/core-free-icons'
-import Image from 'next/image'
 
 export const metadata: Metadata = {
     title: 'Quotes',
@@ -42,12 +43,12 @@ function AttributionPart({
                     href={value}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono hover:text-accent hover:underline underline-offset-2 decoration-line transition-colors duration-[var(--duration-fast)] break-all"
+                    className="hover:text-accent hover:underline underline-offset-2 decoration-line transition-colors duration-[var(--duration-fast)] break-all"
                 >
                     {value}
                 </a>
             ) : (
-                <span className={isFirst ? 'font-body' : 'font-mono'}>
+                <span className={isFirst ? 'text-text-mid' : undefined}>
                     {value}
                 </span>
             )}
@@ -87,7 +88,7 @@ function QuoteItem({ note, index }: { note: Note; index: number }) {
             className="group scroll-mt-24 border-b border-dashed border-line pb-7 pt-7 last:border-0 last:mb-0 last:pb-0 -mx-2 px-2 hover:bg-bg-card transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]"
         >
             <div className="flex gap-3 sm:gap-4">
-                <span className="hidden sm:block font-mono text-xs tracking-widest text-text-muted/50 pt-[6px] select-none tabular-nums shrink-0 w-7 text-right">
+                <span className="hidden sm:block text-xs tracking-widest text-text-muted/50 pt-[6px] select-none tabular-nums shrink-0 w-7 text-right">
                     {num}
                 </span>
                 <div className="flex-1 min-w-0">
@@ -135,49 +136,9 @@ function EmptyState() {
                 className="mx-auto text-text-muted mb-3 opacity-60"
             />
             <p className="font-serif text-text-main text-sm">No notes yet.</p>
-            <p className="text-xs font-mono text-text-muted mt-1">
+            <p className="text-xs text-text-muted mt-1">
                 Quotes will appear here once collected.
             </p>
-        </div>
-    )
-}
-
-function PageHeader({ count }: { count: number }) {
-    return (
-        <div className="mb-8">
-            <TStagger delay={80}>
-                <TStaggerLine
-                    index={1}
-                    className="font-serif text-3xl text-text-main mb-1"
-                >
-                    <span className="inline-flex items-center gap-3">
-                        <span>Quotes</span>
-                        <Image
-                            src="/images/dirscroll.png"
-                            alt=""
-                            width={32}
-                            height={35}
-                            className="h-10 w-10 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
-                            aria-hidden
-                        />
-                    </span>
-                </TStaggerLine>
-                <TStaggerLine
-                    index={2}
-                    className="text-sm text-text-muted font-normal leading-relaxed block"
-                >
-                    Collection of quotes and notes from various sources.
-                </TStaggerLine>
-                {count > 0 && (
-                    <TStaggerLine
-                        index={3}
-                        className="text-xs font-mono tracking-[0.08em] text-text-dim mt-2 block"
-                    >
-                        {count} {count === 1 ? 'quote' : 'quotes'} · slow
-                        collected
-                    </TStaggerLine>
-                )}
-            </TStagger>
         </div>
     )
 }
@@ -187,10 +148,25 @@ export default async function Page() {
 
     return (
         <main>
-            <PageHeader count={notes.length} />
+            <PageHeader
+                title="Quotes"
+                sprite={{ src: '/images/dirscroll.png', width: 32, height: 35 }}
+                description="Collection of quotes and notes from various sources, slowly collected."
+                note={
+                    notes[0]?.date
+                        ? `the latest on ${formatDate(notes[0].date)}`
+                        : null
+                }
+                command="ls ~/n"
+                count={
+                    notes.length > 0
+                        ? `${notes.length} ${notes.length === 1 ? 'quote' : 'quotes'}`
+                        : null
+                }
+            />
             <TStagger delay={200}>
                 <TStaggerLine index={1} className="block">
-                    <div>
+                    <div className="mt-2">
                         {notes.length === 0 ? (
                             <EmptyState />
                         ) : (

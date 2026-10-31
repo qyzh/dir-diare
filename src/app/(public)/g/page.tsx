@@ -1,10 +1,9 @@
-import Link from 'next/link'
 import Footer from '@/components/footer'
 import GalleryClient from './gallery-client'
 import type { Metadata } from 'next'
 import type { UnsplashPhoto } from '@/types/unsplash'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
-import Image from 'next/image'
+import { PageHeader } from '@/components/page-header'
 
 export const metadata: Metadata = {
     title: 'Gallery',
@@ -58,47 +57,27 @@ export default async function GalleryPage() {
 
     return (
         <main>
-            <div className="mb-8">
-                <TStagger delay={80}>
-                    <TStaggerLine
-                        index={1}
-                        className="font-serif text-3xl text-text-main mb-1"
-                    >
-                        <span className="inline-flex items-center gap-3">
-                            <span>Gallery</span>
-                            <Image
-                                src="/images/dirframe.png"
-                                alt=""
-                                width={46}
-                                height={35}
-                                className="h-10 w-10 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
-                                aria-hidden
-                            />
-                        </span>
-                    </TStaggerLine>
-                    <TStaggerLine
-                        index={2}
-                        className="text-sm text-text-muted font-normal"
-                    >
-                        Photographs, a visual archive from Unsplash.
-                    </TStaggerLine>
-                </TStagger>
-            </div>
+            <PageHeader
+                title="Gallery"
+                sprite={{ src: '/images/dirframe.png', width: 46, height: 35 }}
+                description="Photographs, a visual archive from Unsplash."
+                command="ls ~/g"
+            />
 
             <TStagger delay={160}>
                 <TStaggerLine index={1} className="block">
                     {photos.length > 0 ? (
-                        <GalleryClient
-                            initialPhotos={photos}
-                            initialHasMore={hasMore}
-                        />
-                    ) : (
-                        <div className="my-10 p-8 border border-line bg-bg-card">
-                            <p className="text-sm text-text-muted">
-                                No photos yet. Check back later, or set up
-                                your{' '}
-                            </p>
+                        <div className="mt-6">
+                            <GalleryClient
+                                initialPhotos={photos}
+                                initialHasMore={hasMore}
+                            />
                         </div>
+                    ) : (
+                        <p className="mt-6 text-sm text-text-muted">
+                            No photos yet. New photographs appear here once they
+                            are on Unsplash.
+                        </p>
                     )}
                 </TStaggerLine>
             </TStagger>

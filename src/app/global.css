@@ -1337,3 +1337,59 @@ pre {
         animation: none;
     }
 }
+
+/* List-page headers (page-header.tsx): the hero's graph paper, held still.
+   The grid lines up with the text column; the page's sprite is the lamp
+   and lines near it are lit in steps, like the hero's stepped glow. */
+.page-header {
+    --cell: 24px;
+    --grid-x: calc((100vw - min(768px, 100vw)) / 2 + 32px);
+    /* Sprite center: 32px in from the column's right edge, 56px down. */
+    --lamp-x: calc(50% + min(352px, 50vw - 32px) - 32px);
+    --lamp-y: 56px;
+    padding-top: 112px;
+}
+@media (min-width: 768px) {
+    .page-header {
+        --cell: 32px;
+        padding-top: 128px;
+    }
+}
+
+.page-header-paper,
+.page-header-paper::after {
+    background-image:
+        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+    background-position: var(--grid-x) 0;
+}
+.page-header-paper {
+    --paper-line: color-mix(in srgb, var(--color-line) 55%, transparent);
+    mask-image: linear-gradient(to bottom, black 45%, transparent 92%);
+}
+.page-header-paper::after {
+    --paper-line: var(--color-accent-dim);
+    content: '';
+    position: absolute;
+    inset: 0;
+    mask-image: radial-gradient(
+        ellipse 440px 230px at var(--lamp-x) var(--lamp-y),
+        black 0 12%,
+        rgb(0 0 0 / 0.72) 12% 26%,
+        rgb(0 0 0 / 0.5) 26% 42%,
+        rgb(0 0 0 / 0.32) 42% 58%,
+        rgb(0 0 0 / 0.18) 58% 74%,
+        rgb(0 0 0 / 0.08) 74% 90%,
+        transparent 90%
+    );
+}
+
+.page-header-lamp {
+    top: 32px;
+    right: 8px;
+    width: 48px;
+    height: 48px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 12px rgb(196 170 126 / 0.45));
+}
