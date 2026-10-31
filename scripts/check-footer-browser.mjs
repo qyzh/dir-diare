@@ -17,6 +17,13 @@ const errors = []
 page.on('pageerror', (error) => errors.push(error.message))
 const url = `${process.env.BASE_URL || 'http://127.0.0.1:3000'}/about`
 const launchpad = page.locator('.footer-launch')
+// Its label reads "launch another" when ready and "launching" during a launch.
+const again = launchpad.getByRole('button')
+/** Cells the rocket has climbed; only set while it is in flight. */
+const altitude = (target = page) =>
+    target.evaluate(
+        () => document.querySelector('.footer-launch-scene')?.dataset.altitude
+    )
 const phase = (value) =>
     page.waitForFunction(
         (expected) =>
@@ -56,10 +63,12 @@ try {
     })
     await screenshot('desktop-countdown')
     await phase('flight')
-    await page.waitForFunction(() => {
-        const vehicle = document.querySelector('.footer-launch-vehicle')
-        return new DOMMatrix(getComputedStyle(vehicle).transform).m42 < -40
-    })
+    await page.waitForFunction(
+        () =>
+            Number(
+                document.querySelector('.footer-launch-scene')?.dataset.altitude
+            ) > 4
+    )
     await screenshot('desktop-flight')
     await phase('complete')
     await screenshot('desktop-complete')
@@ -69,8 +78,17 @@ try {
     await page.waitForTimeout(1200)
     assert.equal(await launchpad.getAttribute('data-phase'), 'complete')
     console.log(
-        'PASS waits until visible, auto countdown and liftoff, no button, no replay on re-entry'
+        'PASS waits until visible, auto countdown and liftoff, no button before the first launch, no replay on re-entry'
     )
+
+    assert.equal(await again.textContent(), '[launch another]')
+    await again.click()
+    await phase('countdown')
+    assert.equal(await again.getAttribute('aria-disabled'), 'true')
+    await phase('flight')
+    await phase('complete')
+    assert.equal(await again.getAttribute('aria-disabled'), 'false')
+    console.log('PASS launch another relaunches on request')
 
     for (const width of [360, 375, 768, 1280]) {
         await page.setViewportSize({ width, height: 1000 })
@@ -89,15 +107,10 @@ try {
     await page.reload()
     await launchpad.scrollIntoViewIfNeeded()
     await phase('flight')
-    const motion = await page
-        .locator('.footer-launch-vehicle')
-        .evaluate((element) => ({
-            animation: getComputedStyle(element).animationName,
-            opacity: getComputedStyle(element).opacity,
-        }))
-    assert.deepEqual(motion, { animation: 'none', opacity: '0' })
+    await page.waitForTimeout(600)
+    assert.equal(await altitude(), undefined, 'rocket animated in flight')
     await phase('complete')
-    console.log('PASS reduced motion completes without vehicle animation')
+    console.log('PASS reduced motion completes without animating the rocket')
 
     await screenshot('mobile-complete')
 

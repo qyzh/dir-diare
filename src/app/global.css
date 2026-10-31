@@ -139,130 +139,97 @@
     }
 }
 
-/* A character-built launchpad that launches once when it enters view. */
+/* Footer launchpad: graph paper with a pixel rocket (see launch-scene.ts).
+   The canvas reads the --launch-* colors, so theme edits flow through. */
 .footer-launch {
-    container-type: inline-size;
     margin: 36px 0 20px;
-    border-top: 1px solid var(--color-line);
     font-family: var(--font-body);
 }
 
 .footer-launch-heading {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
+    margin: 0;
     padding-top: 16px;
+    border-top: 1px solid var(--color-line);
     color: var(--color-text-main);
     font-size: 12px;
 }
 
-.footer-launch-heading > :last-child {
-    color: var(--color-text-dim);
-    font-size: 10px;
-    align-self: center;
-}
-
 .footer-launch-scene {
+    --launch-line: var(--color-line);
+    --launch-deep: var(--color-bg-accent);
+    --launch-dim: var(--color-accent-dim);
+    --launch-gold: var(--color-accent);
+    --launch-hot: var(--color-accent-bright);
+    --launch-muted: var(--color-text-muted);
+    --launch-faint: var(--color-text-dim);
+    --launch-mid: var(--color-text-mid);
+    --launch-main: var(--color-text-main);
+    --launch-bright: var(--color-text-bright);
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
+    /* Full viewport width, like the home hero's grid; text stays in the column. */
+    width: 100vw;
+    height: 320px;
     margin-top: 12px;
-    color: var(--color-text-main);
-    font-size: min(1.6cqw, 9px);
-    line-height: 1.15;
-    height: 48.3em;
-    mask-image: linear-gradient(
-        to bottom,
-        transparent,
-        black 8%,
-        black 88%,
-        transparent
-    );
+    margin-left: calc(50% - 50vw);
+    overflow: hidden;
+    /* Vertical swipes still scroll the page on touch screens. */
+    touch-action: pan-y;
+}
+@media (max-width: 639px) {
+    .footer-launch-scene {
+        height: 272px;
+    }
 }
 
-.footer-launch-scene pre {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    color: inherit;
-    font-family: 'Courier New', monospace;
-    font-size: inherit;
-    line-height: inherit;
-    letter-spacing: 0;
-    white-space: pre;
-    overflow: visible;
-    user-select: none;
+.footer-launch-scene canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mask-image: linear-gradient(to bottom, transparent, black 14%);
+}
+
+/* Marks the launch pad's height (four cells up) for the launch trigger. */
+.footer-launch-pad {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    width: 1px;
+    height: 1px;
+}
+
+/* A handwritten label left of the moon (see the moon in launch-scene.ts). */
+.footer-launch-note {
+    position: absolute;
+    top: 50px;
+    right: max(112px, calc(50% - 240px));
+    color: var(--color-text-dim);
+    font-family: var(--font-reenie-beanie), cursive;
+    font-size: 20px;
+    line-height: 1;
+    white-space: nowrap;
+    transform: rotate(-3deg);
     pointer-events: none;
 }
-
-.footer-launch-sky,
-.footer-launch-ground,
-.footer-launch-smoke {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 100ch;
-    margin-left: -50ch !important;
-}
-
-.footer-launch-sky {
-    opacity: 0.55;
-    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.footer-launch-ground {
-    opacity: 0.6;
-}
-
-.footer-launch-scene .footer-launch-smoke {
-    color: var(--color-accent);
-    opacity: 0;
-}
-
-.footer-launch-vehicle {
-    position: absolute;
-    top: 20.7em;
-    left: 50%;
-    width: 15ch;
-    margin-left: -7.5ch;
-    color: var(--color-accent);
-}
-
-.footer-launch-scene .footer-launch-rocket {
-    color: var(--color-text-bright);
-}
-
-.footer-launch-flame {
-    opacity: 0;
-}
-
-.footer-launch-coordinate,
-.footer-launch-signal {
-    position: absolute;
-    font-size: 1.1em;
-    color: var(--color-text-dim);
-}
-
-.footer-launch-coordinate {
-    left: 5%;
-    top: 17%;
-    max-width: 12ch;
-    line-height: 1.5;
-}
-
-.footer-launch-signal {
-    right: 8%;
-    top: 63%;
-    color: var(--color-accent);
+/* Narrow screens: two short lines in the top-left corner, clear of the
+   rocket's path and the moon. */
+@media (max-width: 639px) {
+    .footer-launch-note {
+        top: 22px;
+        right: auto;
+        left: 20px;
+        max-width: 92px;
+        font-size: 16px;
+        white-space: normal;
+    }
 }
 
 .footer-launch-status {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px 12px;
     padding: 8px 0 16px;
     border-bottom: 1px solid var(--color-line);
 }
@@ -282,89 +249,43 @@
     font-size: 8px;
 }
 
-.footer-launch[data-phase='countdown'] .footer-launch-flame {
-    opacity: 0.65;
-    transform: scaleY(0.45);
-    transform-origin: top;
+.footer-launch[data-phase='countdown'] .footer-launch-status-dot,
+.footer-launch[data-phase='flight'] .footer-launch-status-dot {
+    color: var(--color-accent-bright);
 }
 
-.footer-launch[data-phase='flight'] .footer-launch-vehicle {
-    animation: footer-launch-liftoff 2800ms cubic-bezier(0.77, 0, 0.175, 1)
-        forwards;
+.footer-launch-again {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-bg-accent) 25%, transparent);
+    color: var(--color-accent);
+    font-family: var(--font-body);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-smooth-out);
 }
-
-.footer-launch[data-phase='flight'] .footer-launch-flame {
-    animation: footer-launch-burn 180ms steps(2, end) infinite;
+.footer-launch-again > span {
+    color: color-mix(in srgb, var(--color-accent) 60%, transparent);
 }
-
-.footer-launch[data-phase='flight'] .footer-launch-smoke {
-    animation: footer-launch-smoke 2800ms cubic-bezier(0.23, 1, 0.32, 1)
-        forwards;
+.footer-launch-again:hover {
+    background: color-mix(in srgb, var(--color-bg-accent) 45%, transparent);
 }
-
-.footer-launch[data-phase='complete'] .footer-launch-vehicle {
-    opacity: 0;
+.footer-launch-again:focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 2px;
 }
-
-@keyframes footer-launch-liftoff {
-    0% {
-        transform: translateY(0);
-    }
-    12% {
-        transform: translateY(-0.4em);
-    }
-    100% {
-        transform: translateY(-48em);
-    }
-}
-
-@keyframes footer-launch-burn {
-    from {
-        opacity: 0.7;
-        transform: scaleY(0.85);
-    }
-    to {
-        opacity: 1;
-        transform: scaleY(1.1);
-    }
-}
-
-@keyframes footer-launch-smoke {
-    0% {
-        opacity: 0;
-        transform: translateY(0);
-    }
-    20% {
-        opacity: 0.85;
-    }
-    100% {
-        opacity: 0;
-        transform: translateY(1em);
-    }
-}
-
-@container (max-width: 380px) {
-    .footer-launch-heading > :last-child {
-        display: none;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .footer-launch-scene .footer-launch-sky {
-        transform: none !important;
-        transition: none;
-    }
-    .footer-launch[data-phase='flight'] .footer-launch-vehicle {
-        animation: none;
-        opacity: 0;
-    }
-    .footer-launch[data-phase='flight'] .footer-launch-smoke {
-        animation: none;
-        opacity: 0.4;
-    }
-    .footer-launch[data-phase='flight'] .footer-launch-flame {
-        animation: none;
-    }
+.footer-launch-again[aria-disabled='true'] {
+    border-color: var(--color-line);
+    background: none;
+    color: var(--color-text-dim);
+    cursor: default;
 }
 
 /* ── transitions.dev motion tokens ── */
