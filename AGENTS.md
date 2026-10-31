@@ -22,11 +22,21 @@ Commit, push, create PRs, and merge only when requested or already authorized fo
 | `dev`       | —          | `main`             | Versioned release    |
 | `main`      | —          | —                  | Protected production |
 
+### Merge and sync
+
+| Flow                         | Method                                                                                                      |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `feature/*` → `dev`          | Squash: `gh pr merge <n> --squash --delete-branch`. One Conventional Commit per PR, ending in the PR number |
+| `dev` → `main`               | Merge commit, as in [.github/RELEASING.md](.github/RELEASING.md)                                            |
+| `main` → `dev` (hotfix sync) | Merge commit through its own reconcile PR; never rebase shared history                                      |
+
+**Catch up by rebasing.** When `dev` moves ahead of your unmerged feature branch, run `git fetch origin && git rebase origin/dev`, resolve conflicts, then rerun the affected gates (§4). This rebase is authorized for your own task branch; pushing it still needs push authorization, and the push is `git push --force-with-lease`. Never rebase `dev`, `main`, a branch someone else uses, or one already merged. Do not merge `dev` into a feature branch, because the squash discards that commit anyway.
+
 For a release, version bump, or hotfix reconciliation, read [.github/RELEASING.md](.github/RELEASING.md) before acting. It defines SemVer selection, synchronized version fields, PR order, and versioned commit/PR messages. Do not create Git tags or GitHub Releases.
 
 ## 2. Commit & PR Messages
 
-Use Conventional Commits: `<type>(scope): <subject>`. Use `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, or `chore` as appropriate; `merge` is reserved for non-release branch synchronization.
+Use Conventional Commits: `<type>(scope): <subject>`. Use `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, or `chore` as appropriate; `merge` is reserved for `main` → `dev` reconciliation, e.g. `merge(reconcile): bring production fixes into dev`.
 
 - Use a lowercase subject, at most 72 characters, without a trailing period.
 - Write an imperative body when needed; wrap it at 100 characters. Reference related issues when applicable.
@@ -69,7 +79,7 @@ Keep maintained regression tests and fixtures in Git so a fresh clone can run th
 - Omit AI co-author trailers such as `Co-authored-by: Claude`. This is a policy, not an enforcement claim about the tracked hooks.
 - Keep environment files, credentials, `node_modules/`, and generated build artifacts uncommitted. Do not print secrets while inspecting or copying configuration.
 - Do not modify workflow secrets or inject tokens into `.github/workflows/*`.
-- Preserve unrelated edits. Avoid destructive cleanup or history rewrites unless explicitly authorized.
+- Preserve unrelated edits. Avoid destructive cleanup or history rewrites unless explicitly authorized; the one standing exception is rebasing your own unmerged task branch onto `origin/dev` (§1).
 
 ## 6. Worktree Protocol
 
@@ -97,4 +107,14 @@ git worktree add -b hotfix/<name> .worktrees/<name> origin/main
 2. Run the tracked regression tests; the worktree helper does not copy local test files.
 3. Install dependencies as described in §4. After installation, inspect `git status`: the manifest has no `name`, so npm may change the lockfile name to the worktree directory name. Remove only that incidental change while preserving intentional dependency edits.
 
-After the PR is merged, remove the task worktree only after checking for uncommitted or valuable ignored files and confirming its work was incorporated. Use the helper without `--force`; do not discard local-only work to make cleanup succeed.
+### Cleanup after merge
+
+Once the PR shows `MERGED`, check the worktree for uncommitted or valuable ignored files, then run from the main checkout:
+
+```bash
+npm run wt -- remove <name>      # no --force; never discard local-only work to make it succeed
+git branch -D feature/<name>     # squash-merged branches never register as merged, so -d refuses
+git fetch --prune
+```
+
+The remote branch is already gone via `--delete-branch`; if the PR was merged another way, delete it with `git push origin --delete feature/<name>`.
