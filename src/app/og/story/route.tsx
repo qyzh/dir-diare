@@ -1,20 +1,66 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
 import { parseStoryParams } from '@/lib/share-utils'
+import { SHARE_HOST } from '@/lib/constants'
+import { DitherLight, FONT, INK, LaunchBand, loadImageFonts } from '../_shared'
 
 export const runtime = 'edge'
 
-let pixelifyData: ArrayBuffer | null = null
+const WIDTH = 1080
+const HEIGHT = 1920
+const PAD = 96
 
-async function getPixelifyFont(): Promise<ArrayBuffer | null> {
-    if (pixelifyData) return pixelifyData
-    try {
-        const res = await fetch(
-            'https://fonts.gstatic.com/s/pixelifysans/v3/CHy2V-3HFUT7aC4iv1TxGDR9DHEserHN25py2TTp0H1Y.ttf'
-        )
-        if (res.ok) pixelifyData = await res.arrayBuffer()
-    } catch {}
-    return pixelifyData
+const TEXT_WIDTH = WIDTH - PAD * 2
+/** The launchpad along the bottom; the words end this far above it. */
+const BAND = 456
+const BAND_GAP = 48
+const LIGHT_X = WIDTH - 180
+const LIGHT_Y = 280
+/** Lamp opacity: dimmed so the words stay the thing to read. */
+const LIGHT_DIM = 0.55
+/** Bottom of the sparsest band, as a fraction of the light's radius. */
+const LIGHT_REACH = 0.89
+
+/** Longer passages step down so a full 220-character quote still fits. */
+function quoteSize(text: string) {
+    return text.length <= 70 ? 72 : text.length <= 140 ? 58 : 48
+}
+
+const titleSize = (text: string) => (text.length <= 60 ? 88 : 68)
+
+/** Greedy word-wrap line count for a monospace face (0.6em advance). */
+function lineCount(text: string, fontSize: number) {
+    const perLine = Math.floor(TEXT_WIDTH / (fontSize * 0.6))
+    let lines = 1
+    let used = 0
+    for (const word of text.split(' ')) {
+        const need = used ? used + 1 + word.length : word.length
+        if (need > perLine && used) {
+            lines += 1
+            used = word.length
+        } else used = need
+    }
+    return lines
+}
+
+/**
+ * The light shrinks to the space above the words, so no passage is set
+ * over the dither. Short quotes get a large lamp; long ones a small one.
+ */
+function lightRadius(text: string, by: string, isPost: boolean) {
+    const size = isPost ? titleSize(text) : quoteSize(text)
+    const words = lineCount(text, size) * size * (isPost ? 1.08 : 1.42)
+    const mark = isPost ? 0 : 190
+    // Reenie Beanie at 80px fits roughly 30 characters on a line.
+    const credit = !by
+        ? 0
+        : isPost
+          ? 36 + lineCount(by, 34) * 49
+          : 44 + Math.ceil((by.length + 2) / 30) * 80
+    const textTop = HEIGHT - BAND - BAND_GAP - credit - words - mark
+    const ry = Math.min(640, (textTop - 48 - LIGHT_Y) / LIGHT_REACH)
+    // Too little room for a lamp: leave it out rather than crowd the words.
+    return ry < 80 ? null : { rx: ry * 1.34, ry }
 }
 
 export async function GET(request: NextRequest) {
@@ -23,196 +69,133 @@ export async function GET(request: NextRequest) {
     if (!story) {
         return new Response('Missing text', { status: 400 })
     }
-    const { kind, text, by, idLabel, path: shortPath } = story
-    const fontData = await getPixelifyFont()
+    const { kind, text, by } = story
+    const fonts = await loadImageFonts()
+    const isPost = kind === 'post'
+    const light = lightRadius(text, by, isPost)
 
     return new ImageResponse(
         <div
             style={{
-                background: '#1e1e1e',
                 width: '100%',
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                padding: 36,
+                justifyContent: 'flex-end',
+                padding: `${PAD}px ${PAD}px ${BAND + BAND_GAP}px`,
+                background: INK.bg,
+                fontFamily: FONT.body,
             }}
         >
+            {light ? (
+                <div
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: WIDTH,
+                        height: HEIGHT,
+                        display: 'flex',
+                        opacity: LIGHT_DIM,
+                    }}
+                >
+                    <DitherLight
+                        x={LIGHT_X}
+                        y={LIGHT_Y}
+                        rx={light.rx}
+                        ry={light.ry}
+                        color={INK.accentDeep}
+                    />
+                    <DitherLight
+                        x={LIGHT_X}
+                        y={LIGHT_Y}
+                        rx={light.rx * 0.4}
+                        ry={light.ry * 0.42}
+                        color={INK.accentDim}
+                    />
+                </div>
+            ) : null}
+
+            <LaunchBand width={WIDTH} height={BAND} rocketX={WIDTH - 230}>
+                <div
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 10,
+                        paddingLeft: PAD,
+                        paddingBottom: 40,
+                    }}
+                >
+                    <span
+                        style={{
+                            display: 'flex',
+                            color: INK.bright,
+                            fontFamily: FONT.pixel,
+                            fontSize: 56,
+                        }}
+                    >
+                        dir<span style={{ color: INK.accent }}>—</span>diare
+                    </span>
+                    <span style={{ color: INK.dim, fontSize: 28 }}>
+                        {SHARE_HOST}
+                    </span>
+                </div>
+            </LaunchBand>
+
             <div
                 style={{
-                    flex: 1,
-                    border: '1px dashed #3f3f3f',
                     display: 'flex',
                     flexDirection: 'column',
-                    padding: 56,
-                    justifyContent: 'space-between',
                 }}
             >
+                {isPost ? null : (
+                    <span
+                        style={{
+                            color: INK.accent,
+                            fontFamily: FONT.pixel,
+                            fontSize: 300,
+                            lineHeight: 0.9,
+                            height: 190,
+                        }}
+                    >
+                        “
+                    </span>
+                )}
                 <p
                     style={{
-                        color: '#4a4540',
-                        fontSize: 20,
                         margin: 0,
-                        letterSpacing: '0.18em',
-                        textTransform: 'uppercase',
-                        fontFamily: 'monospace',
+                        color: INK.bright,
+                        fontFamily: isPost ? FONT.pixel : FONT.body,
+                        fontSize: isPost ? titleSize(text) : quoteSize(text),
+                        lineHeight: isPost ? 1.08 : 1.42,
+                        whiteSpace: 'pre-wrap',
                     }}
                 >
-                    dir-diare
+                    {text}
                 </p>
-
-                <div
-                    style={{
-                        flex: 1,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'center',
-                        gap: 28,
-                    }}
-                >
-                    <div
+                {by ? (
+                    <p
                         style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 12,
+                            margin: isPost ? '36px 0 0' : '44px 0 0',
+                            color: isPost ? INK.mid : INK.accent,
+                            fontFamily: isPost ? FONT.body : FONT.hand,
+                            fontSize: isPost ? 34 : 80,
+                            lineHeight: isPost ? 1.45 : 1,
                         }}
                     >
-                        <span
-                            style={{
-                                color: 'rgba(196,170,126,0.35)',
-                                fontSize: 72,
-                                lineHeight: 1,
-                                fontFamily: fontData
-                                    ? '"Pixelify Sans"'
-                                    : 'serif',
-                            }}
-                        >
-                            “
-                        </span>
-                        <p
-                            style={{
-                                color: '#c9c7c4',
-                                fontSize: text.length > 160 ? 38 : 46,
-                                lineHeight: 1.35,
-                                fontFamily: fontData
-                                    ? '"Pixelify Sans"'
-                                    : 'serif',
-                                fontWeight: 400,
-                                margin: 0,
-                                whiteSpace: 'pre-wrap',
-                            }}
-                        >
-                            {text}
-                        </p>
-                        <span
-                            style={{
-                                color: 'rgba(196,170,126,0.35)',
-                                fontSize: 72,
-                                lineHeight: 1,
-                                fontFamily: fontData
-                                    ? '"Pixelify Sans"'
-                                    : 'serif',
-                                textAlign: 'right',
-                            }}
-                        >
-                            ”
-                        </span>
-                    </div>
-                    {by ? (
-                        <p
-                            style={{
-                                color: '#a3a3a3',
-                                fontSize: 22,
-                                margin: 0,
-                                fontFamily: 'monospace',
-                                letterSpacing: '0.04em',
-                                lineHeight: 1.4,
-                            }}
-                        >
-                            — {by}
-                        </p>
-                    ) : null}
-                </div>
-
-                <div
-                    style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 14,
-                    }}
-                >
-                    <div
-                        style={{
-                            width: '100%',
-                            height: 1,
-                            borderTop: '1px dashed #3f3f3f',
-                        }}
-                    />
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                        }}
-                    >
-                        <p
-                            style={{
-                                color: '#7a7268',
-                                fontSize: 18,
-                                margin: 0,
-                                fontFamily: 'monospace',
-                                letterSpacing: '0.05em',
-                            }}
-                        >
-                            dir.kyxis.my.id
-                        </p>
-                        {idLabel ? (
-                            <p
-                                style={{
-                                    color: '#666666',
-                                    fontSize: 16,
-                                    margin: 0,
-                                    fontFamily: 'monospace',
-                                    letterSpacing: '0.06em',
-                                }}
-                            >
-                                {shortPath}
-                            </p>
-                        ) : null}
-                    </div>
-                    {idLabel ? (
-                        <p
-                            style={{
-                                color: '#3f3f3f',
-                                fontSize: 13,
-                                margin: 0,
-                                fontFamily: 'monospace',
-                                letterSpacing: '0.08em',
-                                textTransform: 'uppercase',
-                            }}
-                        >
-                            {kind} · {idLabel}
-                        </p>
-                    ) : null}
-                </div>
+                        {isPost ? by : `— ${by}`}
+                    </p>
+                ) : null}
             </div>
         </div>,
         {
-            width: 1080,
-            height: 1920,
+            width: WIDTH,
+            height: HEIGHT,
             headers: {
                 'cache-control':
                     'public, max-age=86400, s-maxage=86400, stale-while-revalidate=86400',
             },
-            fonts: fontData
-                ? [
-                      {
-                          name: 'Pixelify Sans',
-                          data: fontData,
-                          weight: 400 as const,
-                          style: 'normal' as const,
-                      },
-                  ]
-                : undefined,
+            fonts,
         }
     )
 }

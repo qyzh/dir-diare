@@ -73,7 +73,7 @@ export default function SiteShell() {
     return (
         <header
             id="flex-header"
-            className="sticky top-0 z-40 w-full border-b border-line/60 bg-[#121212]"
+            className="sticky top-0 z-40 w-full border-b border-line/60 bg-bg-header"
         >
             <div className="max-w-5xl mx-auto px-4 sm:px-8 py-2.5 sm:py-3">
                 <TStagger delay={0} className="block w-full">
@@ -82,7 +82,7 @@ export default function SiteShell() {
                             <div className="flex items-center">
                                 <Link
                                     href="/"
-                                    className="group inline-flex items-baseline gap-2 shrink-0 text-text-bright hover:scale-120 duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#121212] rounded-[1px]"
+                                    className="group inline-flex items-baseline gap-2 shrink-0 text-text-bright hover:scale-120 duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-header rounded-[1px]"
                                     aria-label="dir-diare — home"
                                     onClick={() => setOpen(false)}
                                 >
@@ -133,7 +133,7 @@ export default function SiteShell() {
                                                             'min-h-[28px] px-2 sm:px-2.5',
                                                             'rounded-[2px] border text-[12px] sm:text-[13px] leading-none tracking-wide',
                                                             'font-body transition-colors duration-200',
-                                                            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-[#121212]',
+                                                            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header',
                                                             active
                                                                 ? 'bg-bg-card border-accent/30 text-accent'
                                                                 : 'bg-transparent border-transparent text-text-mid hover:text-text-bright hover:bg-bg-card hover:border-line active:bg-bg-hover',
@@ -178,7 +178,7 @@ export default function SiteShell() {
                                     aria-expanded={open}
                                     aria-controls="mobile-menu"
                                     onClick={() => setOpen((v) => !v)}
-                                    className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-line/60 bg-transparent text-text-mid hover:text-text-bright hover:bg-bg-card hover:border-line active:bg-bg-hover transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-[#121212]"
+                                    className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-line/60 bg-transparent text-text-mid hover:text-text-bright hover:bg-bg-card hover:border-line active:bg-bg-hover transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header"
                                 >
                                     <span className="relative block h-3.5 w-4">
                                         <span
@@ -218,7 +218,7 @@ export default function SiteShell() {
                 id="mobile-menu"
                 aria-hidden={!open}
                 className={[
-                    'md:hidden overflow-hidden border-t border-line/60 bg-[#121212] transition-all duration-200 ease-out',
+                    'md:hidden overflow-hidden border-t border-line/60 bg-bg-header transition-all duration-200 ease-out',
                     open
                         ? 'max-h-[420px] opacity-100'
                         : 'max-h-0 opacity-0 pointer-events-none border-t-transparent',
@@ -241,7 +241,7 @@ export default function SiteShell() {
                                             'min-h-[40px] px-3',
                                             'rounded-[2px] border text-[14px] leading-none tracking-wide',
                                             'font-body transition-colors duration-200',
-                                            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-[#121212]',
+                                            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header',
                                             active
                                                 ? 'bg-bg-card border-accent/30 text-accent'
                                                 : 'bg-transparent border-transparent text-text-mid hover:text-text-bright hover:bg-bg-card hover:border-line active:bg-bg-hover',

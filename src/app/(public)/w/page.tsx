@@ -5,7 +5,8 @@ import Footer from '@/components/footer'
 import { JournalPostRow } from '@/components/journal-post-row'
 import CardTagLinks from './_components/CardTagLinks'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
-import Image from 'next/image'
+import { PageHeader } from '@/components/page-header'
+import { formatDate } from '@/lib/utils'
 
 export const metadata: Metadata = {
     title: 'Journal',
@@ -24,36 +25,21 @@ export default async function Page() {
 
     return (
         <main>
-            <div className="mb-8">
-                <TStagger delay={80}>
-                    <TStaggerLine
-                        index={1}
-                        className="font-serif text-3xl text-text-main mb-1"
-                    >
-                        <span className="inline-flex items-center gap-3">
-                            <span>Journal</span>
-                            <Image
-                                src="/images/dirpen.png"
-                                alt=""
-                                width={32}
-                                height={34}
-                                className="h-10 w-10 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
-                                aria-hidden
-                            />
-                        </span>
-                    </TStaggerLine>
-                    <TStaggerLine
-                        index={2}
-                        className="text-sm text-text-muted font-normal"
-                    >
-                        Notes on building things, reading things, and the slow
-                        accumulation of days.
-                    </TStaggerLine>
-                </TStagger>
-            </div>
+            <PageHeader
+                title="Journal"
+                sprite={{ src: '/images/dirpen.png', width: 32, height: 34 }}
+                description="Notes on building things, reading things, and the slow accumulation of days."
+                note={
+                    posts[0]
+                        ? `the latest on ${formatDate(posts[0].publishedAt)}`
+                        : null
+                }
+                command="ls -t ~/w"
+                count={`${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`}
+            />
             <TStagger delay={160}>
                 <TStaggerLine index={1} className="block">
-                    <div>
+                    <div className="mt-2">
                         {posts.map((post) => (
                             <JournalPostRow
                                 key={post._id}
@@ -70,8 +56,9 @@ export default async function Page() {
                             />
                         ))}
                         {posts.length === 0 && (
-                            <p className="text-text-muted text-sm p-7 bg-bg">
-                                No entries yet.
+                            <p className="mt-4 text-sm text-text-muted">
+                                No entries yet. The first one is still being
+                                written.
                             </p>
                         )}
                     </div>

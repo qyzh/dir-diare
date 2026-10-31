@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/utils'
 import Image from 'next/image'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import { TTilt } from '@/components/t-tilt'
+import { PageHeader } from '@/components/page-header'
 
 export const metadata: Metadata = {
     title: 'Projects',
@@ -18,40 +19,29 @@ export const revalidate = 3600
 
 export default async function Page() {
     const posts = await getAllArtPosts()
-    const [featured, ...rest] = posts
 
     return (
         <main>
-            <div className="mb-8">
-                <TStagger delay={80}>
-                    <TStaggerLine
-                        index={1}
-                        className="font-serif text-3xl text-text-main mb-1"
-                    >
-                        <span className="inline-flex items-center gap-3">
-                            <span>Project</span>
-                            <Image
-                                src="/images/dirhammer.png"
-                                alt=""
-                                width={27}
-                                height={39}
-                                className="h-10 w-10 object-contain shrink-0 -translate-y-px [image-rendering:pixelated]"
-                                aria-hidden
-                            />
-                        </span>
-                    </TStaggerLine>
-                    <TStaggerLine
-                        index={2}
-                        className="text-sm text-text-muted font-normal"
-                    >
-                        Labs of things, experiments, and other creative works
-                        but random.
-                    </TStaggerLine>
-                </TStagger>
-            </div>
+            <PageHeader
+                title="Projects"
+                sprite={{ src: '/images/dirhammer.png', width: 27, height: 39 }}
+                description="Labs of things, experiments, and other creative works but random."
+                note={
+                    posts[0]
+                        ? `the latest on ${formatDate(posts[0].publishedAt)}`
+                        : null
+                }
+                command="ls ~/l"
+                count={
+                    posts.length > 0
+                        ? `${posts.length} ${posts.length === 1 ? 'project' : 'projects'}`
+                        : null
+                }
+            />
+
             <TStagger delay={160}>
                 <TStaggerLine index={1} className="block">
-                    <div className="flex flex-col gap-6">
+                    <div className="mt-6 flex flex-col gap-6">
                         {posts.length > 0 ? (
                             posts.map((post) => {
                                 const formattedDate = formatDate(
@@ -103,8 +93,8 @@ export default async function Page() {
                                 )
                             })
                         ) : (
-                            <p className="text-text-muted text-sm">
-                                No art posts yet.
+                            <p className="text-sm text-text-muted">
+                                No projects yet.
                             </p>
                         )}
                     </div>

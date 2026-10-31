@@ -5,6 +5,7 @@ import { formatDate } from '@/lib/utils'
 import type { ArtPost } from '@/lib/artpost'
 import type { Post, RelatedPost } from '@/lib/posts'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import { PageHeader } from '@/components/page-header'
 import Footer from '@/components/footer'
 import SelectionShare from '@/components/selection-share'
 import { useMDXComponents } from '../../mdx-components'
@@ -40,22 +41,28 @@ export default function PostRenderer(props: PostRendererProps) {
 
     const isArt = type === 'art'
     const backHref = isArt ? '/l' : '/w'
+    const revised = Boolean(
+        post.updatedAt && post.updatedAt !== post.publishedAt
+    )
+    const words = post.content.trim().split(/\s+/).length
+    const readingMinutes = Math.max(1, Math.round(words / 200))
 
     return (
         <>
             <ArticleProgress />
             <main>
                 {isDraftPreview && (
-                    <div className="mb-6 flex flex-wrap items-center gap-3 border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-                        <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/20 px-2.5 py-0.5 text-xs font-medium tracking-wide text-amber-200">
+                    <div className="mb-6 flex flex-wrap items-center gap-3 border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+                        <span className="inline-flex items-center rounded-[2px] border border-warning/40 px-2 py-0.5 text-xs tracking-wide">
                             Draft
                         </span>
-                        <span className="text-amber-200/90">
-                            Draft — only visible to you (noindex)
+                        <span className="text-warning/90">
+                            Only you can see this draft. Search engines do not
+                            index it.
                         </span>
                         <Link
                             href={`/x/posts/edit/${post.slug}`}
-                            className="text-amber-300 hover:text-amber-200 underline underline-offset-4"
+                            className="underline underline-offset-4 hover:text-text-bright"
                         >
                             Edit in /x
                         </Link>
@@ -63,41 +70,31 @@ export default function PostRenderer(props: PostRendererProps) {
                 )}
                 <PostJsonLd post={post} type={type} />
 
-                {/* Header — texts reveal (18) */}
-                <header className="border-b border-dashed border-neutral-700">
-                    <div className="py-4 text-xs text-neutral-400 gap-2 flex flex-wrap items-center">
-                        <time dateTime={post.publishedAt}>{formattedDate}</time>
-                        {post.updatedAt &&
-                            post.updatedAt !== post.publishedAt && (
-                                <>
-                                    <time dateTime={post.updatedAt}>
-                                        / Revised {formatDate(post.updatedAt)}
-                                    </time>
-                                </>
-                            )}
-                    </div>
-
-                    <TStagger delay={80}>
-                        <TStaggerLine
-                            index={1}
-                            className={
-                                isArt
-                                    ? 'text-[1.9rem] leading-[1.15] md:text-4xl mb-2 block text-wrap-balance'
-                                    : 'font-serif text-[1.9rem] leading-[1.15] md:text-4xl mb-2 block text-wrap-balance'
-                            }
-                        >
-                            {post.title || post.slug.replace(/-/g, ' ')}
-                        </TStaggerLine>
-                        {post.summary && (
-                            <TStaggerLine
-                                index={2}
-                                className="py-4 italic block font-normal text-base"
-                            >
-                                {post.summary}
-                            </TStaggerLine>
-                        )}
-                    </TStagger>
-                </header>
+                <PageHeader
+                    size="entry"
+                    title={post.title || post.slug.replace(/-/g, ' ')}
+                    sprite={
+                        isArt
+                            ? {
+                                  src: '/images/dirhammer.png',
+                                  width: 27,
+                                  height: 39,
+                              }
+                            : {
+                                  src: '/images/dirpen.png',
+                                  width: 32,
+                                  height: 34,
+                              }
+                    }
+                    description={post.summary}
+                    note={
+                        post.publishedAt
+                            ? `written ${formattedDate}${revised ? `, revised ${formatDate(post.updatedAt!)}` : ''}`
+                            : null
+                    }
+                    command={`cat ~/${isArt ? 'l' : 'w'}/${post.slug}`}
+                    count={`${readingMinutes} min read`}
+                />
 
                 <PostTOC />
 

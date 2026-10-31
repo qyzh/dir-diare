@@ -1,87 +1,24 @@
 'use client'
 
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-const columns = 100
-const rows = 42
-const center = (columns - 1) / 2
-
-// Deterministic texture keeps the server and client character grids identical.
-function grain(x: number, y: number) {
-    return ((x * 73 + y * 137 + x * y * 19) % 101) / 100
-}
-
-function drawScene(layer: 'sky' | 'ground' | 'smoke') {
-    return Array.from({ length: rows }, (_, y) =>
-        Array.from({ length: columns }, (_, x) => {
-            const dx = x - center
-            const noise = grain(x, y)
-            if (layer === 'sky') {
-                const moon = Math.hypot((x - 77) * 0.52, y - 10)
-                if (moon < 5.5) {
-                    if (moon > 4.8) return ':'
-                    return ' .:+#'[Math.floor(noise * 4)]
-                }
-                if (y > 30) return ' '
-                return noise > 0.97 ? '+' : noise > 0.91 ? '.' : ' '
-            }
-            if (layer === 'ground') {
-                const horizon = 32 + Math.sin(x * 0.13) * 2
-                // A small gantry and a level platform anchor the launch site.
-                if (x >= 33 && x <= 37 && y >= 20 && y < 34) {
-                    if (x === 33 || x === 37) return '|'
-                    return y % 3 === 0 ? '=' : (x + y) % 3 === 0 ? '/' : ' '
-                }
-                if (y === 33 && Math.abs(dx) < 14) return '='
-                if (y < horizon) return ' '
-                if (y < horizon + 1) return '_'
-                const crater = Math.hypot((x - 79) * 0.3, (y - 37) * 1.4)
-                if (crater > 2 && crater < 3) return '~'
-                return '  .,:;'[Math.floor(noise * 5.99)]
-            }
-            const cloud = Math.min(
-                Math.hypot((dx - 10) * 0.45, (y - 33) * 1.1),
-                Math.hypot((dx + 10) * 0.45, (y - 33) * 1.1),
-                Math.hypot(dx * 0.35, (y - 35) * 1.2)
-            )
-            return cloud < 4.5
-                ? ' .:*#'[Math.min(4, Math.floor((1 - cloud / 5) * 3 + noise))]
-                : ' '
-        }).join('')
-    ).join('\n')
-}
-
-const sky = drawScene('sky')
-const ground = drawScene('ground')
-const smoke = drawScene('smoke')
-const rocket = String.raw`      /\
-     /##\
-    /####\
-    |++++|
-    |/--\|
-    ||()||
-    |\--/|
-    |####|
-    |#::#|
-    |#::#|
-   /|####|\
-  /#|####|#\
- /##|####|##\
- |__|/\/\|__|
-     ====     `
-const flame = String.raw`     \::/
-     |##|
-     :##:
-      ##
-      ::
-      \/`
+import { createLaunchScene, FLIGHT_MS, type LaunchScene } from './launch-scene'
 
 type Phase = 'ready' | 3 | 2 | 1 | 'flight' | 'complete'
 
+/**
+ * The launchpad at the foot of every page. It counts down and launches by
+ * itself the first time it comes into view (never again on re-entry). After
+ * that, a fresh rocket waits on the pad: clicking it, or the "launch
+ * another" button, launches again. The drawing lives in `launch-scene.ts`.
+ */
 export default function FooterLaunch() {
     const [phase, setPhase] = useState<Phase>('ready')
-    const launchRef = useRef<HTMLDivElement>(null)
-    const skyRef = useRef<HTMLPreElement>(null)
+    const [launched, setLaunched] = useState(false)
+    const padRef = useRef<HTMLSpanElement>(null)
+    const sceneRef = useRef<HTMLDivElement>(null)
+    const canvasRef = useRef<HTMLCanvasElement>(null)
+    const drawing = useRef<LaunchScene | null>(null)
     const counting = typeof phase === 'number'
     const status = counting
         ? `T − 0${phase} / ignition sequence`
@@ -91,8 +28,26 @@ export default function FooterLaunch() {
             ? 'Out there, somewhere. Safe travels.'
             : 'All quiet on the launchpad.'
 
+    function launchAgain() {
+        setPhase((current) => (current === 'complete' ? 3 : current))
+    }
+
     useEffect(() => {
-        const element = launchRef.current
+        if (!sceneRef.current || !canvasRef.current) return
+        const scene = createLaunchScene(
+            sceneRef.current,
+            canvasRef.current,
+            launchAgain
+        )
+        drawing.current = scene
+        return () => {
+            scene?.destroy()
+            drawing.current = null
+        }
+    }, [])
+
+    useEffect(() => {
+        const element = padRef.current
         if (!element) return
         if (typeof IntersectionObserver === 'undefined') {
             setPhase(3)
@@ -105,13 +60,22 @@ export default function FooterLaunch() {
                     observer.disconnect()
                 }
             },
-            { threshold: 0.35 }
+            // Launch once the pad itself is on screen, clear of the bottom edge,
+            // so the rocket is in view however long the page or tall the screen.
+            { rootMargin: '0px 0px -60px 0px' }
         )
         observer.observe(element)
         return () => observer.disconnect()
     }, [])
 
     useEffect(() => {
+        const scene = drawing.current
+        if (typeof phase === 'number') scene?.countdown(phase)
+        else if (phase === 'flight') scene?.liftoff()
+        else if (phase === 'complete') scene?.arrive()
+        scene?.setLaunchable(phase === 'complete')
+        if (phase === 'complete') setLaunched(true)
+
         if (phase === 'ready' || phase === 'complete') return
         const timer = window.setTimeout(
             () =>
@@ -122,58 +86,26 @@ export default function FooterLaunch() {
                           ? 'flight'
                           : ((phase - 1) as 1 | 2)
                 ),
-            phase === 'flight' ? 2800 : 1000
+            phase === 'flight' ? FLIGHT_MS : 1000
         )
         return () => window.clearTimeout(timer)
     }, [phase])
 
-    function moveSky(event: PointerEvent<HTMLDivElement>) {
-        if (
-            !skyRef.current ||
-            !window.matchMedia(
-                '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
-            ).matches
-        ) {
-            return
-        }
-        const bounds = event.currentTarget.getBoundingClientRect()
-        const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 8
-        const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 6
-        skyRef.current.style.transform = `translate(${x}px, ${y}px)`
-    }
-
     return (
         <div
-            ref={launchRef}
             className="footer-launch"
             data-phase={counting ? 'countdown' : phase}
         >
-            <div className="footer-launch-heading">
-                <span>One more small adventure.</span>
-                <span aria-hidden="true">[ earth → elsewhere ]</span>
-            </div>
+            <p className="footer-launch-heading">One more small adventure.</p>
             <div
+                ref={sceneRef}
                 className="footer-launch-scene"
                 aria-hidden="true"
-                onPointerMove={moveSky}
-                onPointerLeave={() => {
-                    if (skyRef.current) skyRef.current.style.transform = ''
-                }}
             >
-                <pre ref={skyRef} className="footer-launch-sky">
-                    {sky}
-                </pre>
-                <pre className="footer-launch-ground">{ground}</pre>
-                <pre className="footer-launch-smoke">{smoke}</pre>
-                <div className="footer-launch-vehicle">
-                    <pre className="footer-launch-rocket">{rocket}</pre>
-                    <pre className="footer-launch-flame">{flame}</pre>
-                </div>
-                <span className="footer-launch-coordinate">
+                <canvas ref={canvasRef} />
+                <span ref={padRef} className="footer-launch-pad" />
+                <span className="footer-launch-note">
                     the quiet side of the moon
-                </span>
-                <span className="footer-launch-signal">
-                    {phase === 'complete' ? '[ signal received + ]' : '[ + ]'}
                 </span>
             </div>
             <div className="footer-launch-status">
@@ -186,6 +118,18 @@ export default function FooterLaunch() {
                     </span>
                     {status}
                 </p>
+                {launched ? (
+                    <button
+                        type="button"
+                        className="footer-launch-again"
+                        aria-disabled={phase !== 'complete'}
+                        onClick={launchAgain}
+                    >
+                        <span aria-hidden="true">[</span>
+                        {phase === 'complete' ? 'launch another' : 'launching'}
+                        <span aria-hidden="true">]</span>
+                    </button>
+                ) : null}
             </div>
         </div>
     )

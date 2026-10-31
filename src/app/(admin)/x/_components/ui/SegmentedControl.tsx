@@ -74,13 +74,13 @@ export default function SegmentedControl<T extends string>({
               }
             : tone === 'neutral'
               ? {
-                    '--tabs-text-active': '#a3a3a3',
-                    '--tabs-pill-bg': '#2e2e2e',
-                    '--tabs-pill-border': '#3f3f3f',
+                    '--tabs-text-active': 'var(--color-text-mid)',
+                    '--tabs-pill-bg': 'var(--color-bg-hover)',
+                    '--tabs-pill-border': 'var(--color-line)',
                 }
               : {
                     '--tabs-text-active': '#c4aa7e',
-                    '--tabs-pill-bg': '#2e2e2e',
+                    '--tabs-pill-bg': 'var(--color-bg-hover)',
                     '--tabs-pill-border': 'rgba(196,170,126,0.35)',
                 }
     ) as React.CSSProperties

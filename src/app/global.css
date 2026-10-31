@@ -10,17 +10,22 @@
     --animate-spin-slow: spin-slow 8s linear infinite;
     --animate-toast-in: toast-in 200ms ease-out;
     /* Design tokens → utility namespace */
-    --color-bg: #1e1e1e;
-    --color-bg-accent: #71644e;
-    --color-bg-card: #262626;
-    --color-bg-hover: #2e2e2e;
-    --color-line: #3f3f3f;
-    --color-text-muted: #666666;
-    --color-text-dim: #868686;
-    --color-text-mid: #a3a3a3;
-    --color-text-main: #c9c7c4;
-    --color-text-bright: #e8e6e3;
+    --color-bg: #151515;
+    --color-bg-header: #0e0e0e;
+    --color-bg-accent: #675941;
+    --color-bg-card: #1e1e1e;
+    --color-bg-hover: #262626;
+    --color-line: #363636;
+    /* Text ladder: every step carries the gold's hue at a trace of chroma. */
+    --color-text-muted: #6e6b67;
+    --color-text-dim: #8c8984;
+    --color-text-mid: #aaa7a2;
+    --color-text-main: #cdcac5;
+    --color-text-bright: #ebe7e2;
+    /* Gold ramp: one hue (OKLCH 80.5°), lightness stepped for the #151515 base. */
     --color-accent: #c4aa7e;
+    --color-accent-dim: #917d5a;
+    --color-accent-bright: #e6cea5;
     /* Feedback colors — derived from values already used across admin UI */
     --color-danger: #c97070;
     --color-danger-bg: #2c1010;
@@ -32,7 +37,7 @@
     --color-success-bg: #0f1a0d;
     --color-success-line: #1e2e1a;
     --color-warning: #d9a84e;
-    --color-accent-strong: #b09565;
+    --color-accent-strong: #ac956c;
     --font-serif: var(--font-pixel), 'Pixelify Sans', monospace;
     --font-body: var(--font-courier-prime), 'Courier New', monospace;
     --font-fell: var(--font-courier-prime), 'Courier New', monospace;
@@ -77,28 +82,6 @@
     }
     50% {
         transform: translateY(-10px);
-    }
-}
-
-@keyframes hero-bob-slow {
-    0%,
-    100% {
-        transform: translateY(0) rotate(0deg);
-    }
-    50% {
-        transform: translateY(-8px) rotate(1.5deg);
-    }
-}
-
-@keyframes hero-glow {
-    0%,
-    100% {
-        opacity: 0.22;
-        transform: scale(1);
-    }
-    50% {
-        opacity: 0.72;
-        transform: scale(1.22);
     }
 }
 
@@ -156,130 +139,97 @@
     }
 }
 
-/* A character-built launchpad that launches once when it enters view. */
+/* Footer launchpad: graph paper with a pixel rocket (see launch-scene.ts).
+   The canvas reads the --launch-* colors, so theme edits flow through. */
 .footer-launch {
-    container-type: inline-size;
     margin: 36px 0 20px;
-    border-top: 1px solid var(--color-line);
     font-family: var(--font-body);
 }
 
 .footer-launch-heading {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
+    margin: 0;
     padding-top: 16px;
+    border-top: 1px solid var(--color-line);
     color: var(--color-text-main);
     font-size: 12px;
 }
 
-.footer-launch-heading > :last-child {
-    color: var(--color-text-dim);
-    font-size: 10px;
-    align-self: center;
-}
-
 .footer-launch-scene {
+    --launch-line: var(--color-line);
+    --launch-deep: var(--color-bg-accent);
+    --launch-dim: var(--color-accent-dim);
+    --launch-gold: var(--color-accent);
+    --launch-hot: var(--color-accent-bright);
+    --launch-muted: var(--color-text-muted);
+    --launch-faint: var(--color-text-dim);
+    --launch-mid: var(--color-text-mid);
+    --launch-main: var(--color-text-main);
+    --launch-bright: var(--color-text-bright);
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
+    /* Full viewport width, like the home hero's grid; text stays in the column. */
+    width: 100vw;
+    height: 320px;
     margin-top: 12px;
-    color: var(--color-text-main);
-    font-size: min(1.6cqw, 9px);
-    line-height: 1.15;
-    height: 48.3em;
-    mask-image: linear-gradient(
-        to bottom,
-        transparent,
-        black 8%,
-        black 88%,
-        transparent
-    );
+    margin-left: calc(50% - 50vw);
+    overflow: hidden;
+    /* Vertical swipes still scroll the page on touch screens. */
+    touch-action: pan-y;
+}
+@media (max-width: 639px) {
+    .footer-launch-scene {
+        height: 272px;
+    }
 }
 
-.footer-launch-scene pre {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    color: inherit;
-    font-family: 'Courier New', monospace;
-    font-size: inherit;
-    line-height: inherit;
-    letter-spacing: 0;
-    white-space: pre;
-    overflow: visible;
-    user-select: none;
+.footer-launch-scene canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mask-image: linear-gradient(to bottom, transparent, black 14%);
+}
+
+/* Marks the launch pad's height (four cells up) for the launch trigger. */
+.footer-launch-pad {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    width: 1px;
+    height: 1px;
+}
+
+/* A handwritten label left of the moon (see the moon in launch-scene.ts). */
+.footer-launch-note {
+    position: absolute;
+    top: 50px;
+    right: max(112px, calc(50% - 240px));
+    color: var(--color-text-dim);
+    font-family: var(--font-reenie-beanie), cursive;
+    font-size: 20px;
+    line-height: 1;
+    white-space: nowrap;
+    transform: rotate(-3deg);
     pointer-events: none;
 }
-
-.footer-launch-sky,
-.footer-launch-ground,
-.footer-launch-smoke {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 100ch;
-    margin-left: -50ch !important;
-}
-
-.footer-launch-sky {
-    opacity: 0.55;
-    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.footer-launch-ground {
-    opacity: 0.6;
-}
-
-.footer-launch-scene .footer-launch-smoke {
-    color: var(--color-accent);
-    opacity: 0;
-}
-
-.footer-launch-vehicle {
-    position: absolute;
-    top: 20.7em;
-    left: 50%;
-    width: 15ch;
-    margin-left: -7.5ch;
-    color: var(--color-accent);
-}
-
-.footer-launch-scene .footer-launch-rocket {
-    color: var(--color-text-bright);
-}
-
-.footer-launch-flame {
-    opacity: 0;
-}
-
-.footer-launch-coordinate,
-.footer-launch-signal {
-    position: absolute;
-    font-size: 1.1em;
-    color: var(--color-text-dim);
-}
-
-.footer-launch-coordinate {
-    left: 5%;
-    top: 17%;
-    max-width: 12ch;
-    line-height: 1.5;
-}
-
-.footer-launch-signal {
-    right: 8%;
-    top: 63%;
-    color: var(--color-accent);
+/* Narrow screens: two short lines in the top-left corner, clear of the
+   rocket's path and the moon. */
+@media (max-width: 639px) {
+    .footer-launch-note {
+        top: 22px;
+        right: auto;
+        left: 20px;
+        max-width: 92px;
+        font-size: 16px;
+        white-space: normal;
+    }
 }
 
 .footer-launch-status {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px 12px;
     padding: 8px 0 16px;
     border-bottom: 1px solid var(--color-line);
 }
@@ -299,89 +249,43 @@
     font-size: 8px;
 }
 
-.footer-launch[data-phase='countdown'] .footer-launch-flame {
-    opacity: 0.65;
-    transform: scaleY(0.45);
-    transform-origin: top;
+.footer-launch[data-phase='countdown'] .footer-launch-status-dot,
+.footer-launch[data-phase='flight'] .footer-launch-status-dot {
+    color: var(--color-accent-bright);
 }
 
-.footer-launch[data-phase='flight'] .footer-launch-vehicle {
-    animation: footer-launch-liftoff 2800ms cubic-bezier(0.77, 0, 0.175, 1)
-        forwards;
+.footer-launch-again {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-bg-accent) 25%, transparent);
+    color: var(--color-accent);
+    font-family: var(--font-body);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-smooth-out);
 }
-
-.footer-launch[data-phase='flight'] .footer-launch-flame {
-    animation: footer-launch-burn 180ms steps(2, end) infinite;
+.footer-launch-again > span {
+    color: color-mix(in srgb, var(--color-accent) 60%, transparent);
 }
-
-.footer-launch[data-phase='flight'] .footer-launch-smoke {
-    animation: footer-launch-smoke 2800ms cubic-bezier(0.23, 1, 0.32, 1)
-        forwards;
+.footer-launch-again:hover {
+    background: color-mix(in srgb, var(--color-bg-accent) 45%, transparent);
 }
-
-.footer-launch[data-phase='complete'] .footer-launch-vehicle {
-    opacity: 0;
+.footer-launch-again:focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 2px;
 }
-
-@keyframes footer-launch-liftoff {
-    0% {
-        transform: translateY(0);
-    }
-    12% {
-        transform: translateY(-0.4em);
-    }
-    100% {
-        transform: translateY(-48em);
-    }
-}
-
-@keyframes footer-launch-burn {
-    from {
-        opacity: 0.7;
-        transform: scaleY(0.85);
-    }
-    to {
-        opacity: 1;
-        transform: scaleY(1.1);
-    }
-}
-
-@keyframes footer-launch-smoke {
-    0% {
-        opacity: 0;
-        transform: translateY(0);
-    }
-    20% {
-        opacity: 0.85;
-    }
-    100% {
-        opacity: 0;
-        transform: translateY(1em);
-    }
-}
-
-@container (max-width: 380px) {
-    .footer-launch-heading > :last-child {
-        display: none;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .footer-launch-scene .footer-launch-sky {
-        transform: none !important;
-        transition: none;
-    }
-    .footer-launch[data-phase='flight'] .footer-launch-vehicle {
-        animation: none;
-        opacity: 0;
-    }
-    .footer-launch[data-phase='flight'] .footer-launch-smoke {
-        animation: none;
-        opacity: 0.4;
-    }
-    .footer-launch[data-phase='flight'] .footer-launch-flame {
-        animation: none;
-    }
+.footer-launch-again[aria-disabled='true'] {
+    border-color: var(--color-line);
+    background: none;
+    color: var(--color-text-dim);
+    cursor: default;
 }
 
 /* ── transitions.dev motion tokens ── */
@@ -393,8 +297,8 @@
     --reveal-blur: 2px;
     --reveal-ease: ease-in-out;
     --shimmer-dur: 2000ms;
-    --shimmer-base: #666666;
-    --shimmer-highlight: #c4aa7e;
+    --shimmer-base: var(--color-text-muted);
+    --shimmer-highlight: var(--color-accent);
     --shimmer-band: 400%;
     --shimmer-ease: linear;
     --stagger-dur: 500ms;
@@ -429,10 +333,10 @@
     --blur-large: 8px;
     --tabs-dur: 250ms;
     --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --tabs-bar-bg: #262626;
-    --tabs-pill-bg: #2e2e2e;
-    --tabs-text-muted: #868686;
-    --tabs-text-active: #c4aa7e;
+    --tabs-bar-bg: var(--color-bg-card);
+    --tabs-pill-bg: var(--color-bg-hover);
+    --tabs-text-muted: var(--color-text-dim);
+    --tabs-text-active: var(--color-accent);
     --toggle-dur: 350ms;
     --toggle-travel: 14px;
     --toggle-ov1: 1px;
@@ -474,7 +378,7 @@
     gap: 2px;
     padding: 3px;
     background: var(--tabs-bar-bg);
-    border: 1px solid #3f3f3f;
+    border: 1px solid var(--color-line);
 }
 .t-tab {
     position: relative;
@@ -885,6 +789,8 @@ html {
 }
 
 body {
+    /* Full-bleed backgrounds (home hero) must not add a horizontal scrollbar. */
+    overflow-x: clip;
     text-rendering: optimizeLegibility;
     font-family: var(--font-courier-prime), 'Courier New', monospace;
     font-size: 16px;
@@ -911,15 +817,15 @@ pre {
 /* ── Design System: dir-diare worn-notebook aesthetic ── */
 
 :root {
-    --bg: #1e1e1e;
-    --bg-card: #262626;
-    --bg-hover: #2e2e2e;
-    --line: #3f3f3f;
-    --text-muted: #666666;
-    --text-dim: #868686;
-    --text-mid: #a3a3a3;
-    --text-main: #c9c7c4;
-    --text-bright: #e8e6e3;
+    --bg: var(--color-bg);
+    --bg-card: var(--color-bg-card);
+    --bg-hover: var(--color-bg-hover);
+    --line: var(--color-line);
+    --text-muted: var(--color-text-muted);
+    --text-dim: var(--color-text-dim);
+    --text-mid: var(--color-text-mid);
+    --text-main: var(--color-text-main);
+    --text-bright: var(--color-text-bright);
     --font-serif: var(--font-pixel), 'Pixelify Sans', monospace;
     --font-body: var(--font-courier-prime), 'Courier New', monospace;
     --font-fell: var(--font-courier-prime), 'Courier New', monospace;
@@ -936,7 +842,7 @@ pre {
     text-wrap: pretty;
     hyphens: auto;
     font-variant-ligatures: none;
-    border-bottom: 1px dashed #3f3f3f;
+    border-bottom: 1px dashed var(--color-line);
     margin-bottom: 1.5rem;
     overflow: visible;
 }
@@ -1388,4 +1294,102 @@ pre {
     .circle-mark__ink path {
         animation: none;
     }
+}
+
+/* home hero — graph paper under the crystal's lamp (see grid-field.tsx).
+   The lamp's center and radii place the crystal sprite in CSS; the canvas
+   reads the crystal's position and these radii, so both stay aligned. */
+.home-hero {
+    --light-x: calc(50% + 70px);
+    --light-y: 118px;
+    --light-rx: 250px;
+    --light-ry: 150px;
+    --grid-cell: 24px;
+    /* Canvas palette, resolved from the theme so token edits flow through. */
+    --grid-line: var(--color-line);
+    --grid-lit: var(--color-accent-dim);
+    --grid-glow: var(--color-bg-accent);
+    --grid-ink: var(--color-accent);
+    --grid-ink-hot: var(--color-accent-bright);
+    /* The lamp owns the space above the words, so text never sits on it. */
+    padding-top: 220px;
+}
+@media (min-width: 768px) {
+    .home-hero {
+        --light-x: calc(50% + 270px);
+        --light-y: 170px;
+        --light-rx: 520px;
+        --light-ry: 230px;
+        --grid-cell: 32px;
+        padding-top: 250px;
+    }
+}
+
+/* Sprites move in whole steps so the pixel art never blurs mid-bob. */
+.hero-sprite {
+    animation: hero-bob var(--bob, 3.4s) steps(6, jump-none) infinite;
+    animation-delay: var(--bob-delay, 0ms);
+    image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-sprite {
+        animation: none;
+    }
+}
+
+/* List-page headers (page-header.tsx): the hero's graph paper, held still.
+   The grid lines up with the text column; the page's sprite is the lamp
+   and lines near it are lit in steps, like the hero's stepped glow. */
+.page-header {
+    --cell: 24px;
+    --grid-x: calc((100vw - min(768px, 100vw)) / 2 + 32px);
+    /* Sprite center: 32px in from the column's right edge, 56px down. */
+    --lamp-x: calc(50% + min(352px, 50vw - 32px) - 32px);
+    --lamp-y: 56px;
+    padding-top: 112px;
+}
+@media (min-width: 768px) {
+    .page-header {
+        --cell: 32px;
+        padding-top: 128px;
+    }
+}
+
+.page-header-paper,
+.page-header-paper::after {
+    background-image:
+        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+    background-position: var(--grid-x) 0;
+}
+.page-header-paper {
+    --paper-line: color-mix(in srgb, var(--color-line) 55%, transparent);
+    mask-image: linear-gradient(to bottom, black 45%, transparent 92%);
+}
+.page-header-paper::after {
+    --paper-line: var(--color-accent-dim);
+    content: '';
+    position: absolute;
+    inset: 0;
+    mask-image: radial-gradient(
+        ellipse 440px 230px at var(--lamp-x) var(--lamp-y),
+        black 0 12%,
+        rgb(0 0 0 / 0.72) 12% 26%,
+        rgb(0 0 0 / 0.5) 26% 42%,
+        rgb(0 0 0 / 0.32) 42% 58%,
+        rgb(0 0 0 / 0.18) 58% 74%,
+        rgb(0 0 0 / 0.08) 74% 90%,
+        transparent 90%
+    );
+}
+
+.page-header-lamp {
+    top: 32px;
+    right: 8px;
+    width: 48px;
+    height: 48px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 12px rgb(196 170 126 / 0.45));
 }
