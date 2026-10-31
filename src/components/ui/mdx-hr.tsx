@@ -19,7 +19,7 @@ const VARIANT_CLASS: Record<HrVariant, string> = {
 
 // Same ink family as the annotation marks in mdx-components.
 const COLOR_HEX: Record<HrColor, string> = {
-    line: '#3f3f3f',
+    line: '#363636',
     accent: '#c4aa7e',
     yellow: '#c9a84e',
     green: '#6db87a',

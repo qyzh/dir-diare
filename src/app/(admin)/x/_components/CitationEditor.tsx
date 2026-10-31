@@ -133,7 +133,11 @@ export default function CitationEditor({
                 >
                     <span
                         className="t-toggle-thumb absolute left-0.5 h-3 w-3"
-                        style={{ background: enabled ? '#c4aa7e' : '#666666' }}
+                        style={{
+                            background: enabled
+                                ? 'var(--color-accent)'
+                                : 'var(--color-text-muted)',
+                        }}
                         aria-hidden="true"
                     />
                 </button>
