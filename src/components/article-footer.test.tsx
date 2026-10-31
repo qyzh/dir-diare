@@ -22,7 +22,7 @@ it('retains the ArtPost source even without a journal kudos slug', async () => {
             },
         })
     )
-    expect(html).toContain('https://dir.kyxis.my.id/l/work')
+    expect(html).toContain('https://dir-diare.vercel.app/l/work')
     expect(html).not.toContain('/w/work')
     expect(html).not.toContain('Kudos')
 })

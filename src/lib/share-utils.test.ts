@@ -43,12 +43,12 @@ describe('Sharing source identity', () => {
         'uses the same source for copied links and story footers',
         (source, path) => {
             const result = getStoryShare(source)
-            expect(result.shareUrl).toBe(`https://dir.kyxis.my.id${path}`)
+            expect(result.shareUrl).toBe(`https://dir-diare.vercel.app${path}`)
             expect(result.text).toContain(result.shareUrl)
             expect(
                 new URL(
                     result.storyUrl,
-                    'https://dir.kyxis.my.id'
+                    'https://dir-diare.vercel.app'
                 ).searchParams.get('path')
             ).toBe(path)
         }
@@ -107,7 +107,9 @@ describe('A selected excerpt keeps its Share source', () => {
     it('links back to the Post it was selected from', () => {
         const story = getStoryShare(excerpt)
         expect(story.kind).toBe('quote')
-        expect(story.shareUrl).toBe('https://dir.kyxis.my.id/w/hello-world')
+        expect(story.shareUrl).toBe(
+            'https://dir-diare.vercel.app/w/hello-world'
+        )
         expect(story.text).toMatch(/— Hello World\n— via https:\/\//)
         expect(story.title).toBe('Hello World — dir-diare')
         expect(story.filename).toBe('dir-diare-quote-hello-world.png')
@@ -130,7 +132,9 @@ describe('A selected excerpt keeps its Share source', () => {
 
     it('links an excerpt of an art post to its own path', () => {
         const story = getStoryShare({ ...excerpt, path: '/l/hello-world' })
-        expect(story.shareUrl).toBe('https://dir.kyxis.my.id/l/hello-world')
+        expect(story.shareUrl).toBe(
+            'https://dir-diare.vercel.app/l/hello-world'
+        )
     })
 })
 
