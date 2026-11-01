@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getArtPostBySlug, getAllArtPosts } from '@/lib/artpost'
-import PostRenderer from '@/components/post-renderer'
+import ArtPostRenderer from '@/components/art-post-renderer'
 import { SITE_URL } from '@/lib/constants'
 import { clampSummary } from '@/lib/share-utils'
 
@@ -71,5 +71,5 @@ export default async function ArtPost({
         notFound()
     }
 
-    return <PostRenderer post={post} type="art" />
+    return <ArtPostRenderer post={post} />
 }

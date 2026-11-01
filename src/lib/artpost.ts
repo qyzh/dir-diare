@@ -8,6 +8,7 @@ import {
     contentDate,
     contentTags,
     contentSlug,
+    contentUrl,
 } from './content-validation'
 import type { ContentKind } from './content-kind'
 
@@ -22,6 +23,10 @@ export interface ArtPost {
     tags?: string[]
     author: string
     image?: string
+    /** Where the project runs, when it is online. */
+    liveUrl?: string
+    /** Where its source lives, when it is public. */
+    repoUrl?: string
 }
 
 const CACHE_TAG = 'artposts'
@@ -51,6 +56,12 @@ function artPostFields(input: unknown): Partial<ArtPost> {
         author: AUTHORIZED_USER,
         ...(body.slug !== undefined ? { slug: contentSlug(body.slug) } : {}),
         ...(body.tags !== undefined ? { tags: contentTags(body.tags) } : {}),
+        ...(body.liveUrl !== undefined
+            ? { liveUrl: contentUrl(body.liveUrl, 'liveUrl') }
+            : {}),
+        ...(body.repoUrl !== undefined
+            ? { repoUrl: contentUrl(body.repoUrl, 'repoUrl') }
+            : {}),
         ...(body.publishedAt !== undefined
             ? { publishedAt: contentDate(body.publishedAt, 'publishedAt') }
             : {}),

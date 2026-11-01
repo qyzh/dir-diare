@@ -45,6 +45,8 @@ export default function CreateArtPostPage() {
     const [content, setContent] = useState('')
     const [summary, setSummary] = useState('')
     const [image, setImage] = useState('')
+    const [liveUrl, setLiveUrl] = useState('')
+    const [repoUrl, setRepoUrl] = useState('')
     const [publishedAt, setPublishedAt] = useState('')
     const [isUploadingImage, setIsUploadingImage] = useState(false)
     const [imageUploadError, setImageUploadError] = useState<string | null>(
@@ -85,6 +87,8 @@ export default function CreateArtPostPage() {
                 content,
                 summary,
                 image,
+                liveUrl,
+                repoUrl,
                 publishedAt: publishedAt || new Date().toISOString(),
             })
             toast('success', `“${title || 'Art post'}” created`)
@@ -438,6 +442,46 @@ export default function CreateArtPostPage() {
                                     />
                                     <p className="mt-1.5 font-mono text-[9px] tracking-[0.06em] text-text-muted">
                                         Comma separated.
+                                    </p>
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="art-live-url"
+                                        className={labelClassName}
+                                    >
+                                        Live site URL
+                                    </label>
+                                    <input
+                                        id="art-live-url"
+                                        type="url"
+                                        value={liveUrl}
+                                        onChange={(e) =>
+                                            setLiveUrl(e.target.value)
+                                        }
+                                        className={inputClassName}
+                                        placeholder="https://…"
+                                    />
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="art-repo-url"
+                                        className={labelClassName}
+                                    >
+                                        Source URL
+                                    </label>
+                                    <input
+                                        id="art-repo-url"
+                                        type="url"
+                                        value={repoUrl}
+                                        onChange={(e) =>
+                                            setRepoUrl(e.target.value)
+                                        }
+                                        className={inputClassName}
+                                        placeholder="https://github.com/…"
+                                    />
+                                    <p className="mt-1.5 font-mono text-[9px] tracking-[0.06em] text-text-muted">
+                                        Both optional. Each shows as a button on
+                                        the project page.
                                     </p>
                                 </div>
                                 <div>

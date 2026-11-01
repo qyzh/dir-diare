@@ -9,25 +9,54 @@ interface PageHeaderProps {
     description?: ReactNode
     /** A handwritten aside, e.g. when the latest item was added. */
     note?: string | null
-    /** The listing command shown above the content, e.g. `ls ~/m`. */
-    command: string
+    /** Buttons or links under the note, e.g. a project's live site. */
+    actions?: ReactNode
+    /**
+     * The listing command shown above the content, e.g. `ls ~/m`. Leave it out
+     * to place the line yourself with `ListingLine`.
+     */
+    command?: string
     /** What the listing holds, shown opposite the command. */
     count?: string | null
     /** `entry` sets a long post title smaller than a page name. */
     size?: 'page' | 'entry'
 }
 
+/** The terminal-style line that sits above a page's entries. */
+export function ListingLine({
+    command,
+    count,
+    className = 'mt-8',
+}: {
+    command: string
+    count?: string | null
+    className?: string
+}) {
+    return (
+        <div
+            className={`flex items-baseline justify-between gap-4 border-b border-dashed border-line pb-2 text-[13px] ${className}`}
+        >
+            <p aria-hidden className="text-text-dim">
+                <span className="text-accent">$</span> {command}
+            </p>
+            {count ? <p className="shrink-0 text-text-dim">{count}</p> : null}
+        </div>
+    )
+}
+
 /**
  * The header of each list page: the home hero's graph paper, held still.
  * The page's sprite is the lamp and the grid lines near it are lit in steps
  * (see `.page-header` in global.css). Ends with the terminal-style listing
- * line that the home page uses above its entries.
+ * line that the home page uses above its entries, unless `command` is left
+ * out.
  */
 export function PageHeader({
     title,
     sprite,
     description,
     note,
+    actions,
     command,
     count,
     size = 'page',
@@ -76,17 +105,13 @@ export function PageHeader({
                             {note}
                         </p>
                     ) : null}
+                    {actions ? <div className="mt-5">{actions}</div> : null}
                 </TStaggerLine>
-                <TStaggerLine index={3} className="block">
-                    <div className="mt-8 flex items-baseline justify-between gap-4 border-b border-dashed border-line pb-2 text-[13px]">
-                        <p aria-hidden className="text-text-dim">
-                            <span className="text-accent">$</span> {command}
-                        </p>
-                        {count ? (
-                            <p className="shrink-0 text-text-dim">{count}</p>
-                        ) : null}
-                    </div>
-                </TStaggerLine>
+                {command ? (
+                    <TStaggerLine index={3} className="block">
+                        <ListingLine command={command} count={count} />
+                    </TStaggerLine>
+                ) : null}
             </TStagger>
         </header>
     )
