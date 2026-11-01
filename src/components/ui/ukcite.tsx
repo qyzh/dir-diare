@@ -46,19 +46,22 @@ export default function UKCite({
 
     const href = `#${resolvedTarget}`
     const refId = numStr ? `cite-ref-${numStr}` : `cite-ref-${resolvedTarget}`
+    const tooltip =
+        title ||
+        (pageRef
+            ? `Citation ${baseText}, ${pageRef}. Jump to source`
+            : 'Jump to citation source')
 
     return (
-        <sup
-            className={`inline-block ml-0.5 align-super text-[0.72rem] font-mono leading-none select-none ${className}`}
-        >
+        <sup className={`mdx-cite select-none ${className}`}>
             <a
                 href={href}
                 id={refId}
-                title={title || 'Jump to citation source'}
+                title={tooltip}
                 aria-label={`Citation reference: ${displayText}`}
-                className="inline-flex items-center px-1 py-[2px] rounded-[2px] text-accent hover:text-text-bright border border-accent/30 hover:border-accent bg-bg-card/90 hover:bg-bg-accent/20 transition-all duration-150 no-underline cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                className="mdx-cite__link"
             >
-                [{displayText}]
+                {baseText}
             </a>
         </sup>
     )

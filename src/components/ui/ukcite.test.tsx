@@ -4,11 +4,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import UKCite from './ukcite'
 
 describe('UKCite component', () => {
-    it('renders default citation pointer with #citation target and [1] label', () => {
+    it('renders default citation pointer with #citation target and 1 label', () => {
         const html = renderToStaticMarkup(<UKCite />)
         expect(html).toContain('href="#citation"')
         expect(html).toContain('id="cite-ref-citation"')
-        expect(html).toContain('[1]')
+        expect(html).toContain('>1</a>')
         expect(html).toContain('aria-label="Citation reference: 1"')
     })
 
@@ -18,13 +18,14 @@ describe('UKCite component', () => {
         )
         expect(html).toContain('href="#source-alpha"')
         expect(html).toContain('id="cite-ref-source-alpha"')
-        expect(html).toContain('[2]')
+        expect(html).toContain('>2</a>')
         expect(html).toContain('aria-label="Citation reference: 2"')
     })
 
     it('renders pinpoint page reference when p or page is provided', () => {
         const html = renderToStaticMarkup(<UKCite p="p. 42" />)
-        expect(html).toContain('[1: p. 42]')
+        expect(html).toContain('>1</a>')
+        expect(html).toContain('title="Citation 1, p. 42. Jump to source"')
         expect(html).toContain('aria-label="Citation reference: 1: p. 42"')
     })
 
@@ -33,7 +34,7 @@ describe('UKCite component', () => {
             <UKCite targetId="citation">Source</UKCite>
         )
         expect(html).toContain('href="#citation"')
-        expect(html).toContain('[Source]')
+        expect(html).toContain('>Source</a>')
     })
 
     it('strips leading hash from targetId when constructing refId', () => {
@@ -46,7 +47,7 @@ describe('UKCite component', () => {
         const html = renderToStaticMarkup(<UKCite n={2} />)
         expect(html).toContain('href="#citation-2"')
         expect(html).toContain('id="cite-ref-2"')
-        expect(html).toContain('[2]')
+        expect(html).toContain('>2</a>')
         expect(html).toContain('aria-label="Citation reference: 2"')
     })
 
@@ -54,7 +55,8 @@ describe('UKCite component', () => {
         const html = renderToStaticMarkup(<UKCite n={3} p="p. 88" />)
         expect(html).toContain('href="#citation-3"')
         expect(html).toContain('id="cite-ref-3"')
-        expect(html).toContain('[3: p. 88]')
+        expect(html).toContain('>3</a>')
+        expect(html).toContain('aria-label="Citation reference: 3: p. 88"')
     })
 })
 
