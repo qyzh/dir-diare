@@ -38,10 +38,38 @@ const MENU_ITEM = [
     'cursor-pointer',
 ].join(' ')
 
+const BOX_TRIGGER = [
+    'group relative inline-flex items-center gap-1.5',
+    'h-8 px-3',
+    'font-body text-xs tracking-wide',
+    'border border-dashed transition-colors duration-200',
+    'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50',
+    'cursor-pointer select-none touch-manipulation',
+    'after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[""]',
+    'border-line text-text-dim hover:border-text-dim hover:text-text-main',
+]
+
+const QUIET_TRIGGER = [
+    'group relative inline-flex items-center gap-1.5',
+    'h-11 px-1.5',
+    'font-body text-[13px] leading-none',
+    'transition-colors duration-200',
+    'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50',
+    'cursor-pointer select-none touch-manipulation',
+    'text-text-dim hover:text-text-main',
+]
+
 const MENU_ITEM_BUSY =
     MENU_ITEM + ' disabled:opacity-50 disabled:pointer-events-none'
 
-export default function ShareStoryButton(props: ShareStorySource) {
+/**
+ * `quiet` drops the dashed box for a plain text action (icon and "Share"),
+ * for places where the neighbours are ink and text rather than boxes.
+ */
+export default function ShareStoryButton({
+    quiet = false,
+    ...props
+}: ShareStorySource & { quiet?: boolean }) {
     const [open, setOpen] = useState(false)
     const [busy, setBusy] = useState<null | 'download' | 'share'>(null)
     const [toast, setToast] = useState<string | null>(null)
@@ -250,21 +278,12 @@ export default function ShareStoryButton(props: ShareStorySource) {
                 }
                 aria-haspopup="menu"
                 aria-controls={open ? menuId : undefined}
-                className={[
-                    'group relative inline-flex items-center gap-1.5',
-                    'h-8 px-3',
-                    'font-body text-[11px] tracking-wide',
-                    'border border-dashed transition-colors duration-200',
-                    'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500',
-                    'cursor-pointer select-none touch-manipulation',
-                    'after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[""]',
-                    'border-neutral-700 text-neutral-400 hover:border-neutral-500 hover:text-neutral-200',
-                ].join(' ')}
+                className={(quiet ? QUIET_TRIGGER : BOX_TRIGGER).join(' ')}
             >
                 <HugeiconsIcon
                     icon={Share08Icon}
                     size={14}
-                    className="transition-all duration-200 text-neutral-400 group-hover:text-neutral-200"
+                    className="transition-all duration-200 text-text-dim group-hover:text-text-main"
                 />
                 Share
             </button>

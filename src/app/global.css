@@ -1296,6 +1296,53 @@ pre {
     }
 }
 
+/* Kudos: the heart is drawn with the same pen as the post's ink marks.
+   Only sending is drawn (outline, second pass, then the tint); the resting
+   states are static, and reduced motion skips the drawing. */
+.kudos-heart {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.kudos-heart path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+}
+.kudos-heart__line {
+    stroke-width: 1.7;
+}
+.kudos-heart__second {
+    stroke-width: 1;
+    opacity: 0.55;
+}
+.kudos-heart__fill {
+    fill: currentColor;
+    fill-opacity: 0.2;
+    stroke: none;
+}
+.kudos-heart.is-drawing .kudos-heart__line {
+    animation: ink-circle 480ms var(--stagger-ease) backwards;
+}
+.kudos-heart.is-drawing .kudos-heart__second {
+    animation: ink-circle 360ms var(--stagger-ease) 160ms backwards;
+}
+.kudos-heart.is-drawing .kudos-heart__fill {
+    animation: kudos-tint 320ms ease-out 380ms backwards;
+}
+@keyframes kudos-tint {
+    from {
+        fill-opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .kudos-heart.is-drawing .kudos-heart__line,
+    .kudos-heart.is-drawing .kudos-heart__second,
+    .kudos-heart.is-drawing .kudos-heart__fill {
+        animation: none;
+    }
+}
+
 /* home hero — graph paper under the crystal's lamp (see grid-field.tsx).
    The lamp's center and radii place the crystal sprite in CSS; the canvas
    reads the crystal's position and these radii, so both stay aligned. */

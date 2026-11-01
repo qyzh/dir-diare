@@ -1,7 +1,12 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { FavouriteIcon } from '@hugeicons/core-free-icons'
+
+/** A heart as a pen would draw it: a little off true. */
+const HEART =
+    'M15 25C8 20 3 14.5 3.5 9.5C4 5 8.5 3 12 5.5C13.5 6.5 14.5 8 15 9C15.5 8 17 6.3 19 5.3C23 3.3 27 5.5 26.5 10C26 15 21.5 20 15 25Z'
+/** The second, lighter pass along the left lobe, as if gone over once more. */
+const HEART_SECOND_PASS =
+    'M14.6 24C8.5 19.5 4.5 14.6 4.8 10.2C5.2 6.6 8.6 5.2 11.4 7.2'
 
 export default function KudosButton({
     slug,
@@ -12,7 +17,7 @@ export default function KudosButton({
 }) {
     const [count, setCount] = useState(initialCount)
     const [sent, setSent] = useState(false)
-    const [bounce, setBounce] = useState(false)
+    const [drawing, setDrawing] = useState(false)
     const [cooldown, setCooldown] = useState(false)
     const inFlight = useRef(false)
 
@@ -35,10 +40,10 @@ export default function KudosButton({
     const handleKudos = async () => {
         if (inFlight.current || cooldown) return
         inFlight.current = true
-        setBounce(true)
-        setTimeout(() => setBounce(false), 400)
 
         const nextSent = !sent
+        // Only sending is drawn; taking kudos back just fades the ink.
+        setDrawing(nextSent)
         setCount((c) => Math.max(0, c + (nextSent ? 1 : -1)))
         setSent(nextSent)
 
@@ -58,6 +63,7 @@ export default function KudosButton({
         } catch {
             setCount((c) => Math.max(0, c + (nextSent ? -1 : 1)))
             setSent(!nextSent)
+            setDrawing(false)
         } finally {
             inFlight.current = false
         }
@@ -72,34 +78,36 @@ export default function KudosButton({
             aria-label={sent ? `Remove kudos (${count})` : 'Send kudos'}
             title={sent ? 'Click to remove kudos' : 'Send kudos'}
             className={[
-                'group inline-flex items-center gap-1.5',
-                'h-8 px-3',
-                'font-body text-[11px] tracking-wide',
-                'border transition-colors duration-200',
-                'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500',
+                'group inline-flex h-11 items-center gap-2 px-1.5',
+                'transition-colors duration-200',
+                'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50',
                 cooldown && 'pointer-events-none opacity-50',
                 sent
-                    ? 'border-solid border-neutral-500 text-neutral-200'
-                    : 'border-dashed border-neutral-700 text-neutral-400 hover:border-neutral-500 hover:text-neutral-200 cursor-pointer',
-            ].join(' ')}
+                    ? 'text-accent'
+                    : 'cursor-pointer text-text-dim hover:text-accent',
+            ]
+                .filter(Boolean)
+                .join(' ')}
         >
-            <HugeiconsIcon
-                icon={FavouriteIcon}
-                size={14}
-                className={[
-                    'transition-all duration-200',
-                    sent
-                        ? 'text-neutral-200'
-                        : 'text-neutral-400 group-hover:text-neutral-200',
-                    bounce ? 'scale-125' : 'scale-100',
-                ].join(' ')}
-            />
+            <svg
+                aria-hidden="true"
+                viewBox="0 0 30 28"
+                className={`kudos-heart h-7 w-[30px] overflow-visible${drawing ? ' is-drawing' : ''}`}
+            >
+                {sent && <path className="kudos-heart__fill" d={HEART} />}
+                <path className="kudos-heart__line" pathLength={1} d={HEART} />
+                {sent && (
+                    <path
+                        className="kudos-heart__second"
+                        pathLength={1}
+                        d={HEART_SECOND_PASS}
+                    />
+                )}
+            </svg>
             {count > 0 && (
                 <span
-                    className={[
-                        'tabular-nums transition-colors duration-200',
-                        sent ? 'text-neutral-200' : 'text-neutral-400',
-                    ].join(' ')}
+                    className="inline-block -rotate-3 text-[1.75rem] leading-none transition-colors duration-200"
+                    style={{ fontFamily: 'var(--font-reenie-beanie), cursive' }}
                 >
                     {count}
                 </span>
