@@ -49,6 +49,8 @@ export default function EditArtPostPage({
     const [publishedAt, setPublishedAt] = useState('')
     const [loadedPublishedAt, setLoadedPublishedAt] = useState('')
     const [image, setImage] = useState('')
+    const [liveUrl, setLiveUrl] = useState('')
+    const [repoUrl, setRepoUrl] = useState('')
     const [updatedAt, setUpdatedAt] = useState('')
     const [loadedUpdatedAt, setLoadedUpdatedAt] = useState('')
     const [isUploadingImage, setIsUploadingImage] = useState(false)
@@ -86,6 +88,8 @@ export default function EditArtPostPage({
                         setPublishedAt(loadedPublished)
                         setLoadedPublishedAt(loadedPublished)
                         setImage(data.image || '')
+                        setLiveUrl(data.liveUrl || '')
+                        setRepoUrl(data.repoUrl || '')
                         const loaded = toDateTimeLocal(data.updatedAt || '')
                         setUpdatedAt(loaded)
                         setLoadedUpdatedAt(loaded)
@@ -114,6 +118,8 @@ export default function EditArtPostPage({
                 content,
                 summary,
                 image,
+                liveUrl,
+                repoUrl,
                 publishedAt:
                     publishedAt !== loadedPublishedAt
                         ? fromDateTimeLocal(publishedAt)
@@ -535,6 +541,46 @@ export default function EditArtPostPage({
                                     />
                                     <p className="mt-1.5 font-mono text-[9px] tracking-[0.06em] text-text-muted">
                                         Comma separated.
+                                    </p>
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="art-live-url"
+                                        className={labelClassName}
+                                    >
+                                        Live site URL
+                                    </label>
+                                    <input
+                                        id="art-live-url"
+                                        type="url"
+                                        value={liveUrl}
+                                        onChange={(e) =>
+                                            setLiveUrl(e.target.value)
+                                        }
+                                        className={inputClassName}
+                                        placeholder="https://…"
+                                    />
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="art-repo-url"
+                                        className={labelClassName}
+                                    >
+                                        Source URL
+                                    </label>
+                                    <input
+                                        id="art-repo-url"
+                                        type="url"
+                                        value={repoUrl}
+                                        onChange={(e) =>
+                                            setRepoUrl(e.target.value)
+                                        }
+                                        className={inputClassName}
+                                        placeholder="https://github.com/…"
+                                    />
+                                    <p className="mt-1.5 font-mono text-[9px] tracking-[0.06em] text-text-muted">
+                                        Both optional. Each shows as a button on
+                                        the project page.
                                     </p>
                                 </div>
                             </div>

@@ -111,6 +111,25 @@ describe('Content-owned write rules', () => {
         })
     })
 
+    it('stores trimmed project links and clears them with empty text', async () => {
+        await createArtPost({
+            title: 'Work',
+            content: 'Art',
+            slug: 'work',
+            liveUrl: ' https://work.example.com/app ',
+            repoUrl: 'http://git.example.com/work',
+        })
+        expect(db.insert.mock.calls[0][0]).toMatchObject({
+            liveUrl: 'https://work.example.com/app',
+            repoUrl: 'http://git.example.com/work',
+        })
+        await updateArtPost('work', { liveUrl: '', repoUrl: '  ' })
+        expect(db.update.mock.calls[0][1].$set).toMatchObject({
+            liveUrl: '',
+            repoUrl: '',
+        })
+    })
+
     it('keeps quote attribution editable and defaults missing dates', async () => {
         await createNoteQ({
             note: 'A note',
@@ -242,6 +261,19 @@ describe('Content-owned write rules', () => {
             'invalid art updatedAt',
             () => updateArtPost('slug', { updatedAt: 'forged' }),
         ],
+        [
+            'javascript project link',
+            () => updateArtPost('slug', { liveUrl: 'javascript:alert(1)' }),
+        ],
+        [
+            'non-http project link',
+            () => updateArtPost('slug', { repoUrl: 'ftp://files.example.com' }),
+        ],
+        [
+            'project link without a scheme',
+            () => updateArtPost('slug', { liveUrl: 'example.com/app' }),
+        ],
+        ['non-text project link', () => updateArtPost('slug', { repoUrl: 42 })],
     ] as const)(
         'rejects %s before reaching the Mongo adapter',
         async (_label, write) => {

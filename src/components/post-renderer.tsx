@@ -2,7 +2,6 @@ import { MDXRemote } from 'next-mdx-remote/rsc'
 import Link from 'next/link'
 import { mdxOptions } from '@/lib/mdx'
 import { formatDate } from '@/lib/utils'
-import type { ArtPost } from '@/lib/artpost'
 import type { Post, RelatedPost } from '@/lib/posts'
 import { TStagger, TStaggerLine } from '@/components/t-stagger'
 import { PageHeader } from '@/components/page-header'
@@ -18,29 +17,25 @@ import PostCitation from './post-citation'
 
 const components = useMDXComponents()
 
-type PostRendererProps =
-    | {
-          type: 'writing'
-          post: Post
-          relatedPosts?: RelatedPost[]
-          isDraftPreview?: boolean
-      }
-    | { type: 'art'; post: ArtPost }
+interface PostRendererProps {
+    post: Post
+    relatedPosts?: RelatedPost[]
+    isDraftPreview?: boolean
+}
 
-export default function PostRenderer(props: PostRendererProps) {
-    const { post, type } = props
-    const writing = props.type === 'writing' ? props : null
-    const relatedPosts = writing?.relatedPosts
-    const isDraftPreview = writing?.isDraftPreview
-    const citation = writing?.post.citation
+/** A journal post. Projects have their own renderer (`ArtPostRenderer`). */
+export default function PostRenderer({
+    post,
+    relatedPosts,
+    isDraftPreview,
+}: PostRendererProps) {
+    const citation = post.citation
     const formattedDate = post.publishedAt
         ? formatDate(post.publishedAt)
         : 'Unknown date'
 
     const tags: string[] = Array.isArray(post.tags) ? post.tags : []
 
-    const isArt = type === 'art'
-    const backHref = isArt ? '/l' : '/w'
     const revised = Boolean(
         post.updatedAt && post.updatedAt !== post.publishedAt
     )
@@ -68,31 +63,23 @@ export default function PostRenderer(props: PostRendererProps) {
                         </Link>
                     </div>
                 )}
-                <PostJsonLd post={post} type={type} />
+                <PostJsonLd post={post} type="writing" />
 
                 <PageHeader
                     size="entry"
                     title={post.title || post.slug.replace(/-/g, ' ')}
-                    sprite={
-                        isArt
-                            ? {
-                                  src: '/images/dirhammer.png',
-                                  width: 27,
-                                  height: 39,
-                              }
-                            : {
-                                  src: '/images/dirpen.png',
-                                  width: 32,
-                                  height: 34,
-                              }
-                    }
+                    sprite={{
+                        src: '/images/dirpen.png',
+                        width: 32,
+                        height: 34,
+                    }}
                     description={post.summary}
                     note={
                         post.publishedAt
                             ? `written ${formattedDate}${revised ? `, revised ${formatDate(post.updatedAt!)}` : ''}`
                             : null
                     }
-                    command={`cat ~/${isArt ? 'l' : 'w'}/${post.slug}`}
+                    command={`cat ~/w/${post.slug}`}
                     count={`${readingMinutes} min read`}
                 />
 
@@ -116,35 +103,29 @@ export default function PostRenderer(props: PostRendererProps) {
                             <PostCitation citation={citation} />
                         </TStaggerLine>
                     )}
-                    {!isArt && relatedPosts && relatedPosts.length > 0 && (
+                    {relatedPosts && relatedPosts.length > 0 && (
                         <TStaggerLine index={3} className="block">
                             <RelatedPosts posts={relatedPosts} />
                         </TStaggerLine>
                     )}
                     <TStaggerLine index={4} className="block">
                         <ArticleFooter
-                            backHref={backHref}
-                            backLabel={
-                                isArt ? 'Back to Art' : 'back to journal'
-                            }
+                            backHref="/w"
+                            backLabel="back to journal"
                             tags={tags}
-                            slug={
-                                isArt || isDraftPreview ? undefined : post.slug
-                            }
-                            kudos={writing?.post.kudos ?? 0}
+                            slug={isDraftPreview ? undefined : post.slug}
+                            kudos={post.kudos ?? 0}
                             share={{
                                 kind: 'post',
                                 slug: post.slug,
                                 title: post.title,
                                 summary: post.summary,
-                                path: `/${isArt ? 'l' : 'w'}/${post.slug}`,
+                                path: `/w/${post.slug}`,
                             }}
                         />
                     </TStaggerLine>
                 </TStagger>
-                {!isArt && (
-                    <SelectionShare slug={post.slug} title={post.title} />
-                )}
+                <SelectionShare slug={post.slug} title={post.title} />
             </main>
             <TStagger delay={120} revealOnView>
                 <TStaggerLine index={1} className="block">
