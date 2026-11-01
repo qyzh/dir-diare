@@ -213,11 +213,9 @@ export const BLOCKQUOTE_STYLES: Record<
 > = {
     default:
         'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-dashed border-accent text-text-main leading-[1.7] italic',
-    minimal:
-        'flex flex-col justify-center items-start text-left my-6 mx-auto text-text-main leading-[1.7] italic',
-    accent: 'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 bg-bg-accent border-1 border border-accent',
-    bordered:
-        'flex flex-col justify-center items-start text-left my-6 mx-auto p-6 border-dashed border-neutral-800/70 hover:border-line border-1 bg-black/20 transition-all duration-300',
+    minimal: 'quote-minimal text-left my-9 leading-[1.7]',
+    accent: 'quote-accent text-left my-8 mr-1 leading-[1.7]',
+    bordered: 'quote-bordered text-left my-8 leading-[1.7]',
 }
 
 export const Blockquote = ({
@@ -246,25 +244,25 @@ export const Blockquote = ({
 const components = {
     h1: (props: HeadingProps) => (
         <h1
-            className="font-serif text-[1.75rem] font-normal text-text-bright leading-[1.2] mt-[2.5em] mb-[0.75em]"
+            className="mdx-h1 font-serif text-[1.75rem] font-normal text-text-bright leading-[1.2] mt-[2.5em] mb-[0.75em]"
             {...props}
         />
     ),
     h2: (props: HeadingProps) => (
         <h2
-            className="font-serif text-[1.375rem] font-normal text-text-bright leading-[1.3] mt-[2em] mb-[0.75em]"
+            className="mdx-h2 font-serif text-[1.375rem] font-normal text-text-bright leading-[1.3] mt-[2em] mb-[0.75em]"
             {...props}
         />
     ),
     h3: (props: HeadingProps) => (
         <h3
-            className="font-serif text-[1.125rem] font-normal text-text-mid leading-[1.3] mt-[1.75em] mb-[0.6em]"
+            className="mdx-h3 font-serif text-[1.125rem] font-normal text-text-bright leading-[1.3] mt-[1.75em] mb-[0.6em]"
             {...props}
         />
     ),
     h4: (props: HeadingProps) => (
         <h4
-            className="text-base font-medium text-text-main mt-[1.5em] mb-[0.5em]"
+            className="mdx-h4 text-base font-medium text-text-mid mt-[1.5em] mb-[0.5em]"
             {...props}
         />
     ),
@@ -287,13 +285,13 @@ const components = {
         )
     },
     ol: (props: ListProps) => (
-        <ol className="text-text-main pl-5 mb-[1.5em]" {...props} />
+        <ol className="mdx-ol text-text-main" {...props} />
     ),
     ul: (props: ListProps) => (
-        <ul className="text-text-main pl-5 mb-[1.5em]" {...props} />
+        <ul className="mdx-ul text-text-main" {...props} />
     ),
     li: (props: ListItemProps) => (
-        <li className="text-text-main mb-[0.375em]" {...props} />
+        <li className="mdx-li text-text-main" {...props} />
     ),
     em: (props: ComponentPropsWithoutRef<'em'>) => (
         <em
@@ -307,23 +305,31 @@ const components = {
             {...props}
         />
     ),
-    a: ({ href, children, ...props }: AnchorProps) => {
+    a: ({ href, children, className, ...props }: AnchorProps) => {
+        const cls = (extra = '') =>
+            `mdx-link${extra}${className ? ` ${className}` : ''}`
         if (href?.startsWith('/')) {
             return (
-                <Link href={href} {...props}>
+                <Link href={href} className={cls()} {...props}>
                     {children}
                 </Link>
             )
         }
         if (href?.startsWith('#')) {
             return (
-                <a href={href} {...props}>
+                <a href={href} className={cls()} {...props}>
                     {children}
                 </a>
             )
         }
         return (
-            <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+            <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cls(' mdx-link--ext')}
+                {...props}
+            >
                 {children}
             </a>
         )
@@ -336,50 +342,36 @@ const components = {
         )
         return (
             <code
-                className="bg-bg-card border border-line/60 px-[0.25em] py-[0.1em] text-[0.9em] tracking-[0.02em] font-medium"
+                className="mdx-code tracking-[0.02em]"
                 dangerouslySetInnerHTML={{ __html: codeHTML }}
                 {...props}
             />
         )
     },
     pre: ({ children, ...props }: ComponentPropsWithoutRef<'pre'>) => (
-        <pre
-            className="bg-bg-card border border-line rounded-lg p-4 overflow-x-auto my-[1.5em] text-sm"
-            {...props}
-        >
+        <pre className="mdx-pre" {...props}>
             {children}
         </pre>
     ),
     table: ({ children, ...props }: ComponentPropsWithoutRef<'table'>) => (
         <div className="overflow-x-auto my-[1.5em]">
-            <table
-                className="w-full border-collapse text-sm border border-line"
-                {...props}
-            >
+            <table className="mdx-table" {...props}>
                 {children}
             </table>
         </div>
     ),
     th: ({ children, ...props }: ComponentPropsWithoutRef<'th'>) => (
-        <th
-            className="px-[0.75rem] py-[0.6rem] bg-bg-card text-text-mid font-medium border-b border-line text-left"
-            {...props}
-        >
+        <th className="mdx-th" {...props}>
             {children}
         </th>
     ),
     td: ({ children, ...props }: ComponentPropsWithoutRef<'td'>) => (
-        <td
-            className="px-[0.75rem] py-[0.6rem] text-text-main border-b border-line"
-            {...props}
-        >
+        <td className="mdx-td" {...props}>
             {children}
         </td>
     ),
     tr: ({ children, ...props }: ComponentPropsWithoutRef<'tr'>) => (
-        <tr className="border-b border-line" {...props}>
-            {children}
-        </tr>
+        <tr {...props}>{children}</tr>
     ),
     blockquote: Blockquote,
     Blockquote,
@@ -398,6 +390,7 @@ const components = {
         ...props
     }: ButtonProps) => (
         <UKButton
+            look="keycap"
             variant={variant}
             size={size}
             className={className}

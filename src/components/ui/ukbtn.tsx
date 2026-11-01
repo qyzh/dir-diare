@@ -6,6 +6,8 @@ interface UKButtonProps extends Omit<
 > {
     variant?: 'primary' | 'secondary' | 'outline' | 'error'
     size?: 'sm' | 'md' | 'lg'
+    /** 'keycap' is the pixel-art look used inside posts; admin keeps 'default'. */
+    look?: 'default' | 'keycap'
     className?: string
     children: React.ReactNode
     onClick?: MouseEventHandler<HTMLButtonElement>
@@ -15,6 +17,7 @@ interface UKButtonProps extends Omit<
 const UKButton: React.FC<UKButtonProps> = ({
     variant = 'primary',
     size = 'md',
+    look = 'default',
     className = '',
     children,
     onClick,
@@ -23,7 +26,7 @@ const UKButton: React.FC<UKButtonProps> = ({
     ...props
 }) => {
     const baseStyles =
-        'inline-flex items-center justify-center border cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-40 font-mono tracking-widest uppercase will-change-transform active:scale-[0.98] transition-[background-color,border-color,color,transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]'
+        'inline-flex items-center justify-center border cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-40 font-mono will-change-transform active:scale-[0.98] transition-[background-color,border-color,color,transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)]'
 
     const variants = {
         primary:
@@ -36,9 +39,25 @@ const UKButton: React.FC<UKButtonProps> = ({
     }
 
     const sizes = {
-        sm: 'h-8 min-w-8 px-3 text-[0.65rem]',
-        md: 'h-9 px-4 text-xs',
+        sm: 'h-8 min-w-8 px-3 text-xs',
+        md: 'h-9 px-4 text-[13px]',
         lg: 'h-11 px-6 text-sm',
+    }
+
+    if (look === 'keycap') {
+        return (
+            <button
+                type={type}
+                className={`btn-keycap${className ? ` ${className}` : ''}`}
+                data-variant={variant}
+                data-size={size}
+                onClick={onClick}
+                disabled={disabled}
+                {...props}
+            >
+                {children}
+            </button>
+        )
     }
 
     return (

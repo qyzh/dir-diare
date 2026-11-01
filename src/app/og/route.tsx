@@ -1,117 +1,109 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
 import { clampSummary } from '@/lib/share-utils'
+import { SHARE_HOST } from '@/lib/constants'
+import { DitherLight, FONT, INK, loadImageFonts } from './_shared'
 
 export const runtime = 'edge'
-
-let pixelifyData: ArrayBuffer | null = null
-
-async function getPixelifyFont(): Promise<ArrayBuffer | null> {
-    if (pixelifyData) return pixelifyData
-    try {
-        const res = await fetch(
-            'https://fonts.gstatic.com/s/pixelifysans/v3/CHy2V-3HFUT7aC4iv1TxGDR9DHEserHN25py2TTp0H1Y.ttf'
-        )
-        if (res.ok) pixelifyData = await res.arrayBuffer()
-    } catch {}
-    return pixelifyData
-}
 
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const title =
         (searchParams.get('title') || 'Dir-diare').trim() || 'Dir-diare'
-    const summary = clampSummary(searchParams.get('summary'))
-    const hasSummary = !!summary
-    const fontData = await getPixelifyFont()
+    // The site-wide card (layout metadata) shows the wordmark as its title.
+    const isSite = title.toLowerCase() === 'dir-diare'
+    const summary = isSite
+        ? 'A personal journal. Notes on building things, reading things, and the slow accumulation of days.'
+        : clampSummary(searchParams.get('summary'))
+    const fonts = await loadImageFonts()
 
     return new ImageResponse(
         <div
             style={{
-                background: '#121212',
                 width: '100%',
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'flex-end',
-                padding: '80px',
-                fontFamily: 'serif',
+                justifyContent: 'space-between',
+                padding: 72,
+                background: INK.bg,
+                fontFamily: FONT.body,
             }}
         >
-            <p
-                style={{
-                    color: '#4a4540',
-                    fontSize: 18,
-                    margin: 0,
-                    letterSpacing: '0.18em',
-                    textTransform: 'uppercase',
-                }}
-            >
-                dir-diare
-            </p>
-            <h1
-                style={{
-                    color: '#ede8e0',
-                    fontSize: title.length > 60 ? 48 : 64,
-                    fontFamily: fontData ? '"Pixelify Sans"' : 'serif',
-                    fontWeight: 400,
-                    margin: '16px 0 0',
-                    lineHeight: 1.15,
-                    maxWidth: '900px',
-                    display: '-webkit-box',
-                    overflow: 'hidden',
-                }}
-            >
-                {title}
-            </h1>
-            {hasSummary ? (
-                <p
+            <DitherLight
+                x={1104}
+                y={96}
+                rx={460}
+                ry={270}
+                color={INK.accentDeep}
+            />
+            <DitherLight x={1104} y={96} rx={180} ry={120} color={INK.accent} />
+
+            {isSite ? (
+                <span />
+            ) : (
+                <span
                     style={{
-                        color: '#9a9590',
-                        fontSize: 20,
-                        margin: '20px 0 0',
-                        lineHeight: 1.45,
-                        maxWidth: '860px',
-                        display: '-webkit-box',
-                        overflow: 'hidden',
+                        display: 'flex',
+                        color: INK.bright,
+                        fontFamily: FONT.pixel,
+                        fontSize: 34,
                     }}
                 >
-                    {summary}
-                </p>
-            ) : null}
+                    dir<span style={{ color: INK.accent }}>—</span>diare
+                </span>
+            )}
+
             <div
                 style={{
-                    width: '100%',
-                    height: '1px',
-                    background: '#2e2b25',
-                    marginTop: hasSummary ? '32px' : '48px',
-                }}
-            />
-            <p
-                style={{
-                    color: '#7a7268',
-                    fontSize: 16,
-                    margin: '16px 0 0',
-                    fontFamily: 'monospace',
-                    letterSpacing: '0.05em',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    maxWidth: 760,
                 }}
             >
-                dir.kyxis.my.id
-            </p>
+                <h1
+                    style={{
+                        display: 'flex',
+                        margin: 0,
+                        color: INK.bright,
+                        fontFamily: FONT.pixel,
+                        fontWeight: 400,
+                        fontSize: isSite ? 120 : title.length > 60 ? 50 : 66,
+                        lineHeight: isSite ? 0.9 : 1.1,
+                    }}
+                >
+                    {isSite ? (
+                        <>
+                            dir<span style={{ color: INK.accent }}>—</span>
+                            diare
+                        </>
+                    ) : (
+                        title
+                    )}
+                </h1>
+                {summary ? (
+                    <p
+                        style={{
+                            margin: '22px 0 0',
+                            color: INK.mid,
+                            fontSize: 24,
+                            lineHeight: 1.45,
+                        }}
+                    >
+                        {summary}
+                    </p>
+                ) : null}
+                <p
+                    style={{
+                        margin: '32px 0 0',
+                        color: INK.dim,
+                        fontSize: 20,
+                    }}
+                >
+                    {SHARE_HOST}
+                </p>
+            </div>
         </div>,
-        {
-            width: 1200,
-            height: 630,
-            fonts: fontData
-                ? [
-                      {
-                          name: 'Pixelify Sans',
-                          data: fontData,
-                          weight: 400 as const,
-                          style: 'normal' as const,
-                      },
-                  ]
-                : undefined,
-        }
+        { width: 1200, height: 630, fonts }
     )
 }

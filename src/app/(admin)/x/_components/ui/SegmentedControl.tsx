@@ -68,20 +68,20 @@ export default function SegmentedControl<T extends string>({
     const toneVars = (
         tone === 'success'
             ? {
-                  '--tabs-text-active': '#6db87a',
-                  '--tabs-pill-bg': '#0f1a0d',
-                  '--tabs-pill-border': '#1e2e1a',
+                  '--tabs-text-active': 'var(--color-success-bright)',
+                  '--tabs-pill-bg': 'var(--color-success-bg)',
+                  '--tabs-pill-border': 'var(--color-success-line)',
               }
             : tone === 'neutral'
               ? {
-                    '--tabs-text-active': '#a3a3a3',
-                    '--tabs-pill-bg': '#2e2e2e',
-                    '--tabs-pill-border': '#3f3f3f',
+                    '--tabs-text-active': 'var(--color-text-mid)',
+                    '--tabs-pill-bg': 'var(--color-bg-hover)',
+                    '--tabs-pill-border': 'var(--color-line)',
                 }
               : {
-                    '--tabs-text-active': '#c4aa7e',
-                    '--tabs-pill-bg': '#2e2e2e',
-                    '--tabs-pill-border': 'rgba(196,170,126,0.35)',
+                    '--tabs-text-active': 'var(--color-accent)',
+                    '--tabs-pill-bg': 'var(--color-bg-hover)',
+                    '--tabs-pill-border': 'var(--color-accent-dim)',
                 }
     ) as React.CSSProperties
 

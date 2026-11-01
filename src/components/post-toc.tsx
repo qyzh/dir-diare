@@ -13,20 +13,24 @@ export default function PostTOC() {
     const [activeId, setActiveId] = useState<string>('')
 
     useEffect(() => {
+        let observer: IntersectionObserver | undefined
+
         const timeoutId = setTimeout(() => {
             const elements = Array.from(
-                document.querySelectorAll(
+                document.querySelectorAll<HTMLElement>(
                     '.journal-article-body h2, .journal-article-body h3'
                 )
-            )
-            const extractedHeadings: Heading[] = elements.map((el) => ({
-                id: el.id,
-                text: el.textContent || '',
-                level: parseInt(el.tagName.replace('H', '')),
-            }))
-            setHeadings(extractedHeadings)
+            ).filter((el) => el.id)
 
-            const observer = new IntersectionObserver(
+            setHeadings(
+                elements.map((el) => ({
+                    id: el.id,
+                    text: el.textContent || '',
+                    level: parseInt(el.tagName.replace('H', '')),
+                }))
+            )
+
+            observer = new IntersectionObserver(
                 (entries) => {
                     entries.forEach((entry) => {
                         if (entry.isIntersecting) {
@@ -40,64 +44,77 @@ export default function PostTOC() {
                 }
             )
 
-            elements.forEach((el) => {
-                if (el.id) observer.observe(el)
-            })
-
-            return () => observer.disconnect()
+            elements.forEach((el) => observer?.observe(el))
         }, 100)
 
-        return () => clearTimeout(timeoutId)
+        return () => {
+            clearTimeout(timeoutId)
+            observer?.disconnect()
+        }
     }, [])
 
     if (headings.length < 2) return null
 
+    const activeIndex = headings.findIndex((h) => h.id === activeId)
+
     return (
-        <details className="group mt-6 border-b border-dashed border-line/50 pb-6">
-            <summary className="flex items-center justify-between cursor-pointer select-none list-none py-1 text-[11px] font-body uppercase tracking-[0.14em] text-text-muted hover:text-text-main transition-colors [&::-webkit-details-marker]:hidden">
-                <span className="inline-flex items-center gap-2.5">
-                    <span
-                        className="h-px w-5 bg-line group-open:bg-accent transition-colors duration-200"
-                        aria-hidden="true"
-                    />
-                    Contents
-                    <span className="hidden sm:inline font-mono text-[10px] normal-case tracking-wide text-text-dim tabular-nums">
-                        — {headings.length} sections
-                    </span>
+        <details className="toc-rail mt-6 border-b border-dashed border-line pb-4">
+            <summary className="flex cursor-pointer select-none list-none items-center gap-2 py-1 [&::-webkit-details-marker]:hidden">
+                <span
+                    className="text-[24px] leading-none text-accent"
+                    style={{ fontFamily: 'var(--font-reenie-beanie), cursive' }}
+                >
+                    jump to a section
                 </span>
-                <span className="inline-flex items-center gap-2 shrink-0">
-                    <span className="sm:hidden font-mono text-[10px] normal-case tracking-wide text-text-dim tabular-nums">
-                        {headings.length}
-                    </span>
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full border border-line/60 group-open:border-line text-text-muted group-open:text-text-main group-hover:border-line transition-colors duration-200">
-                        <span className="transition-transform duration-200 group-open:rotate-90 text-[11px] leading-none">
-                            ▸
-                        </span>
-                    </span>
+                {/* The arrow runs from the note toward the list, as in "more like this". */}
+                <svg
+                    aria-hidden
+                    viewBox="0 0 38 22"
+                    className="mt-2 h-[22px] w-[38px] fill-none stroke-accent-dim stroke-[1.4] [stroke-linecap:round] [stroke-linejoin:round]"
+                >
+                    <path d="M2 4C10 1 22 4 31 15" />
+                    <path d="M24 15L31 16L31 8" />
+                </svg>
+                <span className="ml-auto text-[12px] tabular-nums text-text-muted">
+                    {headings.length} sections
                 </span>
+                <span
+                    aria-hidden="true"
+                    className="toc-rail-sign w-[18px] text-center text-[13px] text-text-muted"
+                />
             </summary>
-            <nav
-                aria-label="Table of contents"
-                className="mt-4 flex flex-col gap-0.5 border-l border-line/30 ml-[10px] pl-0"
-            >
-                {headings.map((heading) => (
-                    <a
-                        key={heading.id}
-                        href={`#${heading.id}`}
-                        className={`block font-body text-[13.5px] leading-snug py-1.5 pl-3 -ml-px border-l-2 transition-colors ${
-                            heading.level === 3
-                                ? 'ml-4 text-[13px] text-text-muted'
-                                : 'text-text-dim'
-                        } hover:text-text-main hover:border-line/60 ${
-                            activeId === heading.id
-                                ? 'border-accent !text-text-main'
-                                : 'border-transparent'
-                        }`}
-                        title={heading.text}
-                    >
-                        {heading.text}
-                    </a>
-                ))}
+            <nav aria-label="Table of contents" className="mt-2.5">
+                <ol className="m-0 list-none p-0">
+                    {headings.map((heading, index) => {
+                        const state =
+                            index === activeIndex
+                                ? 'active'
+                                : index < activeIndex
+                                  ? 'passed'
+                                  : 'next'
+                        return (
+                            <li
+                                key={heading.id}
+                                className="toc-rail-item"
+                                data-level={heading.level}
+                                data-state={state}
+                            >
+                                <a
+                                    href={`#${heading.id}`}
+                                    className="toc-rail-link"
+                                    aria-current={
+                                        state === 'active'
+                                            ? 'location'
+                                            : undefined
+                                    }
+                                    title={heading.text}
+                                >
+                                    {heading.text}
+                                </a>
+                            </li>
+                        )
+                    })}
+                </ol>
             </nav>
         </details>
     )

@@ -86,7 +86,6 @@ export default async function Page({
     return (
         <PostRenderer
             post={post}
-            type="writing"
             relatedPosts={relatedPosts}
             isDraftPreview={isDraftPreview}
         />

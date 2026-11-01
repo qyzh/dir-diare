@@ -4,11 +4,9 @@ import { Post } from '@/lib/posts'
 import { ArtPost } from '@/lib/artpost'
 import { Note } from '@/lib/noteq'
 import Link from 'next/link'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { PencilEdit01Icon } from '@hugeicons/core-free-icons'
+import { ListingLine } from '@/components/page-header'
 import AdminShell from './_components/AdminShell'
 import AdminDashboardCards from './_components/AdminDashboardCards'
-import ContentListPanel from './_components/ContentListPanel'
 import { useAdminData } from './_components/useAdminData'
 
 export default function AdminDashboard() {
@@ -19,8 +17,10 @@ export default function AdminDashboard() {
     if (posts.error || artPosts.error || notes.error) {
         const message = posts.error || artPosts.error || notes.error
         return (
-            <AdminShell title="Admin Dashboard">
-                <p className="text-danger font-mono">{message}</p>
+            <AdminShell title="Overview">
+                <p role="alert" className="pt-6 text-sm text-danger">
+                    {message}
+                </p>
             </AdminShell>
         )
     }
@@ -45,144 +45,98 @@ export default function AdminDashboard() {
 
     const isLoading = posts.isLoading || artPosts.isLoading || notes.isLoading
 
+    const draftCount = posts.data.filter((p) => p.status === 'draft').length
+
     return (
-        <AdminShell title="Dashboard">
+        <AdminShell
+            title="Overview"
+            note={
+                isLoading
+                    ? null
+                    : draftCount
+                      ? `${draftCount} draft${draftCount > 1 ? 's' : ''} waiting`
+                      : 'all caught up'
+            }
+        >
             {isLoading ? (
                 <div
-                    className="space-y-8"
+                    className="space-y-8 pt-2"
                     aria-busy="true"
-                    aria-label="Loading dashboard"
+                    aria-label="Loading overview"
                 >
-                    {/* Stat card skeletons */}
-                    <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-px bg-line">
-                        {['posts', 'notes', 'art'].map((key, i) => (
-                            <div
-                                key={key}
-                                className="bg-bg px-[22px] pt-6 pb-4"
-                            >
-                                <div
-                                    className="mb-3 h-2.5 w-14 bg-bg-hover"
-                                    style={{
-                                        animation: `shimmer 1.5s ease-in-out ${i * 0.15}s infinite`,
-                                    }}
-                                />
-                                <div
-                                    className="h-12 w-20 bg-bg-hover"
-                                    style={{
-                                        animation: `shimmer 1.5s ease-in-out ${i * 0.15 + 0.1}s infinite`,
-                                    }}
-                                />
-                            </div>
-                        ))}
-                    </div>
-                    {/* Recent list skeletons */}
-                    <div className="grid gap-6 lg:grid-cols-3">
-                        {[0, 1, 2].map((col) => (
-                            <div
-                                key={col}
-                                className="border border-line bg-bg-card"
-                            >
-                                <div className="border-b border-line px-[18px] py-[14px]">
-                                    <div
-                                        className="h-2.5 w-24 bg-bg-hover"
-                                        style={{
-                                            animation: `shimmer 1.5s ease-in-out ${col * 0.2}s infinite`,
-                                        }}
-                                    />
-                                </div>
-                                <div className="space-y-3 px-[18px] py-4">
-                                    {[0, 1, 2].map((row) => (
-                                        <div
-                                            key={row}
-                                            className="h-3 bg-bg-hover"
-                                            style={{
-                                                width: `${85 - row * 18}%`,
-                                                animation: `shimmer 1.5s ease-in-out ${col * 0.2 + row * 0.08}s infinite`,
-                                            }}
-                                        />
-                                    ))}
-                                </div>
+                    <div className="grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-3">
+                        {['posts', 'notes', 'art'].map((key) => (
+                            <div key={key} className="bg-bg px-5 py-5">
+                                <div className="h-12 w-16 bg-bg-hover motion-safe:animate-pulse" />
+                                <div className="mt-3 h-3 w-14 bg-bg-hover motion-safe:animate-pulse" />
                             </div>
                         ))}
                     </div>
                 </div>
             ) : (
-                <div className="space-y-8">
+                <div className="space-y-10 pt-2">
                     <AdminDashboardCards
                         postsCount={posts.data.length}
+                        draftCount={draftCount}
                         notesCount={notes.data.length}
                         artCount={artPosts.data.length}
                     />
 
-                    <div className="grid gap-6 lg">
+                    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
                         {[
                             {
-                                title: 'Recent Posts',
+                                title: 'Latest posts',
+                                command: 'ls -t ~/w | head',
                                 items: recentPosts,
                                 href: '/x/posts',
                             },
                             {
-                                title: 'Recent Notes',
+                                title: 'Latest notes',
+                                command: 'ls -t ~/n | head',
                                 items: recentNotes,
                                 href: '/x/noteqs',
                             },
                             {
-                                title: 'Recent Art',
+                                title: 'Latest projects',
+                                command: 'ls -t ~/l | head',
                                 items: recentArt,
                                 href: '/x/artposts',
                             },
                         ].map((group) => (
-                            <ContentListPanel
-                                key={group.title}
-                                title={group.title}
-                                isLoading={false}
-                                isEmpty={false}
-                                emptyText="No items yet."
-                                compactBody
-                                actions={
-                                    <Link
-                                        href={group.href}
-                                        className="font-mono text-sm tracking-[0.12em] uppercase text-text-dim hover:text-accent transition-colors duration-150"
-                                    >
-                                        All →
-                                    </Link>
-                                }
-                            >
+                            <section key={group.title}>
+                                <ListingLine
+                                    command={group.command}
+                                    count={null}
+                                    className="mt-0"
+                                />
                                 {group.items.length === 0 ? (
-                                    <p className="px-[18px] py-5 font-mono text-[11px] text-text-dim">
-                                        No items yet.
+                                    <p className="py-5 text-sm text-text-dim">
+                                        Nothing here yet.
                                     </p>
                                 ) : (
-                                    <div>
-                                        {group.items.map((item, i) => (
-                                            <div
+                                    <ul>
+                                        {group.items.map((item) => (
+                                            <li
                                                 key={item.id}
-                                                className={`group flex items-center gap-3 px-[18px] py-[10px] ${i < group.items.length - 1 ? 'border-b border-line' : ''}`}
+                                                className="group relative flex items-center gap-3 border-b border-line/60 px-1 py-2.5 transition-colors duration-150 hover:bg-bg-card"
                                             >
-                                                <span className="w-4 shrink-0 text-right font-mono text-xs tracking-[0.05em] text-text-dim">
-                                                    {String(i + 1).padStart(
-                                                        2,
-                                                        '0'
-                                                    )}
-                                                </span>
-                                                <p className="min-w-0 flex-1 truncate font-serif text-lg text-text-mid group-hover:text-text-main transition-colors duration-150">
-                                                    {item.label}
-                                                </p>
                                                 <Link
                                                     href={item.editHref}
-                                                    aria-label={`Edit ${item.label}`}
-                                                    className="shrink-0 text-text-dim hover:text-accent transition-colors duration-150"
+                                                    className="min-w-0 flex-1 truncate font-serif text-lg text-text-mid transition-colors duration-150 after:absolute after:inset-0 after:content-[''] group-hover:text-text-bright focus-visible:outline-none focus-visible:after:ring-1 focus-visible:after:ring-accent"
                                                 >
-                                                    <HugeiconsIcon
-                                                        icon={PencilEdit01Icon}
-                                                        size={12}
-                                                    />
+                                                    {item.label}
                                                 </Link>
-                                            </div>
+                                            </li>
                                         ))}
-                                    </div>
+                                    </ul>
                                 )}
-                            </ContentListPanel>
+                                <Link
+                                    href={group.href}
+                                    className="mt-2 inline-flex min-h-8 items-center text-sm text-text-dim transition-colors duration-150 hover:text-accent"
+                                >
+                                    All {group.title.replace('Latest ', '')}
+                                </Link>
+                            </section>
                         ))}
                     </div>
                 </div>

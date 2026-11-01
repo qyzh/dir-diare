@@ -133,16 +133,20 @@ export default function CitationEditor({
                 >
                     <span
                         className="t-toggle-thumb absolute left-0.5 h-3 w-3"
-                        style={{ background: enabled ? '#c4aa7e' : '#666666' }}
+                        style={{
+                            background: enabled
+                                ? 'var(--color-accent)'
+                                : 'var(--color-text-muted)',
+                        }}
                         aria-hidden="true"
                     />
                 </button>
-                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-text-dim">
+                <span className="font-mono text-[9px] text-text-dim">
                     Citation{' '}
                     {items.length > 1 ? `(${items.length} sources)` : ''}
                 </span>
                 {enabled && (
-                    <span className="ml-auto font-mono text-[8px] uppercase tracking-wider text-accent">
+                    <span className="ml-auto font-mono text-[8px] text-accent">
                         Active
                     </span>
                 )}
@@ -164,7 +168,7 @@ export default function CitationEditor({
                             >
                                 {/* Source item header bar */}
                                 <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-2">
-                                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-accent font-medium">
+                                    <span className="font-mono text-[9px] text-accent font-medium">
                                         Source [{itemNum}]
                                     </span>
 
@@ -172,7 +176,7 @@ export default function CitationEditor({
                                         <button
                                             type="button"
                                             onClick={() => copySnippet(index)}
-                                            className="font-mono text-[8px] uppercase tracking-wider text-text-dim hover:text-accent px-1.5 py-0.5 border border-line bg-bg hover:border-accent transition-colors cursor-pointer"
+                                            className="font-mono text-[8px] text-text-dim hover:text-accent px-1.5 py-0.5 border border-line bg-bg hover:border-accent transition-colors cursor-pointer"
                                             title={`Copy ${citeSnippet} snippet`}
                                         >
                                             {copiedIndex === index
@@ -267,7 +271,7 @@ export default function CitationEditor({
                     <button
                         type="button"
                         onClick={addSource}
-                        className="flex items-center justify-center gap-1.5 w-full py-2 border border-dashed border-line text-text-dim hover:text-accent hover:border-accent font-mono text-[9px] uppercase tracking-wider bg-bg transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-1.5 w-full py-2 border border-dashed border-line text-text-dim hover:text-accent hover:border-accent font-mono text-[9px] bg-bg transition-colors cursor-pointer"
                     >
                         <HugeiconsIcon icon={Add01Icon} size={11} />
                         Add another source

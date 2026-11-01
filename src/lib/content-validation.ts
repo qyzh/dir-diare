@@ -49,6 +49,29 @@ export function contentTags(value: unknown): string[] {
     return [...new Set(value.map((tag) => tag.trim()).filter(Boolean))]
 }
 
+/**
+ * An optional link that ends up in an `href`. Empty text clears it; anything
+ * else has to be an absolute http(s) URL, which keeps `javascript:` and
+ * similar schemes out of the page.
+ */
+export function contentUrl(value: unknown, field: string): string {
+    if (typeof value !== 'string')
+        throw new ContentValidationError(`${field} must be text`)
+    const url = value.trim()
+    if (!url) return ''
+    let protocol: string
+    try {
+        protocol = new URL(url).protocol
+    } catch {
+        protocol = ''
+    }
+    if (protocol !== 'http:' && protocol !== 'https:')
+        throw new ContentValidationError(
+            `${field} must be an http or https link`
+        )
+    return url
+}
+
 export function contentSlug(value: unknown): string {
     const slug = requiredText(value, 'slug').trim()
     if (slug === '.' || slug === '..' || /[/?#%\\\s]/.test(slug))

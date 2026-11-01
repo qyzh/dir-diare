@@ -3,13 +3,14 @@
 import { songsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
 import { MusicNote01Icon } from '@hugeicons/core-free-icons'
 import { Song } from '@/lib/song'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
 import ContentListPanel from '../_components/ContentListPanel'
+import ContentRow from '../_components/ContentRow'
 import RowQuickActions from '../_components/RowQuickActions'
+import { formatDate } from '../_components/formatDate'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { inputClassName } from '../_components/formStyles'
 import { useAdminData } from '../_components/useAdminData'
@@ -36,37 +37,37 @@ export default function SongsPage() {
 
     return (
         <AdminShell
-            title="Manage Songs"
+            title="Songs"
+            note={isLoading ? null : `${songs.length} on the list`}
             actions={
                 <Link href="/x/songs/create">
-                    <UKButton variant="primary">Create New Song</UKButton>
+                    <UKButton variant="primary">New song</UKButton>
                 </Link>
             }
         >
-            <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <p className="font-mono text-md uppercase tracking-[0.14em] text-text-dim">
-                    {songs.length} song{songs.length === 1 ? '' : 's'}
-                </p>
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-end">
                 <input
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search title or singer…"
+                    placeholder="Search title or singer"
                     aria-label="Search songs"
                     className={`${inputClassName} md:w-72`}
                 />
             </div>
 
             <ContentListPanel
-                title={`Songs${query.trim() ? ` · ${filtered.length} match` : ''}`}
+                command="ls ~/s"
+                count={`${filtered.length} song${filtered.length === 1 ? '' : 's'}`}
                 isLoading={isLoading}
                 error={error}
                 isEmpty={filtered.length === 0}
                 emptyText={
                     query.trim()
-                        ? 'Nothing matches this search.'
+                        ? 'No songs match this search.'
                         : 'No songs yet.'
                 }
+                emptyHint={query.trim() ? 'Try a shorter search.' : undefined}
                 emptyIcon={MusicNote01Icon}
                 emptyAction={
                     !query.trim() && (
@@ -78,41 +79,40 @@ export default function SongsPage() {
                     )
                 }
             >
-                <div className="space-y-1.5">
+                <div>
                     {filtered.map((song) => (
-                        <article
+                        <ContentRow
                             key={song._id}
-                            className="group flex items-center gap-4 border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150"
-                        >
-                            {song.cover && (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                    src={song.cover}
-                                    alt=""
-                                    className="h-10 w-10 shrink-0 rounded object-cover"
+                            href={`/x/songs/edit/${song._id}`}
+                            title={song.title}
+                            meta={song.singer}
+                            date={formatDate(song.date)}
+                            busy={actions.rowBusy === song._id}
+                            leading={
+                                song.cover ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        src={song.cover}
+                                        alt=""
+                                        className="h-10 w-10 shrink-0 border border-line object-cover"
+                                    />
+                                ) : undefined
+                            }
+                            actions={
+                                <RowQuickActions
+                                    disabled={actions.rowBusy === song._id}
+                                    onDelete={() =>
+                                        actions.requestDelete({
+                                            id: song._id,
+                                            title: `${song.title} — ${song.singer}`,
+                                            noun: 'song',
+                                            run: () =>
+                                                songsApi.remove(song._id),
+                                        })
+                                    }
                                 />
-                            )}
-                            <div className="min-w-0 flex-1">
-                                <p className="text-xl text-text-mid font-serif group-hover:text-text-main transition-colors duration-150 line-clamp-1">
-                                    {song.title} — {song.singer}
-                                </p>
-                                <p className="mt-0.5 text-md text-text-dim font-mono">
-                                    {new Date(song.date).toLocaleDateString()}
-                                </p>
-                            </div>
-                            <RowQuickActions
-                                editHref={`/x/songs/edit/${song._id}`}
-                                disabled={actions.rowBusy === song._id}
-                                onDelete={() =>
-                                    actions.requestDelete({
-                                        id: song._id,
-                                        title: `${song.title} — ${song.singer}`,
-                                        noun: 'song',
-                                        run: () => songsApi.remove(song._id),
-                                    })
-                                }
-                            />
-                        </article>
+                            }
+                        />
                     ))}
                 </div>
             </ContentListPanel>

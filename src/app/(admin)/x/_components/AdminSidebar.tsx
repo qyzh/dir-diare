@@ -1,8 +1,10 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
+import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
 import {
     GridViewIcon,
     File01Icon,
@@ -13,132 +15,309 @@ import {
     Tag01Icon,
     ArrowUpRight01Icon,
     Logout01Icon,
+    Add01Icon,
 } from '@hugeicons/core-free-icons'
 import { signOut } from 'next-auth/react'
+import { useNavCounts, type NavCounts } from './useNavCounts'
 
-const NAV_ITEMS = [
-    { href: '/x', label: 'Dashboard', exact: true, icon: GridViewIcon },
-    { href: '/x/posts', label: 'Posts', exact: false, icon: File01Icon },
-    { href: '/x/noteqs', label: 'Notes', exact: false, icon: Note01Icon },
-    { href: '/x/songs', label: 'Songs', exact: false, icon: MusicNote01Icon },
-    { href: '/x/artposts', label: 'Art', exact: false, icon: Image01Icon },
-    { href: '/x/images', label: 'Images', exact: false, icon: ImageUploadIcon },
-    { href: '/x/tags', label: 'Tags', exact: false, icon: Tag01Icon },
+interface NavItem {
+    href: string
+    label: string
+    exact?: boolean
+    icon: IconSvgObject
+    /** What the rail shows beside the label. */
+    hint?: (counts: NavCounts) => string | null
+}
+
+const WRITE_ITEMS: NavItem[] = [
+    { href: '/x', label: 'Overview', exact: true, icon: GridViewIcon },
+    {
+        href: '/x/posts',
+        label: 'Posts',
+        icon: File01Icon,
+        hint: (c) =>
+            c.draftPosts
+                ? `${c.draftPosts} draft${c.draftPosts > 1 ? 's' : ''}`
+                : (c.posts?.toString() ?? null),
+    },
+    {
+        href: '/x/noteqs',
+        label: 'Notes',
+        icon: Note01Icon,
+        hint: (c) => c.notes?.toString() ?? null,
+    },
+    {
+        href: '/x/songs',
+        label: 'Songs',
+        icon: MusicNote01Icon,
+        hint: (c) => c.songs?.toString() ?? null,
+    },
+    {
+        href: '/x/artposts',
+        label: 'Projects',
+        icon: Image01Icon,
+        hint: (c) => c.art?.toString() ?? null,
+    },
 ]
 
-export default function AdminSidebar() {
-    const pathname = usePathname()
+const LIBRARY_ITEMS: NavItem[] = [
+    { href: '/x/images', label: 'Images', icon: ImageUploadIcon },
+    {
+        href: '/x/tags',
+        label: 'Tags',
+        icon: Tag01Icon,
+        hint: (c) => c.tags?.toString() ?? null,
+    },
+]
 
-    const isActive = (href: string, exact: boolean) =>
-        exact
-            ? pathname === href
-            : pathname === href || pathname.startsWith(`${href}/`)
+const MOBILE_ITEMS = [...WRITE_ITEMS, ...LIBRARY_ITEMS]
+
+const CREATE_ITEMS = [
+    { href: '/x/posts/create', label: 'Post' },
+    { href: '/x/noteqs/create', label: 'Note' },
+    { href: '/x/songs/create', label: 'Song' },
+    { href: '/x/artposts/create', label: 'Project' },
+    { href: '/x/tags/create', label: 'Tag' },
+]
+
+function useActive() {
+    const pathname = usePathname()
+    return (item: NavItem) =>
+        item.exact
+            ? pathname === item.href
+            : pathname === item.href || pathname.startsWith(`${item.href}/`)
+}
+
+function NewMenu({ compact }: { compact: boolean }) {
+    const [open, setOpen] = useState(false)
+    const ref = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        if (!open) return
+        const onDown = (e: MouseEvent) => {
+            if (!ref.current?.contains(e.target as Node)) setOpen(false)
+        }
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setOpen(false)
+        }
+        document.addEventListener('mousedown', onDown)
+        document.addEventListener('keydown', onKey)
+        return () => {
+            document.removeEventListener('mousedown', onDown)
+            document.removeEventListener('keydown', onKey)
+        }
+    }, [open])
+
+    return (
+        <div ref={ref} className="relative">
+            <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={open}
+                aria-label={compact ? 'New' : undefined}
+                title={compact ? 'New' : undefined}
+                onClick={() => setOpen((v) => !v)}
+                className="flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 border border-accent-strong bg-accent font-mono text-[13px] text-bg transition-colors duration-150 hover:bg-accent-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header"
+            >
+                <HugeiconsIcon icon={Add01Icon} size={14} />
+                {!compact && 'New'}
+            </button>
+            {open && (
+                <div
+                    role="menu"
+                    className="absolute left-0 top-full z-50 mt-1 w-44 border border-line bg-bg-header py-1 shadow-xl shadow-black/50"
+                >
+                    {CREATE_ITEMS.map((item) => (
+                        <Link
+                            key={item.href}
+                            role="menuitem"
+                            href={item.href}
+                            onClick={() => setOpen(false)}
+                            className="block px-3 py-2 font-mono text-[13px] text-text-mid transition-colors duration-150 hover:bg-bg-card hover:text-accent"
+                        >
+                            {item.label}
+                        </Link>
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}
+
+function RailLink({
+    item,
+    active,
+    compact,
+    counts,
+}: {
+    item: NavItem
+    active: boolean
+    compact: boolean
+    counts: NavCounts
+}) {
+    const hint = item.hint?.(counts)
+    return (
+        <Link
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            aria-label={compact ? item.label : undefined}
+            title={compact ? item.label : undefined}
+            className={[
+                'flex min-h-9 items-center border-l-2 px-2 font-mono text-[13px] transition-colors duration-150',
+                compact ? 'justify-center' : 'justify-between',
+                active
+                    ? 'border-l-accent bg-bg-card text-accent'
+                    : 'border-l-transparent text-text-dim hover:bg-bg-card/60 hover:text-text-mid',
+            ].join(' ')}
+        >
+            <span className="flex items-center gap-2.5">
+                <HugeiconsIcon
+                    icon={item.icon}
+                    size={15}
+                    className={active ? '' : 'opacity-70'}
+                />
+                {!compact && item.label}
+            </span>
+            {!compact && hint && (
+                <span
+                    className={`text-[11px] tabular-nums ${active ? 'text-accent-dim' : 'text-text-muted'}`}
+                >
+                    {hint}
+                </span>
+            )}
+        </Link>
+    )
+}
+
+export default function AdminSidebar({
+    compact = false,
+}: {
+    /** Icons only, so the editor keeps its width. */
+    compact?: boolean
+}) {
+    const isActive = useActive()
+    const counts = useNavCounts()
 
     return (
         <>
-            {/* Mobile: fixed bottom nav — simple, non-sticky logic, keeps 44px hit area */}
-            <nav className="flex md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-line bg-bg">
-                {NAV_ITEMS.map((item) => {
-                    const active = isActive(item.href, item.exact)
+            {/* Mobile: bottom nav, 44px+ hit areas */}
+            <nav
+                aria-label="Admin primary"
+                className="fixed inset-x-0 bottom-0 z-50 flex border-t border-line bg-bg-header md:hidden"
+            >
+                {MOBILE_ITEMS.map((item) => {
+                    const active = isActive(item)
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
+                            aria-current={active ? 'page' : undefined}
                             className={[
-                                'flex-1 flex flex-col items-center justify-center gap-1 py-2.5 pb-safe',
-                                'text-[9px] font-mono tracking-[0.08em] uppercase',
-                                'border-t-[2px] transition-colors duration-150',
+                                'pb-safe flex flex-1 flex-col items-center justify-center gap-1 border-t-2 py-2.5 font-mono text-[9px] transition-colors duration-150',
                                 active
-                                    ? 'border-t-accent bg-bg-hover text-accent'
-                                    : 'border-t-transparent text-text-dim hover:text-text-muted',
+                                    ? 'border-t-accent bg-bg-card text-accent'
+                                    : 'border-t-transparent text-text-dim hover:text-text-mid',
                             ].join(' ')}
                         >
                             <HugeiconsIcon
                                 icon={item.icon}
                                 size={15}
-                                className={
-                                    active ? 'opacity-100' : 'opacity-50'
-                                }
+                                className={active ? '' : 'opacity-60'}
                             />
                             {item.label}
                         </Link>
                     )
                 })}
-                <button
-                    type="button"
-                    aria-label="Sign out"
-                    onClick={() => signOut()}
-                    className="flex-1 flex flex-col items-center justify-center gap-1 py-2.5 pb-safe text-[9px] font-mono tracking-[0.08em] uppercase border-t-[2px] border-t-transparent text-text-dim hover:text-danger transition-colors duration-150"
-                >
-                    <HugeiconsIcon
-                        icon={Logout01Icon}
-                        size={15}
-                        className="opacity-50"
-                    />
-                    Out
-                </button>
             </nav>
 
-            {/* Desktop: horizontal top bar — mirrors public site-shell width, no sticky */}
-            <div className="hidden md:block border-b border-line/60 bg-bg">
-                <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3 lg:px-8">
-                    <nav
-                        aria-label="Admin primary"
-                        className="flex items-center gap-1"
-                    >
-                        {NAV_ITEMS.map((item) => {
-                            const active = isActive(item.href, item.exact)
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    aria-current={active ? 'page' : undefined}
-                                    className={[
-                                        'inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1.5',
-                                        'font-mono text-[11px] tracking-[0.04em] transition-colors duration-150',
-                                        active
-                                            ? 'border-accent/30 bg-bg-card text-accent'
-                                            : 'border-transparent text-text-muted hover:bg-bg-card hover:text-text-mid',
-                                    ].join(' ')}
-                                >
-                                    <HugeiconsIcon
-                                        icon={item.icon}
-                                        size={15}
-                                        className={
-                                            active
-                                                ? 'opacity-100'
-                                                : 'opacity-60'
-                                        }
-                                    />
-                                    {item.label}
-                                </Link>
-                            )
-                        })}
-                    </nav>
+            {/* Desktop: left rail */}
+            <aside
+                className={[
+                    'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line/60 bg-bg-header py-5 md:flex',
+                    compact ? 'w-14 px-2' : 'w-52 px-3',
+                ].join(' ')}
+            >
+                <Link
+                    href="/x"
+                    aria-label="Admin overview"
+                    className={`font-serif text-base text-text-bright ${compact ? 'text-center' : 'px-2'}`}
+                >
+                    {compact ? (
+                        <>
+                            d<span className="text-accent">—</span>d
+                        </>
+                    ) : (
+                        <>
+                            dir<span className="text-accent">—</span>diare{' '}
+                            <span className="font-body text-[13px] text-text-muted">
+                                /x
+                            </span>
+                        </>
+                    )}
+                </Link>
 
-                    <div className="flex items-center gap-2">
-                        <Link
-                            href="/"
-                            target="_blank"
-                            aria-label="View site"
-                            className="inline-flex h-8 w-8 items-center justify-center border border-transparent text-text-dim transition-colors duration-150 hover:border-line hover:bg-bg-card hover:text-text-muted"
-                        >
-                            <HugeiconsIcon
-                                icon={ArrowUpRight01Icon}
-                                size={14}
-                            />
-                        </Link>
-                        <button
-                            type="button"
-                            aria-label="Sign out"
-                            onClick={() => signOut()}
-                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center border border-transparent text-text-dim transition-colors duration-150 hover:border-line hover:bg-bg-card hover:text-danger"
-                        >
-                            <HugeiconsIcon icon={Logout01Icon} size={16} />
-                        </button>
-                    </div>
+                <div className="mt-5">
+                    <NewMenu compact={compact} />
                 </div>
-            </div>
+
+                <nav aria-label="Admin primary" className="mt-3">
+                    {!compact && (
+                        <p className="mx-2 mb-1.5 mt-3 font-mono text-xs text-text-muted">
+                            Write
+                        </p>
+                    )}
+                    <div className="space-y-px">
+                        {WRITE_ITEMS.map((item) => (
+                            <RailLink
+                                key={item.href}
+                                item={item}
+                                active={isActive(item)}
+                                compact={compact}
+                                counts={counts}
+                            />
+                        ))}
+                    </div>
+                    {!compact && (
+                        <p className="mx-2 mb-1.5 mt-6 font-mono text-xs text-text-muted">
+                            Library
+                        </p>
+                    )}
+                    <div className={`space-y-px ${compact ? 'mt-4' : ''}`}>
+                        {LIBRARY_ITEMS.map((item) => (
+                            <RailLink
+                                key={item.href}
+                                item={item}
+                                active={isActive(item)}
+                                compact={compact}
+                                counts={counts}
+                            />
+                        ))}
+                    </div>
+                </nav>
+
+                <div className="mt-auto space-y-px">
+                    <Link
+                        href="/"
+                        target="_blank"
+                        aria-label={compact ? 'View site' : undefined}
+                        title={compact ? 'View site' : undefined}
+                        className={`flex min-h-9 items-center gap-2.5 border-l-2 border-l-transparent px-2 font-mono text-xs text-text-dim transition-colors duration-150 hover:text-text-mid ${compact ? 'justify-center' : ''}`}
+                    >
+                        <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} />
+                        {!compact && 'View site'}
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={() => signOut()}
+                        aria-label={compact ? 'Sign out' : undefined}
+                        title={compact ? 'Sign out' : undefined}
+                        className={`flex min-h-9 w-full cursor-pointer items-center gap-2.5 border-l-2 border-l-transparent px-2 font-mono text-xs text-text-dim transition-colors duration-150 hover:text-danger ${compact ? 'justify-center' : ''}`}
+                    >
+                        <HugeiconsIcon icon={Logout01Icon} size={14} />
+                        {!compact && 'Sign out'}
+                    </button>
+                </div>
+            </aside>
         </>
     )
 }

@@ -10,33 +10,41 @@ import AdminSidebar from './AdminSidebar'
 
 interface AdminShellProps {
     title: string
+    /** A handwritten aside under the title, e.g. "12 live, 3 drafts". */
+    note?: string | null
     actions?: ReactNode
-    /** Optional back navigation shown left of the title (e.g. edit pages). */
+    /** Optional back navigation shown above the title (e.g. edit pages). */
     backHref?: string
     backLabel?: string
+    /**
+     * `page` is a list or overview with a header; `editor` hands the whole
+     * area to the page (the rail shrinks to icons so writing keeps its width).
+     */
+    variant?: 'page' | 'editor'
     children: ReactNode
 }
 
 function Skeleton() {
     return (
         <div className="flex h-screen items-center justify-center bg-bg">
-            <div className="flex flex-col items-center gap-4">
-                <div className="flex items-center gap-1.5">
-                    {[0, 1, 2].map((i) => (
-                        <span
-                            key={i}
-                            className="w-1 h-1 rounded-full bg-line"
-                            style={{
-                                animation: `pulse 1.2s ease-in-out ${i * 0.2}s infinite`,
-                            }}
-                        />
-                    ))}
-                </div>
+            <div className="flex items-center gap-1.5" aria-label="Loading">
+                {[0, 1, 2].map((i) => (
+                    <span
+                        key={i}
+                        className="h-1 w-1 rounded-full bg-line"
+                        style={{
+                            animation: `pulse 1.2s ease-in-out ${i * 0.2}s infinite`,
+                        }}
+                    />
+                ))}
             </div>
             <style>{`
                 @keyframes pulse {
                     0%, 100% { opacity: 0.2; transform: scale(0.8); }
                     50% { opacity: 1; transform: scale(1); }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    [aria-label='Loading'] span { animation: none !important; opacity: 0.6; }
                 }
             `}</style>
         </div>
@@ -45,9 +53,11 @@ function Skeleton() {
 
 export default function AdminShell({
     title,
+    note,
     actions,
     backHref,
     backLabel,
+    variant = 'page',
     children,
 }: AdminShellProps) {
     const { data: session, status } = useSession()
@@ -59,15 +69,15 @@ export default function AdminShell({
     if (status === 'unauthenticated') {
         return (
             <div className="flex h-screen flex-col items-center justify-center bg-bg p-8">
-                <div className="w-full max-w-[320px] border border-line bg-bg-card p-10 pb-8">
-                    <p className="mb-1 font-mono text-[9px] tracking-[0.22em] uppercase text-accent">
-                        DIR-DIARE
+                <div className="w-full max-w-xs border border-line bg-bg-card p-8">
+                    <p className="font-serif text-xl text-text-bright">
+                        dir<span className="text-accent">—</span>diare{' '}
+                        <span className="font-body text-sm text-text-muted">
+                            /x
+                        </span>
                     </p>
-                    <p className="mb-7 font-mono text-[8px] tracking-[0.12em] uppercase text-text-dim">
-                        /x · admin
-                    </p>
-                    <p className="mb-5 font-mono text-xs leading-relaxed text-text-muted">
-                        Authentication required.
+                    <p className="mb-6 mt-3 text-sm leading-relaxed text-text-mid">
+                        Sign in with the admin GitHub account to manage content.
                     </p>
                     <UKButton onClick={() => signIn('github')}>
                         Sign in with GitHub
@@ -81,25 +91,34 @@ export default function AdminShell({
     const adminId = process.env.NEXT_PUBLIC_ADMIN_GITHUB_ID ?? ''
     if (!adminId || session?.user?.githubId !== adminId) {
         return (
-            <div className="flex h-screen items-center justify-center bg-bg font-mono text-[11px] tracking-[0.12em] text-text-dim">
-                not authorized.
+            <div className="flex h-screen items-center justify-center bg-bg px-6 text-center text-sm text-text-dim">
+                This account can&apos;t manage this site.
+            </div>
+        )
+    }
+
+    if (variant === 'editor') {
+        return (
+            <div className="flex min-h-screen text-text-main">
+                <AdminSidebar compact />
+                <div className="flex min-w-0 flex-1 flex-col pb-[52px] md:pb-0">
+                    {children}
+                </div>
             </div>
         )
     }
 
     return (
-        <div className="min-h-screen text-text-main">
+        <div className="flex min-h-screen text-text-main">
             <AdminSidebar />
-
-            {/* Page heading — simple, not sticky, centered like public layout */}
-            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                <header className="flex flex-wrap items-center justify-between gap-4 mt-6">
-                    <div className="flex min-w-0 items-center gap-3">
+            <div className="min-w-0 flex-1 pb-[72px] md:pb-0">
+                <header className="admin-paper relative isolate">
+                    <div className="mx-auto max-w-5xl px-4 pb-6 pt-8 sm:px-8 md:pt-12">
                         {backHref && (
                             <Link
                                 href={backHref}
                                 aria-label={`Back to ${backLabel ?? 'previous page'}`}
-                                className="flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-text-dim transition-colors duration-150 hover:text-accent"
+                                className="mb-3 inline-flex min-h-8 items-center gap-1 text-sm text-text-dim transition-colors duration-150 hover:text-accent"
                             >
                                 <HugeiconsIcon
                                     icon={ArrowLeft01Icon}
@@ -108,21 +127,36 @@ export default function AdminShell({
                                 {backLabel}
                             </Link>
                         )}
-                        <span className="truncate text-sm text-accent">
-                            {title}
-                        </span>
-                    </div>
-
-                    <div className="flex flex-wrap shrink-0 items-center gap-2.5">
-                        {actions}
+                        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+                            <div className="min-w-0">
+                                <h1 className="font-serif text-4xl leading-[0.95] tracking-tight text-text-bright sm:text-5xl">
+                                    {title}
+                                </h1>
+                                {note ? (
+                                    <p
+                                        className="mt-2 -rotate-2 text-[1.5rem] leading-[1.05] text-accent/85"
+                                        style={{
+                                            fontFamily:
+                                                'var(--font-reenie-beanie), cursive',
+                                        }}
+                                    >
+                                        {note}
+                                    </p>
+                                ) : null}
+                            </div>
+                            {actions ? (
+                                <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                                    {actions}
+                                </div>
+                            ) : null}
+                        </div>
                     </div>
                 </header>
-            </div>
 
-            {/* Content — public width, not sidebar layout, no sticky, mobile bottom-nav padding */}
-            <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-6 sm:px-6 md:pb-8 lg:px-8">
-                {children}
-            </main>
+                <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-8">
+                    {children}
+                </main>
+            </div>
         </div>
     )
 }

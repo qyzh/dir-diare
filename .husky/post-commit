@@ -1,5 +1,3 @@
-. "$(dirname -- "$0")/_/husky.sh"
-
 # Chain to the graphify auto-rebuild hook that lives in .git/hooks/.
 # core.hooksPath points git at .husky, so .git/hooks/ is no longer scanned
 # automatically and must be invoked by hand. --git-common-dir is used because

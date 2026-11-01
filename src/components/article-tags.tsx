@@ -1,60 +1,65 @@
 import Link from 'next/link'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { tagIcon } from '@/lib/tag-icons'
 import { toTagSlug } from '@/lib/tag-slug'
-import { tagBadgeBaseClass } from '@/lib/tag-badge'
-import type { Tag } from '@/lib/tags'
-
-export { tagBadgeBaseClass } from '@/lib/tag-badge'
-
-interface ArticleTagProps {
-    tag: string
-    meta?: Tag
-}
-
-export function ArticleTag({ tag, meta }: ArticleTagProps) {
-    const Icon = tagIcon(meta?.icon)
-    const href = `/w/tags/${toTagSlug(tag)}`
-
-    return (
-        <Link href={href} className={tagBadgeBaseClass}>
-            <HugeiconsIcon
-                icon={Icon}
-                size={11}
-                strokeWidth={2}
-                className="shrink-0 block"
-            />
-            <span className="leading-none text-md -translate-y-[0.5px]">
-                {tag}
-            </span>
-        </Link>
-    )
-}
 
 export interface ArticleTagsProps {
     tags: string[]
-    tagData?: Tag[]
     className?: string
     'aria-label'?: string
 }
 
+/** A pixel folder, drawn on a 17x13 grid: the post is filed in these. */
+function PixelFolder() {
+    return (
+        <svg
+            aria-hidden="true"
+            viewBox="0 0 17 13"
+            className="h-[13px] w-[17px] shrink-0 [shape-rendering:crispEdges]"
+        >
+            <path className="fill-accent-dim" d="M0 0h6v2h11v2H0z" />
+            <path className="fill-accent" d="M0 4h17v9H0z" />
+            <path className="fill-accent-bright" d="M0 4h17v1H0z" />
+        </svg>
+    )
+}
+
+/**
+ * A post's tags as the folders it is filed in, like an `ls` listing:
+ * `opini/  bacotan/`. Each is a link to that tag's page.
+ */
 export default function ArticleTags({
     tags,
-    tagData = [],
     className,
     'aria-label': ariaLabel = 'Post tags',
 }: ArticleTagsProps) {
     if (!tags || tags.length === 0) return null
 
     return (
-        <div
-            className={className ?? 'flex flex-wrap gap-2'}
+        <nav
             aria-label={ariaLabel}
+            className={
+                className ?? 'flex items-center gap-3 text-[13px] leading-none'
+            }
         >
-            {tags.map((tag) => {
-                const meta = tagData.find((t) => t.name === tag)
-                return <ArticleTag key={tag} tag={tag} meta={meta} />
-            })}
-        </div>
+            <PixelFolder />
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {tags.map((tag) => (
+                    <li key={tag}>
+                        <Link
+                            href={`/w/tags/${toTagSlug(tag)}`}
+                            title={tag}
+                            className="-my-2 py-2 text-accent transition-colors duration-200 hover:text-accent-bright hover:underline hover:decoration-dashed hover:underline-offset-4 focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none"
+                        >
+                            {toTagSlug(tag) || tag}
+                            <span
+                                aria-hidden="true"
+                                className="text-accent-dim"
+                            >
+                                /
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </nav>
     )
 }

@@ -1,83 +1,79 @@
 import { ReactNode } from 'react'
 import type { IconSvgElement as IconSvgObject } from '@hugeicons/react'
+import { ListingLine } from '@/components/page-header'
 import EmptyState from './ui/EmptyState'
 
 interface ContentListPanelProps {
-    title: string
-    actions?: ReactNode
+    /** The listing command shown above the rows, e.g. `ls ~/w`. */
+    command: string
+    /** What the listing holds, e.g. "15 posts". */
+    count?: string | null
     error?: string | null
     isLoading: boolean
     isEmpty: boolean
     emptyText: string
+    /** Optional hint under the empty message */
+    emptyHint?: string
     /** Optional icon for the empty state */
     emptyIcon?: IconSvgObject
     /** Optional CTA rendered inside the empty state */
     emptyAction?: ReactNode
     children: ReactNode
-    /** When true, body has no default padding (for tight lists like dashboard recents) */
-    compactBody?: boolean
 }
 
 function SkeletonRows() {
     return (
-        <div className="space-y-2">
+        <div aria-busy="true" aria-label="Loading">
             {[80, 65, 90, 55, 75].map((w, i) => (
                 <div
                     key={i}
-                    className="flex h-14 items-center gap-3 border border-line bg-bg px-3"
+                    className="flex h-[62px] items-center gap-4 border-b border-line/60 px-3"
                 >
+                    <span className="h-2 w-2 rounded-full bg-bg-hover" />
                     <div
-                        className="h-2.5 rounded-[1px] bg-bg-hover"
+                        className="h-3 bg-bg-hover motion-safe:animate-pulse"
                         style={{
                             width: `${w}%`,
-                            animation: 'shimmer 1.5s ease-in-out infinite',
                             animationDelay: `${i * 0.1}s`,
                         }}
                     />
                 </div>
             ))}
-            <style>{`
-                @keyframes shimmer {
-                    0%, 100% { opacity: 0.4; }
-                    50% { opacity: 0.8; }
-                }
-            `}</style>
         </div>
     )
 }
 
 export default function ContentListPanel({
-    title,
-    actions,
+    command,
+    count,
     error,
     isLoading,
     isEmpty,
     emptyText,
+    emptyHint,
     emptyIcon,
     emptyAction,
     children,
-    compactBody = false,
 }: ContentListPanelProps) {
     return (
         <section>
-            <div className="flex items-center justify-between gap-3">
-                <h2 className="font-mono text-2xl mb-2 tracking-[0.2em] uppercase text-accent">
-                    {title}
-                </h2>
-                {actions}
-            </div>
-
-            <div className={compactBody ? '' : ''}>
+            <ListingLine command={command} count={count} className="mt-6" />
+            <div className="mt-1">
                 {isLoading ? (
                     <SkeletonRows />
                 ) : error ? (
-                    <p className="font-mono text-xs text-danger">{error}</p>
+                    <p role="alert" className="py-6 text-sm text-danger">
+                        {error}
+                    </p>
                 ) : isEmpty ? (
-                    <EmptyState
-                        icon={emptyIcon}
-                        message={emptyText}
-                        action={emptyAction}
-                    />
+                    <div className="pt-4">
+                        <EmptyState
+                            icon={emptyIcon}
+                            message={emptyText}
+                            hint={emptyHint}
+                            action={emptyAction}
+                        />
+                    </div>
                 ) : (
                     children
                 )}
