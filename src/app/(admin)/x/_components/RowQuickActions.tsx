@@ -1,81 +1,62 @@
 'use client'
 
-import Link from 'next/link'
-import UKButton from '@/components/ui/ukbtn'
 import { HugeiconsIcon } from '@hugeicons/react'
-import {
-    Delete02Icon,
-    File01Icon,
-    PencilEdit01Icon,
-    Upload01Icon,
-} from '@hugeicons/core-free-icons'
+import { Delete02Icon } from '@hugeicons/core-free-icons'
 
 interface RowQuickActionsProps {
-    editHref: string
     onPublish?: () => void | Promise<void>
     onDraft?: () => void | Promise<void>
     onDelete?: () => void | Promise<void>
     disabled?: boolean
 }
 
+const textButton =
+    'relative z-10 inline-flex h-8 cursor-pointer items-center border border-line bg-bg-card px-2.5 font-mono text-xs text-text-mid transition-colors duration-150 hover:border-text-muted hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-40'
+
 /**
- * Row-level quick actions. Icon buttons carry aria-label + native tooltip;
- * 32px minimum hit area (44px effective row spacing on touch).
+ * Row-level actions. They show on hover and keyboard focus on desktop and
+ * stay visible on touch screens. Opening the row to edit is the row's own
+ * link, so there is no separate edit button.
  */
 export default function RowQuickActions({
-    editHref,
     onPublish,
     onDraft,
     onDelete,
     disabled = false,
 }: RowQuickActionsProps) {
     return (
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 lg:pointer-events-none lg:opacity-0 lg:transition-opacity lg:duration-150 lg:group-focus-within:pointer-events-auto lg:group-focus-within:opacity-100 lg:group-hover:pointer-events-auto lg:group-hover:opacity-100">
             {onPublish && (
-                <UKButton
-                    size="sm"
-                    variant="outline"
+                <button
+                    type="button"
                     disabled={disabled}
-                    aria-label="Publish"
-                    title="Publish"
+                    className={`${textButton} hover:!border-success-line hover:!text-success-bright`}
                     onClick={() => void onPublish()}
                 >
-                    <HugeiconsIcon icon={Upload01Icon} size={13} />
-                </UKButton>
+                    Publish
+                </button>
             )}
             {onDraft && (
-                <UKButton
-                    size="sm"
-                    variant="outline"
+                <button
+                    type="button"
                     disabled={disabled}
-                    aria-label="Move to draft"
-                    title="Move to draft"
+                    className={textButton}
                     onClick={() => void onDraft()}
                 >
-                    <HugeiconsIcon icon={File01Icon} size={13} />
-                </UKButton>
+                    Move to draft
+                </button>
             )}
-            <Link href={editHref} aria-label="Edit">
-                <UKButton
-                    size="sm"
-                    variant="secondary"
-                    disabled={disabled}
-                    title="Edit"
-                >
-                    <HugeiconsIcon icon={PencilEdit01Icon} size={13} />
-                </UKButton>
-            </Link>
             {onDelete && (
-                <UKButton
-                    size="sm"
-                    variant="error"
+                <button
+                    type="button"
                     disabled={disabled}
                     aria-label="Delete"
                     title="Delete"
+                    className={`${textButton} w-8 justify-center !px-0 hover:!border-danger-hover-line hover:!bg-danger-bg hover:!text-danger`}
                     onClick={() => void onDelete()}
                 >
-                    <HugeiconsIcon icon={Delete02Icon} size={13} />
-                </UKButton>
+                    <HugeiconsIcon icon={Delete02Icon} size={14} />
+                </button>
             )}
         </div>
     )

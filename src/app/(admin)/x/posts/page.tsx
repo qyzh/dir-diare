@@ -3,17 +3,17 @@
 import { postsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
 import { File01Icon } from '@hugeicons/core-free-icons'
 import { Post } from '@/lib/posts'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
 import ContentListPanel from '../_components/ContentListPanel'
+import ContentRow from '../_components/ContentRow'
 import RowQuickActions from '../_components/RowQuickActions'
+import { formatDate } from '../_components/formatDate'
 import SegmentedControl, {
     type SegmentOption,
 } from '../_components/ui/SegmentedControl'
-import StatusBadge from '../_components/ui/StatusBadge'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { inputClassName } from '../_components/formStyles'
 import { useAdminData } from '../_components/useAdminData'
@@ -96,16 +96,24 @@ export default function PostsManagePage() {
         )
     }
 
+    const live = posts.filter((p) => p.status === 'published').length
+    const drafts = posts.length - live
+
     return (
         <AdminShell
-            title="Manage Posts"
+            title="Posts"
+            note={
+                isLoading
+                    ? null
+                    : `${live} live${drafts ? `, ${drafts} draft${drafts > 1 ? 's' : ''}` : ''}`
+            }
             actions={
                 <Link href="/x/posts/create">
-                    <UKButton variant="primary">Create New Post</UKButton>
+                    <UKButton variant="primary">New post</UKButton>
                 </Link>
             }
         >
-            <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <SegmentedControl
                     ariaLabel="Filter posts by status"
                     options={filterOptions}
@@ -116,21 +124,27 @@ export default function PostsManagePage() {
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search title, summary, tag…"
+                    placeholder="Search title, summary or tag"
                     aria-label="Search posts"
                     className={`${inputClassName} md:w-72`}
                 />
             </div>
 
             <ContentListPanel
-                title={`Posts${query.trim() ? ` · ${filteredPosts.length} match` : ''}`}
+                command={filter === 'all' ? 'ls ~/w' : `ls ~/w --${filter}`}
+                count={`${filteredPosts.length} post${filteredPosts.length === 1 ? '' : 's'}`}
                 isLoading={isLoading}
                 error={error}
                 isEmpty={filteredPosts.length === 0}
                 emptyText={
                     query.trim() || filter !== 'all'
-                        ? 'Nothing matches this filter.'
+                        ? 'No posts match this filter.'
                         : 'No posts yet.'
+                }
+                emptyHint={
+                    query.trim() || filter !== 'all'
+                        ? 'Clear the search or pick All to see everything.'
+                        : undefined
                 }
                 emptyIcon={File01Icon}
                 emptyAction={
@@ -144,57 +158,49 @@ export default function PostsManagePage() {
                     )
                 }
             >
-                <div className="space-y-1.5">
+                <div>
                     {filteredPosts.map((post) => (
-                        <article
+                        <ContentRow
                             key={post._id}
-                            className="group flex flex-col justify-between gap-3 py-4 border-b border-line hover:border-text-dim transition-colors duration-150 lg:flex-row lg:items-center"
-                        >
-                            <div className="min-w-0 flex-1">
-                                <div>
-                                    <span className="text-text-muted pr-4">
-                                        {new Date(
-                                            post.publishedAt
-                                        ).toLocaleDateString()}
-                                    </span>
-                                    <StatusBadge status={post.status} />
-                                </div>
-
-                                <div className="flex items-baseline gap-2.5 mb-1">
-                                    <h3 className="text-text-main text-3xl font-serif group-hover:text-text-bright transition-colors duration-150">
-                                        {post.title}
-                                    </h3>
-                                </div>
-                                <p className="text-md text-text-dim font-mono line-clamp-1">
-                                    {post.summary && (
-                                        <span>{post.summary}</span>
-                                    )}
-                                </p>
-                            </div>
-
-                            <RowQuickActions
-                                editHref={`/x/posts/edit/${post.slug}`}
-                                disabled={actions.rowBusy === post._id}
-                                onPublish={
-                                    post.status === 'draft'
-                                        ? () => mutateStatus(post, 'published')
-                                        : undefined
-                                }
-                                onDraft={
-                                    post.status === 'published'
-                                        ? () => mutateStatus(post, 'draft')
-                                        : undefined
-                                }
-                                onDelete={() =>
-                                    actions.requestDelete({
-                                        id: post._id,
-                                        title: post.title,
-                                        noun: 'post',
-                                        run: () => postsApi.remove(post.slug),
-                                    })
-                                }
-                            />
-                        </article>
+                            href={`/x/posts/edit/${post.slug}`}
+                            title={post.title}
+                            status={post.status}
+                            meta={
+                                (post.tags ?? []).length > 0
+                                    ? (post.tags ?? []).join(', ')
+                                    : post.summary
+                            }
+                            date={formatDate(post.publishedAt)}
+                            busy={actions.rowBusy === post._id}
+                            actions={
+                                <RowQuickActions
+                                    disabled={actions.rowBusy === post._id}
+                                    onPublish={
+                                        post.status === 'draft'
+                                            ? () =>
+                                                  mutateStatus(
+                                                      post,
+                                                      'published'
+                                                  )
+                                            : undefined
+                                    }
+                                    onDraft={
+                                        post.status === 'published'
+                                            ? () => mutateStatus(post, 'draft')
+                                            : undefined
+                                    }
+                                    onDelete={() =>
+                                        actions.requestDelete({
+                                            id: post._id,
+                                            title: post.title,
+                                            noun: 'post',
+                                            run: () =>
+                                                postsApi.remove(post.slug),
+                                        })
+                                    }
+                                />
+                            }
+                        />
                     ))}
                 </div>
             </ContentListPanel>

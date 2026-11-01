@@ -11,7 +11,7 @@ interface EmptyStateProps {
     action?: ReactNode
 }
 
-/** Friendly empty state with optional CTA — replaces bare "No items yet." text. */
+/** An empty list says what is missing and offers the next step. */
 export default function EmptyState({
     icon: Icon,
     message,
@@ -19,7 +19,7 @@ export default function EmptyState({
     action,
 }: EmptyStateProps) {
     return (
-        <div className="flex flex-col items-center justify-center gap-2 border border-dashed border-line bg-bg px-6 py-10 text-center">
+        <div className="flex flex-col items-center justify-center gap-2 border border-dashed border-line px-6 py-12 text-center">
             {Icon && (
                 <HugeiconsIcon
                     icon={Icon}
@@ -28,11 +28,9 @@ export default function EmptyState({
                     className="mb-1 text-text-muted"
                 />
             )}
-            <p className="font-mono text-xs tracking-[0.06em] text-text-mid">
-                {message}
-            </p>
+            <p className="text-sm text-text-mid">{message}</p>
             {hint && (
-                <p className="max-w-xs font-mono text-[10px] leading-relaxed text-text-dim">
+                <p className="max-w-xs text-xs leading-relaxed text-text-dim">
                     {hint}
                 </p>
             )}

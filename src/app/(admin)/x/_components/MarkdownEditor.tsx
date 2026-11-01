@@ -155,7 +155,7 @@ const MDX_ACTIONS: MdxAction[] = [
     {
         group: 'callout',
         icon: CancelCircleIcon,
-        iconColor: '#c07070',
+        iconColor: '#c97070',
         title: 'Callout: error',
         snippet: '\n<Callout type="error">\nYour error here.\n</Callout>\n',
     },
@@ -217,7 +217,7 @@ const MDX_ACTIONS: MdxAction[] = [
     {
         group: 'mark',
         icon: HighlighterIcon,
-        iconColor: '#c9a84e',
+        iconColor: '#d9a84e',
         title: 'Mark: yellow',
         snippet: '<mark color="yellow">highlighted</mark>',
     },
@@ -231,16 +231,16 @@ const MDX_ACTIONS: MdxAction[] = [
     {
         group: 'mark',
         icon: HighlighterIcon,
-        iconColor: '#c07070',
+        iconColor: '#c97070',
         title: 'Mark: red',
         snippet: '<mark color="red">highlighted</mark>',
     },
     // Hand-drawn circle & wavy underline
     ...(['yellow', 'green', 'red'] as const).flatMap((color) => {
         const iconColor = {
-            yellow: '#c9a84e',
+            yellow: '#d9a84e',
             green: '#6db87a',
-            red: '#c07070',
+            red: '#c97070',
         }[color]
         return [
             {
@@ -263,9 +263,9 @@ const MDX_ACTIONS: MdxAction[] = [
     ...(['accent', 'yellow', 'green', 'red'] as const).flatMap((color) => {
         const iconColor = {
             accent: '#c4aa7e',
-            yellow: '#c9a84e',
+            yellow: '#d9a84e',
             green: '#6db87a',
-            red: '#c07070',
+            red: '#c97070',
         }[color]
         return (['left', 'right'] as const).map((position) => ({
             group: 'annotation',
@@ -300,7 +300,7 @@ const iconBtnClass =
     'hover:text-accent hover:border-line hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60'
 
 const tabBtnClass =
-    'cursor-pointer bg-transparent border-0 border-b-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors duration-150'
+    'cursor-pointer bg-transparent border-0 border-b-2 font-mono text-[10px] transition-colors duration-150'
 
 function wordCount(text: string) {
     return text.trim() ? text.trim().split(/\s+/).length : 0
@@ -372,7 +372,7 @@ function EditorHeader({
                 onClick={onUploadOpen}
                 disabled={isUploading}
                 title={isUploading ? 'Uploading...' : 'Upload image'}
-                className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2.5 py-2 font-mono text-[9px] tracking-[0.08em] uppercase text-text-dim transition-colors duration-150 hover:text-text-mid disabled:opacity-50"
+                className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2.5 py-2 font-mono text-[9px] text-text-dim transition-colors duration-150 hover:text-text-mid disabled:opacity-50"
             >
                 <HugeiconsIcon icon={ImageUploadIcon} size={13} />
                 {isUploading ? 'uploading...' : ''}
@@ -382,7 +382,7 @@ function EditorHeader({
                     type="button"
                     onClick={onPickerOpen}
                     title="Select from uploaded images"
-                    className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2.5 py-2 font-mono text-[9px] tracking-[0.08em] uppercase text-text-dim transition-colors duration-150 hover:text-text-mid"
+                    className="flex items-center gap-[5px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-2.5 py-2 font-mono text-[9px] text-text-dim transition-colors duration-150 hover:text-text-mid"
                 >
                     <HugeiconsIcon icon={Image01Icon} size={13} />
                     pick
@@ -440,7 +440,7 @@ function FormattingToolbar({
             <div
                 className={`flex overflow-x-auto flex-nowrap items-center gap-px border-b border-line bg-bg px-2 py-1 md:flex-wrap md:overflow-visible ${className}`}
             >
-                <span className="shrink-0 pr-1.5 font-mono text-[8px] tracking-[0.12em] uppercase text-line">
+                <span className="shrink-0 pr-1.5 font-mono text-[8px] text-line">
                     mdx
                 </span>
                 {[
@@ -916,7 +916,7 @@ export default function MarkdownEditor({
                     onPickerOpen={() => openImagePicker()}
                     rightSlot={
                         <div className="ml-auto flex items-center gap-0 pr-1">
-                            <span className="pr-3 font-mono text-[9px] tracking-[0.08em] text-line">
+                            <span className="pr-3 font-mono text-[9px] text-line">
                                 markdown
                             </span>
                             <button
@@ -983,18 +983,18 @@ export default function MarkdownEditor({
 
                 {/* Status bar */}
                 <div className="flex items-center gap-4 border-t border-line bg-bg px-3 py-[5px]">
-                    <span className="font-mono text-[9px] tracking-[0.1em] text-text-dim">
+                    <span className="font-mono text-[9px] text-text-dim">
                         {wc} {wc === 1 ? 'word' : 'words'}
                     </span>
-                    <span className="font-mono text-[9px] tracking-[0.1em] text-line">
+                    <span className="font-mono text-[9px] text-line">
                         {charCount} chars
                     </span>
                     {autoSaveStatus !== 'idle' && (
                         <span
-                            className={`ml-auto flex items-center gap-[5px] font-mono text-[9px] tracking-[0.08em] transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'text-[#6db87a]' : 'text-text-muted'}`}
+                            className={`ml-auto flex items-center gap-[5px] font-mono text-[9px] transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'text-success-bright' : 'text-text-muted'}`}
                         >
                             <span
-                                className={`inline-block h-[5px] w-[5px] rounded-full transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'bg-[#6db87a]' : 'bg-text-dim'}`}
+                                className={`inline-block h-[5px] w-[5px] rounded-full transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'bg-success-bright' : 'bg-text-dim'}`}
                             />
                             {autoSaveStatus === 'saved'
                                 ? 'autosaved'
@@ -1015,7 +1015,7 @@ export default function MarkdownEditor({
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="mb-3 flex items-center justify-between">
-                            <h3 className="font-mono text-[11px] tracking-[0.1em] uppercase text-text-main">
+                            <h3 className="font-mono text-[11px] text-text-main">
                                 Select uploaded image
                             </h3>
                             <button
@@ -1093,7 +1093,7 @@ export default function MarkdownEditor({
                             rightSlot={
                                 <>
                                     <div className="flex-1" />
-                                    <span className="mr-4 font-mono text-[9px] tracking-[0.1em] text-line">
+                                    <span className="mr-4 font-mono text-[9px] text-line">
                                         {wc} words · {charCount} chars
                                     </span>
                                     <button
