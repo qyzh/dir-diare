@@ -4,76 +4,74 @@ import Link from 'next/link'
 
 interface AdminDashboardCardsProps {
     postsCount: number
+    draftCount: number
     notesCount: number
     artCount: number
 }
 
-const CARD_META = [
-    {
-        key: 'posts' as const,
-        label: 'Posts',
-        accentColor: '#c4aa7e',
-        manageHref: '/x/posts',
-        createHref: '/x/posts/create',
-    },
-    {
-        key: 'notes' as const,
-        label: 'Notes',
-        accentColor: '#8a9e7e',
-        manageHref: '/x/noteqs',
-        createHref: '/x/noteqs/create',
-    },
-    {
-        key: 'art' as const,
-        label: 'Art',
-        accentColor: '#9e7e8a',
-        manageHref: '/x/artposts',
-        createHref: '/x/artposts/create',
-    },
-]
-
+/**
+ * The three content counts as one ruled strip, each opening its list, with
+ * a New link beside it. Gold marks the thing that needs attention (drafts).
+ */
 export default function AdminDashboardCards({
     postsCount,
+    draftCount,
     notesCount,
     artCount,
 }: AdminDashboardCardsProps) {
-    const counts: Record<string, number> = {
-        posts: postsCount,
-        notes: notesCount,
-        art: artCount,
-    }
+    const items = [
+        {
+            key: 'posts',
+            label: draftCount
+                ? `Posts, ${draftCount} draft${draftCount > 1 ? 's' : ''}`
+                : 'Posts',
+            count: postsCount,
+            manageHref: '/x/posts',
+            createHref: '/x/posts/create',
+            attention: draftCount > 0,
+        },
+        {
+            key: 'notes',
+            label: 'Notes',
+            count: notesCount,
+            manageHref: '/x/noteqs',
+            createHref: '/x/noteqs/create',
+            attention: false,
+        },
+        {
+            key: 'art',
+            label: 'Projects',
+            count: artCount,
+            manageHref: '/x/artposts',
+            createHref: '/x/artposts/create',
+            attention: false,
+        },
+    ]
+
     return (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {CARD_META.map((card) => (
-                <div
-                    key={card.key}
-                    className="flex flex-col rounded-[2px] border border-line bg-bg-card px-[22px] pt-6"
-                    style={{ borderTop: `2px solid ${card.accentColor}` }}
-                >
-                    <p className="mb-3 font-mono text-[8px] tracking-[0.22em] uppercase text-text-dim">
-                        {card.label}
-                    </p>
-                    <p
-                        className="mb-6 font-serif text-[52px] leading-none tracking-tight"
-                        style={{ color: card.accentColor }}
+        <div className="grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-3">
+            {items.map((item) => (
+                <div key={item.key} className="flex flex-col bg-bg px-5 py-5">
+                    <Link
+                        href={item.manageHref}
+                        className="group inline-flex flex-col focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                     >
-                        {counts[card.key]}
-                    </p>
-                    <div className="mt-auto flex border-t border-line">
-                        <Link
-                            href={card.manageHref}
-                            className="flex-1 py-3 font-mono text-[10px] tracking-[0.12em] uppercase text-text-muted no-underline transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] hover:text-text-mid"
+                        <span
+                            className={`font-serif text-5xl leading-none tabular-nums transition-colors duration-150 group-hover:text-accent-bright ${item.attention ? 'text-accent' : 'text-text-bright'}`}
                         >
-                            Manage
-                        </Link>
-                        <Link
-                            href={card.createHref}
-                            className="py-3 pl-4 font-mono text-[10px] tracking-[0.12em] uppercase transition-opacity duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] hover:opacity-70"
-                            style={{ color: card.accentColor }}
-                        >
-                            + New
-                        </Link>
-                    </div>
+                            {item.count}
+                        </span>
+                        <span className="mt-2 text-sm text-text-dim transition-colors duration-150 group-hover:text-text-mid">
+                            {item.label}
+                        </span>
+                    </Link>
+                    <Link
+                        href={item.createHref}
+                        className="mt-4 inline-flex min-h-8 items-center self-start text-sm text-accent transition-colors duration-150 hover:text-accent-bright"
+                    >
+                        New{' '}
+                        {item.key === 'art' ? 'project' : item.key.slice(0, -1)}
+                    </Link>
                 </div>
             ))}
         </div>

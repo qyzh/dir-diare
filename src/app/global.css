@@ -392,9 +392,7 @@
     z-index: 1;
     transition: color var(--tabs-dur) var(--tabs-ease);
     font-family: var(--font-courier-prime), monospace;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 13px;
 }
 .t-tab[aria-selected='true'] {
     color: var(--tabs-text-active);
@@ -406,7 +404,7 @@
     height: calc(100% - 6px);
     width: 0;
     background: var(--tabs-pill-bg);
-    border: 1px solid rgba(196, 170, 126, 0.35);
+    border: 1px solid var(--tabs-pill-border, var(--color-line));
     transform: translateX(0);
     transition:
         transform var(--tabs-dur) var(--tabs-ease),
@@ -1439,6 +1437,29 @@ pre {
     height: 48px;
     image-rendering: pixelated;
     filter: drop-shadow(0 0 12px rgb(196 170 126 / 0.45));
+}
+
+/* Admin page headers (AdminShell): the same graph paper as the list-page
+   headers, still and quiet. Lines fade out toward the content below. */
+.admin-paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        linear-gradient(
+            to right,
+            color-mix(in srgb, var(--color-line) 45%, transparent) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            color-mix(in srgb, var(--color-line) 45%, transparent) 1px,
+            transparent 1px
+        );
+    background-size: 32px 32px;
+    mask-image: linear-gradient(to bottom, black 35%, transparent 95%);
 }
 
 /* Project covers (cover-plate.tsx): a plate pinned on its own sheet of graph

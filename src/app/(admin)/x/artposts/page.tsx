@@ -3,11 +3,14 @@
 import { artPostsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback } from 'react'
+import { Image01Icon } from '@hugeicons/core-free-icons'
 import { ArtPost } from '@/lib/artpost'
 import UKButton from '@/components/ui/ukbtn'
 import AdminShell from '../_components/AdminShell'
 import ContentListPanel from '../_components/ContentListPanel'
+import ContentRow from '../_components/ContentRow'
 import RowQuickActions from '../_components/RowQuickActions'
+import { formatDate } from '../_components/formatDate'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { inputClassName } from '../_components/formStyles'
 import { useAdminData } from '../_components/useAdminData'
@@ -34,77 +37,82 @@ export default function ArtPostsPage() {
 
     return (
         <AdminShell
-            title="Manage Art"
+            title="Projects"
+            note={isLoading ? null : `${artPosts.length} on show`}
             actions={
                 <Link href="/x/artposts/create">
-                    <UKButton variant="primary">Create New Art Post</UKButton>
+                    <UKButton variant="primary">New project</UKButton>
                 </Link>
             }
         >
-            <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <p className="font-mono text-md uppercase tracking-[0.14em] text-text-dim">
-                    {artPosts.length} art post{artPosts.length === 1 ? '' : 's'}
-                </p>
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-end">
                 <input
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search art posts…"
-                    aria-label="Search art posts"
+                    placeholder="Search title or summary"
+                    aria-label="Search projects"
                     className={`${inputClassName} md:w-72`}
                 />
             </div>
 
             <ContentListPanel
-                title={`Art posts${query.trim() ? ` · ${filtered.length} match` : ''}`}
+                command="ls ~/l"
+                count={`${filtered.length} project${filtered.length === 1 ? '' : 's'}`}
                 isLoading={isLoading}
                 error={error}
                 isEmpty={filtered.length === 0}
                 emptyText={
                     query.trim()
-                        ? 'Nothing matches this search.'
-                        : 'No art posts yet.'
+                        ? 'No projects match this search.'
+                        : 'No projects yet.'
                 }
+                emptyHint={query.trim() ? 'Try a shorter search.' : undefined}
+                emptyIcon={Image01Icon}
                 emptyAction={
                     !query.trim() && (
                         <Link href="/x/artposts/create">
                             <UKButton variant="secondary">
-                                Create your first art post
+                                Add your first project
                             </UKButton>
                         </Link>
                     )
                 }
             >
-                <div className="space-y-1.5">
+                <div>
                     {filtered.map((post) => (
-                        <article
+                        <ContentRow
                             key={post._id}
-                            className="group flex flex-col justify-between gap-3 border border-line bg-bg px-4 py-3 hover:border-text-dim transition-colors duration-150 lg:flex-row lg:items-center"
-                        >
-                            <div className="min-w-0 flex-1">
-                                <h3 className="truncate text-2xl text-text-main font-serif group-hover:text-text-bright transition-colors duration-150">
-                                    {post.title}
-                                </h3>
-                                <p className="mt-0.5 text-md text-text-dim font-mono">
-                                    {new Date(
-                                        post.publishedAt
-                                    ).toLocaleDateString()}
-                                </p>
-                            </div>
-                            <RowQuickActions
-                                editHref={`/x/artposts/edit/${post.slug}`}
-                                disabled={actions.rowBusy === post._id}
-                                onDelete={() =>
-                                    actions.requestDelete({
-                                        id: post._id,
-                                        title: post.title,
-                                        noun: 'art post',
-                                        run: () =>
-                                            artPostsApi.remove(post.slug),
-                                    })
-                                }
-                            />
-                        </article>
+                            href={`/x/artposts/edit/${post.slug}`}
+                            title={post.title}
+                            meta={post.summary}
+                            date={formatDate(post.publishedAt)}
+                            busy={actions.rowBusy === post._id}
+                            leading={
+                                post.image ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        src={post.image}
+                                        alt=""
+                                        className="h-10 w-16 shrink-0 border border-line bg-bg-header object-contain"
+                                    />
+                                ) : undefined
+                            }
+                            actions={
+                                <RowQuickActions
+                                    disabled={actions.rowBusy === post._id}
+                                    onDelete={() =>
+                                        actions.requestDelete({
+                                            id: post._id,
+                                            title: post.title,
+                                            noun: 'project',
+                                            run: () =>
+                                                artPostsApi.remove(post.slug),
+                                        })
+                                    }
+                                />
+                            }
+                        />
                     ))}
                 </div>
             </ContentListPanel>
@@ -112,7 +120,7 @@ export default function ArtPostsPage() {
             <ConfirmDialog
                 open={!!actions.pendingDelete}
                 loading={actions.deleting}
-                title="Delete this art post?"
+                title="Delete this project?"
                 description={
                     <>
                         “{actions.pendingDelete?.title}” will be permanently

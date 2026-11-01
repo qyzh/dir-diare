@@ -8,11 +8,17 @@ import type { Tag } from '@/lib/tags'
 import { labelClassName } from './formStyles'
 
 interface TagPickerProps {
+    /** Hide the built-in label when a surrounding field already names it. */
+    hideLabel?: boolean
     selected: string[]
     onChange: (tags: string[]) => void
 }
 
-export default function TagPicker({ selected, onChange }: TagPickerProps) {
+export default function TagPicker({
+    selected,
+    onChange,
+    hideLabel = false,
+}: TagPickerProps) {
     const [tags, setTags] = useState<Tag[]>([])
     const [loading, setLoading] = useState(true)
 
@@ -36,7 +42,7 @@ export default function TagPicker({ selected, onChange }: TagPickerProps) {
 
     return (
         <div>
-            <label className={labelClassName}>Tags</label>
+            {!hideLabel && <label className={labelClassName}>Tags</label>}
             {loading ? (
                 <p className="text-xs text-text-dim font-mono">
                     Loading tags...
