@@ -6,6 +6,8 @@ interface UKButtonProps extends Omit<
 > {
     variant?: 'primary' | 'secondary' | 'outline' | 'error'
     size?: 'sm' | 'md' | 'lg'
+    /** 'keycap' is the pixel-art look used inside posts; admin keeps 'default'. */
+    look?: 'default' | 'keycap'
     className?: string
     children: React.ReactNode
     onClick?: MouseEventHandler<HTMLButtonElement>
@@ -15,6 +17,7 @@ interface UKButtonProps extends Omit<
 const UKButton: React.FC<UKButtonProps> = ({
     variant = 'primary',
     size = 'md',
+    look = 'default',
     className = '',
     children,
     onClick,
@@ -39,6 +42,22 @@ const UKButton: React.FC<UKButtonProps> = ({
         sm: 'h-8 min-w-8 px-3 text-xs',
         md: 'h-9 px-4 text-[13px]',
         lg: 'h-11 px-6 text-sm',
+    }
+
+    if (look === 'keycap') {
+        return (
+            <button
+                type={type}
+                className={`btn-keycap${className ? ` ${className}` : ''}`}
+                data-variant={variant}
+                data-size={size}
+                onClick={onClick}
+                disabled={disabled}
+                {...props}
+            >
+                {children}
+            </button>
+        )
     }
 
     return (

@@ -48,14 +48,13 @@ export default function AttractiveImage({
 
     const hasDims = Boolean(width && height)
 
-    const imgClass =
-        'block max-w-full h-auto w-full rounded-xl origin-center will-change-transform ' +
-        'transition-[transform,box-shadow,filter] duration-700 ease-in-out ' +
-        'group-hover:scale-[1.02] group-hover:shadow-xl group-hover:brightness-105'
+    const imgClass = 'block h-auto max-w-full'
 
     return (
-        <figure className="my-8 flex w-full max-w-full flex-col items-center sm:-mx-12 sm:w-[calc(100%+6rem)] sm:max-w-[92vw] sm:shrink-0">
-            <div className="group relative flex w-full max-w-none justify-center">
+        <figure className="mdx-figure my-8 flex w-full max-w-full flex-col items-start">
+            <div
+                className={`mdx-plate relative flex justify-center ${hasDims ? 'w-fit max-w-full' : 'w-full'}`}
+            >
                 {hasDims ? (
                     <Image
                         src={normalizedSrc}
@@ -78,7 +77,7 @@ export default function AttractiveImage({
                         height={1200}
                         priority={priority}
                         quality={quality}
-                        sizes="(max-width: 768px) 92vw, 900px"
+                        sizes="(max-width: 768px) 92vw, 700px"
                         className={imgClass}
                         style={{
                             width: '100%',
@@ -89,9 +88,7 @@ export default function AttractiveImage({
                 )}
             </div>
             {alt && (
-                <figcaption className="mt-2 text-sm text-center text-text-mid">
-                    {alt}
-                </figcaption>
+                <figcaption className="mdx-figure__caption">{alt}</figcaption>
             )}
         </figure>
     )
