@@ -1995,3 +1995,92 @@ pre {
     color: var(--color-accent-dim);
     text-align: left;
 }
+
+/* Post contents: a rail runs past every section and inks as you read.
+   Markers reuse the squares from the article h3 (filled) and h4 (hollow). */
+.toc-rail summary:focus-visible,
+.toc-rail-link:focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 3px;
+}
+.toc-rail-sign::before {
+    content: '+';
+}
+.toc-rail[open] .toc-rail-sign::before {
+    content: '\2212';
+}
+.toc-rail-item {
+    --toc-top: var(--color-line);
+    --toc-bottom: var(--color-line);
+    --toc-marker: var(--color-line);
+    position: relative;
+    padding-left: 26px;
+}
+.toc-rail-item::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(var(--toc-top) 50%, var(--toc-bottom) 50%);
+}
+.toc-rail-item:first-child::before {
+    top: 50%;
+}
+.toc-rail-item:last-child::before {
+    bottom: 50%;
+}
+.toc-rail-item::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    transform: translateY(-50%);
+    background: var(--toc-marker);
+    border: 1px solid var(--toc-marker);
+}
+.toc-rail-item[data-level='3']::after {
+    background: var(--color-bg);
+}
+.toc-rail-item[data-state='passed'] {
+    --toc-top: var(--color-accent-dim);
+    --toc-bottom: var(--color-accent-dim);
+    --toc-marker: var(--color-accent-dim);
+}
+.toc-rail-item[data-state='active'] {
+    --toc-top: var(--color-accent-dim);
+    --toc-marker: var(--color-accent);
+}
+.toc-rail-item[data-state='active']::after {
+    left: -1px;
+    width: 9px;
+    height: 9px;
+}
+.toc-rail-link {
+    display: block;
+    padding: 6px 0;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--color-text-mid);
+    text-decoration: none;
+    transition: color var(--duration-quick) var(--ease-smooth-out);
+}
+.toc-rail-item[data-level='3'] .toc-rail-link {
+    margin-left: 14px;
+}
+.toc-rail-item[data-state='passed'] .toc-rail-link {
+    color: var(--color-text-dim);
+}
+.toc-rail-item[data-state='active'] .toc-rail-link,
+.toc-rail-link:hover {
+    color: var(--color-text-bright);
+}
+@media (prefers-reduced-motion: reduce) {
+    .toc-rail-link {
+        transition: none;
+    }
+}
