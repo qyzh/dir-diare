@@ -103,15 +103,10 @@ export default function PostRenderer({
                             <PostCitation citation={citation} />
                         </TStaggerLine>
                     )}
-                    {relatedPosts && relatedPosts.length > 0 && (
-                        <TStaggerLine index={3} className="block">
-                            <RelatedPosts posts={relatedPosts} />
-                        </TStaggerLine>
-                    )}
-                    <TStaggerLine index={4} className="block">
+                    <TStaggerLine index={3} className="block">
                         <ArticleFooter
                             backHref="/w"
-                            backLabel="back to journal"
+                            backLabel="Back to journal"
                             tags={tags}
                             slug={isDraftPreview ? undefined : post.slug}
                             kudos={post.kudos ?? 0}
@@ -122,7 +117,14 @@ export default function PostRenderer({
                                 summary: post.summary,
                                 path: `/w/${post.slug}`,
                             }}
-                        />
+                        >
+                            {relatedPosts && relatedPosts.length > 0 ? (
+                                <RelatedPosts
+                                    posts={relatedPosts}
+                                    tags={tags}
+                                />
+                            ) : null}
+                        </ArticleFooter>
                     </TStaggerLine>
                 </TStagger>
                 <SelectionShare slug={post.slug} title={post.title} />
