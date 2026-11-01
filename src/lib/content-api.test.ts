@@ -77,7 +77,7 @@ describe('Content-kind HTTP interface', () => {
         const response = await collection.POST(post({ any: 1 }))
         expect(response.status).toBe(201)
         expect(await response.json()).toEqual({ id: 'new', secret: true })
-        expect(adapter.tag).toHaveBeenCalledWith('things', 'default')
+        expect(adapter.tag).toHaveBeenCalledWith('things', { expire: 0 })
         expect(adapter.path.mock.calls).toEqual([['/t']])
     })
 
@@ -136,8 +136,8 @@ describe('Content-kind HTTP interface', () => {
         })
         await tags.POST(post({}))
         expect(adapter.tag.mock.calls).toEqual([
-            ['things', 'default'],
-            ['posts', 'default'],
+            ['things', { expire: 0 }],
+            ['posts', { expire: 0 }],
         ])
     })
 
