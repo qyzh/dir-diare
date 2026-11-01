@@ -21,7 +21,7 @@ function invalidate<T>(
     ref: { key?: string; item?: T | null }
 ) {
     for (const tag of [kind.cacheTag, ...(kind.relatedCacheTags ?? [])])
-        revalidateTag(tag, 'default')
+        revalidateTag(tag, { expire: 0 })
     const paths = [kind.listPath, ...(kind.detailPaths?.(ref) ?? [])]
     for (const path of new Set(paths)) revalidatePath(path)
 }
