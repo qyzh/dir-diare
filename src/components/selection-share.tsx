@@ -3,9 +3,9 @@
 import {
     useCallback,
     useEffect,
+    useLayoutEffect,
     useRef,
     useState,
-    useLayoutEffect,
 } from 'react'
 import { createPortal } from 'react-dom'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -13,7 +13,6 @@ import {
     Link01Icon,
     Image01Icon,
     Share08Icon,
-    Tick01Icon,
 } from '@hugeicons/core-free-icons'
 import {
     computeMenuPlacement,
@@ -22,6 +21,12 @@ import {
     type TriggerRect,
 } from '@/lib/popover-placement'
 import {
+    SELECTION_SETTLE_MS,
+    anchorInView,
+    pointerOffset,
+    shareableSelection,
+} from '@/lib/selection-share'
+import {
     copyText,
     describeShareOutcome,
     getStoryShare,
@@ -29,33 +34,64 @@ import {
 } from '@/lib/share-utils'
 
 const ARTICLE_SELECTOR = 'article.journal-article-body'
-const MIN_LENGTH = 35
-const MAX_LENGTH = 1200
 
-const ITEM = [
-    'w-full flex items-center gap-2.5 px-2.5 py-3 sm:py-2',
-    'text-left font-mono text-xs tracking-wide text-text-main',
-    'hover:bg-bg-hover transition-colors touch-manipulation',
-    'cursor-pointer',
+const ACTION = [
+    'flex h-11 items-center gap-2 px-3.5 sm:h-9',
+    'font-mono text-xs tracking-wide whitespace-nowrap',
+    'transition-colors duration-200 touch-manipulation cursor-pointer',
+    'hover:text-text-bright focus-visible:outline-none focus-visible:text-text-bright',
+    'focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent/50',
+    'disabled:pointer-events-none disabled:opacity-50',
 ].join(' ')
 
-const ITEM_BUSY = ITEM + ' disabled:opacity-50 disabled:pointer-events-none'
+const ACTION_PRIMARY = `${ACTION} text-accent-bright`
+const ACTION_SECONDARY = `${ACTION} border-l border-dashed border-line text-text-mid`
 
-function sameAnchor(a: TriggerRect | null, b: TriggerRect): boolean {
-    if (!a) return false
+interface Selected {
+    text: string
+    anchor: TriggerRect
+}
+
+function sameSelection(a: Selected | null, b: Selected): boolean {
     return (
-        a.top === b.top &&
-        a.left === b.left &&
-        a.right === b.right &&
-        a.bottom === b.bottom
+        !!a &&
+        a.text === b.text &&
+        a.anchor.top === b.anchor.top &&
+        a.anchor.left === b.anchor.left &&
+        a.anchor.right === b.anchor.right &&
+        a.anchor.bottom === b.anchor.bottom
     )
 }
 
-function isAnchorInArticle(
-    node: Node | null,
-    container: HTMLElement | null
-): boolean {
-    return Boolean(container && node && container.contains(node))
+/** The passage selected inside the article, with the line the menu hangs from. */
+function readSelection(): Selected | null {
+    const container = document.querySelector(ARTICLE_SELECTOR)
+    const sel = window.getSelection()
+    if (!container || !sel || sel.isCollapsed || sel.rangeCount === 0)
+        return null
+    const range = sel.getRangeAt(0)
+    if (!container.contains(range.commonAncestorContainer)) return null
+    const text = shareableSelection(range.toString())
+    if (!text) return null
+    const rects = range.getClientRects()
+    if (!rects.length) return null
+    const last = rects[rects.length - 1]
+    return {
+        text,
+        anchor: {
+            top: last.top,
+            left: last.left,
+            right: last.right,
+            bottom: last.bottom,
+        },
+    }
+}
+
+function inView(anchor: TriggerRect): boolean {
+    return anchorInView(anchor, {
+        width: window.innerWidth,
+        height: window.innerHeight,
+    })
 }
 
 export interface SelectionShareProps {
@@ -67,43 +103,46 @@ export interface SelectionShareProps {
     basePath?: string
 }
 
+/**
+ * A slim bar that follows a passage the reader selects in the article.
+ *
+ * It waits for the selection to settle before it appears, so it never opens
+ * under a pointer that is still dragging, and it never takes focus from the
+ * text, so keyboard selection keeps working. Scrolling moves the bar with
+ * the passage; the bar goes away only when the passage leaves the screen or
+ * the selection is cleared.
+ */
 export default function SelectionShare({
     slug,
     title = slug,
     basePath = '/w',
 }: SelectionShareProps) {
-    const [open, setOpen] = useState(false)
-    const [text, setText] = useState('')
-    const [anchor, setAnchor] = useState<TriggerRect | null>(null)
+    const [selected, setSelected] = useState<Selected | null>(null)
     const [placement, setPlacement] = useState<Placement | null>(null)
-    const [busy, setBusy] = useState<null | 'link' | 'share'>(null)
+    const [pointerX, setPointerX] = useState(0)
+    const [busy, setBusy] = useState<null | 'quote' | 'image'>(null)
     const [toast, setToast] = useState<string | null>(null)
-    const [copiedKey, setCopiedKey] = useState<null | 'link'>(null)
     const [mounted, setMounted] = useState(false)
 
     const panelRef = useRef<HTMLDivElement>(null)
-    const containerRef = useRef<HTMLElement | null>(null)
-    const lastTextRef = useRef<string>('')
-    const lastAnchorRef = useRef<TriggerRect | null>(null)
-    const rafRef = useRef<number>(0)
+    const settleRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const frameRef = useRef(0)
     const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+    // A mouse or pen button is down, so the selection may still be changing.
+    const pressedRef = useRef(false)
+    // The pointer went down on the bar; some browsers clear the selection
+    // when a button is pressed, and the bar must survive until the click.
+    const inPanelRef = useRef(false)
     const actionGuardRef = useRef(false)
 
     useEffect(() => setMounted(true), [])
 
-    // Locate the article scope once mounted. Re-queried cheaply on each
-    // selection so a re-render of the article doesn't lose the handle.
-    useEffect(() => {
-        if (typeof document !== 'undefined') {
-            containerRef.current = document.querySelector(ARTICLE_SELECTOR)
-        }
-    }, [])
-
+    const open = selected !== null
     const story = getStoryShare({
         kind: 'excerpt',
         slug,
         title,
-        text,
+        text: selected?.text ?? '',
         path: `${basePath}/${slug}`,
     })
 
@@ -111,42 +150,24 @@ export default function SelectionShare({
         typeof navigator !== 'undefined' &&
         typeof (navigator as { canShare?: unknown }).canShare === 'function'
 
-    const clearSelection = useCallback(() => {
-        const sel = window.getSelection()
-        if (sel) sel.removeAllRanges()
-    }, [])
-
-    const close = useCallback(() => {
-        setOpen(false)
-        setText('')
-        setAnchor(null)
-        setPlacement(null)
-        lastTextRef.current = ''
-        lastAnchorRef.current = null
-    }, [])
-
+    /** Closes the bar and drops the selection behind it. */
     const dismiss = useCallback(() => {
-        close()
-        clearSelection()
-    }, [close, clearSelection])
+        setSelected(null)
+        window.getSelection()?.removeAllRanges()
+    }, [])
 
-    const flashCopied = (k: 'link') => {
-        setCopiedKey(k)
-        setTimeout(() => setCopiedKey(null), 1800)
-    }
-
-    const showToast = (m: string) => {
+    const showToast = useCallback((message: string) => {
         if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
-        setToast(m)
+        setToast(message)
         toastTimerRef.current = setTimeout(() => setToast(null), 2400)
-    }
+    }, [])
 
     const measure = useCallback(() => {
         const panel = panelRef.current
-        if (!panel || !anchor) return
+        if (!panel || !selected) return
         const m = panel.getBoundingClientRect()
         const next = computeMenuPlacement({
-            trigger: anchor,
+            trigger: selected.anchor,
             menu: { width: m.width, height: m.height },
             viewport: {
                 width: window.innerWidth,
@@ -154,17 +175,16 @@ export default function SelectionShare({
             },
         })
         setPlacement((prev) => (samePlacement(prev, next) ? prev : next))
-    }, [anchor])
+        setPointerX(pointerOffset(selected.anchor.right, next.left, m.width))
+    }, [selected])
 
-    const onCopyLink = async () => {
+    const onCopyQuote = async () => {
         if (busy) return
         actionGuardRef.current = true
-        setBusy('link')
+        setBusy('quote')
         try {
-            const ok = await copyText(story.text)
-            if (ok) {
-                flashCopied('link')
-                showToast('Copied to clipboard')
+            if (await copyText(story.text)) {
+                showToast('Quote copied')
                 dismiss()
             } else {
                 showToast('Copy failed — press Ctrl+C')
@@ -178,7 +198,7 @@ export default function SelectionShare({
     const onShareImage = async () => {
         if (busy) return
         actionGuardRef.current = true
-        setBusy('share')
+        setBusy('image')
         try {
             const message = describeShareOutcome(await shareStoryImage(story))
             if (message) showToast(message)
@@ -189,102 +209,111 @@ export default function SelectionShare({
         }
     }
 
-    const updateFromSelection = useCallback(() => {
-        if (typeof document === 'undefined') return
-        if (actionGuardRef.current) return
-        const container =
-            containerRef.current ??
-            (containerRef.current = document.querySelector(ARTICLE_SELECTOR))
-        const sel = window.getSelection()
-        if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
-            if (open) close()
-            return
-        }
-        const range = sel.getRangeAt(0)
-        const selectionText = range.toString()
-        if (
-            !selectionText ||
-            selectionText.length < MIN_LENGTH ||
-            selectionText.length > MAX_LENGTH
-        ) {
-            if (open) close()
-            return
-        }
-        const common = range.commonAncestorContainer
-        if (!isAnchorInArticle(common, container)) {
-            if (open) close()
-            return
-        }
-        const rects = range.getClientRects()
-        if (!rects.length) {
-            if (open) close()
-            return
-        }
-        const r = rects[rects.length - 1]
-        const anchorRect: TriggerRect = {
-            top: r.top,
-            left: r.left,
-            right: r.right,
-            bottom: r.bottom,
-        }
-        if (
-            open &&
-            lastTextRef.current === selectionText &&
-            sameAnchor(lastAnchorRef.current, anchorRect)
-        ) {
-            return
-        }
-        lastTextRef.current = selectionText
-        lastAnchorRef.current = anchorRect
-        setText(selectionText)
-        setAnchor(anchorRect)
-        setOpen(true)
-    }, [open, close])
-
-    // Selection + pointer listeners.
+    // Follow the selection: open once it settles, close when it is gone.
     useEffect(() => {
         if (!mounted) return
-        let running = false
-        const run = () => {
-            running = true
-            updateFromSelection()
-            running = false
+
+        const sync = () => {
+            if (
+                actionGuardRef.current ||
+                pressedRef.current ||
+                inPanelRef.current
+            )
+                return
+            const next = readSelection()
+            if (!next || !inView(next.anchor)) {
+                setSelected(null)
+                return
+            }
+            setSelected((prev) => (sameSelection(prev, next) ? prev : next))
         }
-        const debounced = () => {
-            if (running) return
-            if (rafRef.current) cancelAnimationFrame(rafRef.current)
-            rafRef.current = requestAnimationFrame(() => {
-                run()
+
+        const settle = (delay: number) => {
+            if (settleRef.current) clearTimeout(settleRef.current)
+            settleRef.current = setTimeout(sync, delay)
+        }
+
+        const onSelectionChange = () => {
+            const sel = window.getSelection()
+            // A cleared selection takes the bar with it right away.
+            settle(!sel || sel.isCollapsed ? 0 : SELECTION_SETTLE_MS)
+        }
+
+        const onPointerDown = (e: PointerEvent) => {
+            if (panelRef.current?.contains(e.target as Node)) {
+                inPanelRef.current = true
+                return
+            }
+            if (e.pointerType === 'touch') return
+            // A mouse press elsewhere starts a new selection or clears the old
+            // one; either way the old bar has nothing left to point at. A
+            // touch is left alone: it may be a scroll, and a tap that clears
+            // the selection arrives as a selection change.
+            pressedRef.current = true
+            setSelected(null)
+        }
+
+        const onPointerEnd = () => {
+            pressedRef.current = false
+            inPanelRef.current = false
+            settle(60)
+        }
+
+        // The anchor is a viewport rect, so scrolling moves it. Follow the
+        // passage instead of closing, let go once its line is off screen, and
+        // bring the bar back when the passage scrolls into view again.
+        const onScroll = () => {
+            if (frameRef.current) return
+            frameRef.current = requestAnimationFrame(() => {
+                frameRef.current = 0
+                if (
+                    actionGuardRef.current ||
+                    pressedRef.current ||
+                    inPanelRef.current
+                )
+                    return
+                const next = readSelection()
+                setSelected((prev) => {
+                    if (!next || !inView(next.anchor)) return null
+                    return sameSelection(prev, next) ? prev : next
+                })
             })
         }
-        document.addEventListener('selectionchange', debounced)
-        document.addEventListener('pointerup', debounced)
-        document.addEventListener('touchend', debounced)
 
-        const onKey = (e: KeyboardEvent) => {
+        const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') dismiss()
         }
-        const onScroll = () => dismiss()
-        const onDown = (e: PointerEvent) => {
-            const t = e.target as Node
-            if (panelRef.current?.contains(t)) return
-            dismiss()
-        }
-        document.addEventListener('keydown', onKey)
-        window.addEventListener('scroll', onScroll, true)
-        document.addEventListener('pointerdown', onDown)
+
+        document.addEventListener('selectionchange', onSelectionChange)
+        document.addEventListener('pointerdown', onPointerDown)
+        document.addEventListener('pointerup', onPointerEnd)
+        document.addEventListener('pointercancel', onPointerEnd)
+        document.addEventListener('keydown', onKeyDown)
+        window.addEventListener('scroll', onScroll, {
+            capture: true,
+            passive: true,
+        })
 
         return () => {
-            if (rafRef.current) cancelAnimationFrame(rafRef.current)
-            document.removeEventListener('selectionchange', debounced)
-            document.removeEventListener('pointerup', debounced)
-            document.removeEventListener('touchend', debounced)
-            document.removeEventListener('keydown', onKey)
-            window.removeEventListener('scroll', onScroll, true)
-            document.removeEventListener('pointerdown', onDown)
+            if (settleRef.current) clearTimeout(settleRef.current)
+            if (frameRef.current) cancelAnimationFrame(frameRef.current)
+            document.removeEventListener('selectionchange', onSelectionChange)
+            document.removeEventListener('pointerdown', onPointerDown)
+            document.removeEventListener('pointerup', onPointerEnd)
+            document.removeEventListener('pointercancel', onPointerEnd)
+            document.removeEventListener('keydown', onKeyDown)
+            window.removeEventListener('scroll', onScroll, { capture: true })
         }
-    }, [mounted, updateFromSelection, dismiss])
+    }, [mounted, dismiss])
 
+    useEffect(
+        () => () => {
+            if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+        },
+        []
+    )
+
+    // Place the bar next to the passage, and again whenever the passage moves.
     useLayoutEffect(() => {
         if (!open) {
             setPlacement(null)
@@ -308,60 +337,44 @@ export default function SelectionShare({
         }
     }, [open, measure])
 
-    // Focus trap for the two menu items (arrow keys).
-    useEffect(() => {
-        if (!open || !placement) return
-        const items = [
-            panelRef.current?.querySelector<HTMLButtonElement>(
-                '[data-ss-item="link"]'
-            ),
-            panelRef.current?.querySelector<HTMLButtonElement>(
-                '[data-ss-item="image"]'
-            ),
-        ].filter(Boolean) as HTMLButtonElement[]
-        if (!items.length) return
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-            const i = items.indexOf(document.activeElement as HTMLButtonElement)
-            if (i === -1) return
-            const next =
-                e.key === 'ArrowDown'
-                    ? (i + 1) % items.length
-                    : (i - 1 + items.length) % items.length
-            items[next].focus()
-        }
-        document.addEventListener('keydown', onKey)
-        items[0]?.focus({ preventScroll: true })
-        return () => {
-            document.removeEventListener('keydown', onKey)
-        }
-    }, [open, placement])
+    // Arrow keys move between the two actions once focus is on the bar.
+    const onPanelKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        const step =
+            e.key === 'ArrowRight' || e.key === 'ArrowDown'
+                ? 1
+                : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+                  ? -1
+                  : 0
+        if (!step) return
+        const items = Array.from(
+            e.currentTarget.querySelectorAll<HTMLButtonElement>('button')
+        )
+        const i = items.indexOf(document.activeElement as HTMLButtonElement)
+        if (i === -1) return
+        e.preventDefault()
+        items[(i + step + items.length) % items.length].focus()
+    }
 
     if (!mounted) return null
 
+    const below = placement?.side !== 'above'
+
     return (
         <>
-            {open && mounted
+            {open
                 ? createPortal(
                       <div className="pointer-events-none fixed inset-0 z-[300]">
                           <div
                               ref={panelRef}
-                              role="dialog"
-                              aria-modal="false"
+                              role="toolbar"
                               aria-label="Share selection"
-                              className={[
-                                  'pointer-events-auto absolute overflow-y-auto overscroll-contain',
-                                  'w-[232px] max-w-[calc(100vw-16px)]',
-                                  'border border-line bg-bg-card',
-                                  'shadow-[0_8px_28px_rgba(0,0,0,0.45)]',
-                                  'p-1.5',
-                              ].join(' ')}
+                              onKeyDown={onPanelKeyDown}
+                              className="pointer-events-auto absolute flex max-w-[calc(100vw-16px)] items-stretch border border-line bg-bg-header"
                               style={
                                   placement
                                       ? {
                                             top: placement.top,
                                             left: placement.left,
-                                            maxHeight: placement.maxHeight,
                                         }
                                       : {
                                             top: 0,
@@ -370,81 +383,69 @@ export default function SelectionShare({
                                         }
                               }
                           >
-                              <div className="px-2 pt-1.5 pb-2">
-                                  <p className="font-mono text-[10px] tracking-[0.08em] uppercase text-text-muted">
-                                      Share selection
-                                  </p>
-                                  <p className="mt-1 font-mono text-[11px] leading-[1.4] text-text-dim line-clamp-2 break-words">
-                                      {story.preview}
-                                  </p>
-                              </div>
-
-                              <div className="h-px bg-line/60 my-1" />
+                              {/* The pointer is a rotated square whose two inner edges
+                                  are the bar's border; it points at the passage's end. */}
+                              <span
+                                  aria-hidden="true"
+                                  className={[
+                                      'absolute h-2 w-2 rotate-45 bg-bg-header',
+                                      below
+                                          ? '-top-[5px] border-t border-l border-line'
+                                          : '-bottom-[5px] border-r border-b border-line',
+                                  ].join(' ')}
+                                  style={{ left: pointerX - 4 }}
+                              />
 
                               <button
-                                  data-ss-item="link"
                                   type="button"
-                                  onClick={onCopyLink}
+                                  onClick={onCopyQuote}
                                   disabled={busy !== null}
-                                  className={ITEM_BUSY}
+                                  className={ACTION_PRIMARY}
                               >
                                   <HugeiconsIcon
-                                      icon={
-                                          copiedKey === 'link'
-                                              ? Tick01Icon
-                                              : Link01Icon
-                                      }
+                                      icon={Link01Icon}
                                       size={14}
-                                      className="shrink-0 text-text-mid"
+                                      className="shrink-0"
                                   />
-                                  <span className="flex-1">
-                                      {copiedKey === 'link'
-                                          ? 'Copied!'
-                                          : busy === 'link'
-                                            ? 'Copying…'
-                                            : 'Copy link'}
-                                  </span>
+                                  {busy === 'quote' ? 'Copying…' : 'Copy quote'}
                               </button>
 
                               <button
-                                  data-ss-item="image"
                                   type="button"
                                   onClick={onShareImage}
                                   disabled={busy !== null}
-                                  className={ITEM_BUSY}
+                                  title={
+                                      canShareFile
+                                          ? 'Share the quote as an image'
+                                          : 'Your browser can’t share files, so this saves the image'
+                                  }
+                                  className={ACTION_SECONDARY}
                               >
                                   <HugeiconsIcon
                                       icon={
-                                          busy === 'share'
+                                          busy === 'image'
                                               ? Share08Icon
                                               : Image01Icon
                                       }
                                       size={14}
-                                      className="shrink-0 text-text-mid"
+                                      className="shrink-0"
                                   />
-                                  <span className="flex-1">
-                                      {busy === 'share'
-                                          ? 'Preparing…'
-                                          : 'Share as image'}
-                                  </span>
+                                  {busy === 'image'
+                                      ? 'Preparing…'
+                                      : canShareFile
+                                        ? 'Share image'
+                                        : 'Save image'}
                               </button>
-
-                              {!canShareFile ? (
-                                  <p className="px-2.5 pb-1.5 -mt-1 font-mono text-[10px] leading-[1.4] text-text-muted">
-                                      Your browser can&apos;t share files — will
-                                      download instead.
-                                  </p>
-                              ) : null}
                           </div>
                       </div>,
                       document.body
                   )
                 : null}
 
-            {mounted && toast
+            {toast
                 ? createPortal(
                       <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[300] flex justify-center px-4 sm:inset-x-auto sm:top-20 sm:right-6 sm:bottom-auto sm:px-0">
-                          <div className="max-w-full border border-line bg-bg-hover px-3 py-2 text-center font-mono text-[11px] tracking-wide text-text-main animate-[toast-in_200ms_ease-out]">
+                          <div className="max-w-full border border-line bg-bg-header px-3 py-2 text-center font-mono text-[11px] tracking-wide text-text-main animate-[toast-in_200ms_ease-out]">
                               {toast}
                           </div>
                       </div>,

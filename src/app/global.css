@@ -750,8 +750,10 @@
 }
 
 ::selection {
-    background-color: #47a3f3;
-    color: #fefefe;
+    /* The accent gold at a third of its strength, so the passage reads as
+       highlighted in ink rather than lit up in browser blue. */
+    background-color: rgb(196 170 126 / 0.32);
+    color: var(--color-text-bright);
 }
 
 :root {
