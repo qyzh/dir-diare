@@ -29,10 +29,12 @@ export default async function sitemap() {
         lastModified: post.updatedAt || post.publishedAt || now,
     }))
 
-    const tagRoutes = tags.map((tag) => ({
-        url: `${SITE_URL}/w/tags/${tag.slug}`,
-        lastModified: now,
-    }))
+    const tagRoutes = tags
+        .filter((tag) => posts.some((post) => post.tags?.includes(tag.name)))
+        .map((tag) => ({
+            url: `${SITE_URL}/w/tags/${tag.slug}`,
+            lastModified: now,
+        }))
 
     return [...staticRoutes, ...writingRoutes, ...artRoutes, ...tagRoutes]
 }
