@@ -1,8 +1,11 @@
 import Link from 'next/link'
+import { VortexField } from '@/components/vortex-field'
 
 export default function NotFound() {
     return (
-        <main className="bg-bg text-text-main font-body min-h-svh flex flex-col justify-end px-[var(--page-pad)] pb-[clamp(3rem,8vh,5rem)]">
+        <main className="bg-bg text-text-main font-body relative isolate min-h-svh overflow-hidden flex flex-col justify-end px-[var(--page-pad)] pb-[clamp(3rem,8vh,5rem)]">
+            <VortexField />
+
             <p className="text-[0.65rem] tracking-[0.18em] uppercase text-text-muted mb-6">
                 HTTP · 404
             </p>
