@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ObjectId } from 'mongodb'
-import { createTag, deleteTag, updateTag } from './tags'
+import { createTag, deleteTag, tagPageExists, updateTag } from './tags'
 import { ContentConflictError } from './content-validation'
 
 const db = vi.hoisted(() => ({
@@ -10,6 +10,7 @@ const db = vi.hoisted(() => ({
     tagDelete: vi.fn(),
     postCount: vi.fn(),
     postRename: vi.fn(),
+    postFindOne: vi.fn(),
     collection: vi.fn(),
 }))
 vi.mock('./mongodb', () => ({
@@ -29,7 +30,11 @@ beforeEach(() => {
     vi.clearAllMocks()
     db.collection.mockImplementation((name: string) =>
         name === 'dirpost'
-            ? { countDocuments: db.postCount, updateMany: db.postRename }
+            ? {
+                  countDocuments: db.postCount,
+                  updateMany: db.postRename,
+                  findOne: db.postFindOne,
+              }
             : {
                   findOne: db.tagFindOne,
                   findOneAndUpdate: db.tagUpdate,
@@ -43,6 +48,7 @@ beforeEach(() => {
     db.tagDelete.mockResolvedValue({ deletedCount: 1 })
     db.postCount.mockResolvedValue(0)
     db.postRename.mockResolvedValue({})
+    db.postFindOne.mockResolvedValue(null)
 })
 
 describe('Tag identity: name and slug', () => {
@@ -97,6 +103,25 @@ describe('Tag identity: name and slug', () => {
         expect(await updateTag(String(id), 'Anything')).toBeNull()
         expect(await deleteTag(String(id))).toBe(false)
         expect(db.postRename).not.toHaveBeenCalled()
+    })
+})
+
+describe('Tag page existence', () => {
+    it('exists only while a published Post carries the Tag', async () => {
+        db.tagFindOne.mockResolvedValue(stored('Books', 'books'))
+        expect(await tagPageExists('books')).toBe(false)
+
+        db.postFindOne.mockResolvedValue({ _id: new ObjectId() })
+        expect(await tagPageExists('books')).toBe(true)
+        expect(db.postFindOne).toHaveBeenLastCalledWith(
+            { status: 'published', tags: 'Books' },
+            { projection: { _id: 1 } }
+        )
+    })
+
+    it('does not exist for an unknown slug', async () => {
+        expect(await tagPageExists('missing')).toBe(false)
+        expect(db.postFindOne).not.toHaveBeenCalled()
     })
 })
 

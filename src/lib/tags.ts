@@ -8,7 +8,11 @@ import {
     requiredText,
     textFields,
 } from './content-validation'
-import { countPostsWithTag, renamePostTag } from './posts'
+import {
+    countPostsWithTag,
+    hasPublishedPostWithTag,
+    renamePostTag,
+} from './posts'
 import type { ContentKind } from './content-kind'
 
 export { toTagSlug } from './tag-slug'
@@ -38,6 +42,17 @@ export const getTagBySlug = unstable_cache(
     ['tag-by-slug'],
     { tags: [CACHE_TAG] }
 )
+
+/**
+ * A Tag page exists only while a published Post carries the Tag, the same rule
+ * the page applies. The proxy uses this to answer an empty or unknown Tag with
+ * the real 404 page.
+ */
+export async function tagPageExists(slug: string): Promise<boolean> {
+    const tagDoc = await getDocumentByField<Tag>('dirtags', 'slug', slug)
+    if (!tagDoc) return false
+    return hasPublishedPostWithTag(tagDoc.name)
+}
 
 function tagFields(name: unknown, description?: unknown, icon?: unknown) {
     const normalizedName = requiredText(name, 'name').trim()

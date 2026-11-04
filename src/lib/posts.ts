@@ -66,6 +66,20 @@ const readPostBySlug = unstable_cache(
 )
 
 /**
+ * Whether `/w/<slug>` can show anything: a Post with this slug exists, draft or
+ * published. Drafts count because an admin viewer may open one; the page still
+ * hides a draft from everyone else. The proxy uses this to answer a slug that
+ * matches nothing with the real 404 page.
+ */
+export async function postPageExists(slug: string): Promise<boolean> {
+    const db = await getDb()
+    const doc = await db
+        .collection(COLLECTION_NAME)
+        .findOne({ slug }, { projection: { _id: 1 } })
+    return doc !== null
+}
+
+/**
  * The only reads that may return a draft. A draft is visible to admin
  * viewers alone; any other viewer gets the published list or `null`.
  */
@@ -134,6 +148,18 @@ export async function createPost(input: unknown): Promise<Post> {
 export async function countPostsWithTag(name: string): Promise<number> {
     const db = await getDb()
     return db.collection(COLLECTION_NAME).countDocuments({ tags: name })
+}
+
+/** Whether any published Post carries this tag name. */
+export async function hasPublishedPostWithTag(name: string): Promise<boolean> {
+    const db = await getDb()
+    const doc = await db
+        .collection(COLLECTION_NAME)
+        .findOne(
+            { status: 'published', tags: name },
+            { projection: { _id: 1 } }
+        )
+    return doc !== null
 }
 
 /** Rewrites a tag name on every Post that carries it, dropping duplicates. */
