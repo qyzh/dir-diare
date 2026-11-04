@@ -1,5 +1,10 @@
 import { unstable_cache } from 'next/cache'
-import { getAllDocuments, getDocumentByField, makeCrud } from './db-helpers'
+import {
+    getAllDocuments,
+    getDb,
+    getDocumentByField,
+    makeCrud,
+} from './db-helpers'
 import { AUTHORIZED_USER } from './constants'
 import {
     contentRecord,
@@ -46,6 +51,18 @@ export const getArtPostBySlug = unstable_cache(
     ['artpost-by-slug'],
     { tags: [CACHE_TAG] }
 )
+/**
+ * Whether `/l/<slug>` can show anything: a Project with this slug exists. The
+ * proxy uses this to answer a slug that matches nothing with the real 404 page.
+ */
+export async function artPostPageExists(slug: string): Promise<boolean> {
+    const db = await getDb()
+    const doc = await db
+        .collection('dirart')
+        .findOne({ slug }, { projection: { _id: 1 } })
+    return doc !== null
+}
+
 function artPostFields(input: unknown): Partial<ArtPost> {
     const body = contentRecord(input)
     const fields = textFields(body, ['title', 'content', 'summary', 'image'])
