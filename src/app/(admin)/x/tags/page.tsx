@@ -1,6 +1,5 @@
 'use client'
 
-import { tagsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -12,7 +11,9 @@ import ContentRow from '../_components/ContentRow'
 import RowQuickActions from '../_components/RowQuickActions'
 import { inputClassName } from '../_components/formStyles'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
-import { useAdminData } from '../_components/useAdminData'
+import { tagAdmin } from '../_components/content/kinds/tags'
+import { editHref } from '../_components/content/contentEditor'
+import { useContentList } from '../_components/content/useContentList'
 import { useContentActions } from '../_components/useContentActions'
 import { useSearchFilter } from '../_components/useSearchFilter'
 import { resolveHugeIcon } from '@/lib/icon-registry'
@@ -25,12 +26,7 @@ function TagIcon({ name }: { name?: string }) {
 }
 
 export default function TagsManagePage() {
-    const {
-        data: tags,
-        isLoading,
-        error,
-        refresh,
-    } = useAdminData<Tag>('/api/tags')
+    const { data: tags, isLoading, error, refresh } = useContentList(tagAdmin)
     const actions = useContentActions(refresh)
     const { query, setQuery, filtered } = useSearchFilter(
         tags,
@@ -48,7 +44,7 @@ export default function TagsManagePage() {
             title="Tags"
             note={isLoading ? null : `${tags.length} in use`}
             actions={
-                <Link href="/x/tags/create">
+                <Link href={tagAdmin.paths.create}>
                     <UKButton variant="primary">New tag</UKButton>
                 </Link>
             }
@@ -81,7 +77,7 @@ export default function TagsManagePage() {
                 emptyIcon={Tag01Icon}
                 emptyAction={
                     !query.trim() && (
-                        <Link href="/x/tags/create">
+                        <Link href={tagAdmin.paths.create}>
                             <UKButton variant="secondary">
                                 Create your first tag
                             </UKButton>
@@ -93,7 +89,7 @@ export default function TagsManagePage() {
                     {filtered.map((tag) => (
                         <ContentRow
                             key={tag._id}
-                            href={`/x/tags/edit/${tag._id}`}
+                            href={editHref(tagAdmin, tag)}
                             title={tag.name}
                             meta={tag.description || 'No description'}
                             busy={actions.rowBusy === tag._id}
@@ -118,7 +114,8 @@ export default function TagsManagePage() {
                                             id: tag._id,
                                             title: tag.name,
                                             noun: 'tag',
-                                            run: () => tagsApi.remove(tag._id),
+                                            run: () =>
+                                                tagAdmin.api.remove(tag._id),
                                         })
                                     }
                                 />

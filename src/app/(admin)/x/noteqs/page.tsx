@@ -1,6 +1,5 @@
 'use client'
 
-import { noteqsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { Message01Icon } from '@hugeicons/core-free-icons'
@@ -13,7 +12,9 @@ import RowQuickActions from '../_components/RowQuickActions'
 import { formatDate } from '../_components/formatDate'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { inputClassName } from '../_components/formStyles'
-import { useAdminData } from '../_components/useAdminData'
+import { noteAdmin } from '../_components/content/kinds/notes'
+import { editHref } from '../_components/content/contentEditor'
+import { useContentList } from '../_components/content/useContentList'
 import { useContentActions } from '../_components/useContentActions'
 import { useSearchFilter } from '../_components/useSearchFilter'
 
@@ -23,7 +24,7 @@ export default function NoteQsPage() {
         isLoading,
         error,
         refresh,
-    } = useAdminData<Note>('/api/noteqs')
+    } = useContentList(noteAdmin)
     const actions = useContentActions(refresh)
     const { query, setQuery, filtered } = useSearchFilter(
         noteQs,
@@ -41,7 +42,7 @@ export default function NoteQsPage() {
             title="Notes"
             note={isLoading ? null : `${noteQs.length} saved`}
             actions={
-                <Link href="/x/noteqs/create">
+                <Link href={noteAdmin.paths.create}>
                     <UKButton variant="primary">New note</UKButton>
                 </Link>
             }
@@ -76,7 +77,7 @@ export default function NoteQsPage() {
                 emptyIcon={Message01Icon}
                 emptyAction={
                     !query.trim() && (
-                        <Link href="/x/noteqs/create">
+                        <Link href={noteAdmin.paths.create}>
                             <UKButton variant="secondary">
                                 Add your first note
                             </UKButton>
@@ -88,7 +89,7 @@ export default function NoteQsPage() {
                     {filtered.map((note) => (
                         <ContentRow
                             key={note._id}
-                            href={`/x/noteqs/edit/${note._id}`}
+                            href={editHref(noteAdmin, note)}
                             title={note.note.slice(0, 140)}
                             meta={[note.author, note.source]
                                 .filter(Boolean)
@@ -104,7 +105,7 @@ export default function NoteQsPage() {
                                             title: note.note.slice(0, 60),
                                             noun: 'note',
                                             run: () =>
-                                                noteqsApi.remove(note._id),
+                                                noteAdmin.api.remove(note._id),
                                         })
                                     }
                                 />
