@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { onThemeChange } from '@/lib/client/theme-change'
 import {
     cellsBetween,
     fitCanvas,
@@ -301,6 +302,10 @@ export function GridField() {
         })
         resize.observe(host)
         resize.observe(hero)
+        const offTheme = onThemeChange(() => {
+            measure()
+            kick()
+        })
 
         const seen = new IntersectionObserver(([entry]) => {
             onScreen = entry.isIntersecting
@@ -324,6 +329,7 @@ export function GridField() {
             cancelAnimationFrame(raf)
             window.clearTimeout(flicker)
             resize.disconnect()
+            offTheme()
             seen.disconnect()
             window.removeEventListener('pointermove', onMove)
             window.removeEventListener('pointerdown', onDown)

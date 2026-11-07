@@ -108,7 +108,11 @@ const annotationStyle = (
     style: React.CSSProperties | undefined
 ) =>
     ({
-        '--mark-color': `rgb(${NOTE_RGB[color ?? 'red'] ?? NOTE_RGB.red})`,
+        // The accent ink follows the theme; marker inks stay fixed.
+        '--mark-color':
+            color === 'accent'
+                ? 'var(--color-accent)'
+                : `rgb(${NOTE_RGB[color ?? 'red'] ?? NOTE_RGB.red})`,
         ...style,
     }) as React.CSSProperties
 

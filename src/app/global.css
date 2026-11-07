@@ -47,6 +47,62 @@
     --font-fell: var(--font-courier-prime), 'Courier New', monospace;
 }
 
+/* Themes. dirOridiare is the @theme block above; every other theme overrides
+   the palette tokens on <html data-theme>, which next-themes sets before
+   paint. src/lib/shared/themes.ts lists them, and themes.test.ts checks that
+   each block here defines every palette token. */
+:root[data-theme='dirAsh'] {
+    --color-bg: #151515;
+    --color-bg-header: #0e0e0e;
+    --color-bg-accent: #5a5a5a;
+    --color-bg-card: #1c1c1c;
+    --color-bg-hover: #232323;
+    --color-line: #353535;
+    --color-line-strong: #4d4d4d;
+    --color-text-muted: #707070;
+    --color-text-dim: #8a8a8a;
+    --color-text-mid: #a8a8a8;
+    --color-text-main: #cccccc;
+    --color-text-bright: #e9e9e9;
+    --color-code-quiet: #7d7d7d;
+    --color-accent: #e8e8e8;
+    --color-accent-dim: #b4b4b4;
+    --color-accent-bright: #ffffff;
+    --color-accent-strong: #d1d1d1;
+}
+
+:root[data-theme='dirPaper'] {
+    color-scheme: light;
+    --color-bg: #f5efe6;
+    --color-bg-header: #ebe5dc;
+    --color-bg-accent: #d8c0a5;
+    --color-bg-card: #fcf6ed;
+    --color-bg-hover: #e5dfd6;
+    --color-line: #d3cdc4;
+    --color-line-strong: #b3ab9f;
+    --color-text-muted: #837968;
+    --color-text-dim: #6c6251;
+    --color-text-mid: #554c3c;
+    --color-text-main: #3a3122;
+    --color-text-bright: #1f1709;
+    --color-code-quiet: #786e5d;
+    /* On paper the ink darkens to stand out, so "bright" is the deepest. */
+    --color-accent: #8a5f28;
+    --color-accent-dim: #ab8c68;
+    --color-accent-bright: #6f4606;
+    --color-accent-strong: #7b5117;
+    --color-danger: #a8443f;
+    --color-danger-bg: #f7e4df;
+    --color-danger-line: #e2b4ab;
+    --color-danger-hover-bg: #f1d5ce;
+    --color-danger-hover-line: #d39a8f;
+    --color-success: #56704a;
+    --color-success-bright: #3f8a4f;
+    --color-success-bg: #e7efe0;
+    --color-success-line: #c3d6b9;
+    --color-warning: #a8741f;
+}
+
 @keyframes spin-reverse {
     0% {
         transform: rotate(0deg);
@@ -763,8 +819,8 @@
 }
 
 :root {
-    /* Site palette is always dark; force native widgets (scrollbars, form
-       controls, autofill) to render dark regardless of OS preference */
+    /* Native widgets (scrollbars, form controls, autofill) follow the
+       theme, not the OS: dark here, light in the light themes above. */
     color-scheme: dark;
     /* Syntax highlighting: accent and greys only, so code recedes behind the prose. */
     --sh-class: var(--color-accent-bright);

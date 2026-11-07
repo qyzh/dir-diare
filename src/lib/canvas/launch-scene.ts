@@ -1,3 +1,4 @@
+import { onThemeChange } from '@/lib/client/theme-change'
 import {
     cellsBetween,
     fitCanvas,
@@ -576,6 +577,10 @@ export function createLaunchScene(
         kick()
     })
     resize.observe(scene)
+    const offTheme = onThemeChange(() => {
+        measure()
+        kick()
+    })
     const seen = new IntersectionObserver(([entry]) => {
         onScreen = entry.isIntersecting
         if (onScreen) kick()
@@ -635,6 +640,7 @@ export function createLaunchScene(
             cancelAnimationFrame(raf)
             window.clearTimeout(twinkle)
             resize.disconnect()
+            offTheme()
             seen.disconnect()
             scene.removeEventListener('pointermove', onMove)
             scene.removeEventListener('pointerdown', onDown)
