@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { useTheme } from 'next-themes'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -9,6 +9,7 @@ import {
     ArrowRight01Icon,
     Cancel01Icon,
 } from '@hugeicons/core-free-icons'
+import { swapTheme, type SwapOrigin } from '@/lib/client/theme-swap'
 import { ringOffset, wrapIndex } from '@/lib/shared/carousel'
 import { DEFAULT_THEME, isThemeId, THEMES } from '@/lib/shared/themes'
 import { ThemePreview } from './theme-preview'
@@ -56,9 +57,18 @@ export default function ThemePicker() {
             {open && (
                 <ThemeRing
                     current={current}
-                    onChoose={(id) => {
-                        setTheme(id)
-                        close()
+                    onChoose={(id, origin) => {
+                        // The picker closes and the page switches in one
+                        // update, so the reveal plays from the chosen card
+                        // over the old page and its dimmed picker.
+                        void swapTheme(() => {
+                            flushSync(() => setOpen(false))
+                            document.documentElement.setAttribute(
+                                'data-theme',
+                                id
+                            )
+                            setTheme(id)
+                        }, origin).then(() => trigger.current?.focus())
                     }}
                     onClose={close}
                 />
@@ -73,7 +83,7 @@ function ThemeRing({
     onClose,
 }: {
     current: string
-    onChoose: (id: string) => void
+    onChoose: (id: string, origin: SwapOrigin) => void
     onClose: () => void
 }) {
     const count = THEMES.length
@@ -195,13 +205,18 @@ function ThemeRing({
                                     ? `Use ${t.id}${t.id === current ? ' (in use)' : ''}`
                                     : `Show ${t.id}`
                             }
-                            onClick={() => {
+                            onClick={(e) => {
                                 if (swiped.current) {
                                     swiped.current = false
                                     return
                                 }
-                                if (isCentre) onChoose(t.id)
-                                else step(offset)
+                                if (!isCentre) return step(offset)
+                                const box =
+                                    e.currentTarget.getBoundingClientRect()
+                                onChoose(t.id, {
+                                    x: box.left + box.width / 2,
+                                    y: box.top + box.height / 2,
+                                })
                             }}
                             className="theme-ring-card"
                             data-centre={isCentre || undefined}

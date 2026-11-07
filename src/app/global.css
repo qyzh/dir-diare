@@ -2287,3 +2287,17 @@ pre {
     background-size: 3.2cqw 3.2cqw;
     padding-bottom: 3cqw;
 }
+
+/* Theme change (lib/client/theme-swap.ts): the old page stays still and the
+   new theme is revealed over it by a clip-path circle or a tile mask, both
+   animated from script. Only during a theme swap, so no other transition is
+   affected. */
+html[data-theme-swap]::view-transition-old(root),
+html[data-theme-swap]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+html[data-theme-swap='tiles']::view-transition-new(root) {
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+}
