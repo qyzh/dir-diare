@@ -29,6 +29,8 @@ Regression test sources and fixtures belong in Git. Only generated output is ign
 | `src/lib/server/content/kudos.test.ts` | Giving and taking back kudos, the zero floor, a lost race on the unique index, drafts |
 | `src/app/api/posts/[slug]/kudos/route.test.ts` | Kudos HTTP answers: 400 slug, 404 draft, 429 per-address limit with Retry-After, signed reader cookie |
 | `src/lib/client/kudos-api.test.ts` | Kudos calls: encoded slug, ok, rate-limited, failed and offline results |
+| `src/lib/canvas/dot-field.test.ts` | Seeded generator, wide-screen grid, brightness ramp, painting order and frame clearing |
+| `src/lib/canvas/dunes.test.ts`, `vortex.test.ts` | Field building, plus one frame of placement: gate centring, shadow thinning, still frames, pointer push and drift, text clearing |
 | `src/components/mdx/cite.test.tsx` | Citation anchors, bibliography and author formatting                                                                                                                     |
 
 The Mongo adapter and Next cache are replaced at their existing import seams. Vitest aliases `server-only` to its empty module so tests can import `src/lib/server/` directly. No production writes are required. The interface is the test surface: content tests exercise the actual domain writes and document operations, and route tests retain HTTP translation and authorization checks.
@@ -47,3 +49,7 @@ Final test, typecheck and production-build verification uses Node 24.21.0 and np
 - `npm run build`: production compilation, TypeScript and generation of 34 pages pass. The existing Edge Runtime deprecation warning remains.
 - Controlled browser fixtures exercise the actual manager and editor picker on 500/retry, selected-image insertion, preview responses arriving out of order or after clearing, the actual ArtPost copy-link menu, and read-only author fields in art create/edit and journal edit. No browser errors are reported.
 - OAuth, native operating-system sharing and live database writes are not exercised. The production build performs its normal database reads.
+
+## Canvas refactor verification — 2026-11-08
+
+The dune and vortex refactor was checked against the previous build with headless Chromium and forced reduced motion, which draws a fixed still frame. `/unauthorized` and a missing page were captured at 1280×800 and 900×700 before and after, and the images were identical (0 differing pixels) once the randomly chosen header logo was masked. Animation and pointer response were checked by eye in the browser.
