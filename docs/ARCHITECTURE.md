@@ -14,6 +14,7 @@ The application remains one Next.js application backed by MongoDB. Domain langua
 | `src/lib/image-list.ts`                                  | Status checking, payload validation and image-list normalization                         | Browser fetch                                         |
 | `src/lib/images.ts`                                      | Upload/download/list behavior; missing-file versus storage-error distinction             | Mongo GridFS                                          |
 | `src/lib/db-helpers.ts`                                  | Document mapping, immutable id protection and storage timestamps                         | Mongo driver                                          |
+| `src/app/(admin)/x/_components/content/`                 | Admin load/save/delete flows per Content kind: form⇄request mapping, date baseline, slug-following, toasts and navigation | `admin-api` over fetch; an in-memory API in tests |
 
 A module earns depth by owning behavior that callers would otherwise repeat. The two MDX rendering adapters share policy while retaining their different execution models. Sharing menus retain selection, focus and placement behavior; image delivery no longer requires duplicated orchestration.
 
@@ -28,6 +29,15 @@ Route adapters authenticate before reading write bodies, delegate to the content
 - Tag name/description/icon validation occurs in the tag module, including normalization of its derived slug.
 
 No schema migration or alternate datastore is introduced. Existing stored content is not rewritten.
+
+## Admin editing
+
+Each Content kind has an admin description in `content/kinds/` (noun, label, admin paths, its `admin-api` calls, form values, and how they become create and update requests). `contentEditor.ts` holds the pure flows: open an item into an editing session, save against the session's baseline, create. `useContentList`, `useContentEditor` and `useContentCreator` connect those flows to React, the toaster and the router. Pages and forms only render.
+
+- A date field is sent only when it differs from the values last loaded or saved; the saved values become the new baseline.
+- A failed save is reported inline in the form; a failed delete is reported by toast, because the editor has no delete banner. Success is a toast.
+- After a create or delete the editor returns to the kind's list. A project whose slug changes moves to its new edit address.
+- The rail, its create menu, the dashboard and the list pages read paths and labels from the kind descriptions; icons and menu order stay in `AdminSidebar.tsx`.
 
 ## Source identity and failures
 
@@ -46,5 +56,6 @@ Editor preview serialization checks admin access. Preview effects discard respon
 | 2026-08-21 | Keep the monolith                                                   | Splitting one personal diary would add coordination without useful leverage.                                                             |
 | 2026-10-27 | Deepen existing content, sharing, MDX and uploaded-image modules    | Consolidate demonstrated duplicate behavior and failure handling instead of introducing repository interfaces.                           |
 | 2026-10-27 | Store regression checks with their code                             | A fresh checkout must not depend on hidden tests copied from another worktree.                                                           |
+| 2026-11-07 | Deepen the admin side of each Content kind                          | Five near-identical list/create/edit page sets repeated loading, mapping, date and error handling; one module now owns them.            |
 
 See [TESTING.md](TESTING.md) for executable coverage and verification limits.

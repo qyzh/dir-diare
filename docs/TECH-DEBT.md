@@ -37,7 +37,7 @@
 ## Adopted Conventions
 
 - **Naming is clarity-first:** `SCREAMING_SNAKE_CASE` only for module-level never-reassigned constants (`NAV_ITEMS`, `AUTHORIZED_USER`, `COLLECTION_NAME`, `TOOLBAR_ACTIONS`, `KIND_STYLES`, `QUICK_CREATE`, `CARD_META`). Components and types `PascalCase`, everything else `camelCase`. Functions are verbs. Booleans are predicates (`isLoading`, `hasTags`, `isFocusMode`). No abbreviations without a Glossary entry. **Phase 2 affirmation:** this rule is now enforced in review; CI will flag `noteQ`-style violations.
-- **Component files match export:** `AdminShell.tsx` exports `AdminShell`; hook files match hook name (`useAdminData.ts`).
+- **Component files match export:** `AdminShell.tsx` exports `AdminShell`; hook files match hook name (`useContentEditor.ts`).
 - **Domain type rule:** Domain types singular `PascalCase` (`Post`, `Song`, `ArtPost`, `Tag`, `Note`). `noteQ` renamed to `Note` in Phase 2 (file `noteq.ts` retains name for low-churn; type alias for compat if needed).
 - **Functions:** ≤20 lines, ≤2 args, one level of abstraction (Step-Down), Command-Query Separation, guard clauses first. No flag arguments — split into two functions.
 - **Formatting:** `prettier --check .` must pass (`trailingComma: es5, tabWidth: 4, semi: false, singleQuote: true`); public API docs keep `why`-comments, `what`-comments become extracted functions.
