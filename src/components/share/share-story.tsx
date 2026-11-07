@@ -22,14 +22,13 @@ import {
     samePlacement,
     type Placement,
 } from '@/lib/shared/popover-placement'
+import { getStoryShare, type ShareStorySource } from '@/lib/shared/share-source'
 import {
-    getStoryShare,
-    type ShareStorySource,
     copyText,
     describeShareOutcome,
     downloadStoryImage,
     shareStoryImage,
-} from '@/lib/shared/share-source'
+} from '@/lib/client/share-delivery'
 
 const MENU_ITEM = [
     'w-full flex items-center gap-2.5 px-2.5 py-3 sm:py-2',

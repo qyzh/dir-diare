@@ -26,12 +26,12 @@ import {
     pointerOffset,
     shareableSelection,
 } from '@/lib/shared/selection-share'
+import { getStoryShare } from '@/lib/shared/share-source'
 import {
     copyText,
     describeShareOutcome,
-    getStoryShare,
     shareStoryImage,
-} from '@/lib/shared/share-source'
+} from '@/lib/client/share-delivery'
 
 const ARTICLE_SELECTOR = 'article.journal-article-body'
 
