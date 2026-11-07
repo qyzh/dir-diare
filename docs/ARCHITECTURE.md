@@ -25,6 +25,7 @@ Client files import domain types from `lib/server/` with `import type` only.
 | `src/lib/server/content/art-posts.ts` | ArtPost reads and permitted write fields                                                 | Next cache, Mongo document operations                 |
 | `src/lib/server/content/songs.ts`, `notes.ts`, `tags.ts` | Content-specific required fields, optional values, dates and permitted edits             | Next cache, Mongo document operations                 |
 | `src/lib/server/content/kudos.ts` | Reading and toggling kudos for published Posts; the count moves only when a reader's record changes and never below zero | Mongo `post_kudos` records and the Post `kudos` field; the route adds rate limits and the reader cookie |
+| `src/lib/canvas/dot-field.ts`, `dunes.ts`, `vortex.ts` | Stippled scenes: where each dot goes per frame (`placeDunes`, `placeVortex`), the brightness ramp and level-bucket painting | `components/scenes/use-dot-canvas.ts` runs them: sizing, 30 fps loop, reduced-motion still frame, resize, pointer |
 | `src/lib/shared/share-source.ts` | Share-source identity, copy payload, story path and text clamping | og routes, server pages, share menus |
 | `src/lib/client/share-delivery.ts` | Copying, native sharing, download fallback and delivery outcomes | Browser clipboard, native sharing, download |
 | `src/components/share/` hooks | Selection following, panel placement, share actions with busy state and toast; the two share menus only render | `lib/shared` placement and focus rules, `lib/client` delivery |
@@ -77,6 +78,7 @@ Editor preview serialization checks admin access. Preview effects discard respon
 | 2026-08-21 | Keep the monolith                                                   | Splitting one personal diary would add coordination without useful leverage.                                                             |
 | 2026-10-27 | Deepen existing content, sharing, MDX and uploaded-image modules    | Consolidate demonstrated duplicate behavior and failure handling instead of introducing repository interfaces.                           |
 | 2026-10-27 | Store regression checks with their code                             | A fresh checkout must not depend on hidden tests copied from another worktree.                                                           |
+| 2026-11-08 | Share one loop for the dune and vortex canvases; leave grid and launch | The two stippled scenes duplicated their loop and painting exactly; the grid and launch scenes redraw only on change and share less, and the 647-line launch scene would carry the risk. |
 | 2026-11-07 | Arrange `src` by runtime: `lib/server`, `shared`, `client`, `canvas` | Logic and UI were mixed in flat folders; the folder now states where code runs, and `server-only` enforces the server side.             |
 | 2026-11-07 | Deepen the admin side of each Content kind                          | Five near-identical list/create/edit page sets repeated loading, mapping, date and error handling; one module now owns them.            |
 

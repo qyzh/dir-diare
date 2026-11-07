@@ -12,6 +12,7 @@
 | Interface `noteQ` violates clarity + PascalCase rule                               | `src/lib/noteq.ts:3` `noteQ`                                                                             | naming                        | Low    | Small   | P1       | done — 2026-08-21 Phase 2: `interface Note` (file remains `noteq.ts` for churn reasons; type alias `noteQ` kept for compat if needed) |
 | First keystroke after undo/redo is not recorded for undo | `src/app/(admin)/x/_components/editor/markdown/useEditHistory.ts` `skipNext` | quirk kept by the editor split | Low | Small | P2 | open — kept so the 2026-11-07 split stayed behaviour-neutral; typing one character after an undo and undoing again skips it |
 | New Post slugs are not checked for uniqueness | `src/lib/server/content/posts.ts` `createPost` | missing invariant | Medium | Small | P1 | open — two posts with the same title get the same slug and the second is unreachable at /w/<slug>; found 2026-11-07, unchanged by the slug-rule refactor |
+| Grid and launch canvases keep their own redraw-on-demand loops | `src/components/scenes/grid-field.tsx`, `src/lib/canvas/launch-scene.ts` | duplication | Low | Medium | P3 | open — both wake a frame only while something changes and pause off screen; left separate on 2026-11-08 because they share less than dune/vortex and launch-scene is a 647-line state machine |
 
 ## Smell Inventory
 

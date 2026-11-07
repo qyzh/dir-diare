@@ -1,3 +1,5 @@
+import { clearDotFrame, mulberry32, placeDot, type DotFrame } from './dot-field'
+
 /**
  * The stippled black hole behind the 404 page: where every dot sits and how
  * bright it is. The component draws it; nothing here touches the DOM.
@@ -55,17 +57,6 @@ export interface VortexField {
     big: Uint8Array
     /** A random phase per dot, for twinkling. */
     phase: Float32Array
-}
-
-/** A small seeded generator, so the field looks the same on every load. */
-export function mulberry32(seed: number): () => number {
-    let a = seed | 0
-    return () => {
-        a = (a + 0x6d2b79f5) | 0
-        let t = Math.imul(a ^ (a >>> 15), 1 | a)
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-    }
 }
 
 /** Where the hole sits for a canvas of this size. */
@@ -188,4 +179,72 @@ export function buildVortex(layout: VortexLayout, seed = 404): VortexField {
 /** Angular speed (rad/s) of a disk dot at radius `r`: inner dots orbit faster. */
 export function orbitSpeed(rc: number, r: number): number {
     return 0.14 * Math.pow(rc / Math.max(r, rc * 0.5), 1.4)
+}
+
+/**
+ * Eases an offset towards its target: about 63% of the way in a quarter of a
+ * second, whatever the frame rate.
+ */
+export function easeOffset(current: number, target: number, dt: number) {
+    return current + (target - current) * (1 - Math.exp(-dt * 4))
+}
+
+/** What a vortex frame depends on besides the field and its layout. */
+export interface VortexFrameInput {
+    width: number
+    height: number
+    /** Seconds since the animation started; ignored for a still frame. */
+    t: number
+    /** Reduced motion: no orbit, no twinkle. */
+    still: boolean
+    /** How far the hole has drifted towards the pointer, in canvas pixels. */
+    offset: { x: number; y: number }
+}
+
+/**
+ * Places every dot of the vortex for one frame. Disk dots orbit the hole, the
+ * inner ones faster; stars drift a little with the hole and twinkle in whole
+ * steps; dots behind the page text are dimmed so it stays readable.
+ */
+export function placeVortex(
+    field: VortexField,
+    layout: VortexLayout,
+    frame: DotFrame,
+    input: VortexFrameInput
+): void {
+    const { width: w, height: h, t, still } = input
+    const { x: ox, y: oy } = input.offset
+    const { cx, cy, rc, tilt, cosR, sinR, wide } = layout
+    const ccx = cx + ox
+    const ccy = cy + oy
+    clearDotFrame(frame)
+
+    for (let i = 0; i < field.count; i++) {
+        let level = field.level[i]
+        let x: number
+        let y: number
+
+        if (field.kind[i]) {
+            x = field.sx[i] + ox * 0.35
+            y = field.sy[i] + oy * 0.35
+            if (!still) {
+                const s = Math.sin(t * 1.3 + field.phase[i] * 3.1)
+                if (s > 0.93) level = Math.min(VORTEX_LEVELS - 1, level + 2)
+                else if (s < -0.9) level = Math.max(0, level - 1)
+            }
+        } else {
+            const r = field.r[i]
+            const a = still ? field.th[i] : field.th[i] + t * orbitSpeed(rc, r)
+            const dx = r * Math.cos(a)
+            const dy = r * Math.sin(a) * tilt
+            x = ccx + dx * cosR - dy * sinR
+            y = ccy + dx * sinR + dy * cosR
+            if (field.phase[i] % 1 > 0.985)
+                level = Math.min(VORTEX_LEVELS - 1, level + 1)
+        }
+
+        const shade = textShade(x / w, y / h, wide)
+        if (shade > 0) level = Math.max(0, level - Math.round(2.4 * shade))
+        placeDot(frame, i, x, y, field.big[i] ? 2 : 1, level)
+    }
 }
