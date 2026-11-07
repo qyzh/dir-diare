@@ -21,6 +21,9 @@ Regression test sources and fixtures belong in Git. Only generated output is ign
 | `src/lib/shared/popover-placement.test.ts`      | Desktop/mobile viewport clamping, flipping and custom spacing                                                                                                            |
 | `src/app/(admin)/x/_components/content/contentEditor.test.ts` | Admin editing sessions: loading, unchanged dates left out, saved values as the next baseline, project slug renames, validation before requests, create defaults |
 | `src/app/(admin)/x/_components/content/kinds/kinds.test.ts` | Per-kind form mapping, citation clearing, publish/unpublish requests and save wording |
+| `src/app/(admin)/x/_components/editor/markdown/textEdits.test.ts` | Toolbar wraps, line prefixes at the line start, code blocks on their own line, MDX snippets around the trimmed selection, keyboard shortcuts |
+| `src/app/(admin)/x/_components/editor/markdown/editHistory.test.ts` | Undo/redo steps, ignored duplicates, dropped redo future and both ends of the stack |
+| `src/app/(admin)/x/_components/editor/markdown/draftStore.test.ts` | Per-editor drafts, malformed values, saved text not revived, failing storage, the offer rule and draft age wording |
 | `src/components/mdx/cite.test.tsx` | Citation anchors, bibliography and author formatting                                                                                                                     |
 
 The Mongo adapter and Next cache are replaced at their existing import seams. Vitest aliases `server-only` to its empty module so tests can import `src/lib/server/` directly. No production writes are required. The interface is the test surface: content tests exercise the actual domain writes and document operations, and route tests retain HTTP translation and authorization checks.
