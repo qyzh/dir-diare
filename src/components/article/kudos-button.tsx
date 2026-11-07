@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useKudos } from './use-kudos'
 
 /** A heart as a pen would draw it: a little off true. */
 const HEART =
@@ -15,64 +15,15 @@ export default function KudosButton({
     slug: string
     initialCount: number
 }) {
-    const [count, setCount] = useState(initialCount)
-    const [sent, setSent] = useState(false)
-    const [drawing, setDrawing] = useState(false)
-    const [cooldown, setCooldown] = useState(false)
-    const inFlight = useRef(false)
-
-    useEffect(() => {
-        let cancelled = false
-        fetch(`/api/posts/${slug}/kudos`)
-            .then((res) => (res.ok ? res.json() : null))
-            .then((data) => {
-                if (!cancelled && data) {
-                    setCount(data.kudos)
-                    setSent(Boolean(data.sent))
-                }
-            })
-            .catch(() => {})
-        return () => {
-            cancelled = true
-        }
-    }, [slug])
-
-    const handleKudos = async () => {
-        if (inFlight.current || cooldown) return
-        inFlight.current = true
-
-        const nextSent = !sent
-        // Only sending is drawn; taking kudos back just fades the ink.
-        setDrawing(nextSent)
-        setCount((c) => Math.max(0, c + (nextSent ? 1 : -1)))
-        setSent(nextSent)
-
-        try {
-            const res = await fetch(`/api/posts/${slug}/kudos`, {
-                method: 'POST',
-            })
-            if (res.status === 429) {
-                setCooldown(true)
-                setTimeout(() => setCooldown(false), 3000)
-                throw new Error('rate limited')
-            }
-            if (!res.ok) throw new Error('failed')
-            const data = await res.json()
-            setCount(data.kudos)
-            setSent(Boolean(data.sent))
-        } catch {
-            setCount((c) => Math.max(0, c + (nextSent ? -1 : 1)))
-            setSent(!nextSent)
-            setDrawing(false)
-        } finally {
-            inFlight.current = false
-        }
-    }
+    const { count, sent, drawing, cooldown, toggle } = useKudos(
+        slug,
+        initialCount
+    )
 
     return (
         <button
             type="button"
-            onClick={handleKudos}
+            onClick={() => void toggle()}
             disabled={cooldown}
             aria-pressed={sent}
             aria-label={sent ? `Remove kudos (${count})` : 'Send kudos'}
