@@ -19,7 +19,7 @@ const {
     CircleComponent,
 } = await jiti.import(resolve('mdx-components.tsx'))
 const { watchMobileAnnotation } = await jiti.import(
-    resolve('src/components/ui/annotation-mark.tsx')
+    resolve('src/components/mdx/annotation-mark.tsx')
 )
 const p = (...children) =>
     h(

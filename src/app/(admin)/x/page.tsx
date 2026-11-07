@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { ListingLine } from '@/components/page-header'
-import AdminShell from './_components/AdminShell'
-import AdminDashboardCards from './_components/AdminDashboardCards'
+import { ListingLine } from '@/components/shell/page-header'
+import AdminShell from './_components/shell/AdminShell'
+import AdminDashboardCards from './_components/shell/AdminDashboardCards'
 import { artPostAdmin } from './_components/content/kinds/artPosts'
 import { noteAdmin } from './_components/content/kinds/notes'
 import { postAdmin } from './_components/content/kinds/posts'

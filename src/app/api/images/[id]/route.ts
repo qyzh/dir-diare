@@ -4,8 +4,12 @@ import {
     checkAuth,
     createErrorResponse,
     createNotFoundResponse,
-} from '@/lib/api-helpers'
-import { openImage, parseImageObjectId, deleteImage } from '@/lib/images'
+} from '@/lib/server/http/api-helpers'
+import {
+    openImage,
+    parseImageObjectId,
+    deleteImage,
+} from '@/lib/server/storage/images'
 
 export const runtime = 'nodejs'
 

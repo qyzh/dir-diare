@@ -6,7 +6,7 @@ import {
     isValidSlug,
     KUDOS_COOKIE_NAME,
     verifyKudosCookie,
-} from '@/lib/kudos-identity'
+} from '@/lib/server/auth/kudos-identity'
 import {
     adjustKudosCount,
     ensureKudosIndexes,
@@ -15,8 +15,8 @@ import {
     hasGivenKudos,
     publishedPostExists,
     removeKudosRecord,
-} from '@/lib/kudos'
-import { checkRateLimit } from '@/lib/rate-limit'
+} from '@/lib/server/content/kudos'
+import { checkRateLimit } from '@/lib/server/http/rate-limit'
 
 const TOGGLE_LIMIT = 20
 const TOGGLE_WINDOW_MS = 60_000

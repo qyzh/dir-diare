@@ -1,4 +1,4 @@
-import SiteShell from '@/components/site-shell'
+import SiteShell from '@/components/shell/site-shell'
 
 export default function PublicLayout({
     children,

@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
-import { parseStoryParams } from '@/lib/share-utils'
-import { SHARE_HOST } from '@/lib/constants'
+import { parseStoryParams } from '@/lib/shared/share-source'
+import { SHARE_HOST } from '@/lib/shared/constants'
 import { DitherLight, FONT, INK, LaunchBand, loadImageFonts } from '../_shared'
 
 export const runtime = 'edge'

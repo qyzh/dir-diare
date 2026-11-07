@@ -53,6 +53,8 @@ Use Conventional Commits: `<type>(scope): <subject>`. Use `feat`, `fix`, `docs`,
 
 The `prettier` field in `package.json` is authoritative: four spaces, no semicolons, single quotes, and ES5 trailing commas. Order imports as external dependencies → internal modules → relative imports.
 
+Put routes in `src/app/`, UI in `src/components/` and logic in `src/lib/` (`server/`, `shared/`, `client/`, `canvas/`); see the Source layout in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). File names follow their area: kebab-case in `src/lib/` and `src/components/`; in `src/app/(admin)/x/_components/`, PascalCase for component files and camelCase for other `.ts` files. A component file is named after its export.
+
 Format changed files first with the installed Prettier (`npx --no-install prettier --write <files>`). Reserve repository-wide `npm run format` for an intentional formatting task; preserve unrelated edits.
 
 ## 4. Quality Gates

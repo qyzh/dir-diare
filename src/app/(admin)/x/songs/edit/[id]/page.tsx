@@ -1,8 +1,8 @@
 'use client'
 
 import { use } from 'react'
-import AdminShell from '../../../_components/AdminShell'
-import SongForm from '../../../_components/SongForm'
+import AdminShell from '../../../_components/shell/AdminShell'
+import SongForm from '../../../_components/forms/SongForm'
 import { songAdmin } from '../../../_components/content/kinds/songs'
 import { useContentEditor } from '../../../_components/content/useContentEditor'
 import EditorLoading from '../../../_components/ui/EditorLoading'

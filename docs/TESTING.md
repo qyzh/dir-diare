@@ -8,19 +8,22 @@ Regression test sources and fixtures belong in Git. Only generated output is ign
 
 | Test file                                | Exercised behavior                                                                                                                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/lib/posts.test.ts`                  | Published filter/order, missing slugs, related-post projection/exclusion/limit, document ids and immutable-id updates                                                    |
-| `src/lib/content-writes.test.ts`         | Domain write defaults, allowlists, required fields, publication transitions, citation clearing, attribution, dates, partial edits and rejection before the Mongo adapter |
-| `src/lib/content-routes.test.ts`         | Existing create-form payloads, invalid input, malformed JSON, unauthorized create/edit requests, successful cache invalidation and generic storage errors                |
-| `src/lib/share-utils.test.ts`            | Journal/art/note/song source identity, attribution, native-share success/cancellation, one-fetch fallback, download and HTTP failure                                     |
-| `src/components/article-footer.test.tsx` | Art source path retained without a journal kudos slug                                                                                                                    |
-| `src/components/share-story.test.tsx`    | SSR trigger and closed-menu behavior                                                                                                                                     |
-| `src/lib/image-list.test.ts`             | Valid/empty/malformed image lists, unauthorized/500 responses and network failure                                                                                        |
-| `src/lib/images.test.ts`                 | GridFS missing-file distinction and 401/400/404/500 deletion responses                                                                                                   |
-| `src/lib/mdx.test.tsx`                   | Matching fixture output through publication and authenticated preview adapters; headings, tables, frontmatter, smart quotes, marks and annotations                       |
-| `src/lib/popover-placement.test.ts`      | Desktop/mobile viewport clamping, flipping and custom spacing                                                                                                            |
-| `src/components/ui/ukcite.test.tsx`      | Citation anchors, bibliography and author formatting                                                                                                                     |
+| `src/lib/server/content/posts.test.ts`                  | Published filter/order, missing slugs, related-post projection/exclusion/limit, document ids and immutable-id updates                                                    |
+| `src/lib/server/content/content-writes.test.ts`         | Domain write defaults, allowlists, required fields, publication transitions, citation clearing, attribution, dates, partial edits and rejection before the Mongo adapter |
+| `src/lib/server/http/content-routes.test.ts`         | Existing create-form payloads, invalid input, malformed JSON, unauthorized create/edit requests, successful cache invalidation and generic storage errors                |
+| `src/lib/shared/share-source.test.ts` | Journal/art/note/song source identity, attribution, excerpt sources, story query strings and text clamping |
+| `src/lib/client/share-delivery.test.ts` | Native-share success/cancellation, one-fetch fallback, download, HTTP failure and outcome wording |
+| `src/components/article/article-footer.test.tsx` | Art source path retained without a journal kudos slug                                                                                                                    |
+| `src/components/share/share-story.test.tsx`    | SSR trigger and closed-menu behavior                                                                                                                                     |
+| `src/lib/client/image-list.test.ts`             | Valid/empty/malformed image lists, unauthorized/500 responses and network failure                                                                                        |
+| `src/lib/server/storage/images.test.ts`                 | GridFS missing-file distinction and 401/400/404/500 deletion responses                                                                                                   |
+| `src/lib/shared/mdx.test.tsx`                   | Matching fixture output through publication and authenticated preview adapters; headings, tables, frontmatter, smart quotes, marks and annotations                       |
+| `src/lib/shared/popover-placement.test.ts`      | Desktop/mobile viewport clamping, flipping and custom spacing                                                                                                            |
+| `src/app/(admin)/x/_components/content/contentEditor.test.ts` | Admin editing sessions: loading, unchanged dates left out, saved values as the next baseline, project slug renames, validation before requests, create defaults |
+| `src/app/(admin)/x/_components/content/kinds/kinds.test.ts` | Per-kind form mapping, citation clearing, publish/unpublish requests and save wording |
+| `src/components/mdx/cite.test.tsx` | Citation anchors, bibliography and author formatting                                                                                                                     |
 
-The Mongo adapter and Next cache are replaced at their existing import seams. No production writes are required. The interface is the test surface: content tests exercise the actual domain writes and document operations, and route tests retain HTTP translation and authorization checks.
+The Mongo adapter and Next cache are replaced at their existing import seams. Vitest aliases `server-only` to its empty module so tests can import `src/lib/server/` directly. No production writes are required. The interface is the test surface: content tests exercise the actual domain writes and document operations, and route tests retain HTTP translation and authorization checks.
 
 ## Validation limits
 

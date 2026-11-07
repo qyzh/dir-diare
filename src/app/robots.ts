@@ -1,4 +1,4 @@
-import { SITE_URL } from '@/lib/constants'
+import { SITE_URL } from '@/lib/shared/constants'
 
 export default function robots() {
     return {

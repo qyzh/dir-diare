@@ -1,7 +1,7 @@
-import { SITE_URL } from '@/lib/constants'
-import { getAllPublishedPosts } from '@/lib/posts'
-import { getAllArtPosts } from '@/lib/artpost'
-import { getAllTags } from '@/lib/tags'
+import { SITE_URL } from '@/lib/shared/constants'
+import { getAllPublishedPosts } from '@/lib/server/content/posts'
+import { getAllArtPosts } from '@/lib/server/content/art-posts'
+import { getAllTags } from '@/lib/server/content/tags'
 
 export default async function sitemap() {
     const [posts, artPosts, tags] = await Promise.all([

@@ -3,8 +3,8 @@ import type { Metadata } from 'next'
 import { Pixelify_Sans, Courier_Prime, Reenie_Beanie } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import Providers from '@/components/providers'
-import { SITE_URL } from '@/lib/constants'
+import Providers from '@/components/shell/providers'
+import { SITE_URL } from '@/lib/shared/constants'
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),

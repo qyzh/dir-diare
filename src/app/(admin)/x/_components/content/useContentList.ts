@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import type { ContentApi } from '@/lib/admin-api'
+import type { ContentApi } from '@/lib/client/admin-api'
 
 /** Every item of one Content kind, with loading, error and a refresh. */
 export function useContentList<Doc>(kind: { api: ContentApi<Doc> }) {

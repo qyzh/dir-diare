@@ -1,5 +1,5 @@
-import { tagsApi } from '@/lib/admin-api'
-import type { Tag } from '@/lib/tags'
+import { tagsApi } from '@/lib/client/admin-api'
+import type { Tag } from '@/lib/server/content/tags'
 import type { AdminKind } from '../contentEditor'
 
 export interface TagFormValues {

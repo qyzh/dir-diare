@@ -4,20 +4,20 @@ import Link from 'next/link'
 import { useCallback } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Tag01Icon } from '@hugeicons/core-free-icons'
-import UKButton from '@/components/ui/ukbtn'
-import AdminShell from '../_components/AdminShell'
-import ContentListPanel from '../_components/ContentListPanel'
-import ContentRow from '../_components/ContentRow'
-import RowQuickActions from '../_components/RowQuickActions'
-import { inputClassName } from '../_components/formStyles'
+import Button from '@/components/ui/button'
+import AdminShell from '../_components/shell/AdminShell'
+import ContentListPanel from '../_components/list/ContentListPanel'
+import ContentRow from '../_components/list/ContentRow'
+import RowQuickActions from '../_components/list/RowQuickActions'
+import { inputClassName } from '../_components/ui/formStyles'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { tagAdmin } from '../_components/content/kinds/tags'
 import { editHref } from '../_components/content/contentEditor'
 import { useContentList } from '../_components/content/useContentList'
-import { useContentActions } from '../_components/useContentActions'
-import { useSearchFilter } from '../_components/useSearchFilter'
-import { resolveHugeIcon } from '@/lib/icon-registry'
-import type { Tag } from '@/lib/tags'
+import { useContentActions } from '../_components/list/useContentActions'
+import { useSearchFilter } from '../_components/list/useSearchFilter'
+import { resolveHugeIcon } from '@/lib/shared/icon-registry'
+import type { Tag } from '@/lib/server/content/tags'
 
 function TagIcon({ name }: { name?: string }) {
     if (!name) return null
@@ -45,7 +45,7 @@ export default function TagsManagePage() {
             note={isLoading ? null : `${tags.length} in use`}
             actions={
                 <Link href={tagAdmin.paths.create}>
-                    <UKButton variant="primary">New tag</UKButton>
+                    <Button variant="primary">New tag</Button>
                 </Link>
             }
         >
@@ -78,9 +78,9 @@ export default function TagsManagePage() {
                 emptyAction={
                     !query.trim() && (
                         <Link href={tagAdmin.paths.create}>
-                            <UKButton variant="secondary">
+                            <Button variant="secondary">
                                 Create your first tag
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }

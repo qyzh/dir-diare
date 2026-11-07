@@ -1,7 +1,7 @@
 'use client'
 
-import AdminShell from '../../_components/AdminShell'
-import NoteForm from '../../_components/NoteForm'
+import AdminShell from '../../_components/shell/AdminShell'
+import NoteForm from '../../_components/forms/NoteForm'
 import { noteAdmin } from '../../_components/content/kinds/notes'
 import { useContentCreator } from '../../_components/content/useContentCreator'
 

@@ -1,6 +1,6 @@
-import { postsApi } from '@/lib/admin-api'
-import type { Post, PostCitation } from '@/lib/posts'
-import { toDateTimeLocal } from '../../dateTimeLocal'
+import { postsApi } from '@/lib/client/admin-api'
+import type { Post, PostCitation } from '@/lib/server/content/posts'
+import { toDateTimeLocal } from '../../editor/dateTimeLocal'
 import { changedDate, type AdminKind } from '../contentEditor'
 
 export type PostStatus = Post['status']

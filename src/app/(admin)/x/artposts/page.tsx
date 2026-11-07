@@ -3,20 +3,20 @@
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { Image01Icon } from '@hugeicons/core-free-icons'
-import { ArtPost } from '@/lib/artpost'
-import UKButton from '@/components/ui/ukbtn'
-import AdminShell from '../_components/AdminShell'
-import ContentListPanel from '../_components/ContentListPanel'
-import ContentRow from '../_components/ContentRow'
-import RowQuickActions from '../_components/RowQuickActions'
-import { formatDate } from '../_components/formatDate'
+import type { ArtPost } from '@/lib/server/content/art-posts'
+import Button from '@/components/ui/button'
+import AdminShell from '../_components/shell/AdminShell'
+import ContentListPanel from '../_components/list/ContentListPanel'
+import ContentRow from '../_components/list/ContentRow'
+import RowQuickActions from '../_components/list/RowQuickActions'
+import { formatDate } from '../_components/list/formatDate'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
-import { inputClassName } from '../_components/formStyles'
+import { inputClassName } from '../_components/ui/formStyles'
 import { artPostAdmin } from '../_components/content/kinds/artPosts'
 import { editHref } from '../_components/content/contentEditor'
 import { useContentList } from '../_components/content/useContentList'
-import { useContentActions } from '../_components/useContentActions'
-import { useSearchFilter } from '../_components/useSearchFilter'
+import { useContentActions } from '../_components/list/useContentActions'
+import { useSearchFilter } from '../_components/list/useSearchFilter'
 
 export default function ArtPostsPage() {
     const {
@@ -42,7 +42,7 @@ export default function ArtPostsPage() {
             note={isLoading ? null : `${artPosts.length} on show`}
             actions={
                 <Link href={artPostAdmin.paths.create}>
-                    <UKButton variant="primary">New project</UKButton>
+                    <Button variant="primary">New project</Button>
                 </Link>
             }
         >
@@ -73,9 +73,9 @@ export default function ArtPostsPage() {
                 emptyAction={
                     !query.trim() && (
                         <Link href={artPostAdmin.paths.create}>
-                            <UKButton variant="secondary">
+                            <Button variant="secondary">
                                 Add your first project
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }

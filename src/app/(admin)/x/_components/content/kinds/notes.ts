@@ -1,7 +1,7 @@
-import { noteqsApi } from '@/lib/admin-api'
-import { AUTHORIZED_USER } from '@/lib/constants'
-import type { Note } from '@/lib/noteq'
-import { fromDateTimeLocal, toDateTimeLocal } from '../../dateTimeLocal'
+import { noteqsApi } from '@/lib/client/admin-api'
+import { AUTHORIZED_USER } from '@/lib/shared/constants'
+import type { Note } from '@/lib/server/content/notes'
+import { fromDateTimeLocal, toDateTimeLocal } from '../../editor/dateTimeLocal'
 import { changedDate, type AdminKind } from '../contentEditor'
 
 export interface NoteFormValues {

@@ -10,17 +10,17 @@ const getAllTags = vi.hoisted(() => vi.fn())
 const getAllPublishedPosts = vi.hoisted(() => vi.fn())
 
 vi.mock('next/navigation', () => ({ notFound }))
-vi.mock('@/lib/tags', () => ({ getTagBySlug, getAllTags }))
-vi.mock('@/lib/posts', () => ({ getAllPublishedPosts }))
-vi.mock('@/components/footer', () => ({ default: () => null }))
-vi.mock('@/components/journal-post-row', () => ({
+vi.mock('@/lib/server/content/tags', () => ({ getTagBySlug, getAllTags }))
+vi.mock('@/lib/server/content/posts', () => ({ getAllPublishedPosts }))
+vi.mock('@/components/shell/footer', () => ({ default: () => null }))
+vi.mock('@/components/article/journal-post-row', () => ({
     JournalPostRow: () => null,
 }))
-vi.mock('@/components/t-stagger', () => ({
+vi.mock('@/components/motion/t-stagger', () => ({
     TStagger: () => null,
     TStaggerLine: () => null,
 }))
-vi.mock('@/components/page-header', () => ({ PageHeader: () => null }))
+vi.mock('@/components/shell/page-header', () => ({ PageHeader: () => null }))
 
 import TagPage, { generateMetadata, generateStaticParams } from './page'
 

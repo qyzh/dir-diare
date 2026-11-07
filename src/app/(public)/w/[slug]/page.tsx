@@ -2,13 +2,13 @@ import {
     getVisiblePost,
     getAllPublishedPosts,
     getRelatedPosts,
-} from '@/lib/posts'
+} from '@/lib/server/content/posts'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
-import { getViewer } from '@/lib/admin-auth'
-import { SITE_URL } from '@/lib/constants'
-import { clampSummary } from '@/lib/share-utils'
-import PostRenderer from '@/components/post-renderer'
+import { getViewer } from '@/lib/server/auth/admin-auth'
+import { SITE_URL } from '@/lib/shared/constants'
+import { clampSummary } from '@/lib/shared/share-source'
+import PostRenderer from '@/components/article/post-renderer'
 
 export async function generateMetadata({
     params,

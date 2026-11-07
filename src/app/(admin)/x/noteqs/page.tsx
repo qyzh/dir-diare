@@ -3,31 +3,26 @@
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { Message01Icon } from '@hugeicons/core-free-icons'
-import { Note } from '@/lib/noteq'
-import UKButton from '@/components/ui/ukbtn'
-import AdminShell from '../_components/AdminShell'
-import ContentListPanel from '../_components/ContentListPanel'
-import ContentRow from '../_components/ContentRow'
-import RowQuickActions from '../_components/RowQuickActions'
-import { formatDate } from '../_components/formatDate'
+import type { Note } from '@/lib/server/content/notes'
+import Button from '@/components/ui/button'
+import AdminShell from '../_components/shell/AdminShell'
+import ContentListPanel from '../_components/list/ContentListPanel'
+import ContentRow from '../_components/list/ContentRow'
+import RowQuickActions from '../_components/list/RowQuickActions'
+import { formatDate } from '../_components/list/formatDate'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
-import { inputClassName } from '../_components/formStyles'
+import { inputClassName } from '../_components/ui/formStyles'
 import { noteAdmin } from '../_components/content/kinds/notes'
 import { editHref } from '../_components/content/contentEditor'
 import { useContentList } from '../_components/content/useContentList'
-import { useContentActions } from '../_components/useContentActions'
-import { useSearchFilter } from '../_components/useSearchFilter'
+import { useContentActions } from '../_components/list/useContentActions'
+import { useSearchFilter } from '../_components/list/useSearchFilter'
 
-export default function NoteQsPage() {
-    const {
-        data: noteQs,
-        isLoading,
-        error,
-        refresh,
-    } = useContentList(noteAdmin)
+export default function NotesPage() {
+    const { data: notes, isLoading, error, refresh } = useContentList(noteAdmin)
     const actions = useContentActions(refresh)
     const { query, setQuery, filtered } = useSearchFilter(
-        noteQs,
+        notes,
         useCallback(
             (n: Note, q: string) =>
                 n.note.toLowerCase().includes(q) ||
@@ -40,10 +35,10 @@ export default function NoteQsPage() {
     return (
         <AdminShell
             title="Notes"
-            note={isLoading ? null : `${noteQs.length} saved`}
+            note={isLoading ? null : `${notes.length} saved`}
             actions={
                 <Link href={noteAdmin.paths.create}>
-                    <UKButton variant="primary">New note</UKButton>
+                    <Button variant="primary">New note</Button>
                 </Link>
             }
         >
@@ -78,9 +73,9 @@ export default function NoteQsPage() {
                 emptyAction={
                     !query.trim() && (
                         <Link href={noteAdmin.paths.create}>
-                            <UKButton variant="secondary">
+                            <Button variant="secondary">
                                 Add your first note
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }

@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getArtPostBySlug, getAllArtPosts } from '@/lib/artpost'
-import ArtPostRenderer from '@/components/art-post-renderer'
-import { SITE_URL } from '@/lib/constants'
-import { clampSummary } from '@/lib/share-utils'
+import {
+    getArtPostBySlug,
+    getAllArtPosts,
+} from '@/lib/server/content/art-posts'
+import ArtPostRenderer from '@/components/article/art-post-renderer'
+import { SITE_URL } from '@/lib/shared/constants'
+import { clampSummary } from '@/lib/shared/share-source'
 
 export async function generateStaticParams() {
     const posts = await getAllArtPosts()

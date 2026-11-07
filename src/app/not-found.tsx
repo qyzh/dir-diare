@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { VortexField } from '@/components/vortex-field'
+import { VortexField } from '@/components/scenes/vortex-field'
 
 export default function NotFound() {
     return (

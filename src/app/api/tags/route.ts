@@ -1,4 +1,4 @@
-import { collectionRoute } from '@/lib/content-api'
-import { tagKind } from '@/lib/tags'
+import { collectionRoute } from '@/lib/server/http/content-api'
+import { tagKind } from '@/lib/server/content/tags'
 
 export const { GET, POST } = collectionRoute(tagKind)

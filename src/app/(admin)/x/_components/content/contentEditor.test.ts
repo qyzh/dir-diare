@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ContentApi } from '@/lib/admin-api'
-import type { ArtPost } from '@/lib/artpost'
-import type { Song } from '@/lib/song'
-import type { Tag } from '@/lib/tags'
-import { toDateTimeLocal } from '../dateTimeLocal'
+import type { ContentApi } from '@/lib/client/admin-api'
+import type { ArtPost } from '@/lib/server/content/art-posts'
+import type { Song } from '@/lib/server/content/songs'
+import type { Tag } from '@/lib/server/content/tags'
+import { toDateTimeLocal } from '../editor/dateTimeLocal'
 import {
     createItem,
     editHref,

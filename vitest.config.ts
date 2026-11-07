@@ -13,6 +13,11 @@ export default defineConfig({
     resolve: {
         alias: {
             '@': path.resolve(import.meta.dirname, './src'),
+            // Tests run server modules directly; the guard only matters to bundles.
+            'server-only': path.resolve(
+                import.meta.dirname,
+                './node_modules/server-only/empty.js'
+            ),
         },
     },
 })

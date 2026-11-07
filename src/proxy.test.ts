@@ -7,9 +7,13 @@ const checks = vi.hoisted(() => ({
     artPostPageExists: vi.fn(),
 }))
 
-vi.mock('@/lib/tags', () => ({ tagPageExists: checks.tagPageExists }))
-vi.mock('@/lib/posts', () => ({ postPageExists: checks.postPageExists }))
-vi.mock('@/lib/artpost', () => ({
+vi.mock('@/lib/server/content/tags', () => ({
+    tagPageExists: checks.tagPageExists,
+}))
+vi.mock('@/lib/server/content/posts', () => ({
+    postPageExists: checks.postPageExists,
+}))
+vi.mock('@/lib/server/content/art-posts', () => ({
     artPostPageExists: checks.artPostPageExists,
 }))
 

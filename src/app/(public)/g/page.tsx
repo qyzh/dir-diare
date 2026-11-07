@@ -1,9 +1,9 @@
-import Footer from '@/components/footer'
+import Footer from '@/components/shell/footer'
 import GalleryClient from './gallery-client'
 import type { Metadata } from 'next'
 import type { UnsplashPhoto } from '@/types/unsplash'
-import { TStagger, TStaggerLine } from '@/components/t-stagger'
-import { PageHeader } from '@/components/page-header'
+import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
+import { PageHeader } from '@/components/shell/page-header'
 
 export const metadata: Metadata = {
     title: 'Gallery',

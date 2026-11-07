@@ -1,8 +1,8 @@
 'use client'
 
 import { use } from 'react'
-import AdminShell from '../../../_components/AdminShell'
-import TagForm from '../../../_components/TagForm'
+import AdminShell from '../../../_components/shell/AdminShell'
+import TagForm from '../../../_components/forms/TagForm'
 import { tagAdmin } from '../../../_components/content/kinds/tags'
 import { useContentEditor } from '../../../_components/content/useContentEditor'
 import EditorLoading from '../../../_components/ui/EditorLoading'
