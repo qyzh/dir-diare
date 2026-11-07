@@ -9,7 +9,8 @@ interface EditorSurfaceProps extends ToolbarHandlers {
     variant: 'inline' | 'focus'
     tab: EditorTab
     value: string
-    textareaRef: RefObject<HTMLTextAreaElement | null>
+    /** Given only to the surface the writer can see. */
+    textareaRef?: RefObject<HTMLTextAreaElement | null>
     onTextChange: (event: ChangeEvent<HTMLTextAreaElement>) => void
     onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void
     rows: number

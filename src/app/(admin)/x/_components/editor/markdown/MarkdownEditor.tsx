@@ -208,7 +208,11 @@ export default function MarkdownEditor({
             variant={variant}
             tab={tab}
             value={value}
-            textareaRef={textareaRef}
+            // Only the visible textarea owns the ref; sharing it would leave
+            // the ref empty after focus mode closes.
+            textareaRef={
+                (variant === 'focus') === isFocusMode ? textareaRef : undefined
+            }
             onTextChange={onTextChange}
             onKeyDown={onKeyDown}
             rows={rows}
