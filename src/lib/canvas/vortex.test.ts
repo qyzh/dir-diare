@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import { createDotFrame } from './dot-field'
 import {
     MAX_DOTS,
     VORTEX_LEVELS,
     buildVortex,
+    easeOffset,
+    placeVortex,
     diskRadius,
-    mulberry32,
     orbitSpeed,
     textShade,
     vortexCount,
@@ -13,21 +15,6 @@ import {
 
 const LANDSCAPE = vortexLayout(720, 450)
 const PORTRAIT = vortexLayout(390, 844)
-
-describe('mulberry32', () => {
-    it('repeats for the same seed and differs for another', () => {
-        const a = mulberry32(7)
-        const b = mulberry32(7)
-        const c = mulberry32(8)
-        const first = [a(), a(), a()]
-        expect([b(), b(), b()]).toEqual(first)
-        expect([c(), c(), c()]).not.toEqual(first)
-        for (const n of first) {
-            expect(n).toBeGreaterThanOrEqual(0)
-            expect(n).toBeLessThan(1)
-        }
-    })
-})
 
 describe('vortexLayout', () => {
     it('puts the hole high on the page, clear of the text block', () => {
@@ -146,5 +133,55 @@ describe('orbitSpeed', () => {
 
     it('stays finite at the hole', () => {
         expect(Number.isFinite(orbitSpeed(100, 0))).toBe(true)
+    })
+})
+
+describe('easeOffset', () => {
+    it('moves part of the way, more over a longer frame, never past the target', () => {
+        const short = easeOffset(0, 10, 0.033)
+        const long = easeOffset(0, 10, 0.1)
+        expect(short).toBeGreaterThan(0)
+        expect(long).toBeGreaterThan(short)
+        expect(long).toBeLessThan(10)
+        expect(easeOffset(4, 4, 0.1)).toBe(4)
+    })
+})
+
+describe('placeVortex', () => {
+    const layout = vortexLayout(400, 300)
+    const field = buildVortex(layout)
+    const place = (t: number, still: boolean, offset = { x: 0, y: 0 }) => {
+        const frame = createDotFrame(field.count, VORTEX_LEVELS)
+        placeVortex(field, layout, frame, {
+            width: 400,
+            height: 300,
+            t,
+            still,
+            offset,
+        })
+        return frame
+    }
+
+    it('places every dot, including the dark ones that blend into the page', () => {
+        const frame = place(0, false)
+        const placed = Array.from(frame.counts).reduce((a, b) => a + b, 0)
+        expect(placed).toBe(field.count)
+    })
+
+    it('keeps the disk still for reduced motion and orbits it otherwise', () => {
+        const disk = field.kind.findIndex((k) => k === 0)
+        const still = place(30, true)
+        const atZero = place(0, true)
+        expect(still.px[disk]).toBe(atZero.px[disk])
+        expect(place(30, false).px[disk]).not.toBe(atZero.px[disk])
+    })
+
+    it('drifts the hole fully and the stars a little with the offset', () => {
+        const disk = field.kind.findIndex((k) => k === 0)
+        const star = field.kind.findIndex((k) => k === 1)
+        const home = place(0, true)
+        const moved = place(0, true, { x: 10, y: 0 })
+        expect(moved.px[disk] - home.px[disk]).toBeCloseTo(10, 4)
+        expect(moved.px[star] - home.px[star]).toBeCloseTo(3.5, 4)
     })
 })
