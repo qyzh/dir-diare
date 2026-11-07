@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { toTagSlug } from '@/lib/shared/tag-slug'
+import { toSlug } from '@/lib/shared/slug'
 
 export interface ArticleTagsProps {
     tags: string[]
@@ -45,11 +45,11 @@ export default function ArticleTags({
                 {tags.map((tag) => (
                     <li key={tag}>
                         <Link
-                            href={`/w/tags/${toTagSlug(tag)}`}
+                            href={`/w/tags/${toSlug(tag)}`}
                             title={tag}
                             className="-my-2 py-2 text-accent transition-colors duration-200 hover:text-accent-bright hover:underline hover:decoration-dashed hover:underline-offset-4 focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none"
                         >
-                            {toTagSlug(tag) || tag}
+                            {toSlug(tag) || tag}
                             <span
                                 aria-hidden="true"
                                 className="text-accent-dim"

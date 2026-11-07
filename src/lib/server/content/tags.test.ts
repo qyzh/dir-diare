@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ObjectId } from 'mongodb'
-import { createTag, deleteTag, tagPageExists, updateTag } from './tags'
+import {
+    createTag,
+    deleteTag,
+    getTagPage,
+    getTagsWithPublishedPosts,
+    tagPageExists,
+    updateTag,
+} from './tags'
 import { ContentConflictError } from '../../shared/content-validation'
 
 const db = vi.hoisted(() => ({
@@ -11,6 +18,9 @@ const db = vi.hoisted(() => ({
     postCount: vi.fn(),
     postRename: vi.fn(),
     postFindOne: vi.fn(),
+    postList: vi.fn(),
+    postDistinct: vi.fn(),
+    tagList: vi.fn(),
     collection: vi.fn(),
 }))
 vi.mock('../storage/mongodb', () => ({
@@ -34,12 +44,17 @@ beforeEach(() => {
                   countDocuments: db.postCount,
                   updateMany: db.postRename,
                   findOne: db.postFindOne,
+                  find: (filter: unknown) => ({
+                      sort: () => ({ toArray: () => db.postList(filter) }),
+                  }),
+                  distinct: db.postDistinct,
               }
             : {
                   findOne: db.tagFindOne,
                   findOneAndUpdate: db.tagUpdate,
                   insertOne: db.tagInsert,
                   deleteOne: db.tagDelete,
+                  find: () => ({ sort: () => ({ toArray: db.tagList }) }),
               }
     )
     db.tagFindOne.mockResolvedValue(null)
@@ -122,6 +137,40 @@ describe('Tag page existence', () => {
     it('does not exist for an unknown slug', async () => {
         expect(await tagPageExists('missing')).toBe(false)
         expect(db.postFindOne).not.toHaveBeenCalled()
+    })
+})
+
+describe('Tag pages and their Posts', () => {
+    it('lists only Tags a published Post carries', async () => {
+        db.tagList.mockResolvedValue([
+            stored('Books', 'books'),
+            stored('Empty', 'empty', new ObjectId()),
+        ])
+        db.postDistinct.mockResolvedValue(['Books', 'Unknown'])
+        const tags = await getTagsWithPublishedPosts()
+        expect(tags.map((t) => t.slug)).toEqual(['books'])
+        expect(db.postDistinct).toHaveBeenCalledWith('tags', {
+            status: 'published',
+        })
+    })
+
+    it('loads a Tag page by slug with its published Posts by name', async () => {
+        db.tagFindOne.mockResolvedValue(stored('Books', 'books'))
+        db.postList.mockResolvedValue([{ _id: new ObjectId(), title: 'One' }])
+        const page = await getTagPage('books')
+        expect(page?.tag.name).toBe('Books')
+        expect(page?.posts).toHaveLength(1)
+        expect(db.postList).toHaveBeenCalledWith({
+            status: 'published',
+            tags: 'Books',
+        })
+    })
+
+    it('has no page for an unknown Tag or one without published Posts', async () => {
+        expect(await getTagPage('missing')).toBeNull()
+        db.tagFindOne.mockResolvedValue(stored('Empty', 'empty'))
+        db.postList.mockResolvedValue([])
+        expect(await getTagPage('empty')).toBeNull()
     })
 })
 

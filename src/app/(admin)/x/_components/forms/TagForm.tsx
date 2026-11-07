@@ -3,21 +3,13 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Tag01Icon } from '@hugeicons/core-free-icons'
 import Button from '@/components/ui/button'
+import { toSlug } from '@/lib/shared/slug'
 import { HUGEICONS_MAP } from '@/lib/shared/icon-registry'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
 import IconPicker from '../editor/IconPicker'
 import { tagAdmin, type TagFormValues } from '../content/kinds/tags'
 import { useEditorForm } from '../editor/useEditorForm'
-
-function slugify(input: string) {
-    return input
-        .toLowerCase()
-        .trim()
-        .replace(/\s+/g, '-')
-        .replace(/[^a-z0-9-]/g, '')
-        .slice(0, 64)
-}
 
 interface TagFormProps {
     isNew?: boolean
@@ -41,7 +33,7 @@ export default function TagForm({
         onSave
     )
     const Icon = values.icon ? HUGEICONS_MAP[values.icon] : null
-    const nextSlug = slugify(values.name)
+    const nextSlug = toSlug(values.name)
     const renaming = !!slug && !!nextSlug && nextSlug !== slug
 
     return (

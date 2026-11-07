@@ -6,7 +6,7 @@ import {
     getDocumentByField,
     makeCrud,
 } from '../storage/db-helpers'
-import { toTagSlug } from '../../shared/tag-slug'
+import { toSlug } from '../../shared/slug'
 import {
     ContentConflictError,
     contentRecord,
@@ -16,12 +16,13 @@ import {
 } from '../../shared/content-validation'
 import {
     countPostsWithTag,
+    getPublishedPostsWithTag,
+    getPublishedTagNames,
     hasPublishedPostWithTag,
     renamePostTag,
+    type Post,
 } from './posts'
 import type { ContentKind } from '../http/content-kind'
-
-export { toTagSlug } from '../../shared/tag-slug'
 
 export interface Tag {
     _id: string
@@ -67,12 +68,35 @@ export async function tagPageExists(slug: string): Promise<boolean> {
     return hasPublishedPostWithTag(tagDoc.name)
 }
 
+/**
+ * Tags that have a page, in name order. A Tag page exists while a published
+ * Post carries the Tag, the same rule as `tagPageExists`.
+ */
+export async function getTagsWithPublishedPosts(): Promise<Tag[]> {
+    const [tags, names] = await Promise.all([
+        getAllTags(),
+        getPublishedTagNames(),
+    ])
+    const carried = new Set(names)
+    return tags.filter((tag) => carried.has(tag.name))
+}
+
+/** A Tag and its published Posts, or null when the Tag has no page. */
+export async function getTagPage(
+    slug: string
+): Promise<{ tag: Tag; posts: Post[] } | null> {
+    const tag = await getTagBySlug(slug)
+    if (!tag) return null
+    const posts = await getPublishedPostsWithTag(tag.name)
+    return posts.length > 0 ? { tag, posts } : null
+}
+
 function tagFields(name: unknown, description?: unknown, icon?: unknown) {
     const normalizedName = requiredText(name, 'name').trim()
     const fields = textFields({ description, icon }, ['description', 'icon'])
     return {
         name: normalizedName,
-        slug: contentSlug(toTagSlug(normalizedName)),
+        slug: contentSlug(toSlug(normalizedName)),
         ...Object.fromEntries(
             Object.entries(fields).map(([key, value]) => [key, value.trim()])
         ),
