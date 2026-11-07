@@ -24,6 +24,7 @@ Client files import domain types from `lib/server/` with `import type` only.
 | `src/lib/server/content/posts.ts` | Published/draft reads, related writing, journal write defaults and validation            | Next cache, Mongo document operations                 |
 | `src/lib/server/content/art-posts.ts` | ArtPost reads and permitted write fields                                                 | Next cache, Mongo document operations                 |
 | `src/lib/server/content/songs.ts`, `notes.ts`, `tags.ts` | Content-specific required fields, optional values, dates and permitted edits             | Next cache, Mongo document operations                 |
+| `src/lib/server/content/kudos.ts` | Reading and toggling kudos for published Posts; the count moves only when a reader's record changes and never below zero | Mongo `post_kudos` records and the Post `kudos` field; the route adds rate limits and the reader cookie |
 | `src/lib/shared/share-source.ts` | Share-source identity, copy payload, story path and text clamping | og routes, server pages, share menus |
 | `src/lib/client/share-delivery.ts` | Copying, native sharing, download fallback and delivery outcomes | Browser clipboard, native sharing, download |
 | `src/components/share/` hooks | Selection following, panel placement, share actions with busy state and toast; the two share menus only render | `lib/shared` placement and focus rules, `lib/client` delivery |
