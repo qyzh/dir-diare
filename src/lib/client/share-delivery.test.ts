@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+    describeDownload,
     describeShareOutcome,
     downloadStoryImage,
     shareStoryImage,
@@ -11,6 +12,13 @@ describe('Share outcome wording', () => {
         expect(describeShareOutcome('downloaded')).toMatch(/^Downloaded/)
         expect(describeShareOutcome('opened')).toMatch(/^Opened/)
         expect(describeShareOutcome('cancelled')).toBeNull()
+    })
+
+    it('words a saved download and the open-in-tab fallback', () => {
+        expect(describeDownload('downloaded')).toBe('Image saved')
+        expect(describeDownload('opened')).toBe(
+            'Opened in new tab — hold to save'
+        )
     })
 })
 

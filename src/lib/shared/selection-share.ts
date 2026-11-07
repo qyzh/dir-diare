@@ -45,3 +45,24 @@ export function anchorInView(
 ): boolean {
     return anchor.bottom > margin && anchor.top < viewport.height - margin
 }
+
+/** A shareable passage and the last line it ends on. */
+export interface SelectedPassage {
+    text: string
+    anchor: TriggerRect
+}
+
+/** Same text on the same line: the menu need not move or re-render. */
+export function sameSelection(
+    a: SelectedPassage | null,
+    b: SelectedPassage
+): boolean {
+    return (
+        !!a &&
+        a.text === b.text &&
+        a.anchor.top === b.anchor.top &&
+        a.anchor.left === b.anchor.left &&
+        a.anchor.right === b.anchor.right &&
+        a.anchor.bottom === b.anchor.bottom
+    )
+}

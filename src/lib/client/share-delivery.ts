@@ -55,6 +55,21 @@ function openImage(url: string): 'opened' {
     return 'opened'
 }
 
+/** Toast wording after saving the story image. */
+export function describeDownload(outcome: 'downloaded' | 'opened'): string {
+    return outcome === 'downloaded'
+        ? 'Image saved'
+        : 'Opened in new tab — hold to save'
+}
+
+/** Whether this browser can hand a file to the system share sheet. */
+export function canShareFiles(): boolean {
+    return (
+        typeof navigator !== 'undefined' &&
+        typeof (navigator as { canShare?: unknown }).canShare === 'function'
+    )
+}
+
 export async function downloadStoryImage(url: string, filename: string) {
     try {
         return downloadBlob(await fetchImage(url), filename)
