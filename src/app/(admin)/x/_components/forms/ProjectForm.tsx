@@ -8,6 +8,7 @@ import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
 import ImageField from '../editor/ImageField'
 import MarkdownEditor from '../editor/markdown/MarkdownEditor'
+import { browserDrafts } from '../editor/markdown/draftStore'
 import TagPicker from '../editor/TagPicker'
 import { artPostAdmin, type ArtPostFormValues } from '../content/kinds/artPosts'
 import { useEditorForm } from '../editor/useEditorForm'
@@ -35,8 +36,13 @@ export default function ProjectForm({
     onSave,
     onDelete,
 }: ProjectFormProps) {
+    // A project's saved slug can change, so drafts follow the slug it opened with.
+    const draftKey = `art-posts:${isNew ? 'new' : initial.slug}`
     const { values, setValues, set, dirty, saving, error, handleSubmit } =
-        useEditorForm(initial, onSave)
+        useEditorForm(initial, async (v) => {
+            await onSave(v)
+            browserDrafts.clear(draftKey, v.content)
+        })
     const slugEditedRef = useRef(!isNew)
     const summaryEditedRef = useRef(!isNew)
 
@@ -222,6 +228,7 @@ export default function ProjectForm({
             </div>
             <div>
                 <MarkdownEditor
+                    draftKey={draftKey}
                     value={values.content}
                     onChange={(c) => set('content', c)}
                     rows={20}

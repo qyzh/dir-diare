@@ -11,6 +11,7 @@ import CitationEditor from '../editor/CitationEditor'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
 import MarkdownEditor from '../editor/markdown/MarkdownEditor'
+import { browserDrafts } from '../editor/markdown/draftStore'
 import TagPicker from '../editor/TagPicker'
 import SegmentedControl from '../ui/SegmentedControl'
 import {
@@ -41,9 +42,13 @@ export default function PostForm({
     onDelete,
 }: PostFormProps) {
     const isNew = !slug
+    const draftKey = `posts:${slug ?? 'new'}`
     const summaryEditedRef = useRef(!isNew)
     const { values, setValues, set, dirty, saving, error, handleSubmit } =
-        useEditorForm(initial, onSave)
+        useEditorForm(initial, async (v) => {
+            await onSave(v)
+            browserDrafts.clear(draftKey, v.content)
+        })
 
     // A new post suggests its summary from the opening text until you write one.
     useEffect(() => {
@@ -229,6 +234,7 @@ export default function PostForm({
 
             <div>
                 <MarkdownEditor
+                    draftKey={draftKey}
                     value={values.content}
                     onChange={(c) => set('content', c)}
                     rows={22}

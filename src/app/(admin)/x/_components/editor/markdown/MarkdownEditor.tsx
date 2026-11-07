@@ -18,6 +18,7 @@ import {
     type MdxAction,
     type ToolbarAction,
 } from './editorActions'
+import DraftRestoreBanner from './DraftRestoreBanner'
 import EditorHeader from './EditorHeader'
 import EditorSurface, { type EditorTab } from './EditorSurface'
 import ImagePickerDialog from './ImagePickerDialog'
@@ -39,8 +40,11 @@ interface MarkdownEditorProps {
     rows?: number
     required?: boolean
     placeholder?: string
-    /** localStorage key prefix for autosave. Defaults to the current pathname. */
-    autoSaveKey?: string
+    /**
+     * Keeps an unsaved draft under this key (`posts:new`, `posts:<slug>`) and
+     * offers it back next time. No key, no drafts.
+     */
+    draftKey?: string
 }
 
 const selectionOf = (ta: HTMLTextAreaElement): TextSelection => ({
@@ -62,7 +66,7 @@ export default function MarkdownEditor({
     rows = 24,
     required,
     placeholder,
-    autoSaveKey,
+    draftKey,
 }: MarkdownEditorProps) {
     const [tab, setTab] = useState<EditorTab>('write')
     const [isFocusMode, setIsFocusMode] = useState(false)
@@ -73,7 +77,8 @@ export default function MarkdownEditor({
     // MDX buttons take focus from the textarea, so keep the selection first.
     const savedSelection = useRef<TextSelection | null>(null)
     const history = useEditHistory(value, onChange)
-    const autoSaveStatus = useDraftAutosave(value, autoSaveKey)
+    const drafts = useDraftAutosave(value, draftKey)
+    const autoSaveStatus = drafts.status
     const picker = useImagePicker()
 
     useEffect(() => {
@@ -254,6 +259,17 @@ export default function MarkdownEditor({
                     className="hidden"
                 />
 
+                {drafts.offer && (
+                    <DraftRestoreBanner
+                        draft={drafts.offer}
+                        onRestore={() => {
+                            const text = drafts.restore()
+                            if (text !== null) commitEdit(text)
+                        }}
+                        onDiscard={drafts.discard}
+                    />
+                )}
+
                 {surface('inline')}
 
                 {uploadError && (
@@ -278,8 +294,8 @@ export default function MarkdownEditor({
                                 className={`inline-block h-[5px] w-[5px] rounded-full transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'bg-success-bright' : 'bg-text-dim'}`}
                             />
                             {autoSaveStatus === 'saved'
-                                ? 'autosaved'
-                                : 'saving...'}
+                                ? 'draft kept'
+                                : 'keeping draft…'}
                         </span>
                     )}
                 </div>
