@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { createHmac, randomUUID, timingSafeEqual } from 'crypto'
 
 export const KUDOS_COOKIE_NAME = 'kudos_id'

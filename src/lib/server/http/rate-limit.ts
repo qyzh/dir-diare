@@ -1,3 +1,5 @@
+import 'server-only'
+
 interface RateLimitResult {
     allowed: boolean
     retryAfterSec: number

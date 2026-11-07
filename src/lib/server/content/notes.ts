@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { unstable_cache } from 'next/cache'
 import { getDocumentByField, makeCrud } from '../storage/db-helpers'
 import {

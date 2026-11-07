@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { getServerSession, type Session } from 'next-auth'
 import { redirect } from 'next/navigation'
 import { authOptions } from './auth'

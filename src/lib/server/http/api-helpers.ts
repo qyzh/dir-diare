@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { NextResponse } from 'next/server'
 import { getServerSession, type Session } from 'next-auth'
 import { authOptions } from '../auth/auth'

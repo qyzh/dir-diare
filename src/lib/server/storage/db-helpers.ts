@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { ObjectId, WithId, Document, Filter, OptionalId } from 'mongodb'
 import clientPromise from './mongodb'
 

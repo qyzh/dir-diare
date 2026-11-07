@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { Message01Icon } from '@hugeicons/core-free-icons'
-import { Note } from '@/lib/server/content/notes'
+import type { Note } from '@/lib/server/content/notes'
 import Button from '@/components/ui/button'
 import AdminShell from '../_components/shell/AdminShell'
 import ContentListPanel from '../_components/list/ContentListPanel'

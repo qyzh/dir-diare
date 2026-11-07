@@ -1,3 +1,5 @@
+import 'server-only'
+
 import type { NextAuthOptions, Profile } from 'next-auth'
 import GithubProvider from 'next-auth/providers/github'
 

@@ -1,3 +1,5 @@
+import 'server-only'
+
 import { GridFSBucket, MongoRuntimeError, ObjectId } from 'mongodb'
 import { getDb } from './db-helpers'
 import {
