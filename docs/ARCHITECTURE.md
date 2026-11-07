@@ -2,18 +2,34 @@
 
 The application remains one Next.js application backed by MongoDB. Domain language is defined in [CONTEXT.md](../CONTEXT.md).
 
+## Source layout
+
+`app/` holds routes, `components/` holds UI and `lib/` holds logic. Inside `lib/`, the folder says where code may run:
+
+| Folder             | Contents                                                                                    | Rule                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `lib/server/`      | `content/` (domain modules), `http/` (route adapters), `storage/` (Mongo, GridFS), `auth/` | Imports `server-only`; a client import fails the build      |
+| `lib/shared/`      | Pure code: MDX policy, Share source, slugs, placement, constants, validation                | No Node, browser or Next server APIs; runs anywhere         |
+| `lib/client/`      | Browser calls: admin API, image list, share delivery                                        | Uses `fetch`, `navigator` or the DOM                        |
+| `lib/canvas/`      | Scene math and drawing for the dune, vortex, grid and launch canvases                       | Pure or canvas-only; the React wrappers live in `components/scenes/` |
+
+`components/` groups UI by role: `article/`, `share/`, `mdx/` (components that posts use by tag name), `scenes/`, `shell/`, `motion/` and `ui/`. The admin area keeps its own tree under `app/(admin)/x/_components/`: `content/` (logic), `forms/`, `editor/`, `list/`, `shell/` and `ui/`.
+
+Client files import domain types from `lib/server/` with `import type` only.
+
 ## Modules and test surfaces
 
 | Module                                                   | Behavior owned by its interface                                                          | Existing adapters                                     |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `src/lib/posts.ts`                                       | Published/draft reads, related writing, journal write defaults and validation            | Next cache, Mongo document operations                 |
-| `src/lib/artpost.ts`                                     | ArtPost reads and permitted write fields                                                 | Next cache, Mongo document operations                 |
-| `src/lib/song.ts`, `src/lib/noteq.ts`, `src/lib/tags.ts` | Content-specific required fields, optional values, dates and permitted edits             | Next cache, Mongo document operations                 |
-| `src/lib/share-utils.ts`                                 | Share-source identity, copy payload, story path, image preparation and delivery outcomes | Browser clipboard, native sharing, download           |
-| `src/lib/mdx.ts`                                         | Shared syntax policy, plugin ordering and lowercase mark normalization                   | Published RSC rendering, editor-preview serialization |
-| `src/lib/image-list.ts`                                  | Status checking, payload validation and image-list normalization                         | Browser fetch                                         |
-| `src/lib/images.ts`                                      | Upload/download/list behavior; missing-file versus storage-error distinction             | Mongo GridFS                                          |
-| `src/lib/db-helpers.ts`                                  | Document mapping, immutable id protection and storage timestamps                         | Mongo driver                                          |
+| `src/lib/server/content/posts.ts` | Published/draft reads, related writing, journal write defaults and validation            | Next cache, Mongo document operations                 |
+| `src/lib/server/content/art-posts.ts` | ArtPost reads and permitted write fields                                                 | Next cache, Mongo document operations                 |
+| `src/lib/server/content/songs.ts`, `notes.ts`, `tags.ts` | Content-specific required fields, optional values, dates and permitted edits             | Next cache, Mongo document operations                 |
+| `src/lib/shared/share-source.ts` | Share-source identity, copy payload, story path and text clamping | og routes, server pages, share menus |
+| `src/lib/client/share-delivery.ts` | Copying, native sharing, download fallback and delivery outcomes | Browser clipboard, native sharing, download |
+| `src/lib/shared/mdx.ts` | Shared syntax policy, plugin ordering and lowercase mark normalization                   | Published RSC rendering, editor-preview serialization |
+| `src/lib/client/image-list.ts` | Status checking, payload validation and image-list normalization                         | Browser fetch                                         |
+| `src/lib/server/storage/images.ts` | Upload/download/list behavior; missing-file versus storage-error distinction             | Mongo GridFS                                          |
+| `src/lib/server/storage/db-helpers.ts` | Document mapping, immutable id protection and storage timestamps                         | Mongo driver                                          |
 | `src/app/(admin)/x/_components/content/`                 | Admin load/save/delete flows per Content kind: form⇄request mapping, date baseline, slug-following, toasts and navigation | `admin-api` over fetch; an in-memory API in tests |
 
 A module earns depth by owning behavior that callers would otherwise repeat. The two MDX rendering adapters share policy while retaining their different execution models. Sharing menus retain selection, focus and placement behavior; image delivery no longer requires duplicated orchestration.
@@ -56,6 +72,7 @@ Editor preview serialization checks admin access. Preview effects discard respon
 | 2026-08-21 | Keep the monolith                                                   | Splitting one personal diary would add coordination without useful leverage.                                                             |
 | 2026-10-27 | Deepen existing content, sharing, MDX and uploaded-image modules    | Consolidate demonstrated duplicate behavior and failure handling instead of introducing repository interfaces.                           |
 | 2026-10-27 | Store regression checks with their code                             | A fresh checkout must not depend on hidden tests copied from another worktree.                                                           |
+| 2026-11-07 | Arrange `src` by runtime: `lib/server`, `shared`, `client`, `canvas` | Logic and UI were mixed in flat folders; the folder now states where code runs, and `server-only` enforces the server side.             |
 | 2026-11-07 | Deepen the admin side of each Content kind                          | Five near-identical list/create/edit page sets repeated loading, mapping, date and error handling; one module now owns them.            |
 
 See [TESTING.md](TESTING.md) for executable coverage and verification limits.
