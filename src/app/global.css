@@ -47,11 +47,32 @@
     --font-fell: var(--font-courier-prime), 'Courier New', monospace;
 }
 
-/* Themes. dirOridiare is the @theme block above; every other theme overrides
-   the palette tokens on <html data-theme>, which next-themes sets before
-   paint. src/lib/shared/themes.ts lists them, and themes.test.ts checks that
-   each block here defines every palette token. */
-:root[data-theme='dirAsh'] {
+/* Themes. The @theme block above holds dirOridiare, the default. Each
+   [data-theme] block sets a full palette, so a theme applies to <html> (set
+   by next-themes before paint) and to any element that carries the
+   attribute, such as the picker's preview cards. src/lib/shared/themes.ts
+   lists them; themes.test.ts checks every block against the @theme tokens. */
+[data-theme='dirOridiare'] {
+    --color-bg: #151515;
+    --color-bg-header: #0e0e0e;
+    --color-bg-accent: #675941;
+    --color-bg-card: #1e1e1e;
+    --color-bg-hover: #262626;
+    --color-line: #363636;
+    --color-line-strong: #555555;
+    --color-text-muted: #6e6b67;
+    --color-text-dim: #8c8984;
+    --color-text-mid: #aaa7a2;
+    --color-text-main: #cdcac5;
+    --color-text-bright: #ebe7e2;
+    --color-code-quiet: #7d7a75;
+    --color-accent: #c4aa7e;
+    --color-accent-dim: #917d5a;
+    --color-accent-bright: #e6cea5;
+    --color-accent-strong: #ac956c;
+}
+
+[data-theme='dirAsh'] {
     --color-bg: #151515;
     --color-bg-header: #0e0e0e;
     --color-bg-accent: #5a5a5a;
@@ -71,8 +92,7 @@
     --color-accent-strong: #d1d1d1;
 }
 
-:root[data-theme='dirPaper'] {
-    color-scheme: light;
+[data-theme='dirPaper'] {
     --color-bg: #f5efe6;
     --color-bg-header: #ebe5dc;
     --color-bg-accent: #d8c0a5;
@@ -101,6 +121,11 @@
     --color-success-bg: #e7efe0;
     --color-success-line: #c3d6b9;
     --color-warning: #a8741f;
+}
+
+/* Native widgets follow the page's theme (the :root rule below sets dark). */
+:root[data-theme='dirPaper'] {
+    color-scheme: light;
 }
 
 @keyframes spin-reverse {
@@ -2137,4 +2162,105 @@ pre {
     .toc-rail-link {
         transition: none;
     }
+}
+
+/* Theme picker (components/shell/theme-picker.tsx): the page dims and the
+   themes stand in a ring of live preview cards. The chrome is fixed white on
+   black so it reads the same over every theme. */
+.theme-ring {
+    animation: theme-ring-in 180ms ease-out;
+}
+@keyframes theme-ring-in {
+    from {
+        opacity: 0;
+    }
+}
+.theme-ring-stage {
+    --card-w: min(620px, 74vw);
+    height: calc(var(--card-w) * 0.625);
+    perspective: 1600px;
+}
+.theme-ring-card {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--card-w);
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 3px;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
+    transform: translateX(calc(-50% + var(--offset) * 64%))
+        translateZ(calc(var(--distance) * -240px))
+        rotateY(calc(var(--offset) * -16deg));
+    transition:
+        transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        border-color 200ms ease;
+}
+.theme-ring-card[data-centre] {
+    border-color: rgb(255 255 255 / 0.5);
+}
+.theme-ring-card[data-far] {
+    visibility: hidden;
+}
+.theme-ring-card:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+}
+.theme-ring-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: rgb(0 0 0 / calc(var(--distance) * 0.55));
+    transition: background-color 420ms ease;
+}
+.theme-ring-card:not([data-centre]):hover .theme-ring-shade {
+    background: rgb(0 0 0 / 0.35);
+}
+.theme-ring-chrome {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    color: rgb(255 255 255 / 0.8);
+    background: rgb(0 0 0 / 0.45);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 2px;
+    transition:
+        color 150ms ease,
+        border-color 150ms ease;
+}
+.theme-ring-chrome:hover {
+    color: white;
+    border-color: rgb(255 255 255 / 0.45);
+}
+.theme-ring-chrome:focus-visible {
+    outline: 1px solid white;
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .theme-ring,
+    .theme-ring-card,
+    .theme-ring-shade {
+        animation: none;
+        transition: none;
+    }
+}
+/* The preview's hero sits on the same faint graph paper as the real one. */
+.theme-preview-grid {
+    background-image:
+        linear-gradient(
+            color-mix(in srgb, var(--color-line) 55%, transparent) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--color-line) 55%, transparent) 1px,
+            transparent 1px
+        );
+    background-size: 3.2cqw 3.2cqw;
+    padding-bottom: 3cqw;
 }

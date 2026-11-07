@@ -19,7 +19,7 @@ const defaults = declarations(css.match(/@theme \{([\s\S]*?)\n\}/)![1])
 
 function themeBlock(id: string): Map<string, string> | undefined {
     const m = css.match(
-        new RegExp(`:root\\[data-theme='${id}'\\] \\{([\\s\\S]*?)\\n\\}`)
+        new RegExp(`\\n\\[data-theme='${id}'\\] \\{([\\s\\S]*?)\\n\\}`)
     )
     return m ? declarations(m[1]) : undefined
 }
@@ -48,13 +48,16 @@ describe('themes', () => {
         )
     })
 
-    it("uses the default palette's values for the default swatch", () => {
-        const swatch = THEMES[0].swatch
-        expect(defaults.get('--color-bg')).toBe(swatch.bg)
-        expect(defaults.get('--color-accent')).toBe(swatch.accent)
+    it('repeats the @theme palette in the default block', () => {
+        // The block lets a preview card show dirOridiare inside another theme.
+        const block = themeBlock(DEFAULT_THEME)
+        const differs = PALETTE.filter(
+            (name) => block?.get(name) !== defaults.get(name)
+        )
+        expect(differs).toEqual([])
     })
 
-    for (const theme of THEMES.slice(1)) {
+    for (const theme of THEMES) {
         describe(theme.id, () => {
             const block = themeBlock(theme.id)
 
@@ -83,7 +86,7 @@ describe('themes', () => {
     }
 
     it('has no CSS block for a theme that is not listed', () => {
-        const ids = [...css.matchAll(/:root\[data-theme='([^']+)'\]/g)].map(
+        const ids = [...css.matchAll(/\[data-theme='([^']+)'\]/g)].map(
             (m) => m[1]
         )
         expect(ids.filter((id) => !isThemeId(id))).toEqual([])
