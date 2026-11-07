@@ -171,7 +171,7 @@ export default async function Page() {
                     width={28}
                     height={33}
                     priority
-                    className="hero-sprite pointer-events-none absolute h-10 w-10 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_0_14px_rgba(196,170,126,0.55)] md:h-12 md:w-12"
+                    className="hero-sprite pointer-events-none absolute h-10 w-10 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_0_14px_color-mix(in_srgb,var(--color-accent)_55%,transparent)] md:h-12 md:w-12"
                     style={
                         {
                             left: 'var(--light-x)',

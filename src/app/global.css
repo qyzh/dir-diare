@@ -16,12 +16,16 @@
     --color-bg-card: #1e1e1e;
     --color-bg-hover: #262626;
     --color-line: #363636;
+    /* Between line and muted text: dashed outlines. */
+    --color-line-strong: #555555;
     /* Text ladder: every step carries the gold's hue at a trace of chroma. */
     --color-text-muted: #6e6b67;
     --color-text-dim: #8c8984;
     --color-text-mid: #aaa7a2;
     --color-text-main: #cdcac5;
     --color-text-bright: #ebe7e2;
+    /* Code comments and punctuation: halfway between muted and dim. */
+    --color-code-quiet: #7d7a75;
     /* Gold ramp: one hue (OKLCH 80.5°), lightness stepped for the #151515 base. */
     --color-accent: #c4aa7e;
     --color-accent-dim: #917d5a;
@@ -122,11 +126,13 @@
     0%,
     100% {
         opacity: 1;
-        text-shadow: 0 0 0px rgba(196, 170, 126, 0);
+        text-shadow: 0 0 0px
+            color-mix(in srgb, var(--color-accent) 0%, transparent);
     }
     50% {
         opacity: 0.92;
-        text-shadow: 0 0 10px rgba(196, 170, 126, 0.45);
+        text-shadow: 0 0 10px
+            color-mix(in srgb, var(--color-accent) 45%, transparent);
     }
 }
 
@@ -485,9 +491,9 @@
     background:
         radial-gradient(
             circle 120px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
-            rgba(196, 170, 126, 0.28),
-            rgba(196, 170, 126, 0.06) 42%,
-            rgba(196, 170, 126, 0) 72%
+            color-mix(in srgb, var(--color-accent) 28%, transparent),
+            color-mix(in srgb, var(--color-accent) 6%, transparent) 42%,
+            color-mix(in srgb, var(--color-accent) 0%, transparent) 72%
         ),
         radial-gradient(
             circle 240px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
@@ -752,7 +758,7 @@
 ::selection {
     /* The accent gold at a third of its strength, so the passage reads as
        highlighted in ink rather than lit up in browser blue. */
-    background-color: rgb(196 170 126 / 0.32);
+    background-color: color-mix(in srgb, var(--color-accent) 32%, transparent);
     color: var(--color-text-bright);
 }
 
@@ -760,28 +766,16 @@
     /* Site palette is always dark; force native widgets (scrollbars, form
        controls, autofill) to render dark regardless of OS preference */
     color-scheme: dark;
-    /* Syntax highlighting: gold and greys only, so code recedes behind the prose. */
-    --sh-class: #e6cea5;
-    --sh-identifier: #cdcac5;
-    --sh-sign: #7d7a75;
-    --sh-string: #c4aa7e;
-    --sh-keyword: #e6cea5;
-    --sh-comment: #7d7a75;
-    --sh-jsxliterals: #e6cea5;
-    --sh-property: #cdcac5;
-    --sh-entity: #e6cea5;
-}
-
-.dark {
-    --sh-class: #e6cea5;
-    --sh-identifier: #cdcac5;
-    --sh-sign: #7d7a75;
-    --sh-string: #c4aa7e;
-    --sh-keyword: #e6cea5;
-    --sh-comment: #7d7a75;
-    --sh-jsxliterals: #e6cea5;
-    --sh-property: #cdcac5;
-    --sh-entity: #e6cea5;
+    /* Syntax highlighting: accent and greys only, so code recedes behind the prose. */
+    --sh-class: var(--color-accent-bright);
+    --sh-identifier: var(--color-text-main);
+    --sh-sign: var(--color-code-quiet);
+    --sh-string: var(--color-accent);
+    --sh-keyword: var(--color-accent-bright);
+    --sh-comment: var(--color-code-quiet);
+    --sh-jsxliterals: var(--color-accent-bright);
+    --sh-property: var(--color-text-main);
+    --sh-entity: var(--color-accent-bright);
 }
 
 html {
@@ -1424,7 +1418,9 @@ pre {
     width: 48px;
     height: 48px;
     image-rendering: pixelated;
-    filter: drop-shadow(0 0 12px rgb(196 170 126 / 0.45));
+    filter: drop-shadow(
+        0 0 12px color-mix(in srgb, var(--color-accent) 45%, transparent)
+    );
 }
 
 /* Admin page headers (AdminShell): the same graph paper as the list-page
@@ -1819,7 +1815,7 @@ pre {
     font-variant-numeric: tabular-nums;
 }
 .mdx-table tbody tr:nth-child(even) .mdx-td {
-    background-color: rgb(30 30 30 / 0.55);
+    background-color: color-mix(in srgb, var(--color-bg-card) 55%, transparent);
 }
 
 /* Callout: a pixel sprite and a handwritten title that names the type. */
@@ -1909,7 +1905,7 @@ pre {
     color: var(--color-text-dim);
     background-color: transparent;
     border-style: dashed;
-    border-color: #555;
+    border-color: var(--color-line-strong);
     box-shadow: none;
 }
 .btn-keycap[data-variant='error'] {
