@@ -26,6 +26,7 @@ Client files import domain types from `lib/server/` with `import type` only.
 | `src/lib/server/content/songs.ts`, `notes.ts`, `tags.ts` | Content-specific required fields, optional values, dates and permitted edits             | Next cache, Mongo document operations                 |
 | `src/lib/shared/share-source.ts` | Share-source identity, copy payload, story path and text clamping | og routes, server pages, share menus |
 | `src/lib/client/share-delivery.ts` | Copying, native sharing, download fallback and delivery outcomes | Browser clipboard, native sharing, download |
+| `src/components/share/` hooks | Selection following, panel placement, share actions with busy state and toast; the two share menus only render | `lib/shared` placement and focus rules, `lib/client` delivery |
 | `src/lib/shared/mdx.ts` | Shared syntax policy, plugin ordering and lowercase mark normalization                   | Published RSC rendering, editor-preview serialization |
 | `src/lib/client/image-list.ts` | Status checking, payload validation and image-list normalization                         | Browser fetch                                         |
 | `src/lib/server/storage/images.ts` | Upload/download/list behavior; missing-file versus storage-error distinction             | Mongo GridFS                                          |
