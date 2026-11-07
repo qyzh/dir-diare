@@ -7,15 +7,7 @@ import {
     KUDOS_COOKIE_NAME,
     verifyKudosCookie,
 } from '@/lib/server/auth/kudos-identity'
-import {
-    adjustKudosCount,
-    ensureKudosIndexes,
-    getKudosCount,
-    giveKudosRecord,
-    hasGivenKudos,
-    publishedPostExists,
-    removeKudosRecord,
-} from '@/lib/server/content/kudos'
+import { readKudos, toggleKudos } from '@/lib/server/content/kudos'
 import { checkRateLimit } from '@/lib/server/http/rate-limit'
 
 const TOGGLE_LIMIT = 20
@@ -49,16 +41,12 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
     const { slug } = await params
     if (!isValidSlug(slug)) return invalidSlugResponse()
 
-    // SECURITY: block kudos on drafts — disabled but records kept (plan Q6-A)
-    if (!(await publishedPostExists(slug))) return notFoundResponse()
-
     const clientId = verifyKudosCookie(
         req.cookies.get(KUDOS_COOKIE_NAME)?.value
     )
-    const count = await getKudosCount(slug)
-    const sent = clientId ? await hasGivenKudos(slug, clientId) : false
-
-    return Response.json({ kudos: count, sent })
+    // Drafts answer 404: their records are kept but they take no kudos.
+    const state = await readKudos(slug, clientId)
+    return state ? Response.json(state) : notFoundResponse()
 }
 
 export async function POST(req: NextRequest, { params }: RouteContext) {
@@ -69,50 +57,26 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
         req.cookies.get(KUDOS_COOKIE_NAME)?.value
     )
 
-    if (existingId) {
-        const toggleCheck = checkRateLimit(
-            `kudos:toggle:${existingId}`,
-            TOGGLE_LIMIT,
-            TOGGLE_WINDOW_MS
-        )
-        if (!toggleCheck.allowed)
-            return tooManyRequestsResponse(toggleCheck.retryAfterSec)
-    } else {
-        const issuanceCheck = checkRateLimit(
-            `kudos:issue:${getClientIp(req)}`,
-            ISSUANCE_LIMIT,
-            ISSUANCE_WINDOW_MS
-        )
-        if (!issuanceCheck.allowed) {
-            return tooManyRequestsResponse(issuanceCheck.retryAfterSec)
-        }
-    }
-
-    // SECURITY: block kudos on drafts — disabled but records kept (plan Q6-A)
-    if (!(await publishedPostExists(slug))) return notFoundResponse()
-
-    await ensureKudosIndexes()
+    // A known reader is limited per id; a new one per address, so a client
+    // cannot mint fresh ids to get around the toggle limit.
+    const check = existingId
+        ? checkRateLimit(
+              `kudos:toggle:${existingId}`,
+              TOGGLE_LIMIT,
+              TOGGLE_WINDOW_MS
+          )
+        : checkRateLimit(
+              `kudos:issue:${getClientIp(req)}`,
+              ISSUANCE_LIMIT,
+              ISSUANCE_WINDOW_MS
+          )
+    if (!check.allowed) return tooManyRequestsResponse(check.retryAfterSec)
 
     const clientId = existingId ?? createClientId()
-    let sent: boolean
+    const state = await toggleKudos(slug, clientId)
+    if (!state) return notFoundResponse()
 
-    if (await hasGivenKudos(slug, clientId)) {
-        const removed = await removeKudosRecord(slug, clientId)
-        if (removed) {
-            await adjustKudosCount(slug, -1)
-        }
-        sent = false
-    } else {
-        const inserted = await giveKudosRecord(slug, clientId)
-        if (inserted) {
-            await adjustKudosCount(slug, 1)
-        }
-        sent = true
-    }
-
-    const kudos = await getKudosCount(slug)
-
-    const res = NextResponse.json({ kudos, sent })
+    const res = NextResponse.json(state)
     const cookie = buildKudosCookie(clientId)
     res.cookies.set(cookie.name, cookie.value, cookie.options)
     return res

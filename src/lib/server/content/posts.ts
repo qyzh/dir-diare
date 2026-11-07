@@ -44,6 +44,8 @@ export interface Post {
 }
 
 const COLLECTION_NAME = 'dirpost'
+/** Where Posts are stored; kudos keeps its count on the Post document. */
+export const POST_COLLECTION = COLLECTION_NAME
 const CACHE_TAG = 'posts'
 
 const crud = makeCrud<Post>(COLLECTION_NAME, { timestamps: true })
@@ -79,6 +81,15 @@ export async function postPageExists(slug: string): Promise<boolean> {
     const doc = await db
         .collection(COLLECTION_NAME)
         .findOne({ slug }, { projection: { _id: 1 } })
+    return doc !== null
+}
+
+/** Whether a published Post has this slug; drafts do not count. */
+export async function isPublishedPost(slug: string): Promise<boolean> {
+    const db = await getDb()
+    const doc = await db
+        .collection(COLLECTION_NAME)
+        .findOne({ slug, status: 'published' }, { projection: { _id: 1 } })
     return doc !== null
 }
 
