@@ -152,6 +152,29 @@ export async function createPost(input: unknown): Promise<Post> {
     return createDocument<Post>(COLLECTION_NAME, postWithDefaults, true)
 }
 
+/** Published Posts that carry this Tag name, newest first. */
+export const getPublishedPostsWithTag = unstable_cache(
+    async (name: string): Promise<Post[]> =>
+        getAllDocuments<Post>(COLLECTION_NAME, 'publishedAt', -1, {
+            status: 'published',
+            tags: name,
+        }),
+    ['posts-with-tag'],
+    { tags: [CACHE_TAG] }
+)
+
+/** Every Tag name that at least one published Post carries. */
+export const getPublishedTagNames = unstable_cache(
+    async (): Promise<string[]> => {
+        const db = await getDb()
+        return db
+            .collection(COLLECTION_NAME)
+            .distinct('tags', { status: 'published' })
+    },
+    ['published-tag-names'],
+    { tags: [CACHE_TAG] }
+)
+
 /** Number of Posts, draft or published, that carry this tag name. */
 export async function countPostsWithTag(name: string): Promise<number> {
     const db = await getDb()
