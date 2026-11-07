@@ -92,6 +92,29 @@
     --color-accent-strong: #d1d1d1;
 }
 
+/* From a red palette the user picked: base #19171b and glow #51080d are
+   taken as given; the wine reds are lifted to crimson so accent text stays
+   readable on the dark base. */
+[data-theme='dirBurgundir'] {
+    --color-bg: #19171b;
+    --color-bg-header: #100e12;
+    --color-bg-accent: #51080d;
+    --color-bg-card: #211f24;
+    --color-bg-hover: #29272b;
+    --color-line: #3a383d;
+    --color-line-strong: #525055;
+    --color-text-muted: #76737a;
+    --color-text-dim: #918d94;
+    --color-text-mid: #aeabb1;
+    --color-text-main: #d0ced3;
+    --color-text-bright: #eceaee;
+    --color-code-quiet: #848087;
+    --color-accent: #e25160;
+    --color-accent-dim: #a32c33;
+    --color-accent-bright: #ef7d8a;
+    --color-accent-strong: #bd2d3e;
+}
+
 [data-theme='dirPaper'] {
     --color-bg: #f5efe6;
     --color-bg-header: #ebe5dc;

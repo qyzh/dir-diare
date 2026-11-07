@@ -27,6 +27,12 @@ export const THEMES = [
         swatch: { bg: '#151515', accent: '#e8e8e8' },
     },
     {
+        id: 'dirBurgundir',
+        note: 'violet-black, wine red',
+        scheme: 'dark',
+        swatch: { bg: '#19171b', accent: '#e25160' },
+    },
+    {
         id: 'dirPaper',
         note: 'cream paper, sepia ink',
         scheme: 'light',
