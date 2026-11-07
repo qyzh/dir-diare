@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback } from 'react'
 import { MusicNote01Icon } from '@hugeicons/core-free-icons'
 import { Song } from '@/lib/server/content/songs'
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import AdminShell from '../_components/shell/AdminShell'
 import ContentListPanel from '../_components/list/ContentListPanel'
 import ContentRow from '../_components/list/ContentRow'
@@ -37,7 +37,7 @@ export default function SongsPage() {
             note={isLoading ? null : `${songs.length} on the list`}
             actions={
                 <Link href={songAdmin.paths.create}>
-                    <UKButton variant="primary">New song</UKButton>
+                    <Button variant="primary">New song</Button>
                 </Link>
             }
         >
@@ -68,9 +68,9 @@ export default function SongsPage() {
                 emptyAction={
                     !query.trim() && (
                         <Link href={songAdmin.paths.create}>
-                            <UKButton variant="secondary">
+                            <Button variant="secondary">
                                 Add your first song
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }

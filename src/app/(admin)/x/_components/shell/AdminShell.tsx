@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useSession, signIn } from 'next-auth/react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import AdminSidebar from './AdminSidebar'
 
 interface AdminShellProps {
@@ -79,9 +79,9 @@ export default function AdminShell({
                     <p className="mb-6 mt-3 text-sm leading-relaxed text-text-mid">
                         Sign in with the admin GitHub account to manage content.
                     </p>
-                    <UKButton onClick={() => signIn('github')}>
+                    <Button onClick={() => signIn('github')}>
                         Sign in with GitHub
-                    </UKButton>
+                    </Button>
                 </div>
             </div>
         )

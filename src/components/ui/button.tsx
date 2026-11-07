@@ -1,6 +1,6 @@
 import React, { MouseEventHandler } from 'react'
 
-interface UKButtonProps extends Omit<
+interface ButtonProps extends Omit<
     React.ButtonHTMLAttributes<HTMLButtonElement>,
     'onClick'
 > {
@@ -14,7 +14,7 @@ interface UKButtonProps extends Omit<
     type?: 'button' | 'submit' | 'reset'
 }
 
-const UKButton: React.FC<UKButtonProps> = ({
+const Button: React.FC<ButtonProps> = ({
     variant = 'primary',
     size = 'md',
     look = 'default',
@@ -73,4 +73,4 @@ const UKButton: React.FC<UKButtonProps> = ({
     )
 }
 
-export default UKButton
+export default Button

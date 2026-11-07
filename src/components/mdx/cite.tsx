@@ -1,6 +1,6 @@
 import React from 'react'
 
-export interface UKCiteProps {
+export interface CiteProps {
     /** Target citation anchor ID (default: 'citation' or 'citation-N') */
     targetId?: string
     /** Citation index number, e.g. n={1} or n={2} */
@@ -17,7 +17,7 @@ export interface UKCiteProps {
     className?: string
 }
 
-export default function UKCite({
+export default function Cite({
     targetId,
     n,
     label,
@@ -26,7 +26,7 @@ export default function UKCite({
     title,
     children,
     className = '',
-}: UKCiteProps) {
+}: CiteProps) {
     const pageRef = page ?? p
     const numStr = n !== undefined ? String(n) : undefined
     const baseText = children

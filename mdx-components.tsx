@@ -1,10 +1,10 @@
 import React, { ComponentPropsWithoutRef, useMemo } from 'react'
 import Link from 'next/link'
 import { highlight } from 'sugar-high'
-import UKCallout from '@/components/mdx/callout'
-import UKButton from '@/components/ui/button'
-import UKTagUser from '@/components/mdx/tag-user'
-import UKCite from '@/components/mdx/cite'
+import Callout from '@/components/mdx/callout'
+import Button from '@/components/ui/button'
+import TagUser from '@/components/mdx/tag-user'
+import Cite from '@/components/mdx/cite'
 import AttractiveImage from '@/components/mdx/image'
 import Hr from '@/components/mdx/hr'
 import AnnotationMark from '@/components/mdx/annotation-mark'
@@ -377,9 +377,9 @@ const components = {
     Blockquote,
     Quote: Blockquote,
     Callout: ({ type = 'info', children, ...props }: CalloutProps) => (
-        <UKCallout type={type} {...props}>
+        <Callout type={type} {...props}>
             {children}
-        </UKCallout>
+        </Callout>
     ),
     Button: ({
         variant = 'primary',
@@ -389,7 +389,7 @@ const components = {
         onClick,
         ...props
     }: ButtonProps) => (
-        <UKButton
+        <Button
             look="keycap"
             variant={variant}
             size={size}
@@ -398,7 +398,7 @@ const components = {
             {...props}
         >
             {children}
-        </UKButton>
+        </Button>
     ),
     del: StrikeComponent,
     s: StrikeComponent,
@@ -411,10 +411,10 @@ const components = {
     mark: MarkComponent,
     Mark: MarkComponent,
     TagUser: ({ children, ...props }: TagUserProps) => (
-        <UKTagUser {...props}>{children}</UKTagUser>
+        <TagUser {...props}>{children}</TagUser>
     ),
-    Cite: UKCite,
-    Citation: UKCite,
+    Cite: Cite,
+    Citation: Cite,
     hr: Hr,
     Hr,
     Divider: Hr,
@@ -430,4 +430,4 @@ export function useMDXComponents(): MDXProvidedComponents {
     return components
 }
 
-export { UKCite }
+export { Cite }

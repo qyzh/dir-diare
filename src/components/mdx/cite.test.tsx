@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import UKCite from './cite'
+import Cite from './cite'
 
-describe('UKCite component', () => {
+describe('Cite component', () => {
     it('renders default citation pointer with #citation target and 1 label', () => {
-        const html = renderToStaticMarkup(<UKCite />)
+        const html = renderToStaticMarkup(<Cite />)
         expect(html).toContain('href="#citation"')
         expect(html).toContain('id="cite-ref-citation"')
         expect(html).toContain('>1</a>')
@@ -14,7 +14,7 @@ describe('UKCite component', () => {
 
     it('renders custom label and targetId', () => {
         const html = renderToStaticMarkup(
-            <UKCite label="2" targetId="source-alpha" />
+            <Cite label="2" targetId="source-alpha" />
         )
         expect(html).toContain('href="#source-alpha"')
         expect(html).toContain('id="cite-ref-source-alpha"')
@@ -23,7 +23,7 @@ describe('UKCite component', () => {
     })
 
     it('renders pinpoint page reference when p or page is provided', () => {
-        const html = renderToStaticMarkup(<UKCite p="p. 42" />)
+        const html = renderToStaticMarkup(<Cite p="p. 42" />)
         expect(html).toContain('>1</a>')
         expect(html).toContain('title="Citation 1, p. 42. Jump to source"')
         expect(html).toContain('aria-label="Citation reference: 1: p. 42"')
@@ -31,20 +31,20 @@ describe('UKCite component', () => {
 
     it('renders custom children as display text', () => {
         const html = renderToStaticMarkup(
-            <UKCite targetId="citation">Source</UKCite>
+            <Cite targetId="citation">Source</Cite>
         )
         expect(html).toContain('href="#citation"')
         expect(html).toContain('>Source</a>')
     })
 
     it('strips leading hash from targetId when constructing refId', () => {
-        const html = renderToStaticMarkup(<UKCite targetId="#my-ref" />)
+        const html = renderToStaticMarkup(<Cite targetId="#my-ref" />)
         expect(html).toContain('href="#my-ref"')
         expect(html).toContain('id="cite-ref-my-ref"')
     })
 
     it('renders numbered citation with n prop and target #citation-N', () => {
-        const html = renderToStaticMarkup(<UKCite n={2} />)
+        const html = renderToStaticMarkup(<Cite n={2} />)
         expect(html).toContain('href="#citation-2"')
         expect(html).toContain('id="cite-ref-2"')
         expect(html).toContain('>2</a>')
@@ -52,7 +52,7 @@ describe('UKCite component', () => {
     })
 
     it('combines n prop with page reference', () => {
-        const html = renderToStaticMarkup(<UKCite n={3} p="p. 88" />)
+        const html = renderToStaticMarkup(<Cite n={3} p="p. 88" />)
         expect(html).toContain('href="#citation-3"')
         expect(html).toContain('id="cite-ref-3"')
         expect(html).toContain('>3</a>')

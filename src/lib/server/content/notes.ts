@@ -50,7 +50,7 @@ function noteFields(input: unknown): Partial<Note> {
     }
 }
 
-export async function createNoteQ(input: unknown): Promise<Note> {
+export async function createNote(input: unknown): Promise<Note> {
     const fields = noteFields(input)
     return crud.create({
         ...fields,
@@ -59,10 +59,10 @@ export async function createNoteQ(input: unknown): Promise<Note> {
     })
 }
 
-export const updateNoteQ = async (id: string, input: unknown) =>
+export const updateNote = async (id: string, input: unknown) =>
     crud.updateByField('_id', id, noteFields(input))
 
-export const deleteNoteQ = (id: string) => crud.deleteByField('_id', id)
+export const deleteNote = (id: string) => crud.deleteByField('_id', id)
 
 export const noteKind: ContentKind<Note> = {
     noun: 'note',
@@ -72,7 +72,7 @@ export const noteKind: ContentKind<Note> = {
     listPath: '/n',
     list: () => getAllNotes(),
     get: (id) => getNoteById(id),
-    create: createNoteQ,
-    update: updateNoteQ,
-    remove: deleteNoteQ,
+    create: createNote,
+    update: updateNote,
+    remove: deleteNote,
 }

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
 import { File01Icon } from '@hugeicons/core-free-icons'
 import { Post } from '@/lib/server/content/posts'
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import AdminShell from '../_components/shell/AdminShell'
 import ContentListPanel from '../_components/list/ContentListPanel'
 import ContentRow from '../_components/list/ContentRow'
@@ -90,7 +90,7 @@ export default function PostsManagePage() {
             }
             actions={
                 <Link href={postAdmin.paths.create}>
-                    <UKButton variant="primary">New post</UKButton>
+                    <Button variant="primary">New post</Button>
                 </Link>
             }
         >
@@ -132,9 +132,9 @@ export default function PostsManagePage() {
                     !query.trim() &&
                     filter === 'all' && (
                         <Link href={postAdmin.paths.create}>
-                            <UKButton variant="secondary">
+                            <Button variant="secondary">
                                 Write your first post
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }

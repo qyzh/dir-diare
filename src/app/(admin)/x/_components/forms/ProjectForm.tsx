@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/shared/constants'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
@@ -74,9 +74,9 @@ export default function ProjectForm({
             deleteNoun="project"
             deleteName={values.title}
             actions={
-                <UKButton type="submit" variant="primary" disabled={saving}>
+                <Button type="submit" variant="primary" disabled={saving}>
                     {saving ? 'Saving…' : 'Save project'}
-                </UKButton>
+                </Button>
             }
             drawer={
                 <>

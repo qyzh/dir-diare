@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Tag01Icon } from '@hugeicons/core-free-icons'
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import AdminShell from '../_components/shell/AdminShell'
 import ContentListPanel from '../_components/list/ContentListPanel'
 import ContentRow from '../_components/list/ContentRow'
@@ -45,7 +45,7 @@ export default function TagsManagePage() {
             note={isLoading ? null : `${tags.length} in use`}
             actions={
                 <Link href={tagAdmin.paths.create}>
-                    <UKButton variant="primary">New tag</UKButton>
+                    <Button variant="primary">New tag</Button>
                 </Link>
             }
         >
@@ -78,9 +78,9 @@ export default function TagsManagePage() {
                 emptyAction={
                     !query.trim() && (
                         <Link href={tagAdmin.paths.create}>
-                            <UKButton variant="secondary">
+                            <Button variant="secondary">
                                 Create your first tag
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }

@@ -4,7 +4,7 @@ import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Alert02Icon } from '@hugeicons/core-free-icons'
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 
 interface ConfirmDialogProps {
     open: boolean
@@ -83,20 +83,20 @@ export default function ConfirmDialog({
                 </div>
 
                 <div className="flex justify-end gap-2 px-6 py-5">
-                    <UKButton
+                    <Button
                         variant="outline"
                         onClick={onCancel}
                         disabled={loading}
                     >
                         {cancelLabel}
-                    </UKButton>
-                    <UKButton
+                    </Button>
+                    <Button
                         variant={destructive ? 'error' : 'primary'}
                         onClick={onConfirm}
                         disabled={loading}
                     >
                         {loading ? 'Working…' : confirmLabel}
-                    </UKButton>
+                    </Button>
                 </div>
             </div>
         </div>,

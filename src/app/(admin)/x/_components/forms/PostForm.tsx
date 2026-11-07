@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { File01Icon, Upload01Icon } from '@hugeicons/core-free-icons'
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/shared/constants'
 import type { PostCitation } from '@/lib/server/content/posts'
 import CitationEditor from '../editor/CitationEditor'
@@ -80,7 +80,7 @@ export default function PostForm({
             deleteName={values.title}
             actions={
                 <>
-                    <UKButton
+                    <Button
                         type="submit"
                         disabled={saving}
                         variant={published ? 'primary' : 'secondary'}
@@ -92,7 +92,7 @@ export default function PostForm({
                                   ? 'Publish'
                                   : 'Save and publish'
                               : 'Save draft'}
-                    </UKButton>
+                    </Button>
                 </>
             }
             drawer={

@@ -3,7 +3,7 @@ import { ObjectId } from 'mongodb'
 import { createPost, updatePost } from './posts'
 import { createArtPost, updateArtPost } from './art-posts'
 import { createSong, updateSong } from './songs'
-import { createNoteQ, updateNoteQ } from './notes'
+import { createNote, updateNote } from './notes'
 import { createTag } from './tags'
 import { ContentValidationError } from '../../shared/content-validation'
 
@@ -131,7 +131,7 @@ describe('Content-owned write rules', () => {
     })
 
     it('keeps quote attribution editable and defaults missing dates', async () => {
-        await createNoteQ({
+        await createNote({
             note: 'A note',
             author: 'Attributed writer',
             source: 'Book',
@@ -142,7 +142,7 @@ describe('Content-owned write rules', () => {
             source: 'Book',
             date: '2026-10-27T08:00:00.000Z',
         })
-        await updateNoteQ(String(new ObjectId()), {
+        await updateNote(String(new ObjectId()), {
             author: '',
             source: '',
             _id: 'forged',
@@ -229,10 +229,10 @@ describe('Content-owned write rules', () => {
                 }),
         ],
         ['missing singer', () => createSong({ title: 'Title' })],
-        ['blank note', () => createNoteQ({ note: '' })],
+        ['blank note', () => createNote({ note: '' })],
         [
             'impossible date',
-            () => createNoteQ({ note: 'Note', date: '2026-02-30' }),
+            () => createNote({ note: 'Note', date: '2026-02-30' }),
         ],
         [
             'invalid date type',

@@ -1,17 +1,17 @@
 import Link from 'next/link'
 import React from 'react'
 
-interface UKTagUserProps {
+interface TagUserProps {
     children: React.ReactNode
     link?: string
     className?: string
 }
 
-export default function UKTagUser({
+export default function TagUser({
     children,
     link,
     className = '',
-}: UKTagUserProps) {
+}: TagUserProps) {
     const chip = (
         <span
             className={`inline-flex items-center pl-0 pr-1.5 text-[0.78rem] leading-none text-accent whitespace-nowrap align-middle

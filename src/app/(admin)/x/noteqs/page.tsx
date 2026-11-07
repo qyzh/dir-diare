@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback } from 'react'
 import { Message01Icon } from '@hugeicons/core-free-icons'
 import { Note } from '@/lib/server/content/notes'
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import AdminShell from '../_components/shell/AdminShell'
 import ContentListPanel from '../_components/list/ContentListPanel'
 import ContentRow from '../_components/list/ContentRow'
@@ -18,16 +18,11 @@ import { useContentList } from '../_components/content/useContentList'
 import { useContentActions } from '../_components/list/useContentActions'
 import { useSearchFilter } from '../_components/list/useSearchFilter'
 
-export default function NoteQsPage() {
-    const {
-        data: noteQs,
-        isLoading,
-        error,
-        refresh,
-    } = useContentList(noteAdmin)
+export default function NotesPage() {
+    const { data: notes, isLoading, error, refresh } = useContentList(noteAdmin)
     const actions = useContentActions(refresh)
     const { query, setQuery, filtered } = useSearchFilter(
-        noteQs,
+        notes,
         useCallback(
             (n: Note, q: string) =>
                 n.note.toLowerCase().includes(q) ||
@@ -40,10 +35,10 @@ export default function NoteQsPage() {
     return (
         <AdminShell
             title="Notes"
-            note={isLoading ? null : `${noteQs.length} saved`}
+            note={isLoading ? null : `${notes.length} saved`}
             actions={
                 <Link href={noteAdmin.paths.create}>
-                    <UKButton variant="primary">New note</UKButton>
+                    <Button variant="primary">New note</Button>
                 </Link>
             }
         >
@@ -78,9 +73,9 @@ export default function NoteQsPage() {
                 emptyAction={
                     !query.trim() && (
                         <Link href={noteAdmin.paths.create}>
-                            <UKButton variant="secondary">
+                            <Button variant="secondary">
                                 Add your first note
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }

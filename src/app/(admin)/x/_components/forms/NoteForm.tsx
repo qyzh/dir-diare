@@ -1,6 +1,6 @@
 'use client'
 
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
 import { noteAdmin, type NoteFormValues } from '../content/kinds/notes'
@@ -44,9 +44,9 @@ export default function NoteForm({
             deleteNoun="note"
             deleteName={values.note.slice(0, 60)}
             actions={
-                <UKButton type="submit" variant="primary" disabled={saving}>
+                <Button type="submit" variant="primary" disabled={saving}>
                     {saving ? 'Saving…' : 'Save note'}
-                </UKButton>
+                </Button>
             }
             drawer={
                 <>

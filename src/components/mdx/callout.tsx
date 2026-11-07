@@ -1,6 +1,6 @@
 type CalloutType = 'info' | 'warning' | 'error' | 'success' | 'important'
 
-interface UKCalloutProps {
+interface CalloutProps {
     type?: CalloutType
     /** Handwritten heading; defaults to a short phrase per type. */
     title?: string
@@ -89,12 +89,12 @@ function Sprite({ type }: { type: CalloutType }) {
     )
 }
 
-export default function UKCallout({
+export default function Callout({
     type = 'info',
     title,
     children,
     className = '',
-}: UKCalloutProps) {
+}: CalloutProps) {
     const resolved: CalloutType = type in SPRITES ? type : 'info'
     return (
         <div

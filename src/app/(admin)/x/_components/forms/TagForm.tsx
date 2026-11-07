@@ -2,7 +2,7 @@
 
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Tag01Icon } from '@hugeicons/core-free-icons'
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import { HUGEICONS_MAP } from '@/lib/shared/icon-registry'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
@@ -58,9 +58,9 @@ export default function TagForm({
             deleteNoun="tag"
             deleteName={values.name}
             actions={
-                <UKButton type="submit" variant="primary" disabled={saving}>
+                <Button type="submit" variant="primary" disabled={saving}>
                     {saving ? 'Saving…' : 'Save tag'}
-                </UKButton>
+                </Button>
             }
             drawer={
                 <>

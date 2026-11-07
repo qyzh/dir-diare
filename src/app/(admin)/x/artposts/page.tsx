@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback } from 'react'
 import { Image01Icon } from '@hugeicons/core-free-icons'
 import { ArtPost } from '@/lib/server/content/art-posts'
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import AdminShell from '../_components/shell/AdminShell'
 import ContentListPanel from '../_components/list/ContentListPanel'
 import ContentRow from '../_components/list/ContentRow'
@@ -42,7 +42,7 @@ export default function ArtPostsPage() {
             note={isLoading ? null : `${artPosts.length} on show`}
             actions={
                 <Link href={artPostAdmin.paths.create}>
-                    <UKButton variant="primary">New project</UKButton>
+                    <Button variant="primary">New project</Button>
                 </Link>
             }
         >
@@ -73,9 +73,9 @@ export default function ArtPostsPage() {
                 emptyAction={
                     !query.trim() && (
                         <Link href={artPostAdmin.paths.create}>
-                            <UKButton variant="secondary">
+                            <Button variant="secondary">
                                 Add your first project
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }

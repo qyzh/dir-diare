@@ -1,6 +1,6 @@
 'use client'
 
-import UKButton from '@/components/ui/button'
+import Button from '@/components/ui/button'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
 import ImageField from '../editor/ImageField'
@@ -40,9 +40,9 @@ export default function SongForm({
             deleteNoun="song"
             deleteName={values.title}
             actions={
-                <UKButton type="submit" variant="primary" disabled={saving}>
+                <Button type="submit" variant="primary" disabled={saving}>
                     {saving ? 'Saving…' : 'Save song'}
-                </UKButton>
+                </Button>
             }
             drawer={
                 <>
