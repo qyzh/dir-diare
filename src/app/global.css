@@ -1478,6 +1478,9 @@ pre {
     /* Sprite center: 32px in from the column's right edge, 56px down. */
     --lamp-x: calc(50% + min(352px, 50vw - 32px) - 32px);
     --lamp-y: 56px;
+    /* The paper reaches up through the layout's top padding (p-8, the
+       -top-8 in page-header.tsx) to meet the site header without a gap. */
+    --paper-bleed: 2rem;
     padding-top: 112px;
 }
 @media (min-width: 768px) {
@@ -1493,7 +1496,8 @@ pre {
         linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
         linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
     background-size: var(--cell) var(--cell);
-    background-position: var(--grid-x) 0;
+    /* Lines stay where they were before the paper grew upward. */
+    background-position: var(--grid-x) var(--paper-bleed);
 }
 .page-header-paper {
     --paper-line: color-mix(in srgb, var(--color-line) 55%, transparent);
@@ -1505,7 +1509,8 @@ pre {
     position: absolute;
     inset: 0;
     mask-image: radial-gradient(
-        ellipse 440px 230px at var(--lamp-x) var(--lamp-y),
+        ellipse 440px 230px at var(--lamp-x)
+            calc(var(--lamp-y) + var(--paper-bleed)),
         black 0 12%,
         rgb(0 0 0 / 0.72) 12% 26%,
         rgb(0 0 0 / 0.5) 26% 42%,
