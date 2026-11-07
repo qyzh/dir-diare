@@ -53,18 +53,24 @@ describe('toolbar actions', () => {
         })
     })
 
-    it('prefixes a selection where it starts, not at its line start', () => {
+    it('prefixes the line a selection starts on and keeps it selected', () => {
         expect(
-            applyToolbarAction('say hello', at(4, 9), action('quote'))
+            applyToolbarAction('one\nsay hello', at(8, 13), action('quote'))
         ).toEqual({
-            text: 'say > hello',
-            selection: at(6, 11),
+            text: 'one\n> say hello',
+            selection: at(10, 15),
         })
     })
 
-    it('inserts a code block at the caret without a newline before it', () => {
+    it('starts a code block on its own line', () => {
         expect(applyToolbarAction('x', at(1), action('codeBlock')).text).toBe(
-            'x```\ncode\n```'
+            'x\n```\ncode\n```'
+        )
+        expect(applyToolbarAction('x\n', at(2), action('codeBlock')).text).toBe(
+            'x\n```\ncode\n```'
+        )
+        expect(applyToolbarAction('', at(0), action('codeBlock')).text).toBe(
+            '```\ncode\n```'
         )
     })
 

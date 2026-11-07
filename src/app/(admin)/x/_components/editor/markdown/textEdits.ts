@@ -61,32 +61,35 @@ export function applyToolbarAction(
 
     if (action.line) {
         const prefix = action.line
-        if (selected) {
-            // Prefixes the selection where it starts, not at its line start.
-            return {
-                text: splice(text, { start, end: start }, prefix),
-                selection: {
-                    start: start + prefix.length,
-                    end: end + prefix.length,
-                },
-            }
-        }
         const lineStart = text.lastIndexOf('\n', start - 1) + 1
-        const inner = action.placeholder || ''
-        const from = lineStart + prefix.length
+        const inner = selected || action.placeholder || ''
+        const body = selected ? '' : inner
+        const from = start + prefix.length
         return {
             text: splice(
                 text,
                 { start: lineStart, end: lineStart },
-                `${prefix}${inner}`
+                `${prefix}${body}`
             ),
-            selection: { start: from, end: from + inner.length },
+            // A selection stays selected; a placeholder becomes the selection.
+            selection: selected
+                ? { start: from, end: end + prefix.length }
+                : {
+                      start: lineStart + prefix.length,
+                      end: lineStart + prefix.length + inner.length,
+                  },
         }
     }
 
     if (action.block) {
         const inner = selected || action.placeholder || ''
-        return insertText(text, selection, `${action.block}${inner}\n\`\`\``)
+        // A fence only opens at the start of a line.
+        const lead = start > 0 && text[start - 1] !== '\n' ? '\n' : ''
+        return insertText(
+            text,
+            selection,
+            `${lead}${action.block}${inner}\n\`\`\``
+        )
     }
 
     return { text, selection }
