@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createDotFrame } from './dot-field'
 import {
     DUNE_LEVELS,
     MAX_DOTS,
@@ -9,25 +10,12 @@ import {
     duneHeight,
     duneLight,
     duneScreenY,
-    mulberry32,
+    paintGate,
+    placeDunes,
     pushAway,
     valleyY,
+    type DuneFrameInput,
 } from './dunes'
-
-describe('mulberry32', () => {
-    it('repeats for the same seed and differs for another', () => {
-        const a = mulberry32(5)
-        const b = mulberry32(5)
-        const c = mulberry32(6)
-        const first = [a(), a(), a()]
-        expect([b(), b(), b()]).toEqual(first)
-        expect([c(), c(), c()]).not.toEqual(first)
-        for (const n of first) {
-            expect(n).toBeGreaterThanOrEqual(0)
-            expect(n).toBeLessThan(1)
-        }
-    })
-})
 
 describe('duneCount', () => {
     it('grows with the area and stops at the cap', () => {
@@ -173,5 +161,118 @@ describe('pushAway', () => {
     it('ignores a pointer that is nowhere near and one exactly on the dot', () => {
         expect(pushAway(10, 10, -1e4, -1e4, 50, 20).amount).toBe(0)
         expect(pushAway(100, 100, 100, 100, 50, 20).amount).toBe(0)
+    })
+})
+
+describe('placeDunes', () => {
+    const width = 400
+    const height = 300
+    const field = buildDunes(width, height)
+    const far = { x: -1e4, y: -1e4 }
+    const base: DuneFrameInput = {
+        width,
+        height,
+        t: 0,
+        still: false,
+        pointer: far,
+        ring: null,
+        clear: null,
+    }
+    const place = (input: Partial<DuneFrameInput>) => {
+        const frame = createDotFrame(field.count, DUNE_LEVELS)
+        const gate = placeDunes(field, frame, { ...base, ...input })
+        const placed = Array.from(frame.counts).reduce((a, b) => a + b, 0)
+        return { frame, gate, placed }
+    }
+
+    it('centres the gate on its ring, or high in the middle without one', () => {
+        expect(place({}).gate).toEqual({ gx: 200, gy: 300 * 0.34 })
+        const ring = { left: 90, top: 40, right: 110, bottom: 60 }
+        expect(place({ ring }).gate).toEqual({ gx: 100, gy: 50 })
+    })
+
+    it('thins out shadowed ground, so not every dot is drawn', () => {
+        const { placed } = place({})
+        expect(placed).toBeGreaterThan(field.count * 0.2)
+        expect(placed).toBeLessThan(field.count)
+    })
+
+    it('freezes time for a still frame', () => {
+        const at = (t: number) =>
+            Array.from(place({ t, still: true }).frame.counts)
+        expect(at(12.5)).toEqual(at(0))
+        expect(Array.from(place({ t: 12.5 }).frame.counts)).not.toEqual(at(0))
+    })
+
+    it('pushes dots away from the pointer, except in a still frame', () => {
+        const pointer = { x: 200, y: 150 }
+        const near = (frame: ReturnType<typeof place>['frame']) => {
+            let n = 0
+            for (let level = 0; level < DUNE_LEVELS; level++)
+                for (let j = 0; j < frame.counts[level]; j++) {
+                    const i = frame.buckets[level][j]
+                    if (Math.hypot(frame.px[i] - 200, frame.py[i] - 150) < 8)
+                        n++
+                }
+            return n
+        }
+        expect(near(place({ pointer }).frame)).toBeLessThan(
+            near(place({}).frame)
+        )
+        expect(near(place({ pointer, still: true }).frame)).toBe(
+            near(place({ still: true }).frame)
+        )
+    })
+
+    it('thins and dims the dots over the text it keeps clear', () => {
+        const clear = { left: 120, top: 100, right: 280, bottom: 200 }
+        const inside = (frame: ReturnType<typeof place>['frame']) => {
+            const levels: number[] = []
+            for (let level = 0; level < DUNE_LEVELS; level++)
+                for (let j = 0; j < frame.counts[level]; j++) {
+                    const i = frame.buckets[level][j]
+                    const x = frame.px[i]
+                    const y = frame.py[i]
+                    if (x > 140 && x < 260 && y > 120 && y < 180)
+                        levels.push(level)
+                }
+            return levels
+        }
+        const open = inside(place({}).frame)
+        const kept = inside(place({ clear }).frame)
+        expect(kept.length).toBeLessThan(open.length)
+        const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
+        expect(mean(kept)).toBeLessThan(mean(open))
+    })
+})
+
+describe('paintGate', () => {
+    it('draws its rings around the gate centre, brightest ring in the top colour', () => {
+        const colors = Array.from({ length: DUNE_LEVELS }, (_, i) => `c${i}`)
+        const dots: { color: string; x: number; y: number }[] = []
+        const ctx = {
+            fillStyle: '' as string | CanvasGradient | CanvasPattern,
+            fillRect(x: number, y: number) {
+                dots.push({ color: String(ctx.fillStyle), x, y })
+            },
+        }
+        paintGate(
+            ctx,
+            colors,
+            { gx: 50, gy: 50 },
+            {
+                height: 400,
+                t: 0,
+                still: true,
+                pointer: { x: -1e4, y: -1e4 },
+            }
+        )
+        const ring = Math.round(Math.min(22, Math.max(12, 0.034 * 400)))
+        const top = dots.filter((d) => d.color === `c${DUNE_LEVELS - 1}`)
+        expect(top.length).toBe(Math.ceil(ring * 8))
+        for (const d of top)
+            expect(
+                Math.abs(Math.hypot(d.x - 50, d.y - 50) - ring)
+            ).toBeLessThan(1)
     })
 })

@@ -1,3 +1,5 @@
+import { clearDotFrame, mulberry32, placeDot, type DotFrame } from './dot-field'
+
 /**
  * The dotted dune landscape behind the unauthorized page: where every dot
  * sits and how bright it is. The component draws it; nothing here touches
@@ -54,17 +56,6 @@ export interface Rect {
     top: number
     right: number
     bottom: number
-}
-
-/** A small seeded generator, so the field looks the same on every load. */
-export function mulberry32(seed: number): () => number {
-    let a = seed | 0
-    return () => {
-        a = (a + 0x6d2b79f5) | 0
-        let t = Math.imul(a ^ (a >>> 15), 1 | a)
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-    }
 }
 
 function hash(a: number, b: number): number {
@@ -214,4 +205,157 @@ export function pushAway(
     if (dist >= radius || dist < 0.01) return { dx: 0, dy: 0, amount: 0 }
     const amount = Math.pow(1 - dist / radius, 2) * strength
     return { dx: (ox / dist) * amount, dy: (oy / dist) * amount, amount }
+}
+
+/** What a dune frame depends on besides the field. */
+export interface DuneFrameInput {
+    width: number
+    height: number
+    /** Seconds since the animation started; ignored for a still frame. */
+    t: number
+    /** Reduced motion: no drift, no twinkle, no pointer. */
+    still: boolean
+    /** The pointer in canvas pixels; far off screen when absent. */
+    pointer: { x: number; y: number }
+    /** Where the gate sits (`[data-dune-ring]`), or null to centre it. */
+    ring: Rect | null
+    /** The text to keep readable (`[data-dune-clear]`), or null. */
+    clear: Rect | null
+}
+
+/**
+ * Places every dot of the dune field for one frame and returns the gate's
+ * centre. The terrain slides so its valley sits under the gate; shadowed
+ * ground thins out so the ridges read as forms; the pointer shoves nearby dots
+ * away; dots near the text are thinned and dimmed so it stays readable.
+ */
+export function placeDunes(
+    field: DuneField,
+    frame: DotFrame,
+    input: DuneFrameInput
+): { gx: number; gy: number } {
+    const { width: w, height: h, still, ring, clear } = input
+    const t = still ? 0 : input.t
+    const { x: mx, y: my } = input.pointer
+    const gx = ring ? (ring.left + ring.right) / 2 : w / 2
+    const gy = ring ? (ring.top + ring.bottom) / 2 : h * 0.34
+    // The terrain is laid out around its own valley; slide it so the
+    // valley sits under the gate.
+    const lift = gy - valleyY(h)
+    const margin = Math.max(24, w * 0.07)
+
+    clearDotFrame(frame)
+    const top = DUNE_LEVELS - 1
+    const pushRadius = Math.max(40, w * 0.13)
+
+    for (let i = 0; i < field.count; i++) {
+        let level = field.level[i]
+        let x: number
+        let y: number
+        let size = field.big[i] ? 2 : 1
+
+        if (field.star[i]) {
+            x = field.sx[i]
+            y = field.sy[i]
+            if (!still) {
+                const s = Math.sin(t * 1.2 + field.phase[i] * 3)
+                if (s > 0.94) level = Math.min(top, level + 2)
+                else if (s < -0.92) level = Math.max(1, level - 2)
+            }
+        } else {
+            const u = field.u[i]
+            const d = field.d[i]
+            const y0 = duneHeight(u, d, t)
+            const lit = duneLight(y0, duneHeight(u, d - SLOPE_STEP, t))
+            const jitter = field.jitter[i]
+            // Shadowed ground thins out so the ridges read as forms.
+            if (jitter > 0.14 + 0.86 * lit) continue
+            level = Math.max(
+                1,
+                Math.min(top, Math.round(1 + lit * 5.6 + (jitter - 0.5) * 0.8))
+            )
+            size = d > 0.9 && jitter > 0.7 ? 2 : 1
+            x = gx + u * w * 0.5
+            y = duneScreenY(h, d, y0) + lift
+        }
+
+        if (!still) {
+            const push = pushAway(x, y, mx, my, pushRadius, w * 0.05)
+            if (push.amount > 0) {
+                x += push.dx
+                y += push.dy
+                if (push.amount > w * 0.012) level = Math.max(1, level - 1)
+            }
+        }
+
+        // Keep the text readable: thin the dots out in proportion to how
+        // close they are to it, and dim the ones that stay.
+        const shade = clearShade(x, y, clear, margin)
+        if (shade > 0) {
+            if (field.keep[i] < shade * 0.94) continue
+            level = Math.max(1, level - Math.round(3.2 * shade))
+        }
+
+        placeDot(frame, i, x, y, size, level)
+    }
+    return { gx, gy }
+}
+
+/**
+ * The gate: a ring of bright pixels with a stepped halo that breathes and
+ * flares as the pointer approaches, and a faint glow inside on a fixed spiral
+ * so it never flickers.
+ */
+export function paintGate(
+    ctx: Pick<CanvasRenderingContext2D, 'fillStyle' | 'fillRect'>,
+    colors: readonly string[],
+    gate: { gx: number; gy: number },
+    input: Pick<DuneFrameInput, 'height' | 't' | 'still' | 'pointer'>
+): void {
+    const { gx, gy } = gate
+    const { height: h, still, pointer } = input
+    const t = still ? 0 : input.t
+    const r = Math.round(Math.min(22, Math.max(12, 0.034 * h)))
+    const breath = still ? 0 : Math.sin(t * 1.4)
+    const near = still
+        ? 0
+        : Math.max(
+              0,
+              1 - Math.hypot(pointer.x - gx, pointer.y - gy) / (0.45 * h)
+          )
+    const top = DUNE_LEVELS - 1
+    const rings = [
+        { r: r + 5 + Math.round(near * 5), level: 1 + (near > 0.3 ? 1 : 0) },
+        {
+            r: r + 3 + Math.round(near * 3),
+            level: 2 + (breath > 0.3 ? 1 : 0) + (near > 0.5 ? 1 : 0),
+        },
+        { r: r + 1, level: 4 + (breath > 0 ? 1 : 0) },
+        { r, level: top },
+        { r: r - 1, level: 6 },
+    ]
+    for (const ring of rings) {
+        ctx.fillStyle = colors[Math.min(top, ring.level)]
+        const n = Math.ceil(ring.r * 8)
+        for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2
+            ctx.fillRect(
+                Math.round(gx + Math.cos(a) * ring.r),
+                Math.round(gy + Math.sin(a) * ring.r),
+                1,
+                1
+            )
+        }
+    }
+    ctx.fillStyle = colors[2]
+    for (let i = 0; i < 40; i++) {
+        const a = i * 2.399963
+        const rr = Math.sqrt((i + 0.5) / 40) * (r - 3)
+        ctx.fillRect(
+            Math.round(gx + Math.cos(a) * rr),
+            Math.round(gy + Math.sin(a) * rr),
+            1,
+            1
+        )
+    }
 }
