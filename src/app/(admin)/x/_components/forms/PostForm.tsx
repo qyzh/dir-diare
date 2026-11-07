@@ -5,11 +5,13 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { File01Icon, Upload01Icon } from '@hugeicons/core-free-icons'
 import Button from '@/components/ui/button'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/shared/constants'
+import { wordCount } from '@/lib/shared/text-stats'
 import type { PostCitation } from '@/lib/server/content/posts'
 import CitationEditor from '../editor/CitationEditor'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
-import MarkdownEditor from '../editor/MarkdownEditor'
+import MarkdownEditor from '../editor/markdown/MarkdownEditor'
+import { browserDrafts } from '../editor/markdown/draftStore'
 import TagPicker from '../editor/TagPicker'
 import SegmentedControl from '../ui/SegmentedControl'
 import {
@@ -29,10 +31,6 @@ interface PostFormProps {
     onDelete?: () => Promise<void>
 }
 
-function wordCount(text: string) {
-    return text.trim() ? text.trim().split(/\s+/).length : 0
-}
-
 /**
  * Create and edit share this form: title and text in the middle, everything
  * else (status, tags, summary, dates, reference) in the details drawer.
@@ -44,9 +42,13 @@ export default function PostForm({
     onDelete,
 }: PostFormProps) {
     const isNew = !slug
+    const draftKey = `posts:${slug ?? 'new'}`
     const summaryEditedRef = useRef(!isNew)
     const { values, setValues, set, dirty, saving, error, handleSubmit } =
-        useEditorForm(initial, onSave)
+        useEditorForm(initial, async (v) => {
+            await onSave(v)
+            browserDrafts.clear(draftKey, v.content)
+        })
 
     // A new post suggests its summary from the opening text until you write one.
     useEffect(() => {
@@ -232,6 +234,7 @@ export default function PostForm({
 
             <div>
                 <MarkdownEditor
+                    draftKey={draftKey}
                     value={values.content}
                     onChange={(c) => set('content', c)}
                     rows={22}

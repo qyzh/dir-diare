@@ -30,6 +30,7 @@ Client files import domain types from `lib/server/` with `import type` only.
 | `src/lib/client/image-list.ts` | Status checking, payload validation and image-list normalization                         | Browser fetch                                         |
 | `src/lib/server/storage/images.ts` | Upload/download/list behavior; missing-file versus storage-error distinction             | Mongo GridFS                                          |
 | `src/lib/server/storage/db-helpers.ts` | Document mapping, immutable id protection and storage timestamps                         | Mongo driver                                          |
+| `src/app/(admin)/x/_components/editor/markdown/` | Markdown editing: pure text edits per toolbar/MDX action, undo history, shortcut map, unsaved drafts per editor | Browser localStorage (injected), textarea selection |
 | `src/app/(admin)/x/_components/content/`                 | Admin load/save/delete flows per Content kind: form⇄request mapping, date baseline, slug-following, toasts and navigation | `admin-api` over fetch; an in-memory API in tests |
 
 A module earns depth by owning behavior that callers would otherwise repeat. The two MDX rendering adapters share policy while retaining their different execution models. Sharing menus retain selection, focus and placement behavior; image delivery no longer requires duplicated orchestration.
