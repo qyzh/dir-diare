@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { TStagger, TStaggerLine } from '@/components/t-stagger'
+import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
 
 export default function UnauthorizedPage() {
     return (

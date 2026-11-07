@@ -1,13 +1,13 @@
 import React, { ComponentPropsWithoutRef, useMemo } from 'react'
 import Link from 'next/link'
 import { highlight } from 'sugar-high'
-import UKCallout from '@/components/ui/ukcallout'
-import UKButton from '@/components/ui/ukbtn'
-import UKTagUser from '@/components/ui/uktaguser'
-import UKCite from '@/components/ui/ukcite'
-import AttractiveImage from '@/components/ui/mdx-image'
-import Hr from '@/components/ui/mdx-hr'
-import AnnotationMark from '@/components/ui/annotation-mark'
+import UKCallout from '@/components/mdx/callout'
+import UKButton from '@/components/ui/button'
+import UKTagUser from '@/components/mdx/tag-user'
+import UKCite from '@/components/mdx/cite'
+import AttractiveImage from '@/components/mdx/image'
+import Hr from '@/components/mdx/hr'
+import AnnotationMark from '@/components/mdx/annotation-mark'
 
 type HeadingProps = ComponentPropsWithoutRef<'h1'>
 type ParagraphProps = ComponentPropsWithoutRef<'p'>

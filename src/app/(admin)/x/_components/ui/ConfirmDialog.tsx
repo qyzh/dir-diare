@@ -4,7 +4,7 @@ import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Alert02Icon } from '@hugeicons/core-free-icons'
-import UKButton from '@/components/ui/ukbtn'
+import UKButton from '@/components/ui/button'
 
 interface ConfirmDialogProps {
     open: boolean

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { artPostPageExists } from '@/lib/artpost'
-import { postPageExists } from '@/lib/posts'
-import { tagPageExists } from '@/lib/tags'
+import { artPostPageExists } from '@/lib/server/content/art-posts'
+import { postPageExists } from '@/lib/server/content/posts'
+import { tagPageExists } from '@/lib/server/content/tags'
 
 interface DetailRoute {
     name: string

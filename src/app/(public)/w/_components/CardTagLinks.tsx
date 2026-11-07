@@ -2,10 +2,10 @@
 
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { tagIcon } from '@/lib/tag-icons'
-import { toTagSlug } from '@/lib/tag-slug'
-import { tagBadgeBaseClass } from '@/lib/tag-badge'
-import type { Tag } from '@/lib/tags'
+import { tagIcon } from '@/lib/shared/tag-icons'
+import { toTagSlug } from '@/lib/shared/tag-slug'
+import { tagBadgeBaseClass } from '@/lib/shared/tag-badge'
+import type { Tag } from '@/lib/server/content/tags'
 
 interface CardTagLinksProps {
     tags: string[]

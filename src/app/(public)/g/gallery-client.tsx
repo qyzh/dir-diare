@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import Image from 'next/image'
 import type { UnsplashPhoto } from '@/types/unsplash'
-import { TTilt } from '@/components/t-tilt'
+import { TTilt } from '@/components/motion/t-tilt'
 
 interface GalleryClientProps {
     initialPhotos: UnsplashPhoto[]

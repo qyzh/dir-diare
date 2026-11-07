@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getDb } from '@/lib/db-helpers'
+import { getDb } from '@/lib/server/storage/db-helpers'
 
 export const dynamic = 'force-dynamic'
 

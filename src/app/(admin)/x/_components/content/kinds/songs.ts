@@ -1,6 +1,6 @@
-import { songsApi } from '@/lib/admin-api'
-import type { Song } from '@/lib/song'
-import { fromDateTimeLocal, toDateTimeLocal } from '../../dateTimeLocal'
+import { songsApi } from '@/lib/client/admin-api'
+import type { Song } from '@/lib/server/content/songs'
+import { fromDateTimeLocal, toDateTimeLocal } from '../../editor/dateTimeLocal'
 import { changedDate, type AdminKind } from '../contentEditor'
 
 export interface SongFormValues {

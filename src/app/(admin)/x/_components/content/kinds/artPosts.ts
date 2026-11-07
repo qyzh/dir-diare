@@ -1,6 +1,6 @@
-import { artPostsApi } from '@/lib/admin-api'
-import type { ArtPost } from '@/lib/artpost'
-import { fromDateTimeLocal, toDateTimeLocal } from '../../dateTimeLocal'
+import { artPostsApi } from '@/lib/client/admin-api'
+import type { ArtPost } from '@/lib/server/content/art-posts'
+import { fromDateTimeLocal, toDateTimeLocal } from '../../editor/dateTimeLocal'
 import { changedDate, type AdminKind } from '../contentEditor'
 
 export interface ArtPostFormValues {

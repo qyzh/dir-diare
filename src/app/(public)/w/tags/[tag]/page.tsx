@@ -1,14 +1,14 @@
 import { notFound } from 'next/navigation'
-import { getAllPublishedPosts } from '@/lib/posts'
-import { getTagBySlug, getAllTags } from '@/lib/tags'
-import Footer from '@/components/footer'
-import { JournalPostRow } from '@/components/journal-post-row'
-import { tagIcon } from '@/lib/tag-icons'
+import { getAllPublishedPosts } from '@/lib/server/content/posts'
+import { getTagBySlug, getAllTags } from '@/lib/server/content/tags'
+import Footer from '@/components/shell/footer'
+import { JournalPostRow } from '@/components/article/journal-post-row'
+import { tagIcon } from '@/lib/shared/tag-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { Metadata } from 'next'
-import { TStagger, TStaggerLine } from '@/components/t-stagger'
-import { PageHeader } from '@/components/page-header'
-import { formatDate } from '@/lib/utils'
+import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
+import { PageHeader } from '@/components/shell/page-header'
+import { formatDate } from '@/lib/shared/utils'
 
 async function getTagWithPosts(slug: string) {
     const tagDoc = await getTagBySlug(slug)

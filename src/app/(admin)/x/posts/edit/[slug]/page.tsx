@@ -1,8 +1,8 @@
 'use client'
 
 import { use } from 'react'
-import AdminShell from '../../../_components/AdminShell'
-import PostForm from '../../../_components/PostForm'
+import AdminShell from '../../../_components/shell/AdminShell'
+import PostForm from '../../../_components/forms/PostForm'
 import { postAdmin } from '../../../_components/content/kinds/posts'
 import { useContentEditor } from '../../../_components/content/useContentEditor'
 import EditorLoading from '../../../_components/ui/EditorLoading'

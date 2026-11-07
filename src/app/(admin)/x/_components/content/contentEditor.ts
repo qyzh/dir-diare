@@ -1,5 +1,5 @@
-import type { ContentApi } from '@/lib/admin-api'
-import { fromDateTimeLocal } from '../dateTimeLocal'
+import type { ContentApi } from '@/lib/client/admin-api'
+import { fromDateTimeLocal } from '../editor/dateTimeLocal'
 
 /**
  * Everything the admin editor needs to know about one Content kind: where

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Note } from '@/lib/noteq'
-import type { Post } from '@/lib/posts'
+import type { Note } from '@/lib/server/content/notes'
+import type { Post } from '@/lib/server/content/posts'
 import { noteAdmin } from './notes'
 import { postAdmin, postStatusChange } from './posts'
 import { tagAdmin } from './tags'

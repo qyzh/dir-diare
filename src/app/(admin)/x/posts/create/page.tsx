@@ -1,7 +1,7 @@
 'use client'
 
-import AdminShell from '../../_components/AdminShell'
-import PostForm from '../../_components/PostForm'
+import AdminShell from '../../_components/shell/AdminShell'
+import PostForm from '../../_components/forms/PostForm'
 import { postAdmin } from '../../_components/content/kinds/posts'
 import { useContentCreator } from '../../_components/content/useContentCreator'
 
