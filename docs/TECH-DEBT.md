@@ -11,6 +11,7 @@
 | Half-migrated form fields (author free-text + legacy `<select>` on non-post forms) | `songs/create`, `songs/edit`, `artposts/*`, `noteqs/*`, `tags/*` create/edit                             | inconsistent shape            | Low    | Medium  | P2       | open — deferred to Phase 3 named refactorings (preparatory for uniform `FormActionBar` shape)                                         |
 | Interface `noteQ` violates clarity + PascalCase rule                               | `src/lib/noteq.ts:3` `noteQ`                                                                             | naming                        | Low    | Small   | P1       | done — 2026-08-21 Phase 2: `interface Note` (file remains `noteq.ts` for churn reasons; type alias `noteQ` kept for compat if needed) |
 | First keystroke after undo/redo is not recorded for undo | `src/app/(admin)/x/_components/editor/markdown/useEditHistory.ts` `skipNext` | quirk kept by the editor split | Low | Small | P2 | open — kept so the 2026-11-07 split stayed behaviour-neutral; typing one character after an undo and undoing again skips it |
+| New Post slugs are not checked for uniqueness | `src/lib/server/content/posts.ts` `createPost` | missing invariant | Medium | Small | P1 | open — two posts with the same title get the same slug and the second is unreachable at /w/<slug>; found 2026-11-07, unchanged by the slug-rule refactor |
 
 ## Smell Inventory
 

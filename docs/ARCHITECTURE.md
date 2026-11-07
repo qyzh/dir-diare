@@ -44,6 +44,8 @@ Route adapters authenticate before reading write bodies, delegate to the content
 - Song and Note edits retain partial-field updates. Optional text may be empty to clear it; supplied required text cannot be blank, and dates must be valid ISO calendar dates or timestamps.
 - Fields outside each write allowlist are discarded. Client ids, kudos and storage-managed timestamps are never forwarded as editable content.
 - Tag name/description/icon validation occurs in the tag module, including normalization of its derived slug.
+- `lib/shared/slug.ts` `toSlug` is the one rule for making slugs from text: Tag slugs, the ProjectForm suggestion and new Post addresses use it. A Post title with no letters or digits gets a dated `post-YYYYMMDD-HHMMSS` address. Stored slugs are never rewritten.
+- A Tag page exists while a published Post carries the Tag by name. `getTagPage`, `getTagsWithPublishedPosts` and `tagPageExists` in the tags module own that rule for the page, the sitemap and the proxy.
 
 No schema migration or alternate datastore is introduced. Existing stored content is not rewritten.
 
