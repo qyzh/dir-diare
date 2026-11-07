@@ -5,11 +5,12 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { File01Icon, Upload01Icon } from '@hugeicons/core-free-icons'
 import Button from '@/components/ui/button'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/shared/constants'
+import { wordCount } from '@/lib/shared/text-stats'
 import type { PostCitation } from '@/lib/server/content/posts'
 import CitationEditor from '../editor/CitationEditor'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
-import MarkdownEditor from '../editor/MarkdownEditor'
+import MarkdownEditor from '../editor/markdown/MarkdownEditor'
 import TagPicker from '../editor/TagPicker'
 import SegmentedControl from '../ui/SegmentedControl'
 import {
@@ -27,10 +28,6 @@ interface PostFormProps {
     onSave: (values: PostFormValues) => Promise<void>
     /** Edit only: deletes the post. */
     onDelete?: () => Promise<void>
-}
-
-function wordCount(text: string) {
-    return text.trim() ? text.trim().split(/\s+/).length : 0
 }
 
 /**

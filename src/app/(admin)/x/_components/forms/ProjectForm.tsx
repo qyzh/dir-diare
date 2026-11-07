@@ -3,10 +3,11 @@
 import { useEffect, useRef } from 'react'
 import Button from '@/components/ui/button'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/shared/constants'
+import { wordCount } from '@/lib/shared/text-stats'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
 import ImageField from '../editor/ImageField'
-import MarkdownEditor from '../editor/MarkdownEditor'
+import MarkdownEditor from '../editor/markdown/MarkdownEditor'
 import TagPicker from '../editor/TagPicker'
 import { artPostAdmin, type ArtPostFormValues } from '../content/kinds/artPosts'
 import { useEditorForm } from '../editor/useEditorForm'
@@ -18,10 +19,6 @@ function slugify(input: string) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 64)
-}
-
-function wordCount(text: string) {
-    return text.trim() ? text.trim().split(/\s+/).length : 0
 }
 
 interface ProjectFormProps {
