@@ -3,6 +3,7 @@ import {
     MAX_SELECTION_LENGTH,
     MIN_SELECTION_LENGTH,
     anchorInView,
+    sameSelection,
     pointerOffset,
     shareableSelection,
 } from './selection-share'
@@ -82,5 +83,20 @@ describe('anchorInView', () => {
     it('honours a margin for sticky chrome', () => {
         expect(anchorInView(line(-10), viewport, 20)).toBe(false)
         expect(anchorInView(line(790), viewport, 20)).toBe(false)
+    })
+})
+
+describe('sameSelection', () => {
+    const anchor = { top: 1, left: 2, right: 3, bottom: 4 }
+    it('matches the same text on the same line only', () => {
+        const a = { text: 'passage', anchor }
+        expect(
+            sameSelection(a, { text: 'passage', anchor: { ...anchor } })
+        ).toBe(true)
+        expect(sameSelection(a, { text: 'other', anchor })).toBe(false)
+        expect(
+            sameSelection(a, { text: 'passage', anchor: { ...anchor, top: 9 } })
+        ).toBe(false)
+        expect(sameSelection(null, a)).toBe(false)
     })
 })
