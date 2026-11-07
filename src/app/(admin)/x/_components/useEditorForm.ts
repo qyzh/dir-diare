@@ -1,20 +1,18 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { useRouter } from 'next/navigation'
 import { useUnsavedChanges } from './useUnsavedChanges'
 
 /**
  * State shared by every editor form: the values, whether they differ from
- * what was saved, and the save flow (busy, error, optional redirect). The
- * caller's `onSave` does the request and the toast, and throws on failure.
+ * what was saved, and the save flow (busy, inline error). The caller's
+ * `onSave` does the request, the toast and any navigation, and throws on
+ * failure.
  */
 export function useEditorForm<V extends object>(
     initial: V,
-    onSave: (values: V) => Promise<void>,
-    redirectAfterSave?: string
+    onSave: (values: V) => Promise<void>
 ) {
-    const router = useRouter()
     const [values, setValues] = useState<V>(initial)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -32,7 +30,6 @@ export function useEditorForm<V extends object>(
         try {
             await onSave(saved)
             markSaved(saved)
-            if (redirectAfterSave) router.push(redirectAfterSave)
         } catch (err) {
             setError(
                 err instanceof Error ? err.message : 'An unknown error occurred'

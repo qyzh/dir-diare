@@ -1,18 +1,19 @@
 'use client'
 
-import { Post } from '@/lib/posts'
-import { ArtPost } from '@/lib/artpost'
-import { Note } from '@/lib/noteq'
 import Link from 'next/link'
 import { ListingLine } from '@/components/page-header'
 import AdminShell from './_components/AdminShell'
 import AdminDashboardCards from './_components/AdminDashboardCards'
-import { useAdminData } from './_components/useAdminData'
+import { artPostAdmin } from './_components/content/kinds/artPosts'
+import { noteAdmin } from './_components/content/kinds/notes'
+import { postAdmin } from './_components/content/kinds/posts'
+import { editHref } from './_components/content/contentEditor'
+import { useContentList } from './_components/content/useContentList'
 
 export default function AdminDashboard() {
-    const posts = useAdminData<Post>('/api/posts')
-    const artPosts = useAdminData<ArtPost>('/api/artposts')
-    const notes = useAdminData<Note>('/api/noteqs')
+    const posts = useContentList(postAdmin)
+    const artPosts = useContentList(artPostAdmin)
+    const notes = useContentList(noteAdmin)
 
     if (posts.error || artPosts.error || notes.error) {
         const message = posts.error || artPosts.error || notes.error
@@ -28,19 +29,19 @@ export default function AdminDashboard() {
     const recentPosts = posts.data.slice(0, 5).map((post) => ({
         id: post._id,
         label: post.title,
-        editHref: `/x/posts/edit/${post.slug}`,
+        editHref: editHref(postAdmin, post),
     }))
 
     const recentArt = artPosts.data.slice(0, 5).map((post) => ({
         id: post._id,
         label: post.title,
-        editHref: `/x/artposts/edit/${post.slug}`,
+        editHref: editHref(artPostAdmin, post),
     }))
 
     const recentNotes = notes.data.slice(0, 5).map((item) => ({
         id: item._id,
         label: item.note.slice(0, 72),
-        editHref: `/x/noteqs/edit/${item._id}`,
+        editHref: editHref(noteAdmin, item),
     }))
 
     const isLoading = posts.isLoading || artPosts.isLoading || notes.isLoading
@@ -88,19 +89,19 @@ export default function AdminDashboard() {
                                 title: 'Latest posts',
                                 command: 'ls -t ~/w | head',
                                 items: recentPosts,
-                                href: '/x/posts',
+                                href: postAdmin.paths.list,
                             },
                             {
                                 title: 'Latest notes',
                                 command: 'ls -t ~/n | head',
                                 items: recentNotes,
-                                href: '/x/noteqs',
+                                href: noteAdmin.paths.list,
                             },
                             {
                                 title: 'Latest projects',
                                 command: 'ls -t ~/l | head',
                                 items: recentArt,
-                                href: '/x/artposts',
+                                href: artPostAdmin.paths.list,
                             },
                         ].map((group) => (
                             <section key={group.title}>

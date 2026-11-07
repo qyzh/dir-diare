@@ -12,32 +12,12 @@ import { inputClassName } from './formStyles'
 import MarkdownEditor from './MarkdownEditor'
 import TagPicker from './TagPicker'
 import SegmentedControl from './ui/SegmentedControl'
+import {
+    postAdmin,
+    type PostFormValues,
+    type PostStatus,
+} from './content/kinds/posts'
 import { useEditorForm } from './useEditorForm'
-
-export type PostStatus = 'draft' | 'published'
-
-export interface PostFormValues {
-    title: string
-    tags: string[]
-    content: string
-    summary: string
-    status: PostStatus
-    citation?: PostCitation | PostCitation[]
-    /** datetime-local strings; only edited on existing posts. */
-    publishedAt: string
-    updatedAt: string
-}
-
-export const EMPTY_POST: PostFormValues = {
-    title: '',
-    tags: [],
-    content: '',
-    summary: '',
-    status: 'draft',
-    citation: undefined,
-    publishedAt: '',
-    updatedAt: '',
-}
 
 interface PostFormProps {
     /** Present when editing; the slug is fixed once a post exists. */
@@ -47,8 +27,6 @@ interface PostFormProps {
     onSave: (values: PostFormValues) => Promise<void>
     /** Edit only: deletes the post. */
     onDelete?: () => Promise<void>
-    /** Stay on the page after saving (edit) or leave it (create). */
-    redirectAfterSave?: string
 }
 
 function wordCount(text: string) {
@@ -64,12 +42,11 @@ export default function PostForm({
     initial,
     onSave,
     onDelete,
-    redirectAfterSave,
 }: PostFormProps) {
     const isNew = !slug
     const summaryEditedRef = useRef(!isNew)
     const { values, setValues, set, dirty, saving, error, handleSubmit } =
-        useEditorForm(initial, onSave, redirectAfterSave)
+        useEditorForm(initial, onSave)
 
     // A new post suggests its summary from the opening text until you write one.
     useEffect(() => {
@@ -89,8 +66,8 @@ export default function PostForm({
 
     return (
         <EditorLayout
-            backHref="/x/posts"
-            backLabel="Posts"
+            backHref={postAdmin.paths.list}
+            backLabel={postAdmin.label}
             status={values.status}
             isNew={isNew}
             dirty={dirty}

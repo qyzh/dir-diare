@@ -4,31 +4,14 @@ import UKButton from '@/components/ui/ukbtn'
 import EditorLayout, { DrawerField } from './EditorLayout'
 import { inputClassName } from './formStyles'
 import ImageField from './ImageField'
+import { songAdmin, type SongFormValues } from './content/kinds/songs'
 import { useEditorForm } from './useEditorForm'
-
-export interface SongFormValues {
-    title: string
-    singer: string
-    lyric: string
-    cover: string
-    /** datetime-local string. */
-    date: string
-}
-
-export const EMPTY_SONG: SongFormValues = {
-    title: '',
-    singer: '',
-    lyric: '',
-    cover: '',
-    date: '',
-}
 
 interface SongFormProps {
     isNew?: boolean
     initial: SongFormValues
     onSave: (values: SongFormValues) => Promise<void>
     onDelete?: () => Promise<void>
-    redirectAfterSave?: string
 }
 
 /** A song: title and lyric in the middle, singer, cover and date beside them. */
@@ -37,18 +20,16 @@ export default function SongForm({
     initial,
     onSave,
     onDelete,
-    redirectAfterSave,
 }: SongFormProps) {
     const { values, set, dirty, saving, error, handleSubmit } = useEditorForm(
         initial,
-        onSave,
-        redirectAfterSave
+        onSave
     )
 
     return (
         <EditorLayout
-            backHref="/x/songs"
-            backLabel="Songs"
+            backHref={songAdmin.paths.list}
+            backLabel={songAdmin.label}
             isNew={isNew}
             dirty={dirty}
             saving={saving}

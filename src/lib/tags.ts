@@ -43,6 +43,13 @@ export const getTagBySlug = unstable_cache(
     { tags: [CACHE_TAG] }
 )
 
+export const getTagById = unstable_cache(
+    async (id: string): Promise<Tag | null> =>
+        getDocumentByField<Tag>('dirtags', '_id', id),
+    ['tag-by-id'],
+    { tags: [CACHE_TAG] }
+)
+
 /**
  * A Tag page exists only while a published Post carries the Tag, the same rule
  * the page applies. The proxy uses this to answer an empty or unknown Tag with
@@ -125,6 +132,7 @@ export const tagKind: ContentKind<Tag> = {
     listPath: '/w',
     detailPaths: ({ item }) => (item?.slug ? [`/w/tags/${item.slug}`] : []),
     list: () => getAllTags(),
+    get: (id) => getTagById(id),
     create: (input) => {
         const body = contentRecord(input)
         return createTag(body.name, body.description, body.icon)

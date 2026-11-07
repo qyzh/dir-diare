@@ -1,24 +1,19 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import type { ContentApi } from '@/lib/admin-api'
 
-export function useAdminData<T>(url: string) {
-    const [data, setData] = useState<T[]>([])
+/** Every item of one Content kind, with loading, error and a refresh. */
+export function useContentList<Doc>(kind: { api: ContentApi<Doc> }) {
+    const [data, setData] = useState<Doc[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
     const refresh = useCallback(async () => {
         setIsLoading(true)
         setError(null)
-
         try {
-            const response = await fetch(url)
-            if (!response.ok) {
-                throw new Error(`Failed to fetch ${url}`)
-            }
-
-            const payload = (await response.json()) as T[]
-            setData(payload)
+            setData(await kind.api.list())
         } catch (err) {
             setError(
                 err instanceof Error ? err.message : 'An unknown error occurred'
@@ -26,7 +21,7 @@ export function useAdminData<T>(url: string) {
         } finally {
             setIsLoading(false)
         }
-    }, [url])
+    }, [kind])
 
     useEffect(() => {
         void refresh()

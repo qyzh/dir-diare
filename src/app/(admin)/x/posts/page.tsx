@@ -1,6 +1,5 @@
 'use client'
 
-import { postsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
 import { File01Icon } from '@hugeicons/core-free-icons'
@@ -16,19 +15,20 @@ import SegmentedControl, {
 } from '../_components/ui/SegmentedControl'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { inputClassName } from '../_components/formStyles'
-import { useAdminData } from '../_components/useAdminData'
+import {
+    postAdmin,
+    postStatusChange,
+    type PostStatus,
+} from '../_components/content/kinds/posts'
+import { editHref } from '../_components/content/contentEditor'
+import { useContentList } from '../_components/content/useContentList'
 import { useContentActions } from '../_components/useContentActions'
 import { useSearchFilter } from '../_components/useSearchFilter'
 
 type Filter = 'all' | 'published' | 'draft'
 
 export default function PostsManagePage() {
-    const {
-        data: posts,
-        isLoading,
-        error,
-        refresh,
-    } = useAdminData<Post>('/api/posts')
+    const { data: posts, isLoading, error, refresh } = useContentList(postAdmin)
     const [filter, setFilter] = useState<Filter>('all')
     const actions = useContentActions(refresh)
     const statusFiltered = useMemo(
@@ -68,31 +68,12 @@ export default function PostsManagePage() {
         [posts]
     )
 
-    const mutateStatus = async (
-        post: Post,
-        nextStatus: 'draft' | 'published'
-    ) => {
+    const mutateStatus = async (post: Post, nextStatus: PostStatus) => {
+        const change = postStatusChange(post, nextStatus)
         await actions.runAction(
             post._id,
-            async () => {
-                await postsApi.update(
-                    post.slug,
-                    {
-                        title: post.title,
-                        content: post.content,
-                        tags: post.tags || [],
-                        summary: post.summary || '',
-                        author: post.author,
-                        status: nextStatus,
-                    },
-                    nextStatus === 'published'
-                        ? 'Failed to publish post'
-                        : 'Failed to move post to draft'
-                )
-            },
-            nextStatus === 'published'
-                ? `“${post.title}” published`
-                : `“${post.title}” moved to draft`
+            () => postAdmin.api.update(post.slug, change.body, change.failure),
+            change.success
         )
     }
 
@@ -108,7 +89,7 @@ export default function PostsManagePage() {
                     : `${live} live${drafts ? `, ${drafts} draft${drafts > 1 ? 's' : ''}` : ''}`
             }
             actions={
-                <Link href="/x/posts/create">
+                <Link href={postAdmin.paths.create}>
                     <UKButton variant="primary">New post</UKButton>
                 </Link>
             }
@@ -150,7 +131,7 @@ export default function PostsManagePage() {
                 emptyAction={
                     !query.trim() &&
                     filter === 'all' && (
-                        <Link href="/x/posts/create">
+                        <Link href={postAdmin.paths.create}>
                             <UKButton variant="secondary">
                                 Write your first post
                             </UKButton>
@@ -162,7 +143,7 @@ export default function PostsManagePage() {
                     {filteredPosts.map((post) => (
                         <ContentRow
                             key={post._id}
-                            href={`/x/posts/edit/${post.slug}`}
+                            href={editHref(postAdmin, post)}
                             title={post.title}
                             status={post.status}
                             meta={
@@ -195,7 +176,7 @@ export default function PostsManagePage() {
                                             title: post.title,
                                             noun: 'post',
                                             run: () =>
-                                                postsApi.remove(post.slug),
+                                                postAdmin.api.remove(post.slug),
                                         })
                                     }
                                 />

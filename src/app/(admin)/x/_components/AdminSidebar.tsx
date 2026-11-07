@@ -18,6 +18,12 @@ import {
     Add01Icon,
 } from '@hugeicons/core-free-icons'
 import { signOut } from 'next-auth/react'
+import { artPostAdmin } from './content/kinds/artPosts'
+import { noteAdmin } from './content/kinds/notes'
+import { postAdmin } from './content/kinds/posts'
+import { songAdmin } from './content/kinds/songs'
+import { tagAdmin } from './content/kinds/tags'
+import { kindTitle } from './content/contentEditor'
 import { useNavCounts, type NavCounts } from './useNavCounts'
 
 interface NavItem {
@@ -32,8 +38,8 @@ interface NavItem {
 const WRITE_ITEMS: NavItem[] = [
     { href: '/x', label: 'Overview', exact: true, icon: GridViewIcon },
     {
-        href: '/x/posts',
-        label: 'Posts',
+        href: postAdmin.paths.list,
+        label: postAdmin.label,
         icon: File01Icon,
         hint: (c) =>
             c.draftPosts
@@ -41,20 +47,20 @@ const WRITE_ITEMS: NavItem[] = [
                 : (c.posts?.toString() ?? null),
     },
     {
-        href: '/x/noteqs',
-        label: 'Notes',
+        href: noteAdmin.paths.list,
+        label: noteAdmin.label,
         icon: Note01Icon,
         hint: (c) => c.notes?.toString() ?? null,
     },
     {
-        href: '/x/songs',
-        label: 'Songs',
+        href: songAdmin.paths.list,
+        label: songAdmin.label,
         icon: MusicNote01Icon,
         hint: (c) => c.songs?.toString() ?? null,
     },
     {
-        href: '/x/artposts',
-        label: 'Projects',
+        href: artPostAdmin.paths.list,
+        label: artPostAdmin.label,
         icon: Image01Icon,
         hint: (c) => c.art?.toString() ?? null,
     },
@@ -63,8 +69,8 @@ const WRITE_ITEMS: NavItem[] = [
 const LIBRARY_ITEMS: NavItem[] = [
     { href: '/x/images', label: 'Images', icon: ImageUploadIcon },
     {
-        href: '/x/tags',
-        label: 'Tags',
+        href: tagAdmin.paths.list,
+        label: tagAdmin.label,
         icon: Tag01Icon,
         hint: (c) => c.tags?.toString() ?? null,
     },
@@ -73,12 +79,12 @@ const LIBRARY_ITEMS: NavItem[] = [
 const MOBILE_ITEMS = [...WRITE_ITEMS, ...LIBRARY_ITEMS]
 
 const CREATE_ITEMS = [
-    { href: '/x/posts/create', label: 'Post' },
-    { href: '/x/noteqs/create', label: 'Note' },
-    { href: '/x/songs/create', label: 'Song' },
-    { href: '/x/artposts/create', label: 'Project' },
-    { href: '/x/tags/create', label: 'Tag' },
-]
+    postAdmin,
+    noteAdmin,
+    songAdmin,
+    artPostAdmin,
+    tagAdmin,
+].map((kind) => ({ href: kind.paths.create, label: kindTitle(kind) }))
 
 function useActive() {
     const pathname = usePathname()

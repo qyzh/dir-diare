@@ -8,34 +8,8 @@ import { inputClassName } from './formStyles'
 import ImageField from './ImageField'
 import MarkdownEditor from './MarkdownEditor'
 import TagPicker from './TagPicker'
+import { artPostAdmin, type ArtPostFormValues } from './content/kinds/artPosts'
 import { useEditorForm } from './useEditorForm'
-
-export interface ProjectFormValues {
-    title: string
-    slug: string
-    tags: string[]
-    content: string
-    summary: string
-    image: string
-    liveUrl: string
-    repoUrl: string
-    /** datetime-local strings. */
-    publishedAt: string
-    updatedAt: string
-}
-
-export const EMPTY_PROJECT: ProjectFormValues = {
-    title: '',
-    slug: '',
-    tags: [],
-    content: '',
-    summary: '',
-    image: '',
-    liveUrl: '',
-    repoUrl: '',
-    publishedAt: '',
-    updatedAt: '',
-}
 
 function slugify(input: string) {
     return input
@@ -52,10 +26,9 @@ function wordCount(text: string) {
 
 interface ProjectFormProps {
     isNew?: boolean
-    initial: ProjectFormValues
-    onSave: (values: ProjectFormValues) => Promise<void>
+    initial: ArtPostFormValues
+    onSave: (values: ArtPostFormValues) => Promise<void>
     onDelete?: () => Promise<void>
-    redirectAfterSave?: string
 }
 
 /** A project page: title and write-up in the middle, links and cover beside them. */
@@ -64,10 +37,9 @@ export default function ProjectForm({
     initial,
     onSave,
     onDelete,
-    redirectAfterSave,
 }: ProjectFormProps) {
     const { values, setValues, set, dirty, saving, error, handleSubmit } =
-        useEditorForm(initial, onSave, redirectAfterSave)
+        useEditorForm(initial, onSave)
     const slugEditedRef = useRef(!isNew)
     const summaryEditedRef = useRef(!isNew)
 
@@ -88,8 +60,8 @@ export default function ProjectForm({
 
     return (
         <EditorLayout
-            backHref="/x/artposts"
-            backLabel="Projects"
+            backHref={artPostAdmin.paths.list}
+            backLabel={artPostAdmin.label}
             isNew={isNew}
             dirty={dirty}
             saving={saving}

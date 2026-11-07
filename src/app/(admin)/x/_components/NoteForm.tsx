@@ -1,25 +1,10 @@
 'use client'
 
-import { AUTHORIZED_USER } from '@/lib/constants'
 import UKButton from '@/components/ui/ukbtn'
 import EditorLayout, { DrawerField } from './EditorLayout'
 import { inputClassName } from './formStyles'
+import { noteAdmin, type NoteFormValues } from './content/kinds/notes'
 import { useEditorForm } from './useEditorForm'
-
-export interface NoteFormValues {
-    note: string
-    author: string
-    source: string
-    /** datetime-local string; blank on a new note means "now". */
-    date: string
-}
-
-export const EMPTY_NOTE: NoteFormValues = {
-    note: '',
-    author: AUTHORIZED_USER,
-    source: '',
-    date: '',
-}
 
 const isUrl = (value: string) => /^https?:\/\//i.test(value)
 
@@ -28,7 +13,6 @@ interface NoteFormProps {
     initial: NoteFormValues
     onSave: (values: NoteFormValues) => Promise<void>
     onDelete?: () => Promise<void>
-    redirectAfterSave?: string
 }
 
 /** A note is a quote or thought: the text in the middle, who and when beside it. */
@@ -37,12 +21,10 @@ export default function NoteForm({
     initial,
     onSave,
     onDelete,
-    redirectAfterSave,
 }: NoteFormProps) {
     const { values, set, dirty, saving, error, handleSubmit } = useEditorForm(
         initial,
-        onSave,
-        redirectAfterSave
+        onSave
     )
     const attribution = [values.author.trim(), values.source.trim()].filter(
         Boolean
@@ -50,8 +32,8 @@ export default function NoteForm({
 
     return (
         <EditorLayout
-            backHref="/x/noteqs"
-            backLabel="Notes"
+            backHref={noteAdmin.paths.list}
+            backLabel={noteAdmin.label}
             isNew={isNew}
             dirty={dirty}
             saving={saving}

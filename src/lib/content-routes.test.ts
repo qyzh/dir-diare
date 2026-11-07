@@ -10,7 +10,7 @@ import { PUT as editSong } from '@/app/api/songs/[id]/route'
 import { POST as note } from '@/app/api/noteqs/route'
 import { PUT as editNote } from '@/app/api/noteqs/[id]/route'
 import { POST as tag } from '@/app/api/tags/route'
-import { PUT as editTag } from '@/app/api/tags/[id]/route'
+import { GET as getTag, PUT as editTag } from '@/app/api/tags/[id]/route'
 
 const adapter = vi.hoisted(() => ({
     auth: vi.fn(),
@@ -162,4 +162,18 @@ it('returns a generic 500 for storage failure without leaking internal details',
     } finally {
         log.mockRestore()
     }
+})
+
+it('reads one Tag by id so the editor can load it on its own', async () => {
+    adapter.findOne.mockResolvedValueOnce({
+        _id: new ObjectId(id),
+        name: 'Reading',
+        slug: 'reading',
+    })
+    const found = await getTag(request(null), edits)
+    expect(found.status).toBe(200)
+    expect(await found.json()).toMatchObject({ _id: id, name: 'Reading' })
+
+    const missing = await getTag(request(null), edits)
+    expect(missing.status).toBe(404)
 })

@@ -7,15 +7,8 @@ import { HUGEICONS_MAP } from '@/lib/icon-registry'
 import EditorLayout, { DrawerField } from './EditorLayout'
 import { inputClassName } from './formStyles'
 import IconPicker from './IconPicker'
+import { tagAdmin, type TagFormValues } from './content/kinds/tags'
 import { useEditorForm } from './useEditorForm'
-
-export interface TagFormValues {
-    name: string
-    description: string
-    icon: string
-}
-
-export const EMPTY_TAG: TagFormValues = { name: '', description: '', icon: '' }
 
 function slugify(input: string) {
     return input
@@ -33,7 +26,6 @@ interface TagFormProps {
     initial: TagFormValues
     onSave: (values: TagFormValues) => Promise<void>
     onDelete?: () => Promise<void>
-    redirectAfterSave?: string
 }
 
 /** A tag: its name in the middle, how it looks (icon, description) beside it. */
@@ -43,12 +35,10 @@ export default function TagForm({
     initial,
     onSave,
     onDelete,
-    redirectAfterSave,
 }: TagFormProps) {
     const { values, set, dirty, saving, error, handleSubmit } = useEditorForm(
         initial,
-        onSave,
-        redirectAfterSave
+        onSave
     )
     const Icon = values.icon ? HUGEICONS_MAP[values.icon] : null
     const nextSlug = slugify(values.name)
@@ -56,8 +46,8 @@ export default function TagForm({
 
     return (
         <EditorLayout
-            backHref="/x/tags"
-            backLabel="Tags"
+            backHref={tagAdmin.paths.list}
+            backLabel={tagAdmin.label}
             isNew={isNew}
             dirty={dirty}
             saving={saving}

@@ -8,7 +8,7 @@ A personal diary collecting journal writing, creative work, quotations, music, a
 
 **ArtPost**: A published entry about creative work or a project, with its own title, body, and optional image.
 
-**Note**: A short quotation or snippet with optional author and source attribution. NoteQ is the existing collection name; its author describes attribution rather than the diary's author.
+**Note**: A short quotation or snippet with optional author and source attribution. The collection is `dirnote`; "noteqs" survives only in the `/api/noteqs` and `/x/noteqs` addresses and the cache tag. Its author describes attribution rather than the diary's author.
 
 **Song**: A saved music entry naming a title and singer, with an optional lyric and cover image, grouped by date.
 

@@ -1,6 +1,5 @@
 'use client'
 
-import { songsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { MusicNote01Icon } from '@hugeicons/core-free-icons'
@@ -13,17 +12,14 @@ import RowQuickActions from '../_components/RowQuickActions'
 import { formatDate } from '../_components/formatDate'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
 import { inputClassName } from '../_components/formStyles'
-import { useAdminData } from '../_components/useAdminData'
+import { songAdmin } from '../_components/content/kinds/songs'
+import { editHref } from '../_components/content/contentEditor'
+import { useContentList } from '../_components/content/useContentList'
 import { useContentActions } from '../_components/useContentActions'
 import { useSearchFilter } from '../_components/useSearchFilter'
 
 export default function SongsPage() {
-    const {
-        data: songs,
-        isLoading,
-        error,
-        refresh,
-    } = useAdminData<Song>('/api/songs')
+    const { data: songs, isLoading, error, refresh } = useContentList(songAdmin)
     const actions = useContentActions(refresh)
     const { query, setQuery, filtered } = useSearchFilter(
         songs,
@@ -40,7 +36,7 @@ export default function SongsPage() {
             title="Songs"
             note={isLoading ? null : `${songs.length} on the list`}
             actions={
-                <Link href="/x/songs/create">
+                <Link href={songAdmin.paths.create}>
                     <UKButton variant="primary">New song</UKButton>
                 </Link>
             }
@@ -71,7 +67,7 @@ export default function SongsPage() {
                 emptyIcon={MusicNote01Icon}
                 emptyAction={
                     !query.trim() && (
-                        <Link href="/x/songs/create">
+                        <Link href={songAdmin.paths.create}>
                             <UKButton variant="secondary">
                                 Add your first song
                             </UKButton>
@@ -83,7 +79,7 @@ export default function SongsPage() {
                     {filtered.map((song) => (
                         <ContentRow
                             key={song._id}
-                            href={`/x/songs/edit/${song._id}`}
+                            href={editHref(songAdmin, song)}
                             title={song.title}
                             meta={song.singer}
                             date={formatDate(song.date)}
@@ -107,7 +103,7 @@ export default function SongsPage() {
                                             title: `${song.title} — ${song.singer}`,
                                             noun: 'song',
                                             run: () =>
-                                                songsApi.remove(song._id),
+                                                songAdmin.api.remove(song._id),
                                         })
                                     }
                                 />
