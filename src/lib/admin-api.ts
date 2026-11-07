@@ -88,6 +88,9 @@ function contentApi<T>(path: string, noun: string) {
     }
 }
 
+/** The list/get/create/update/remove calls for one content kind. */
+export type ContentApi<T> = ReturnType<typeof contentApi<T>>
+
 export const postsApi = contentApi<Post>('/api/posts', 'post')
 export const artPostsApi = contentApi<ArtPost>('/api/artposts', 'art post')
 export const noteqsApi = contentApi<Note>('/api/noteqs', 'note')
