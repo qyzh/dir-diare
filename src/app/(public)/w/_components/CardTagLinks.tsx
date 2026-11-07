@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { tagIcon } from '@/lib/shared/tag-icons'
-import { toTagSlug } from '@/lib/shared/tag-slug'
+import { toSlug } from '@/lib/shared/slug'
 import { tagBadgeBaseClass } from '@/lib/shared/tag-badge'
 import type { Tag } from '@/lib/server/content/tags'
 
@@ -23,7 +23,7 @@ export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
             {tags.map((tag) => {
                 const meta = tagData.find((t) => t.name === tag)
                 const Icon = tagIcon(meta?.icon)
-                const href = `/w/tags/${toTagSlug(tag)}`
+                const href = `/w/tags/${toSlug(tag)}`
                 return (
                     <span
                         key={tag}

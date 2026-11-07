@@ -6,7 +6,7 @@ import {
     getDocumentByField,
     makeCrud,
 } from '../storage/db-helpers'
-import { toTagSlug } from '../../shared/tag-slug'
+import { toSlug } from '../../shared/slug'
 import {
     ContentConflictError,
     contentRecord,
@@ -20,8 +20,6 @@ import {
     renamePostTag,
 } from './posts'
 import type { ContentKind } from '../http/content-kind'
-
-export { toTagSlug } from '../../shared/tag-slug'
 
 export interface Tag {
     _id: string
@@ -72,7 +70,7 @@ function tagFields(name: unknown, description?: unknown, icon?: unknown) {
     const fields = textFields({ description, icon }, ['description', 'icon'])
     return {
         name: normalizedName,
-        slug: contentSlug(toTagSlug(normalizedName)),
+        slug: contentSlug(toSlug(normalizedName)),
         ...Object.fromEntries(
             Object.entries(fields).map(([key, value]) => [key, value.trim()])
         ),

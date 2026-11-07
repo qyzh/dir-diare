@@ -57,6 +57,25 @@ describe('Content-owned write rules', () => {
         expect(stored).not.toHaveProperty('extra')
     })
 
+    it('makes a new Post address with the shared slug rule', async () => {
+        const post = await createPost({ title: 'Hello, World!', content: 'x' })
+        expect(post.slug).toBe('hello-world')
+    })
+
+    it('gives a title with no letters or digits a dated address', async () => {
+        const post = await createPost({ title: '🌙 ✨', content: 'x' })
+        expect(post.slug).toBe('post-20261027-080000')
+    })
+
+    it('keeps an explicit Post slug as given', async () => {
+        const post = await createPost({
+            title: 'Anything',
+            slug: 'My,Own',
+            content: 'x',
+        })
+        expect(post.slug).toBe('My,Own')
+    })
+
     it('preserves a journal status transition and explicit citation clearing', async () => {
         await updatePost('fixed-slug', {
             title: 'Updated',

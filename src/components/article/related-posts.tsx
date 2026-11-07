@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { formatDate } from '@/lib/shared/utils'
-import { toTagSlug } from '@/lib/shared/tag-slug'
+import { toSlug } from '@/lib/shared/slug'
 import type { RelatedPost } from '@/lib/server/content/posts'
 
 /**
@@ -10,9 +10,9 @@ import type { RelatedPost } from '@/lib/server/content/posts'
  * unknown.
  */
 export function sharedTags(post: RelatedPost, current?: string[]): string[] {
-    const own = [...new Set((post.tags ?? []).map(toTagSlug).filter(Boolean))]
+    const own = [...new Set((post.tags ?? []).map(toSlug).filter(Boolean))]
     if (!current) return own
-    const wanted = new Set(current.map(toTagSlug))
+    const wanted = new Set(current.map(toSlug))
     return own.filter((tag) => wanted.has(tag))
 }
 
@@ -21,7 +21,7 @@ export function sharedTags(post: RelatedPost, current?: string[]): string[] {
  * It is what the query really is: posts that carry any of these tags.
  */
 export function relatedCommand(tags?: string[]): string {
-    const slugs = [...new Set((tags ?? []).map(toTagSlug).filter(Boolean))]
+    const slugs = [...new Set((tags ?? []).map(toSlug).filter(Boolean))]
     if (slugs.length === 0) return 'ls -t ~/w'
     if (slugs.length === 1) return `grep -l ${slugs[0]} ~/w/*`
     return `grep -lE '${slugs.join('|')}' ~/w/*`

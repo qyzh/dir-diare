@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import Button from '@/components/ui/button'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/shared/constants'
+import { toSlug } from '@/lib/shared/slug'
 import { wordCount } from '@/lib/shared/text-stats'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
@@ -12,15 +13,6 @@ import { browserDrafts } from '../editor/markdown/draftStore'
 import TagPicker from '../editor/TagPicker'
 import { artPostAdmin, type ArtPostFormValues } from '../content/kinds/artPosts'
 import { useEditorForm } from '../editor/useEditorForm'
-
-function slugify(input: string) {
-    return input
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 64)
-}
 
 interface ProjectFormProps {
     isNew?: boolean
@@ -51,7 +43,7 @@ export default function ProjectForm({
         if (!isNew) return
         setValues((v) => ({
             ...v,
-            slug: slugEditedRef.current ? v.slug : slugify(v.title),
+            slug: slugEditedRef.current ? v.slug : toSlug(v.title),
             summary: summaryEditedRef.current
                 ? v.summary
                 : v.content.slice(0, SUMMARY_PREVIEW_LENGTH),

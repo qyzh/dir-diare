@@ -21,6 +21,7 @@ import {
     contentSlug,
 } from '../../shared/content-validation'
 import { parseCitations } from '../../shared/citations'
+import { toSlug } from '../../shared/slug'
 import type { ContentKind, Viewer } from '../http/content-kind'
 import type { PostCitation } from '../../shared/citations'
 
@@ -123,14 +124,19 @@ function postFields(
     }
 }
 
+/**
+ * A title with no letters or digits (only emoji, say) still gets an address,
+ * so writing is never blocked: `post-20261107-183005` in UTC.
+ */
+export function fallbackSlug(now: Date): string {
+    const stamp = now.toISOString().replace(/[-:]/g, '').slice(0, 15)
+    return `post-${stamp.replace('T', '-')}`
+}
+
 export async function createPost(input: unknown): Promise<Post> {
     const body = contentRecord(input)
     const fields = postFields(body)
-    const generatedSlug = fields.title
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, '-')
-        .replace(/[/?#%\\]/g, '')
+    const generatedSlug = toSlug(fields.title) || fallbackSlug(new Date())
     const postWithDefaults = {
         ...fields,
         slug: contentSlug(
