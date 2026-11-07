@@ -17,10 +17,11 @@ const VARIANT_CLASS: Record<HrVariant, string> = {
     scribble: 'mdx-hr--scribble',
 }
 
-// Same ink family as the annotation marks in mdx-components.
+// Same ink family as the annotation marks in mdx-components. Line and accent
+// follow the active theme; the marker inks stay fixed.
 const COLOR_HEX: Record<HrColor, string> = {
-    line: '#363636',
-    accent: '#c4aa7e',
+    line: 'var(--color-line)',
+    accent: 'var(--color-accent)',
     yellow: '#c9a84e',
     green: '#6db87a',
     red: '#c07070',
@@ -34,11 +35,12 @@ function Scribble({ color }: { color: string }) {
             preserveAspectRatio="none"
             aria-hidden="true"
             className="h-6 w-full"
+            style={{ color }}
         >
             <path
                 d="M6 15 C 50 11, 90 17, 140 13 S 230 10, 294 14"
                 fill="none"
-                stroke={color}
+                stroke="currentColor"
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 opacity="0.9"
@@ -46,7 +48,7 @@ function Scribble({ color }: { color: string }) {
             <path
                 d="M10 17 C 70 14, 130 18, 190 14 S 260 15, 290 12"
                 fill="none"
-                stroke={color}
+                stroke="currentColor"
                 strokeWidth="1.3"
                 strokeLinecap="round"
                 opacity="0.45"
@@ -54,7 +56,7 @@ function Scribble({ color }: { color: string }) {
             <path
                 d="M288 13 C 292 12, 295 11, 297 9"
                 fill="none"
-                stroke={color}
+                stroke="currentColor"
                 strokeWidth="1.6"
                 strokeLinecap="round"
                 opacity="0.7"

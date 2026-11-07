@@ -125,10 +125,12 @@ export default async function Page() {
     return (
         <main className="min-h-screen">
             <section id="about" className="home-hero relative isolate pb-10">
-                {/* Graph paper spans the whole viewport; the text keeps the column. */}
+                {/* Graph paper spans the whole viewport; the text keeps the column.
+                    It reaches up through the layout's top padding (p-8) so it
+                    meets the header with no gap. */}
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
+                    className="pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
                 >
                     <GridField />
                 </div>
@@ -171,7 +173,7 @@ export default async function Page() {
                     width={28}
                     height={33}
                     priority
-                    className="hero-sprite pointer-events-none absolute h-10 w-10 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_0_14px_rgba(196,170,126,0.55)] md:h-12 md:w-12"
+                    className="hero-sprite pointer-events-none absolute h-10 w-10 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_0_14px_color-mix(in_srgb,var(--color-accent)_55%,transparent)] md:h-12 md:w-12"
                     style={
                         {
                             left: 'var(--light-x)',

@@ -152,28 +152,28 @@ export const MDX_ACTIONS: MdxAction[] = [
     {
         group: 'callout',
         icon: Alert02Icon,
-        iconColor: '#d9a84e',
+        iconColor: 'var(--color-warning)',
         title: 'Callout: warning',
         snippet: '\n<Callout type="warning">\nYour warning here.\n</Callout>\n',
     },
     {
         group: 'callout',
         icon: CancelCircleIcon,
-        iconColor: '#c97070',
+        iconColor: 'var(--color-danger)',
         title: 'Callout: error',
         snippet: '\n<Callout type="error">\nYour error here.\n</Callout>\n',
     },
     {
         group: 'callout',
         icon: CheckmarkCircle02Icon,
-        iconColor: '#6db87a',
+        iconColor: 'var(--color-success-bright)',
         title: 'Callout: success',
         snippet: '\n<Callout type="success">\nYour success here.\n</Callout>\n',
     },
     {
         group: 'callout',
         icon: StarIcon,
-        iconColor: '#c4aa7e',
+        iconColor: 'var(--color-accent)',
         title: 'Callout: important',
         snippet: '\n<Callout type="important">\nYour note here.\n</Callout>\n',
     },
@@ -221,30 +221,30 @@ export const MDX_ACTIONS: MdxAction[] = [
     {
         group: 'mark',
         icon: HighlighterIcon,
-        iconColor: '#d9a84e',
+        iconColor: 'var(--color-warning)',
         title: 'Mark: yellow',
         snippet: '<mark color="yellow">highlighted</mark>',
     },
     {
         group: 'mark',
         icon: HighlighterIcon,
-        iconColor: '#6db87a',
+        iconColor: 'var(--color-success-bright)',
         title: 'Mark: green',
         snippet: '<mark color="green">highlighted</mark>',
     },
     {
         group: 'mark',
         icon: HighlighterIcon,
-        iconColor: '#c97070',
+        iconColor: 'var(--color-danger)',
         title: 'Mark: red',
         snippet: '<mark color="red">highlighted</mark>',
     },
     // Hand-drawn circle & wavy underline
     ...(['yellow', 'green', 'red'] as const).flatMap((color) => {
         const iconColor = {
-            yellow: '#d9a84e',
-            green: '#6db87a',
-            red: '#c97070',
+            yellow: 'var(--color-warning)',
+            green: 'var(--color-success-bright)',
+            red: 'var(--color-danger)',
         }[color]
         return [
             {
@@ -266,10 +266,10 @@ export const MDX_ACTIONS: MdxAction[] = [
     // Annotation: note + arrow (color x side; line length defaults to auto)
     ...(['accent', 'yellow', 'green', 'red'] as const).flatMap((color) => {
         const iconColor = {
-            accent: '#c4aa7e',
-            yellow: '#d9a84e',
-            green: '#6db87a',
-            red: '#c97070',
+            accent: 'var(--color-accent)',
+            yellow: 'var(--color-warning)',
+            green: 'var(--color-success-bright)',
+            red: 'var(--color-danger)',
         }[color]
         return (['left', 'right'] as const).map((position) => ({
             group: 'annotation',
@@ -290,7 +290,7 @@ export const MDX_ACTIONS: MdxAction[] = [
     {
         group: 'cite',
         icon: BookBookmark01Icon,
-        iconColor: '#c4aa7e',
+        iconColor: 'var(--color-accent)',
         title: 'Citation: in-text reference pointer (<Cite />)',
         snippet: '<Cite />',
     },

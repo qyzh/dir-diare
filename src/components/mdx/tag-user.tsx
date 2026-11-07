@@ -15,9 +15,9 @@ export default function TagUser({
     const chip = (
         <span
             className={`inline-flex items-center pl-0 pr-1.5 text-[0.78rem] leading-none text-accent whitespace-nowrap align-middle
-          border border-[rgba(196,170,126,0.22)] bg-[linear-gradient(135deg,rgba(196,170,126,0.10)_0%,rgba(196,170,126,0.04)_100%)]
-          hover:border-[rgba(196,170,126,0.55)] hover:bg-[linear-gradient(135deg,rgba(196,170,126,0.16)_0%,rgba(196,170,126,0.07)_100%)]
-          hover:shadow-[0_0_10px_rgba(196,170,126,0.15)] transition-[border-color,background,box-shadow] duration-[180ms]
+          border border-accent/22 bg-linear-135 from-accent/10 to-accent/4
+          hover:border-accent/55 hover:from-accent/16 hover:to-accent/7
+          hover:shadow-[0_0_10px_color-mix(in_srgb,var(--color-accent)_15%,transparent)] transition-[border-color,background,box-shadow] duration-[180ms]
           ${link ? 'cursor-pointer' : 'cursor-default'}`}
         >
             {/* @ badge */}

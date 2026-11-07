@@ -16,18 +16,7 @@ export default function MarkdownPreview({
         )
     }
     return (
-        <div
-            className={`journal-article-body ${className}`}
-            style={
-                {
-                    '--article-ink': '#ddd4c9',
-                    '--article-ink-soft': '#b0a598',
-                    '--article-ink-muted': '#7a6e65',
-                    '--article-line': '#2c261f',
-                    '--article-accent': '#c4aa7e',
-                } as React.CSSProperties
-            }
-        >
+        <div className={`journal-article-body ${className}`}>
             <MdxPreview source={value} />
         </div>
     )

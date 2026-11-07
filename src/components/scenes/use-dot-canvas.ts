@@ -2,6 +2,7 @@
 
 import { type RefObject, useEffect } from 'react'
 import { DOT_FRAME_MS, gridScale, levelRamp } from '@/lib/canvas/dot-field'
+import { onThemeChange } from '@/lib/client/theme-change'
 
 /** One frame's clock: seconds since the animation (re)started and since the last frame. */
 export interface DotClock {
@@ -52,11 +53,13 @@ export function useDotCanvas(
         const style = getComputedStyle(document.documentElement)
         const read = (name: string, fallback: string) =>
             style.getPropertyValue(name).trim() || fallback
-        const colors = levelRamp(
-            read('--color-bg', '#151515'),
-            read('--color-text-bright', '#ebe7e2'),
-            scene.stops
-        )
+        const readColors = () =>
+            levelRamp(
+                read('--color-bg', '#151515'),
+                read('--color-text-bright', '#ebe7e2'),
+                scene.stops
+            )
+        let colors = readColors()
 
         let scale = 1
         let raf = 0
@@ -117,6 +120,10 @@ export function useDotCanvas(
         if (observer) observer.observe(host)
         else window.addEventListener('resize', rebuild)
         reduce.addEventListener('change', run)
+        const offTheme = onThemeChange(() => {
+            colors = readColors()
+            run()
+        })
         window.addEventListener('pointermove', onPointerMove, { passive: true })
         if (scene.onPointerLeave)
             document.addEventListener('pointerleave', onPointerLeave)
@@ -126,6 +133,7 @@ export function useDotCanvas(
             if (observer) observer.disconnect()
             else window.removeEventListener('resize', rebuild)
             reduce.removeEventListener('change', run)
+            offTheme()
             window.removeEventListener('pointermove', onPointerMove)
             document.removeEventListener('pointerleave', onPointerLeave)
         }

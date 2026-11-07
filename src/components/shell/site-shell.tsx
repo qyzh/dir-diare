@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
+import ThemePicker from './theme-picker'
 
 const menulinks = [
     { label: 'Journal', href: '/w' },
@@ -104,7 +105,7 @@ export default function SiteShell() {
                                     )}
                                 </Link>
                             </div>
-                            <div>
+                            <div className="flex items-center gap-2">
                                 {/* Desktop nav */}
                                 <nav
                                     aria-label="Primary"
@@ -168,6 +169,8 @@ export default function SiteShell() {
                                         })}
                                     </ul>
                                 </nav>
+
+                                <ThemePicker />
 
                                 {/* Hamburger — mobile only */}
                                 <button

@@ -65,7 +65,7 @@ export function PageHeader({
         <header className="page-header relative isolate mb-2">
             <div
                 aria-hidden
-                className="page-header-paper pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 select-none"
+                className="page-header-paper pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 select-none"
             />
             <Image
                 src={sprite.src}
