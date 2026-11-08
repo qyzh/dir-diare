@@ -13,7 +13,7 @@ Commit, push, create PRs, and merge only when requested or already authorized fo
 
 ## 1. Branch & Merge Protocol
 
-**All branch integration must use Pull Requests.** Never push directly to `main`/`dev` or merge locally onto them. Authorized pushes to feature/hotfix branches are allowed.
+**All branch integration must use Pull Requests.** Never push directly to `main`/`dev` or merge locally onto them. The one exception is the release version-bump commit, which is pushed directly to `dev` right before the release PR, as described in [.github/RELEASING.md](.github/RELEASING.md). Authorized pushes to feature/hotfix branches are allowed.
 
 | Branch      | Start from | PR target          | Purpose              |
 | ----------- | ---------- | ------------------ | -------------------- |

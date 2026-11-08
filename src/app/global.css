@@ -249,127 +249,259 @@
     }
 }
 
-/* Footer launchpad: graph paper with a pixel rocket (see launch-scene.ts).
-   The canvas reads the --launch-* colors, so theme edits flow through. */
-.footer-launch {
-    margin: 36px 0 20px;
+/* Graph paper shared by the list-page headers and the footer: the same
+   squares, with a line on the text column's left edge (the layout's
+   max-w-3xl column with p-8). */
+:root {
+    --paper-cell: 24px;
+    --paper-x: calc((100vw - min(768px, 100vw)) / 2 + 32px);
+}
+@media (min-width: 768px) {
+    :root {
+        --paper-cell: 32px;
+    }
+}
+
+/* Footer: a survey sheet of the land under the site's "space" header (see
+   footer-survey.tsx). The canvas reads the --survey-* colours, so theme
+   edits flow through. */
+.footer-survey {
+    --survey-dot: var(--color-text-main);
+    --survey-ridge: var(--color-text-bright);
+    --survey-contour: var(--color-accent);
+    --survey-haze: var(--color-text-mid);
+    position: relative;
     font-family: var(--font-body);
 }
 
-.footer-launch-heading {
-    margin: 0;
-    padding-top: 16px;
-    border-top: 1px solid var(--color-line);
-    color: var(--color-text-main);
-    font-size: 12px;
-}
-
-.footer-launch-scene {
-    --launch-line: var(--color-line);
-    --launch-deep: var(--color-bg-accent);
-    --launch-dim: var(--color-accent-dim);
-    --launch-gold: var(--color-accent);
-    --launch-hot: var(--color-accent-bright);
-    --launch-muted: var(--color-text-muted);
-    --launch-faint: var(--color-text-dim);
-    --launch-mid: var(--color-text-mid);
-    --launch-main: var(--color-text-main);
-    --launch-bright: var(--color-text-bright);
+.footer-survey-scene {
     position: relative;
-    /* Full viewport width, like the home hero's grid; text stays in the column. */
+    /* Full viewport width, like the headers' paper; text stays in the column. */
     width: 100vw;
-    height: 320px;
-    margin-top: 12px;
+    height: calc(var(--paper-cell) * 14);
     margin-left: calc(50% - 50vw);
     overflow: hidden;
     /* Vertical swipes still scroll the page on touch screens. */
     touch-action: pan-y;
 }
-@media (max-width: 639px) {
-    .footer-launch-scene {
-        height: 272px;
-    }
+.footer-survey-scene::before {
+    --paper-line: color-mix(in srgb, var(--color-line) 55%, transparent);
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+    background-size: var(--paper-cell) var(--paper-cell);
+    background-position: var(--paper-x) 0;
+    pointer-events: none;
 }
-
-.footer-launch-scene canvas {
+.footer-survey-scene::before,
+.footer-survey-scene canvas {
+    mask-image: linear-gradient(to bottom, transparent, black 22%);
+}
+.footer-survey-scene canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    mask-image: linear-gradient(to bottom, transparent, black 14%);
 }
 
-/* Marks the launch pad's height (four cells up) for the launch trigger. */
-.footer-launch-pad {
+/* Pins: one per entry, a dotted line up from a hilltop with a head on top.
+   survey-terrain.ts places them (--x, --y: the foot; --h: the height). */
+.footer-survey-pins {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.survey-pin {
+    --pin: var(--color-text-mid);
     position: absolute;
-    bottom: 32px;
-    left: 50%;
+    top: calc(var(--y) - var(--h) - 4px);
+    left: calc(var(--x) - 8px);
+    width: 16px;
+    height: calc(var(--h) + 4px);
+    outline: none;
+}
+.survey-pin::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 0;
+    left: 7px;
     width: 1px;
-    height: 1px;
+    background: repeating-linear-gradient(
+        to top,
+        var(--pin) 0 1px,
+        transparent 1px 2px
+    );
+    mask-image: linear-gradient(to top, rgb(0 0 0 / 0.25), black);
+    transform-origin: bottom;
+    transition: transform 500ms var(--ease-smooth-out)
+        calc(var(--i) * 70ms + 500ms);
+}
+.survey-pin::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    width: 3px;
+    height: 3px;
+    background: var(--color-text-bright);
+    transition: opacity 200ms calc(var(--i) * 70ms + 900ms);
+}
+.survey-pin-label {
+    position: absolute;
+    top: -6px;
+    left: 18px;
+    padding: 2px 6px;
+    background: var(--color-bg);
+    color: var(--color-text-dim);
+    font-size: 10px;
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms;
+}
+.survey-pin[data-side='left'] .survey-pin-label {
+    right: 18px;
+    left: auto;
+    text-align: right;
+}
+.survey-pin-title {
+    display: block;
+    color: var(--color-text-main);
+    font-family: var(--font-serif);
+    font-size: 13px;
+}
+.survey-pin[data-newest='true'] {
+    --pin: var(--color-accent);
+}
+.survey-pin[data-newest='true']::after {
+    background: var(--color-accent-bright);
+    box-shadow: 0 0 0 2px
+        color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+.survey-pin[data-newest='true'] .survey-pin-title {
+    color: var(--color-accent-bright);
+}
+.survey-pin[data-newest='true'] .survey-pin-label {
+    opacity: 1;
+    transition-delay: calc(var(--i) * 70ms + 1000ms);
+}
+.survey-pin:hover,
+.survey-pin:focus-visible {
+    --pin: var(--color-accent-bright);
+    z-index: 1;
+}
+.survey-pin:hover .survey-pin-label,
+.survey-pin:focus-visible .survey-pin-label {
+    opacity: 1;
+    transition-delay: 0s;
+}
+.survey-pin:focus-visible::after {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 2px;
+}
+/* Before the land rises: pins down, heads and labels hidden. */
+.footer-survey[data-risen='false'] .survey-pin::before {
+    transform: scaleY(0);
+}
+.footer-survey[data-risen='false'] .survey-pin::after,
+.footer-survey[data-risen='false'] .survey-pin-label {
+    opacity: 0;
 }
 
-/* A handwritten label left of the moon (see the moon in launch-scene.ts). */
-.footer-launch-note {
+.footer-survey-here {
     position: absolute;
-    top: 50px;
-    right: max(112px, calc(50% - 240px));
-    color: var(--color-text-dim);
+    bottom: calc(var(--paper-cell) * 1.5);
+    left: var(--paper-x);
+    margin: 0;
+    color: var(--color-text-bright);
     font-family: var(--font-reenie-beanie), cursive;
-    font-size: 20px;
+    font-size: 21px;
     line-height: 1;
     white-space: nowrap;
-    transform: rotate(-3deg);
+    transform: rotate(-2deg);
     pointer-events: none;
 }
-/* Narrow screens: two short lines in the top-left corner, clear of the
-   rocket's path and the moon. */
-@media (max-width: 639px) {
-    .footer-launch-note {
-        top: 22px;
-        right: auto;
-        left: 20px;
-        max-width: 92px;
-        font-size: 16px;
-        white-space: normal;
-    }
-}
 
-.footer-launch-status {
+/* The map's title block: wordmark, sheet facts and the way back up. Under
+   the map on narrow screens; on wider ones it sits in the map's lower right
+   corner with every edge on a grid line (see the 1px offsets). */
+.footer-survey-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: var(--paper-cell);
+    border-right: 1px solid var(--color-line-strong);
+    border-bottom: 1px solid var(--color-line-strong);
+    background: var(--color-bg);
+    color: var(--color-text-dim);
+    font-size: 11px;
+}
+.footer-survey-row,
+.footer-survey-facts > div {
+    min-width: 0;
+    padding: 6px 10px;
+    border-top: 1px solid var(--color-line-strong);
+    border-left: 1px solid var(--color-line-strong);
+}
+.footer-survey-row {
     display: flex;
+    grid-column: 1 / -1;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 12px;
-    padding: 8px 0 16px;
-    border-bottom: 1px solid var(--color-line);
+    gap: 4px 12px;
 }
-
-.footer-launch-status p {
+.footer-survey-facts {
+    display: contents;
+}
+.footer-survey-facts > div {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
+    flex-direction: column;
     margin: 0;
-    font-size: 11px;
-    line-height: 1.6;
+}
+.footer-survey-facts dt {
+    color: var(--color-text-muted);
+    font-size: 10px;
+}
+.footer-survey-facts dd {
+    margin: 0;
     color: var(--color-text-mid);
 }
-
-.footer-launch-status-dot {
+.footer-survey-word {
+    margin-right: 6px;
+    color: var(--color-text-main);
+    font-family: var(--font-serif);
+    font-size: 13px;
+    transition: color var(--duration-fast) var(--ease-smooth-out);
+}
+.footer-survey-word > span {
     color: var(--color-accent);
-    font-size: 8px;
 }
-
-.footer-launch[data-phase='countdown'] .footer-launch-status-dot,
-.footer-launch[data-phase='flight'] .footer-launch-status-dot {
-    color: var(--color-accent-bright);
+.footer-survey-word:hover,
+.footer-survey-word:focus-visible {
+    color: var(--color-accent);
+    outline: none;
 }
-
-.footer-launch-again {
+.footer-survey-motto {
+    display: inline-block;
+    font-family: var(--font-reenie-beanie), cursive;
+    font-size: 1.2rem;
+    line-height: 1;
+    transform: rotate(-1deg);
+}
+.footer-survey-note {
+    color: var(--color-text-muted);
+}
+.footer-survey-up {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     gap: 6px;
-    min-height: 28px;
+    min-height: 24px;
     padding: 0 10px;
     border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
     border-radius: 2px;
@@ -381,21 +513,48 @@
     cursor: pointer;
     transition: background-color var(--duration-fast) var(--ease-smooth-out);
 }
-.footer-launch-again > span {
+.footer-survey-up > span {
     color: color-mix(in srgb, var(--color-accent) 60%, transparent);
 }
-.footer-launch-again:hover {
+.footer-survey-up:hover {
     background: color-mix(in srgb, var(--color-bg-accent) 45%, transparent);
 }
-.footer-launch-again:focus-visible {
+.footer-survey-up:focus-visible {
     outline: 1px solid var(--color-accent);
     outline-offset: 2px;
 }
-.footer-launch-again[aria-disabled='true'] {
-    border-color: var(--color-line);
-    background: none;
-    color: var(--color-text-dim);
-    cursor: default;
+
+@media (min-width: 768px) {
+    .footer-survey-block {
+        position: absolute;
+        right: -1px;
+        bottom: calc(var(--paper-cell) - 1px);
+        grid-template-columns: repeat(2, calc(var(--paper-cell) * 6));
+        grid-template-rows: repeat(4, var(--paper-cell));
+        width: calc(var(--paper-cell) * 12 + 1px);
+        height: calc(var(--paper-cell) * 4 + 1px);
+        margin: 0;
+    }
+    .footer-survey-row,
+    .footer-survey-facts > div {
+        padding: 0 10px;
+    }
+    .footer-survey-row {
+        flex-wrap: nowrap;
+    }
+    .footer-survey-facts > div {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .survey-pin::before,
+    .survey-pin::after,
+    .survey-pin-label {
+        transition: none;
+    }
 }
 
 /* ── transitions.dev motion tokens ── */
@@ -1053,7 +1212,143 @@ pre {
     }
 }
 
+/* song-row — a /m entry. It takes the .journal-row dither and tick; the
+   rows are articles rather than links, so focus inside (the Share button)
+   shows the same state. Its waveform (SongWaveform) sits on 8px graph
+   paper; on hover a playhead steps across and lights the bars it passes. */
+.song-row + .song-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 12px;
+    left: 12px;
+    border-top: 1px dashed
+        color-mix(in srgb, var(--color-line) 60%, transparent);
+    pointer-events: none;
+}
+.song-row:focus-within {
+    background-color: var(--color-bg-card);
+    border-color: var(--color-line);
+}
+.song-row:focus-within .journal-row-dither {
+    opacity: 0.18;
+    transform: translateX(0);
+}
+.song-row:focus-within::after {
+    opacity: 0.8;
+    transform: scaleY(1);
+}
+.song-wave {
+    --wave-line: color-mix(in srgb, var(--color-line) 70%, transparent);
+    --wave-step: 45ms;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-bg-card);
+    background-image:
+        linear-gradient(to right, var(--wave-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--wave-line) 1px, transparent 1px);
+    background-size: 8px 8px;
+    background-position: -1px -1px;
+    box-sizing: content-box;
+    transition: border-color var(--duration-fast) var(--ease-smooth-out);
+}
+@media (min-width: 640px) {
+    .song-wave {
+        width: 112px;
+    }
+}
+.song-wave i {
+    display: block;
+    flex-shrink: 0;
+    width: 7px;
+    margin-left: 1px;
+    height: 16px;
+    background-color: var(--color-line-strong);
+    transition: background-color 0ms linear;
+}
+.song-wave i[data-level='2'] {
+    height: 32px;
+}
+.song-wave i[data-level='3'] {
+    height: 48px;
+}
+.song-wave i[data-level='4'] {
+    height: 56px;
+}
+.song-wave:not(.song-wave-cover)::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background-color: var(--color-text-bright);
+    opacity: 0;
+    transition:
+        transform 0ms linear,
+        opacity var(--duration-fast) var(--ease-smooth-out);
+}
+.song-wave-cover img {
+    filter: grayscale(1);
+    transition: filter var(--duration-fast) var(--ease-smooth-out);
+}
+@media (hover: hover) and (pointer: fine) {
+    .song-row:hover .song-wave {
+        border-color: var(--color-accent-dim);
+    }
+    .song-row:hover .song-wave i:nth-child(-n + 8) {
+        background-color: var(--color-accent);
+        transition-delay: calc(var(--i) * var(--wave-step));
+    }
+    .song-row:hover .song-wave::after {
+        opacity: 1;
+        transform: translateX(64px);
+        transition:
+            transform calc(8 * var(--wave-step)) steps(8, end),
+            opacity var(--duration-fast) var(--ease-smooth-out);
+    }
+    .song-row:hover .song-wave-cover img {
+        filter: none;
+    }
+}
+.song-row:focus-within .song-wave {
+    border-color: var(--color-accent-dim);
+}
+.song-row:focus-within .song-wave i:nth-child(-n + 8) {
+    background-color: var(--color-accent);
+}
+.song-row:focus-within .song-wave::after {
+    opacity: 1;
+    transform: translateX(64px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .song-wave i,
+    .song-wave::after {
+        transition: none !important;
+    }
+}
+
 .container {
+}
+
+/* quote-row — a /n quote on a journal row: dashed rule between quotes,
+   the speaker pencilled in the header note's hand. */
+.quote-row + .quote-row {
+    border-top-style: dashed;
+    border-top-color: var(--color-line);
+}
+.quote-hand {
+    font-family: var(--font-hand);
+    transform: rotate(-2deg);
+    transform-origin: left center;
+    margin-left: -2px;
+    overflow-wrap: anywhere;
 }
 
 /* Ink is fully readable without animation; only the pen strokes reveal. */
@@ -1473,8 +1768,8 @@ pre {
    The grid lines up with the text column; the page's sprite is the lamp
    and lines near it are lit in steps, like the hero's stepped glow. */
 .page-header {
-    --cell: 24px;
-    --grid-x: calc((100vw - min(768px, 100vw)) / 2 + 32px);
+    --cell: var(--paper-cell);
+    --grid-x: var(--paper-x);
     /* Sprite center: 32px in from the column's right edge, 56px down. */
     --lamp-x: calc(50% + min(352px, 50vw - 32px) - 32px);
     --lamp-y: 56px;
@@ -1485,7 +1780,6 @@ pre {
 }
 @media (min-width: 768px) {
     .page-header {
-        --cell: 32px;
         padding-top: 128px;
     }
 }
