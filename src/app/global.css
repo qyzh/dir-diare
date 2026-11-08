@@ -1053,6 +1053,9 @@ pre {
     }
 }
 
+.container {
+}
+
 /* quote-row — a /n quote on a journal row: dashed rule between quotes,
    the speaker pencilled in the header note's hand. */
 .quote-row + .quote-row {
@@ -1065,9 +1068,6 @@ pre {
     transform-origin: left center;
     margin-left: -2px;
     overflow-wrap: anywhere;
-}
-
-.container {
 }
 
 /* Ink is fully readable without animation; only the pen strokes reveal. */
