@@ -1053,6 +1053,128 @@ pre {
     }
 }
 
+/* song-row — a /m entry. It takes the .journal-row dither and tick; the
+   rows are articles rather than links, so focus inside (the Share button)
+   shows the same state. Its waveform (SongWaveform) sits on 8px graph
+   paper; on hover a playhead steps across and lights the bars it passes. */
+.song-row + .song-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 12px;
+    left: 12px;
+    border-top: 1px dashed
+        color-mix(in srgb, var(--color-line) 60%, transparent);
+    pointer-events: none;
+}
+.song-row:focus-within {
+    background-color: var(--color-bg-card);
+    border-color: var(--color-line);
+}
+.song-row:focus-within .journal-row-dither {
+    opacity: 0.18;
+    transform: translateX(0);
+}
+.song-row:focus-within::after {
+    opacity: 0.8;
+    transform: scaleY(1);
+}
+.song-wave {
+    --wave-line: color-mix(in srgb, var(--color-line) 70%, transparent);
+    --wave-step: 45ms;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-bg-card);
+    background-image:
+        linear-gradient(to right, var(--wave-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--wave-line) 1px, transparent 1px);
+    background-size: 8px 8px;
+    background-position: -1px -1px;
+    box-sizing: content-box;
+    transition: border-color var(--duration-fast) var(--ease-smooth-out);
+}
+@media (min-width: 640px) {
+    .song-wave {
+        width: 112px;
+    }
+}
+.song-wave i {
+    display: block;
+    flex-shrink: 0;
+    width: 7px;
+    margin-left: 1px;
+    height: 16px;
+    background-color: var(--color-line-strong);
+    transition: background-color 0ms linear;
+}
+.song-wave i[data-level='2'] {
+    height: 32px;
+}
+.song-wave i[data-level='3'] {
+    height: 48px;
+}
+.song-wave i[data-level='4'] {
+    height: 56px;
+}
+.song-wave:not(.song-wave-cover)::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background-color: var(--color-text-bright);
+    opacity: 0;
+    transition:
+        transform 0ms linear,
+        opacity var(--duration-fast) var(--ease-smooth-out);
+}
+.song-wave-cover img {
+    filter: grayscale(1);
+    transition: filter var(--duration-fast) var(--ease-smooth-out);
+}
+@media (hover: hover) and (pointer: fine) {
+    .song-row:hover .song-wave {
+        border-color: var(--color-accent-dim);
+    }
+    .song-row:hover .song-wave i:nth-child(-n + 8) {
+        background-color: var(--color-accent);
+        transition-delay: calc(var(--i) * var(--wave-step));
+    }
+    .song-row:hover .song-wave::after {
+        opacity: 1;
+        transform: translateX(64px);
+        transition:
+            transform calc(8 * var(--wave-step)) steps(8, end),
+            opacity var(--duration-fast) var(--ease-smooth-out);
+    }
+    .song-row:hover .song-wave-cover img {
+        filter: none;
+    }
+}
+.song-row:focus-within .song-wave {
+    border-color: var(--color-accent-dim);
+}
+.song-row:focus-within .song-wave i:nth-child(-n + 8) {
+    background-color: var(--color-accent);
+}
+.song-row:focus-within .song-wave::after {
+    opacity: 1;
+    transform: translateX(64px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .song-wave i,
+    .song-wave::after {
+        transition: none !important;
+    }
+}
+
 .container {
 }
 
