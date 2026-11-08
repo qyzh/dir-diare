@@ -1,6 +1,6 @@
 /**
  * The launchpad rocket, one character per graph-paper cell. Drawn by the
- * footer canvas (`launch-scene.ts`) and the share images (`app/og`).
+ * share images (`app/og`); the footer drew it too until the survey map.
  */
 export const ROCKET = [
     '....A....',

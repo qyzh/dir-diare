@@ -198,7 +198,8 @@ interface LaunchBandProps {
 }
 
 /**
- * The footer's launchpad as a still for share images: graph paper fading in
+ * The rocket launchpad (the site's footer before the survey map) as a still
+ * for share images: graph paper fading in
  * from above, the pixel rocket just lifting off its pad beside the tower,
  * flame and smoke spreading along the ground.
  */

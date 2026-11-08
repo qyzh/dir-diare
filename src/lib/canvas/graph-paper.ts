@@ -1,8 +1,8 @@
 /**
- * Shared behavior of the site's graph-paper canvases (home hero and footer
- * launchpad): ink that dries through palette steps, ripples, and walking
- * the cells between two pointer positions. Pure logic, no DOM, except for
- * `fitCanvas`.
+ * Behavior of the home hero's graph-paper canvas: ink that dries through
+ * palette steps, ripples, and walking the cells between two pointer
+ * positions. Pure logic, no DOM, except for `fitCanvas`, which the footer's
+ * survey canvas also uses.
  */
 
 export interface Cell {
