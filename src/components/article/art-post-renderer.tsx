@@ -92,6 +92,7 @@ export default function ArtPostRenderer({ post }: { post: ArtPost }) {
                                 title: post.title,
                                 summary: post.summary,
                                 path: `/l/${post.slug}`,
+                                date: post.publishedAt,
                             }}
                         />
                     </TStaggerLine>

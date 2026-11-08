@@ -8,6 +8,8 @@ export type ShareStorySource =
           author?: string
           source?: string
           path?: string
+          /** When the quote was kept; printed on the story image. */
+          date?: string
       }
     | {
           kind: 'song'
@@ -22,6 +24,8 @@ export type ShareStorySource =
           title: string
           summary?: string
           path: string
+          /** When the post was published; printed on the story image. */
+          date?: string
       }
     | {
           /** A selected passage; it keeps the Post it was selected from. */
@@ -103,6 +107,11 @@ export function getStoryShare(source: ShareStorySource) {
         path,
     })
     if (by) params.set('by', by)
+    const date =
+        source.kind === 'post' || source.kind === 'quote'
+            ? storyDate(source.date)
+            : ''
+    if (date) params.set('date', date)
     return {
         kind,
         shareUrl,
@@ -131,6 +140,8 @@ export function parseStoryParams(params: URLSearchParams) {
     const id = params.get('id')?.trim() ?? ''
     const path = params.get('path')?.trim() ?? ''
     return {
+        /** `YYYY-MM-DD`, or empty when missing or unreadable. */
+        date: storyDate(params.get('date')),
         kind,
         text: clampText(text, STORY_TEXT_MAX[kind]),
         by: by ? clampText(by, STORY_BY_MAX) : '',
@@ -141,6 +152,12 @@ export function parseStoryParams(params: URLSearchParams) {
                 : `/${path}`
             : defaultStoryPath(kind, id),
     }
+}
+
+/** The calendar day of an ISO date or timestamp; empty when there is none. */
+function storyDate(value: string | null | undefined): string {
+    const day = /^\d{4}-\d{2}-\d{2}/.exec(value?.trim() ?? '')?.[0] ?? ''
+    return day && !Number.isNaN(Date.parse(day)) ? day : ''
 }
 
 /** Clamps text for an `/og` card summary; null when there is nothing to show. */
