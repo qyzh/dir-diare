@@ -116,6 +116,7 @@ export default function PostRenderer({
                                 title: post.title,
                                 summary: post.summary,
                                 path: `/w/${post.slug}`,
+                                date: post.publishedAt,
                             }}
                         >
                             {relatedPosts && relatedPosts.length > 0 ? (

@@ -78,6 +78,7 @@ function QuoteItem({ note }: { note: Note }) {
                             note={note.note}
                             author={note.author}
                             source={note.source}
+                            date={kept ?? undefined}
                         />
                     </span>
                 </div>

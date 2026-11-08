@@ -201,6 +201,47 @@ describe('Story query-string contract', () => {
     })
 })
 
+describe('Story dates', () => {
+    const read = (story: ReturnType<typeof getStoryShare>) =>
+        parseStoryParams(new URL(story.storyUrl, 'https://x.test').searchParams)
+
+    it('carries the day a post was published and a quote was kept', () => {
+        const post = getStoryShare({
+            kind: 'post',
+            slug: 'p',
+            title: 'P',
+            path: '/w/p',
+            date: '2026-10-12T08:30:00.000Z',
+        })
+        expect(read(post)!.date).toBe('2026-10-12')
+        const quote = getStoryShare({
+            kind: 'quote',
+            id: 'q',
+            note: 'A note',
+            date: '2025-07-04',
+        })
+        expect(read(quote)!.date).toBe('2025-07-04')
+    })
+
+    it('leaves out a missing or unreadable date', () => {
+        const post = getStoryShare({
+            kind: 'post',
+            slug: 'p',
+            title: 'P',
+            path: '/w/p',
+            date: '04 Juli 2025',
+        })
+        expect(new URL(post.storyUrl, 'https://x.test').search).not.toContain(
+            'date='
+        )
+        expect(
+            parseStoryParams(
+                new URLSearchParams({ text: 'x', date: '2026-13-45' })
+            )!.date
+        ).toBe('')
+    })
+})
+
 describe('Shared text helpers', () => {
     it('clamps on a word boundary and collapses whitespace', () => {
         expect(clampText('  a   b  ', 10)).toBe('a b')
