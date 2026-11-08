@@ -1,12 +1,12 @@
-import { getAllPublishedPosts } from '@/lib/posts'
-import { getAllTags } from '@/lib/tags'
+import { getAllPublishedPosts } from '@/lib/server/content/posts'
+import { getAllTags } from '@/lib/server/content/tags'
 import type { Metadata } from 'next'
-import Footer from '@/components/footer'
-import { JournalPostRow } from '@/components/journal-post-row'
+import Footer from '@/components/shell/footer'
+import { JournalPostRow } from '@/components/article/journal-post-row'
 import CardTagLinks from './_components/CardTagLinks'
-import { TStagger, TStaggerLine } from '@/components/t-stagger'
-import { PageHeader } from '@/components/page-header'
-import { formatDate } from '@/lib/utils'
+import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
+import { PageHeader } from '@/components/shell/page-header'
+import { formatDate } from '@/lib/shared/utils'
 
 export const metadata: Metadata = {
     title: 'Journal',

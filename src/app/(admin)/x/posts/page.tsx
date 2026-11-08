@@ -1,34 +1,34 @@
 'use client'
 
-import { postsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
 import { File01Icon } from '@hugeicons/core-free-icons'
-import { Post } from '@/lib/posts'
-import UKButton from '@/components/ui/ukbtn'
-import AdminShell from '../_components/AdminShell'
-import ContentListPanel from '../_components/ContentListPanel'
-import ContentRow from '../_components/ContentRow'
-import RowQuickActions from '../_components/RowQuickActions'
-import { formatDate } from '../_components/formatDate'
+import type { Post } from '@/lib/server/content/posts'
+import Button from '@/components/ui/button'
+import AdminShell from '../_components/shell/AdminShell'
+import ContentListPanel from '../_components/list/ContentListPanel'
+import ContentRow from '../_components/list/ContentRow'
+import RowQuickActions from '../_components/list/RowQuickActions'
+import { formatDate } from '../_components/list/formatDate'
 import SegmentedControl, {
     type SegmentOption,
 } from '../_components/ui/SegmentedControl'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
-import { inputClassName } from '../_components/formStyles'
-import { useAdminData } from '../_components/useAdminData'
-import { useContentActions } from '../_components/useContentActions'
-import { useSearchFilter } from '../_components/useSearchFilter'
+import { inputClassName } from '../_components/ui/formStyles'
+import {
+    postAdmin,
+    postStatusChange,
+    type PostStatus,
+} from '../_components/content/kinds/posts'
+import { editHref } from '../_components/content/contentEditor'
+import { useContentList } from '../_components/content/useContentList'
+import { useContentActions } from '../_components/list/useContentActions'
+import { useSearchFilter } from '../_components/list/useSearchFilter'
 
 type Filter = 'all' | 'published' | 'draft'
 
 export default function PostsManagePage() {
-    const {
-        data: posts,
-        isLoading,
-        error,
-        refresh,
-    } = useAdminData<Post>('/api/posts')
+    const { data: posts, isLoading, error, refresh } = useContentList(postAdmin)
     const [filter, setFilter] = useState<Filter>('all')
     const actions = useContentActions(refresh)
     const statusFiltered = useMemo(
@@ -68,31 +68,12 @@ export default function PostsManagePage() {
         [posts]
     )
 
-    const mutateStatus = async (
-        post: Post,
-        nextStatus: 'draft' | 'published'
-    ) => {
+    const mutateStatus = async (post: Post, nextStatus: PostStatus) => {
+        const change = postStatusChange(post, nextStatus)
         await actions.runAction(
             post._id,
-            async () => {
-                await postsApi.update(
-                    post.slug,
-                    {
-                        title: post.title,
-                        content: post.content,
-                        tags: post.tags || [],
-                        summary: post.summary || '',
-                        author: post.author,
-                        status: nextStatus,
-                    },
-                    nextStatus === 'published'
-                        ? 'Failed to publish post'
-                        : 'Failed to move post to draft'
-                )
-            },
-            nextStatus === 'published'
-                ? `“${post.title}” published`
-                : `“${post.title}” moved to draft`
+            () => postAdmin.api.update(post.slug, change.body, change.failure),
+            change.success
         )
     }
 
@@ -108,8 +89,8 @@ export default function PostsManagePage() {
                     : `${live} live${drafts ? `, ${drafts} draft${drafts > 1 ? 's' : ''}` : ''}`
             }
             actions={
-                <Link href="/x/posts/create">
-                    <UKButton variant="primary">New post</UKButton>
+                <Link href={postAdmin.paths.create}>
+                    <Button variant="primary">New post</Button>
                 </Link>
             }
         >
@@ -150,10 +131,10 @@ export default function PostsManagePage() {
                 emptyAction={
                     !query.trim() &&
                     filter === 'all' && (
-                        <Link href="/x/posts/create">
-                            <UKButton variant="secondary">
+                        <Link href={postAdmin.paths.create}>
+                            <Button variant="secondary">
                                 Write your first post
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }
@@ -162,7 +143,7 @@ export default function PostsManagePage() {
                     {filteredPosts.map((post) => (
                         <ContentRow
                             key={post._id}
-                            href={`/x/posts/edit/${post.slug}`}
+                            href={editHref(postAdmin, post)}
                             title={post.title}
                             status={post.status}
                             meta={
@@ -195,7 +176,7 @@ export default function PostsManagePage() {
                                             title: post.title,
                                             noun: 'post',
                                             run: () =>
-                                                postsApi.remove(post.slug),
+                                                postAdmin.api.remove(post.slug),
                                         })
                                     }
                                 />

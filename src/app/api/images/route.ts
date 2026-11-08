@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { checkAuth, createErrorResponse } from '@/lib/api-helpers'
-import { ImageUploadError, acceptImageUpload, listImages } from '@/lib/images'
+import { checkAuth, createErrorResponse } from '@/lib/server/http/api-helpers'
+import {
+    ImageUploadError,
+    acceptImageUpload,
+    listImages,
+} from '@/lib/server/storage/images'
 
 export const runtime = 'nodejs'
 

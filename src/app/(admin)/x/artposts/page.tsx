@@ -1,21 +1,22 @@
 'use client'
 
-import { artPostsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { Image01Icon } from '@hugeicons/core-free-icons'
-import { ArtPost } from '@/lib/artpost'
-import UKButton from '@/components/ui/ukbtn'
-import AdminShell from '../_components/AdminShell'
-import ContentListPanel from '../_components/ContentListPanel'
-import ContentRow from '../_components/ContentRow'
-import RowQuickActions from '../_components/RowQuickActions'
-import { formatDate } from '../_components/formatDate'
+import type { ArtPost } from '@/lib/server/content/art-posts'
+import Button from '@/components/ui/button'
+import AdminShell from '../_components/shell/AdminShell'
+import ContentListPanel from '../_components/list/ContentListPanel'
+import ContentRow from '../_components/list/ContentRow'
+import RowQuickActions from '../_components/list/RowQuickActions'
+import { formatDate } from '../_components/list/formatDate'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
-import { inputClassName } from '../_components/formStyles'
-import { useAdminData } from '../_components/useAdminData'
-import { useContentActions } from '../_components/useContentActions'
-import { useSearchFilter } from '../_components/useSearchFilter'
+import { inputClassName } from '../_components/ui/formStyles'
+import { artPostAdmin } from '../_components/content/kinds/artPosts'
+import { editHref } from '../_components/content/contentEditor'
+import { useContentList } from '../_components/content/useContentList'
+import { useContentActions } from '../_components/list/useContentActions'
+import { useSearchFilter } from '../_components/list/useSearchFilter'
 
 export default function ArtPostsPage() {
     const {
@@ -23,7 +24,7 @@ export default function ArtPostsPage() {
         isLoading,
         error,
         refresh,
-    } = useAdminData<ArtPost>('/api/artposts')
+    } = useContentList(artPostAdmin)
     const actions = useContentActions(refresh)
     const { query, setQuery, filtered } = useSearchFilter(
         artPosts,
@@ -40,8 +41,8 @@ export default function ArtPostsPage() {
             title="Projects"
             note={isLoading ? null : `${artPosts.length} on show`}
             actions={
-                <Link href="/x/artposts/create">
-                    <UKButton variant="primary">New project</UKButton>
+                <Link href={artPostAdmin.paths.create}>
+                    <Button variant="primary">New project</Button>
                 </Link>
             }
         >
@@ -71,10 +72,10 @@ export default function ArtPostsPage() {
                 emptyIcon={Image01Icon}
                 emptyAction={
                     !query.trim() && (
-                        <Link href="/x/artposts/create">
-                            <UKButton variant="secondary">
+                        <Link href={artPostAdmin.paths.create}>
+                            <Button variant="secondary">
                                 Add your first project
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }
@@ -83,7 +84,7 @@ export default function ArtPostsPage() {
                     {filtered.map((post) => (
                         <ContentRow
                             key={post._id}
-                            href={`/x/artposts/edit/${post.slug}`}
+                            href={editHref(artPostAdmin, post)}
                             title={post.title}
                             meta={post.summary}
                             date={formatDate(post.publishedAt)}
@@ -107,7 +108,9 @@ export default function ArtPostsPage() {
                                             title: post.title,
                                             noun: 'project',
                                             run: () =>
-                                                artPostsApi.remove(post.slug),
+                                                artPostAdmin.api.remove(
+                                                    post.slug
+                                                ),
                                         })
                                     }
                                 />

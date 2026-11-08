@@ -8,19 +8,32 @@ Regression test sources and fixtures belong in Git. Only generated output is ign
 
 | Test file                                | Exercised behavior                                                                                                                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/lib/posts.test.ts`                  | Published filter/order, missing slugs, related-post projection/exclusion/limit, document ids and immutable-id updates                                                    |
-| `src/lib/content-writes.test.ts`         | Domain write defaults, allowlists, required fields, publication transitions, citation clearing, attribution, dates, partial edits and rejection before the Mongo adapter |
-| `src/lib/content-routes.test.ts`         | Existing create-form payloads, invalid input, malformed JSON, unauthorized create/edit requests, successful cache invalidation and generic storage errors                |
-| `src/lib/share-utils.test.ts`            | Journal/art/note/song source identity, attribution, native-share success/cancellation, one-fetch fallback, download and HTTP failure                                     |
-| `src/components/article-footer.test.tsx` | Art source path retained without a journal kudos slug                                                                                                                    |
-| `src/components/share-story.test.tsx`    | SSR trigger and closed-menu behavior                                                                                                                                     |
-| `src/lib/image-list.test.ts`             | Valid/empty/malformed image lists, unauthorized/500 responses and network failure                                                                                        |
-| `src/lib/images.test.ts`                 | GridFS missing-file distinction and 401/400/404/500 deletion responses                                                                                                   |
-| `src/lib/mdx.test.tsx`                   | Matching fixture output through publication and authenticated preview adapters; headings, tables, frontmatter, smart quotes, marks and annotations                       |
-| `src/lib/popover-placement.test.ts`      | Desktop/mobile viewport clamping, flipping and custom spacing                                                                                                            |
-| `src/components/ui/ukcite.test.tsx`      | Citation anchors, bibliography and author formatting                                                                                                                     |
+| `src/lib/server/content/posts.test.ts`                  | Published filter/order, missing slugs, related-post projection/exclusion/limit, document ids and immutable-id updates                                                    |
+| `src/lib/server/content/content-writes.test.ts`         | Domain write defaults, allowlists, required fields, publication transitions, citation clearing, attribution, dates, partial edits and rejection before the Mongo adapter |
+| `src/lib/server/http/content-routes.test.ts`         | Existing create-form payloads, invalid input, malformed JSON, unauthorized create/edit requests, successful cache invalidation and generic storage errors                |
+| `src/lib/shared/share-source.test.ts` | Journal/art/note/song source identity, attribution, excerpt sources, story query strings and text clamping |
+| `src/lib/client/share-delivery.test.ts` | Native-share success/cancellation, one-fetch fallback, download, HTTP failure and outcome wording |
+| `src/components/article/article-footer.test.tsx` | Art source path retained without a journal kudos slug                                                                                                                    |
+| `src/components/share/share-story.test.tsx`    | SSR trigger and closed-menu behavior                                                                                                                                     |
+| `src/lib/client/image-list.test.ts`             | Valid/empty/malformed image lists, unauthorized/500 responses and network failure                                                                                        |
+| `src/lib/server/storage/images.test.ts`                 | GridFS missing-file distinction and 401/400/404/500 deletion responses                                                                                                   |
+| `src/lib/shared/mdx.test.tsx`                   | Matching fixture output through publication and authenticated preview adapters; headings, tables, frontmatter, smart quotes, marks and annotations                       |
+| `src/lib/shared/popover-placement.test.ts`      | Desktop/mobile viewport clamping, flipping and custom spacing                                                                                                            |
+| `src/app/(admin)/x/_components/content/contentEditor.test.ts` | Admin editing sessions: loading, unchanged dates left out, saved values as the next baseline, project slug renames, validation before requests, create defaults |
+| `src/app/(admin)/x/_components/content/kinds/kinds.test.ts` | Per-kind form mapping, citation clearing, publish/unpublish requests and save wording |
+| `src/app/(admin)/x/_components/editor/markdown/textEdits.test.ts` | Toolbar wraps, line prefixes at the line start, code blocks on their own line, MDX snippets around the trimmed selection, keyboard shortcuts |
+| `src/app/(admin)/x/_components/editor/markdown/editHistory.test.ts` | Undo/redo steps, ignored duplicates, dropped redo future and both ends of the stack |
+| `src/app/(admin)/x/_components/editor/markdown/draftStore.test.ts` | Per-editor drafts, malformed values, saved text not revived, failing storage, the offer rule and draft age wording |
+| `src/lib/shared/slug.test.ts` | The shared slug rule: punctuation, accents, length cap, empty results and unchanged slugs for existing tags |
+| `src/lib/shared/roving-focus.test.ts` | Arrow, Home and End focus movement for the selection bar and the story menu |
+| `src/lib/server/content/kudos.test.ts` | Giving and taking back kudos, the zero floor, a lost race on the unique index, drafts |
+| `src/app/api/posts/[slug]/kudos/route.test.ts` | Kudos HTTP answers: 400 slug, 404 draft, 429 per-address limit with Retry-After, signed reader cookie |
+| `src/lib/client/kudos-api.test.ts` | Kudos calls: encoded slug, ok, rate-limited, failed and offline results |
+| `src/lib/canvas/dot-field.test.ts` | Seeded generator, wide-screen grid, brightness ramp, painting order and frame clearing |
+| `src/lib/canvas/dunes.test.ts`, `vortex.test.ts` | Field building, plus one frame of placement: gate centring, shadow thinning, still frames, pointer push and drift, text clearing |
+| `src/components/mdx/cite.test.tsx` | Citation anchors, bibliography and author formatting                                                                                                                     |
 
-The Mongo adapter and Next cache are replaced at their existing import seams. No production writes are required. The interface is the test surface: content tests exercise the actual domain writes and document operations, and route tests retain HTTP translation and authorization checks.
+The Mongo adapter and Next cache are replaced at their existing import seams. Vitest aliases `server-only` to its empty module so tests can import `src/lib/server/` directly. No production writes are required. The interface is the test surface: content tests exercise the actual domain writes and document operations, and route tests retain HTTP translation and authorization checks.
 
 ## Validation limits
 
@@ -36,3 +49,7 @@ Final test, typecheck and production-build verification uses Node 24.21.0 and np
 - `npm run build`: production compilation, TypeScript and generation of 34 pages pass. The existing Edge Runtime deprecation warning remains.
 - Controlled browser fixtures exercise the actual manager and editor picker on 500/retry, selected-image insertion, preview responses arriving out of order or after clearing, the actual ArtPost copy-link menu, and read-only author fields in art create/edit and journal edit. No browser errors are reported.
 - OAuth, native operating-system sharing and live database writes are not exercised. The production build performs its normal database reads.
+
+## Canvas refactor verification — 2026-11-08
+
+The dune and vortex refactor was checked against the previous build with headless Chromium and forced reduced motion, which draws a fixed still frame. `/unauthorized` and a missing page were captured at 1280×800 and 900×700 before and after, and the images were identical (0 differing pixels) once the randomly chosen header logo was masked. Animation and pointer response were checked by eye in the browser.

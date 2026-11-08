@@ -5,37 +5,36 @@ const notFound = vi.hoisted(() =>
         throw new Error('NEXT_NOT_FOUND')
     })
 )
-const getTagBySlug = vi.hoisted(() => vi.fn())
-const getAllTags = vi.hoisted(() => vi.fn())
-const getAllPublishedPosts = vi.hoisted(() => vi.fn())
+const getTagPage = vi.hoisted(() => vi.fn())
+const getTagsWithPublishedPosts = vi.hoisted(() => vi.fn())
 
 vi.mock('next/navigation', () => ({ notFound }))
-vi.mock('@/lib/tags', () => ({ getTagBySlug, getAllTags }))
-vi.mock('@/lib/posts', () => ({ getAllPublishedPosts }))
-vi.mock('@/components/footer', () => ({ default: () => null }))
-vi.mock('@/components/journal-post-row', () => ({
+vi.mock('@/lib/server/content/tags', () => ({
+    getTagPage,
+    getTagsWithPublishedPosts,
+}))
+vi.mock('@/components/shell/footer', () => ({ default: () => null }))
+vi.mock('@/components/article/journal-post-row', () => ({
     JournalPostRow: () => null,
 }))
-vi.mock('@/components/t-stagger', () => ({
+vi.mock('@/components/motion/t-stagger', () => ({
     TStagger: () => null,
     TStaggerLine: () => null,
 }))
-vi.mock('@/components/page-header', () => ({ PageHeader: () => null }))
+vi.mock('@/components/shell/page-header', () => ({ PageHeader: () => null }))
 
 import TagPage, { generateMetadata, generateStaticParams } from './page'
 
 const usedTag = { slug: 'used', name: 'Used' }
-const emptyTag = { slug: 'empty', name: 'Empty' }
+const usedPosts = [{ _id: '1', tags: ['Used'], publishedAt: '2026-01-01' }]
 const params = (tag: string) => ({ params: Promise.resolve({ tag }) })
 
 beforeEach(() => {
     vi.clearAllMocks()
-    getAllTags.mockResolvedValue([usedTag, emptyTag])
-    getAllPublishedPosts.mockResolvedValue([
-        { _id: '1', tags: ['Used'], publishedAt: '2026-01-01' },
-    ])
-    getTagBySlug.mockImplementation(async (slug: string) =>
-        [usedTag, emptyTag].find((t) => t.slug === slug)
+    // The lib decides which Tags have a page; the page renders or 404s.
+    getTagsWithPublishedPosts.mockResolvedValue([usedTag])
+    getTagPage.mockImplementation(async (slug: string) =>
+        slug === 'used' ? { tag: usedTag, posts: usedPosts } : null
     )
 })
 
@@ -45,11 +44,7 @@ describe('/w/tags/[tag]', () => {
         expect(notFound).not.toHaveBeenCalled()
     })
 
-    it('404s for an unknown tag', async () => {
-        await expect(TagPage(params('nope'))).rejects.toThrow('NEXT_NOT_FOUND')
-    })
-
-    it('404s for a real tag with no published posts', async () => {
+    it('404s when the tag has no page', async () => {
         await expect(TagPage(params('empty'))).rejects.toThrow('NEXT_NOT_FOUND')
         expect(await generateMetadata(params('empty'))).toEqual({
             title: 'Tag not found',

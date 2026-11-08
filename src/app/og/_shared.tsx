@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
-import { bayerTileSvg, ditherBands } from '@/lib/dither'
+import { bayerTileSvg, ditherBands } from '@/lib/canvas/dither'
 import {
     flameRole,
     NOZZLE,
     ROCKET,
     ROCKET_H,
     ROCKET_PAINT,
-} from '@/lib/rocket-sprite'
+} from '@/lib/canvas/rocket-sprite'
 
 /** Colors of the share images; mirrors the theme tokens in global.css. */
 export const INK = {

@@ -1,13 +1,13 @@
 import React, { ComponentPropsWithoutRef, useMemo } from 'react'
 import Link from 'next/link'
 import { highlight } from 'sugar-high'
-import UKCallout from '@/components/ui/ukcallout'
-import UKButton from '@/components/ui/ukbtn'
-import UKTagUser from '@/components/ui/uktaguser'
-import UKCite from '@/components/ui/ukcite'
-import AttractiveImage from '@/components/ui/mdx-image'
-import Hr from '@/components/ui/mdx-hr'
-import AnnotationMark from '@/components/ui/annotation-mark'
+import Callout from '@/components/mdx/callout'
+import Button from '@/components/ui/button'
+import TagUser from '@/components/mdx/tag-user'
+import Cite from '@/components/mdx/cite'
+import AttractiveImage from '@/components/mdx/image'
+import Hr from '@/components/mdx/hr'
+import AnnotationMark from '@/components/mdx/annotation-mark'
 
 type HeadingProps = ComponentPropsWithoutRef<'h1'>
 type ParagraphProps = ComponentPropsWithoutRef<'p'>
@@ -108,7 +108,11 @@ const annotationStyle = (
     style: React.CSSProperties | undefined
 ) =>
     ({
-        '--mark-color': `rgb(${NOTE_RGB[color ?? 'red'] ?? NOTE_RGB.red})`,
+        // The accent ink follows the theme; marker inks stay fixed.
+        '--mark-color':
+            color === 'accent'
+                ? 'var(--color-accent)'
+                : `rgb(${NOTE_RGB[color ?? 'red'] ?? NOTE_RGB.red})`,
         ...style,
     }) as React.CSSProperties
 
@@ -377,9 +381,9 @@ const components = {
     Blockquote,
     Quote: Blockquote,
     Callout: ({ type = 'info', children, ...props }: CalloutProps) => (
-        <UKCallout type={type} {...props}>
+        <Callout type={type} {...props}>
             {children}
-        </UKCallout>
+        </Callout>
     ),
     Button: ({
         variant = 'primary',
@@ -389,7 +393,7 @@ const components = {
         onClick,
         ...props
     }: ButtonProps) => (
-        <UKButton
+        <Button
             look="keycap"
             variant={variant}
             size={size}
@@ -398,7 +402,7 @@ const components = {
             {...props}
         >
             {children}
-        </UKButton>
+        </Button>
     ),
     del: StrikeComponent,
     s: StrikeComponent,
@@ -411,10 +415,10 @@ const components = {
     mark: MarkComponent,
     Mark: MarkComponent,
     TagUser: ({ children, ...props }: TagUserProps) => (
-        <UKTagUser {...props}>{children}</UKTagUser>
+        <TagUser {...props}>{children}</TagUser>
     ),
-    Cite: UKCite,
-    Citation: UKCite,
+    Cite: Cite,
+    Citation: Cite,
     hr: Hr,
     Hr,
     Divider: Hr,
@@ -430,4 +434,4 @@ export function useMDXComponents(): MDXProvidedComponents {
     return components
 }
 
-export { UKCite }
+export { Cite }

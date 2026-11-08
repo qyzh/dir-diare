@@ -1,22 +1,23 @@
 'use client'
 
-import { tagsApi } from '@/lib/admin-api'
 import Link from 'next/link'
 import { useCallback } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Tag01Icon } from '@hugeicons/core-free-icons'
-import UKButton from '@/components/ui/ukbtn'
-import AdminShell from '../_components/AdminShell'
-import ContentListPanel from '../_components/ContentListPanel'
-import ContentRow from '../_components/ContentRow'
-import RowQuickActions from '../_components/RowQuickActions'
-import { inputClassName } from '../_components/formStyles'
+import Button from '@/components/ui/button'
+import AdminShell from '../_components/shell/AdminShell'
+import ContentListPanel from '../_components/list/ContentListPanel'
+import ContentRow from '../_components/list/ContentRow'
+import RowQuickActions from '../_components/list/RowQuickActions'
+import { inputClassName } from '../_components/ui/formStyles'
 import ConfirmDialog from '../_components/ui/ConfirmDialog'
-import { useAdminData } from '../_components/useAdminData'
-import { useContentActions } from '../_components/useContentActions'
-import { useSearchFilter } from '../_components/useSearchFilter'
-import { resolveHugeIcon } from '@/lib/icon-registry'
-import type { Tag } from '@/lib/tags'
+import { tagAdmin } from '../_components/content/kinds/tags'
+import { editHref } from '../_components/content/contentEditor'
+import { useContentList } from '../_components/content/useContentList'
+import { useContentActions } from '../_components/list/useContentActions'
+import { useSearchFilter } from '../_components/list/useSearchFilter'
+import { resolveHugeIcon } from '@/lib/shared/icon-registry'
+import type { Tag } from '@/lib/server/content/tags'
 
 function TagIcon({ name }: { name?: string }) {
     if (!name) return null
@@ -25,12 +26,7 @@ function TagIcon({ name }: { name?: string }) {
 }
 
 export default function TagsManagePage() {
-    const {
-        data: tags,
-        isLoading,
-        error,
-        refresh,
-    } = useAdminData<Tag>('/api/tags')
+    const { data: tags, isLoading, error, refresh } = useContentList(tagAdmin)
     const actions = useContentActions(refresh)
     const { query, setQuery, filtered } = useSearchFilter(
         tags,
@@ -48,8 +44,8 @@ export default function TagsManagePage() {
             title="Tags"
             note={isLoading ? null : `${tags.length} in use`}
             actions={
-                <Link href="/x/tags/create">
-                    <UKButton variant="primary">New tag</UKButton>
+                <Link href={tagAdmin.paths.create}>
+                    <Button variant="primary">New tag</Button>
                 </Link>
             }
         >
@@ -81,10 +77,10 @@ export default function TagsManagePage() {
                 emptyIcon={Tag01Icon}
                 emptyAction={
                     !query.trim() && (
-                        <Link href="/x/tags/create">
-                            <UKButton variant="secondary">
+                        <Link href={tagAdmin.paths.create}>
+                            <Button variant="secondary">
                                 Create your first tag
-                            </UKButton>
+                            </Button>
                         </Link>
                     )
                 }
@@ -93,7 +89,7 @@ export default function TagsManagePage() {
                     {filtered.map((tag) => (
                         <ContentRow
                             key={tag._id}
-                            href={`/x/tags/edit/${tag._id}`}
+                            href={editHref(tagAdmin, tag)}
                             title={tag.name}
                             meta={tag.description || 'No description'}
                             busy={actions.rowBusy === tag._id}
@@ -118,7 +114,8 @@ export default function TagsManagePage() {
                                             id: tag._id,
                                             title: tag.name,
                                             noun: 'tag',
-                                            run: () => tagsApi.remove(tag._id),
+                                            run: () =>
+                                                tagAdmin.api.remove(tag._id),
                                         })
                                     }
                                 />

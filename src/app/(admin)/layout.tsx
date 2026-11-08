@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { requireAdminSession } from '@/lib/admin-auth'
-import AdminSessionProvider from '@/components/admin-session-provider'
+import { requireAdminSession } from '@/lib/server/auth/admin-auth'
+import AdminSessionProvider from '@/app/(admin)/x/_components/shell/AdminSessionProvider'
 import ToastProvider from './x/_components/ui/Toaster'
 
 export const dynamic = 'force-dynamic'

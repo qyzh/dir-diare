@@ -1,44 +1,16 @@
 'use client'
 
-import { songsApi } from '@/lib/admin-api'
-import AdminShell from '../../_components/AdminShell'
-import SongForm, {
-    EMPTY_SONG,
-    type SongFormValues,
-} from '../../_components/SongForm'
-import { fromDateTimeLocal } from '../../_components/dateTimeLocal'
-import { useToast } from '../../_components/ui/Toaster'
+import AdminShell from '../../_components/shell/AdminShell'
+import SongForm from '../../_components/forms/SongForm'
+import { songAdmin } from '../../_components/content/kinds/songs'
+import { useContentCreator } from '../../_components/content/useContentCreator'
 
 export default function CreateSongPage() {
-    const { toast } = useToast()
-
-    const save = async (v: SongFormValues) => {
-        try {
-            await songsApi.create({
-                title: v.title,
-                singer: v.singer,
-                lyric: v.lyric,
-                cover: v.cover,
-                date: fromDateTimeLocal(v.date) ?? new Date().toISOString(),
-            })
-        } catch (err) {
-            toast(
-                'danger',
-                err instanceof Error ? err.message : 'Couldn’t create song'
-            )
-            throw err
-        }
-        toast('success', `“${v.title || 'Song'}” created`)
-    }
+    const creator = useContentCreator(songAdmin)
 
     return (
         <AdminShell title="New song" variant="editor">
-            <SongForm
-                isNew
-                initial={EMPTY_SONG}
-                onSave={save}
-                redirectAfterSave="/x/songs"
-            />
+            <SongForm isNew initial={creator.initial} onSave={creator.save} />
         </AdminShell>
     )
 }

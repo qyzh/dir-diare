@@ -1,12 +1,12 @@
 import Link from 'next/link'
-import { getAllArtPosts } from '@/lib/artpost'
+import { getAllArtPosts } from '@/lib/server/content/art-posts'
 import type { Metadata } from 'next'
-import Footer from '@/components/footer'
-import { formatDate } from '@/lib/utils'
+import Footer from '@/components/shell/footer'
+import { formatDate } from '@/lib/shared/utils'
 import Image from 'next/image'
-import { TStagger, TStaggerLine } from '@/components/t-stagger'
-import { TTilt } from '@/components/t-tilt'
-import { PageHeader } from '@/components/page-header'
+import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
+import { TTilt } from '@/components/motion/t-tilt'
+import { PageHeader } from '@/components/shell/page-header'
 
 export const metadata: Metadata = {
     title: 'Projects',

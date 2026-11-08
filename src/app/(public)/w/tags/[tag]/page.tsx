@@ -1,23 +1,16 @@
 import { notFound } from 'next/navigation'
-import { getAllPublishedPosts } from '@/lib/posts'
-import { getTagBySlug, getAllTags } from '@/lib/tags'
-import Footer from '@/components/footer'
-import { JournalPostRow } from '@/components/journal-post-row'
-import { tagIcon } from '@/lib/tag-icons'
+import {
+    getTagPage,
+    getTagsWithPublishedPosts,
+} from '@/lib/server/content/tags'
+import Footer from '@/components/shell/footer'
+import { JournalPostRow } from '@/components/article/journal-post-row'
+import { tagIcon } from '@/lib/shared/tag-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { Metadata } from 'next'
-import { TStagger, TStaggerLine } from '@/components/t-stagger'
-import { PageHeader } from '@/components/page-header'
-import { formatDate } from '@/lib/utils'
-
-async function getTagWithPosts(slug: string) {
-    const tagDoc = await getTagBySlug(slug)
-    if (!tagDoc) return null
-    const allPosts = await getAllPublishedPosts()
-    const posts = allPosts.filter((p) => p.tags?.includes(tagDoc.name))
-    // A Tag with no published Posts is treated as not found.
-    return posts.length > 0 ? { tagDoc, posts } : null
-}
+import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
+import { PageHeader } from '@/components/shell/page-header'
+import { formatDate } from '@/lib/shared/utils'
 
 export async function generateMetadata({
     params,
@@ -25,9 +18,9 @@ export async function generateMetadata({
     params: Promise<{ tag: string }>
 }): Promise<Metadata> {
     const { tag } = await params
-    const found = await getTagWithPosts(tag)
+    const found = await getTagPage(tag)
     if (!found) return { title: 'Tag not found' }
-    const { tagDoc } = found
+    const tagDoc = found.tag
     return {
         title: `#${tagDoc.name} — Journal`,
         description: `Posts tagged with ${tagDoc.name}`,
@@ -36,13 +29,8 @@ export async function generateMetadata({
 }
 
 export async function generateStaticParams() {
-    const [tags, posts] = await Promise.all([
-        getAllTags(),
-        getAllPublishedPosts(),
-    ])
-    return tags
-        .filter((t) => posts.some((p) => p.tags?.includes(t.name)))
-        .map((t) => ({ tag: t.slug }))
+    const tags = await getTagsWithPublishedPosts()
+    return tags.map((t) => ({ tag: t.slug }))
 }
 
 export const dynamicParams = true
@@ -54,9 +42,9 @@ export default async function TagPage({
     params: Promise<{ tag: string }>
 }) {
     const { tag } = await params
-    const found = await getTagWithPosts(tag)
+    const found = await getTagPage(tag)
     if (!found) notFound()
-    const { tagDoc, posts } = found
+    const { tag: tagDoc, posts } = found
 
     const TagIcon = tagDoc.icon ? tagIcon(tagDoc.icon) : null
 

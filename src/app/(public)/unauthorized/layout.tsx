@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { DuneField } from '@/components/dune-field'
+import { DuneField } from '@/components/scenes/dune-field'
 
 export const metadata: Metadata = {
     robots: { index: false, follow: false },

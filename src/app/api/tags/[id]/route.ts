@@ -1,4 +1,4 @@
-import { itemRoute } from '@/lib/content-api'
-import { tagKind } from '@/lib/tags'
+import { itemRoute } from '@/lib/server/http/content-api'
+import { tagKind } from '@/lib/server/content/tags'
 
-export const { PUT, DELETE } = itemRoute(tagKind)
+export const { GET, PUT, DELETE } = itemRoute(tagKind)
