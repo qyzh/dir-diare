@@ -4,7 +4,7 @@
 
 > "Notes on building things, reading things, and the slow accumulation of days."
 
-Welcome to **dir-diare**, a personal corner of the internet that blends a directory structure with the intimacy of a diary. It's a mental dump folder for code, art, music, and thoughts—raw, weird, and built with a retro pixel-CLI aesthetic.
+Welcome to **dir-diare**, a personal corner of the internet that blends a directory structure with the intimacy of a diary. It's a mental dump folder for code, projects, music, and thoughts—raw, weird, and built with a retro pixel-CLI aesthetic.
 
 ## Name Origin
 
@@ -12,35 +12,54 @@ The name is a play on **"directory"** and **"diary"**. In programming, a directo
 
 ## Aesthetic & Design
 
-The project features a "pixel terminal" theme redesign:
+A "pixel terminal" on graph paper:
 
-- **Typography**: Pixelify Sans (headings) paired with Courier Prime (body/code) and Reenie Beanie (handwriting) for a retro terminal feel.
-- **Color Palette**: Dark tones (`#1e1e1e` background) with a warm gold accent (`#c4aa7e`) and muted text scales.
-- **UI Components**: Custom `uk*`-prefixed components (buttons, callouts, tag users, badges) that mimic CLI elements and terminal windows.
+- **Typography**: Pixelify Sans (headings), Courier Prime (body and code) and Reenie Beanie (handwritten notes in the margins).
+- **Themes**: four palettes, chosen from a ring of live preview cards behind the swatch button in the header. A theme changes colours only; the layout stays the same.
+    - **dirOridiare** (default): warm charcoal with an old-gold accent
+    - **dirAsh**: pure greys with a white accent
+    - **dirBurgundir**: violet-black with a wine-red glow
+    - **dirPaper**: cream paper with sepia ink, the one light theme
+- **Dot scenes**: stippled canvas scenes drawn in the theme's colours: a graph-paper grid on the home page, a point-cloud survey map under every page's footer, a black hole on the 404 page and dunes around a glowing gate on the unauthorized page. With reduced motion they draw a single still frame.
+- **Components**: terminal-style UI and MDX pieces (callouts, annotation marks, tag users, citations) live in `src/components/ui` and `src/components/mdx`.
 
 ## Key Features
 
-- **Journal (`/w`)**: MDX articles and long-form thoughts on technology and life, with tags, syntax-highlighted code, and TOC.
-- **Art Showcase (`/l`)**: A collection of things crafted or worked on, with per-post detail pages.
-- **Songs (`/m`)**: Favourite tracks, grouped by date, with covers and shareable story cards.
-- **NoteQ (`/n`)**: Quick quotes and snippets, with clickable source links.
-- **Gallery (`/g`)**: A visual archive of photographs, served from the user's Unsplash account.
-- **About (`/about`)**: Who's behind the site, and what writing, art, notes, and music live here.
-- **Admin Dashboard (`/x`)**: A secure, GitHub OAuth-protected panel for CRUD of posts, art posts, notes, tags, songs, and images.
-- **Kudos**: Readers can give kudos to journal posts.
+- **Journal (`/w`)**: MDX posts with tags (`/w/tags/<tag>`), syntax-highlighted code, a table-of-contents rail, reading progress, related posts and kudos.
+- **Projects (`/l`)**: rows beside one cover plate that shows the cover of the row you point at, the year handwritten in the margin, and links to the live site and source. Each project has its own page.
+- **Songs (`/m`)**: favourite tracks grouped by day. Each song starts with a pixel waveform drawn from its title and singer, and a playhead steps across it on hover.
+- **Quotes (`/n`)**: quotes with the speaker handwritten underneath. Source links read as words ("watch from 1:33:08", "read on Threads").
+- **Gallery (`/g`)**: a visual archive of photographs, served from the author's Unsplash account.
+- **About (`/about`)**: who's behind the site, and what writing, projects, notes, and music live here.
+- **Sharing**: select a passage in a post to copy it as a quote or share it as an image. Every post, project, quote and song can be shared as a link or as a story image (1080 × 1920), each kind with its own design: a pin on the survey map for posts and projects, a handwritten note for quotes, a waveform stopped at "this part" for songs.
+- **Admin Dashboard (`/x`)**: a GitHub OAuth panel limited to one admin account, for posts, projects, songs, quotes, tags and images. The markdown editor has a live preview, a focus mode, and offers back unsaved drafts.
 
 ## Tech Stack
 
-Built for performance and a modern developer experience:
-
-- **Framework**: [Next.js 16](https://nextjs.org/) (App Router, ISR, Server Components)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com) (Modern, ultra-fast CSS framework)
-- **Database**: [MongoDB](https://www.mongodb.com/) (GridFS for large assets, server-side data fetching)
-- **Authentication**: [NextAuth.js](https://next-auth.js.org/) (GitHub OAuth with restricted access)
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Router, Server Components, ISR) on React 19 and TypeScript
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com) with theme tokens; [next-themes](https://github.com/pacocoursey/next-themes) for the theme switch
+- **Database**: [MongoDB](https://www.mongodb.com/), with GridFS for uploaded images
+- **Authentication**: [NextAuth.js](https://next-auth.js.org/) (GitHub OAuth, allowlisted by GitHub user id)
 - **MDX**: [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) with [sugar-high](https://github.com/huozhi/sugar-high) syntax highlighting
+- **Images**: share and story images rendered on the Edge runtime (`src/app/og`)
 - **Icons**: [Hugeicons Free](https://hugeicons.com/) (`@hugeicons/core-free-icons` Stroke Rounded + `@hugeicons/react`)
 - **Typography**: Google Fonts (Pixelify Sans, Courier Prime, Reenie Beanie)
+- **Testing**: [Vitest](https://vitest.dev/)
 - **Deployment**: [Vercel](https://vercel.com) (with Analytics and Speed Insights)
+
+## Development
+
+Requires Node 24 and npm 11. Create `.env.local` with `MONGODB_URI`, `GITHUB_ID`, `GITHUB_SECRET`, `ADMIN_GITHUB_ID`, `NEXT_PUBLIC_ADMIN_GITHUB_ID`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `KUDOS_SECRET`, `UNSPLASH_ACCESS_KEY` and `UNSPLASH_USERNAME`.
+
+```bash
+npm ci
+npm run dev        # http://localhost:3000
+npm run test       # Vitest
+npm run typecheck
+npm run build
+```
+
+Branches, pull requests and releases follow [AGENTS.md](AGENTS.md) and [.github/RELEASING.md](.github/RELEASING.md).
 
 ## License
 
