@@ -1053,6 +1053,20 @@ pre {
     }
 }
 
+/* quote-row — a /n quote on a journal row: dashed rule between quotes,
+   the speaker pencilled in the header note's hand. */
+.quote-row + .quote-row {
+    border-top-style: dashed;
+    border-top-color: var(--color-line);
+}
+.quote-hand {
+    font-family: var(--font-hand);
+    transform: rotate(-2deg);
+    transform-origin: left center;
+    margin-left: -2px;
+    overflow-wrap: anywhere;
+}
+
 .container {
 }
 
