@@ -5,7 +5,7 @@
  */
 export const AUTHORIZED_USER = 'qyzh'
 
-export const SITE_URL = 'https://dir-diare.vercel.app'
+export const SITE_URL = 'https://dir.thisnot.my.id'
 
 /** Address printed on share images: the site's host, without the scheme. */
 export const SHARE_HOST = new URL(SITE_URL).host

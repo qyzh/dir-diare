@@ -1,6 +1,6 @@
 # dir-diare: A Digital Diary
 
-<img width="1684" height="1153" alt="postcard-2026-10-28_01-50-05" src="https://github.com/user-attachments/assets/1f99afd9-faa1-4cb7-86a1-3709975c8f30" />
+<img width="1680" height="1150" alt="The dir-diare home page in a browser window on graph paper" src=".github/assets/readme-header.png" />
 
 > "Notes on building things, reading things, and the slow accumulation of days."
 
