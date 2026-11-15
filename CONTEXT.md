@@ -4,7 +4,7 @@ A personal diary collecting journal writing, creative work, quotations, music, a
 
 ## Language
 
-**Post**: A long-form journal entry, either a private draft or published writing. ArtPost is a separate kind of content.
+**Post**: A long-form journal entry, either a private draft or published writing, at `/w/<slug>`. Its slug is unique; changing it moves the Post, and the old address stops working. ArtPost is a separate kind of content.
 
 **ArtPost**: A published entry about creative work or a project, with its own title, body, and optional image.
 

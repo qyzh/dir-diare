@@ -20,13 +20,16 @@ Regression test sources and fixtures belong in Git. Only generated output is ign
 | `src/lib/shared/mdx.test.tsx`                   | Matching fixture output through publication and authenticated preview adapters; headings, tables, frontmatter, smart quotes, marks and annotations                       |
 | `src/lib/shared/popover-placement.test.ts`      | Desktop/mobile viewport clamping, flipping and custom spacing                                                                                                            |
 | `src/app/(admin)/x/_components/content/contentEditor.test.ts` | Admin editing sessions: loading, unchanged dates left out, saved values as the next baseline, project slug renames, validation before requests, create defaults |
-| `src/app/(admin)/x/_components/content/kinds/kinds.test.ts` | Per-kind form mapping, citation clearing, publish/unpublish requests and save wording |
+| `src/app/(admin)/x/_components/content/kinds/kinds.test.ts` | Per-kind form mapping, citation clearing, post slug sent only when edited and followed after save, publish/unpublish requests and save wording |
 | `src/app/(admin)/x/_components/editor/markdown/textEdits.test.ts` | Toolbar wraps, line prefixes at the line start, code blocks on their own line, MDX snippets around the trimmed selection, keyboard shortcuts |
 | `src/app/(admin)/x/_components/editor/markdown/editHistory.test.ts` | Undo/redo steps, ignored duplicates, dropped redo future and both ends of the stack |
 | `src/app/(admin)/x/_components/editor/markdown/draftStore.test.ts` | Per-editor drafts, malformed values, saved text not revived, failing storage, the offer rule and draft age wording |
 | `src/lib/shared/slug.test.ts` | The shared slug rule: punctuation, accents, length cap, empty results and unchanged slugs for existing tags |
 | `src/lib/shared/roving-focus.test.ts` | Arrow, Home and End focus movement for the selection bar and the story menu |
 | `src/lib/server/content/kudos.test.ts` | Giving and taking back kudos, the zero floor, a lost race on the unique index, drafts |
+| `src/lib/server/content/post-slug.test.ts` | Post slug changes: normalizing, 409 for a taken slug, refusing unusable slugs, unchanged and older slugs kept, kudos records and links moved, both addresses purged, unique slugs on create |
+| `src/app/api/posts/[slug]/route.test.ts` | Post edit route: non-admins refused before any write, cache purge of old and new address, 409 with its reason |
+| `src/lib/shared/post-links.test.ts` | Edited-slug normalization and rejection; rewriting `/w/<slug>` links without touching longer or foreign paths |
 | `src/app/api/posts/[slug]/kudos/route.test.ts` | Kudos HTTP answers: 400 slug, 404 draft, 429 per-address limit with Retry-After, signed reader cookie |
 | `src/lib/client/kudos-api.test.ts` | Kudos calls: encoded slug, ok, rate-limited, failed and offline results |
 | `src/lib/canvas/dot-field.test.ts` | Seeded generator, wide-screen grid, brightness ramp, painting order and frame clearing |

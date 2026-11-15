@@ -1,3 +1,5 @@
+import { toSlug } from './slug'
+
 export class ContentValidationError extends Error {}
 
 /** The request is well-formed but clashes with existing content (HTTP 409). */
@@ -70,6 +72,22 @@ export function contentUrl(value: unknown, field: string): string {
             `${field} must be an http or https link`
         )
     return url
+}
+
+/**
+ * A slug someone typed, put through the shared slug rule (`toSlug`), so an
+ * edited address follows the same rule as one made from a title. Text with
+ * no letters or digits is rejected rather than turned into an empty address.
+ */
+export function normalizedSlug(value: unknown): string {
+    if (typeof value !== 'string')
+        throw new ContentValidationError('slug must be text')
+    const slug = toSlug(value)
+    if (!slug)
+        throw new ContentValidationError(
+            'slug needs at least one letter or digit'
+        )
+    return slug
 }
 
 export function contentSlug(value: unknown): string {

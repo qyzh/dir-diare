@@ -42,6 +42,34 @@ describe('Post', () => {
         expect(postAdmin.toCreateBody(cleared)).not.toHaveProperty('citation')
     })
 
+    it('sends the slug only when edited and follows it after a save', () => {
+        const values = postAdmin.toValues(post)
+        expect(values.slug).toBe('hello')
+        expect(postAdmin.toUpdateBody(values, values)).toHaveProperty(
+            'slug',
+            undefined
+        )
+        const moved = { ...values, slug: 'Hello Again' }
+        expect(postAdmin.toUpdateBody(moved, values)).toHaveProperty(
+            'slug',
+            'Hello Again'
+        )
+        expect(postAdmin.keyAfterSave?.(moved, 'hello')).toBe('hello-again')
+        expect(postAdmin.keyAfterSave?.(values, 'hello')).toBe('hello')
+    })
+
+    it('lets a new post make its slug from the title, and refuses an unusable one', () => {
+        const blank = { ...postAdmin.empty, title: 'T', content: 'x' }
+        expect(postAdmin.toCreateBody(blank)).not.toHaveProperty('slug')
+        expect(
+            postAdmin.toCreateBody({ ...blank, slug: 'mine' })
+        ).toHaveProperty('slug', 'mine')
+        expect(postAdmin.validate?.(blank)).toBeUndefined()
+        expect(postAdmin.validate?.({ ...blank, slug: '!!!' })).toBe(
+            'The slug needs at least one letter or digit'
+        )
+    })
+
     it('says whether a saved post is live or a draft', () => {
         const values = postAdmin.toValues(post)
         expect(postAdmin.savedMessage(values)).toBe('“Hello” saved and live')

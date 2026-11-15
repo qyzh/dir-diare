@@ -1,16 +1,8 @@
 import type { PostCitation } from '@/lib/shared/citations'
-import { normalizeCitations, formatAuthorsAPA } from '@/lib/shared/citations'
+import { orderCitations, formatAuthorsAPA } from '@/lib/shared/citations'
 
 interface PostCitationProps {
     citation: PostCitation | PostCitation[]
-}
-
-function lastName(author?: string): string {
-    if (!author) return ''
-    const trimmed = author.trim()
-    if (trimmed.includes(',')) return trimmed.split(',')[0].trim().toLowerCase()
-    const parts = trimmed.split(/\s+/).filter(Boolean)
-    return (parts[parts.length - 1] || '').toLowerCase()
 }
 
 /**
@@ -20,16 +12,12 @@ function lastName(author?: string): string {
  * APA-style formatting: authors inverted, title italicised, year in parentheses.
  */
 export default function PostCitation({ citation }: PostCitationProps) {
-    const raw = normalizeCitations(citation)
-    if (raw.length === 0) return null
+    // APA: A-Z by last name. Anchors keep each source's editor number, so `<Cite n={N} />`
+    // reaches its own entry; the visible [k] is the position in this sorted list.
+    const citations = orderCitations(citation)
+    if (citations.length === 0) return null
 
-    const isSingle = raw.length === 1
-    // APA: sort alphabetically by last name for multiple
-    const citations = isSingle
-        ? raw
-        : [...raw].sort((a, b) =>
-              lastName(a.author).localeCompare(lastName(b.author))
-          )
+    const isSingle = citations.length === 1
 
     return (
         <aside
@@ -57,10 +45,10 @@ export default function PostCitation({ citation }: PostCitationProps) {
             <ol
                 className={`space-y-4 ${isSingle ? 'list-none pl-0' : 'list-none pl-0'}`}
             >
-                {citations.map((c, index) => {
+                {citations.map(({ source: c, number }, index) => {
                     const itemNum = index + 1
-                    const itemId = `citation-${itemNum}`
-                    const backRefId = `cite-ref-${itemNum}`
+                    const itemId = `citation-${number}`
+                    const backRefId = `cite-ref-${number}`
 
                     const authorDisplay = c.author
                         ? formatAuthorsAPA(c.author)
@@ -69,7 +57,7 @@ export default function PostCitation({ citation }: PostCitationProps) {
 
                     return (
                         <li
-                            key={index}
+                            key={number}
                             id={itemId}
                             className="scroll-mt-24 target:border-accent target:ring-1 target:ring-accent/40 target:bg-bg-accent/10 p-2 -mx-2 rounded transition-all duration-200"
                         >

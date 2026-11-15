@@ -1,8 +1,10 @@
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import Link from 'next/link'
+import { citationLabels } from '@/lib/shared/citations'
 import { mdxOptions } from '@/lib/shared/mdx'
 import { formatDate } from '@/lib/shared/utils'
 import type { Post, RelatedPost } from '@/lib/server/content/posts'
+import Cite, { type CiteProps } from '@/components/mdx/cite'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
 import { PageHeader } from '@/components/shell/page-header'
 import Footer from '@/components/shell/footer'
@@ -30,6 +32,19 @@ export default function PostRenderer({
     isDraftPreview,
 }: PostRendererProps) {
     const citation = post.citation
+    // References are listed A-Z, so source n={2} may read as [4]; cites show the listed number.
+    const labels = citationLabels(citation)
+    const ListedCite = (props: CiteProps) => (
+        <Cite
+            {...props}
+            shownAs={
+                props.n !== undefined ? labels.get(String(props.n)) : undefined
+            }
+        />
+    )
+    const articleComponents = labels.size
+        ? { ...components, Cite: ListedCite, Citation: ListedCite }
+        : components
     const formattedDate = post.publishedAt
         ? formatDate(post.publishedAt)
         : 'Unknown date'
@@ -92,7 +107,7 @@ export default function PostRenderer({
                             <article className="journal-article-body max-w-[68ch] mx-auto overflow-visible">
                                 <MDXRemote
                                     source={post.content}
-                                    components={components}
+                                    components={articleComponents}
                                     options={{ mdxOptions }}
                                 />
                             </article>

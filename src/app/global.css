@@ -2371,8 +2371,13 @@ pre {
     position: absolute;
     inset: -10px -7px;
 }
+/* Back-links land here: clear the sticky header and mark the cite. */
+.mdx-cite__link {
+    scroll-margin-top: 6rem;
+}
 .mdx-cite__link:hover,
-.mdx-cite__link:focus-visible {
+.mdx-cite__link:focus-visible,
+.mdx-cite__link:target {
     color: var(--color-text-bright);
     border-bottom: 1px solid var(--color-accent);
 }
@@ -2387,14 +2392,24 @@ pre {
     background-color: var(--color-bg-header);
     border: 1px solid var(--color-line);
 }
+/* A full-width plate fills the column. A sized plate (--fit) is only as
+   wide as the image and stays on justify-content, so a left, center, or
+   right image keeps its place. The caption takes that same width. */
+.mdx-figure {
+    grid-template-columns: minmax(0, 1fr);
+}
+.mdx-figure--fit {
+    grid-template-columns: max-content;
+}
 .mdx-figure__caption {
-    align-self: flex-start;
+    width: 0;
+    min-width: 100%;
     margin-top: 0.6rem;
     font-family: var(--font-hand);
     font-size: 1.4rem;
     line-height: 1.1;
     color: var(--color-accent-dim);
-    text-align: left;
+    text-align: center;
 }
 
 /* Post contents: a rail runs past every section and inks as you read.
