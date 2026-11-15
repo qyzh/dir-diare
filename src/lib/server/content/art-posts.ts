@@ -37,8 +37,11 @@ export interface ArtPost {
 }
 
 const CACHE_TAG = 'artposts'
+/** Where projects are stored; a Post slug change relinks their text. */
+export const ART_POST_COLLECTION = 'dirart'
+export const ART_POST_CACHE_TAG = CACHE_TAG
 
-const crud = makeCrud<ArtPost>('dirart', { timestamps: true })
+const crud = makeCrud<ArtPost>(ART_POST_COLLECTION, { timestamps: true })
 
 export const getAllArtPosts = unstable_cache(
     async (): Promise<ArtPost[]> =>

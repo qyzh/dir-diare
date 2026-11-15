@@ -5,6 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { File01Icon, Upload01Icon } from '@hugeicons/core-free-icons'
 import Button from '@/components/ui/button'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/shared/constants'
+import { toSlug } from '@/lib/shared/slug'
 import { wordCount } from '@/lib/shared/text-stats'
 import type { PostCitation } from '@/lib/server/content/posts'
 import CitationEditor from '../editor/CitationEditor'
@@ -22,7 +23,7 @@ import {
 import { useEditorForm } from '../editor/useEditorForm'
 
 interface PostFormProps {
-    /** Present when editing; the slug is fixed once a post exists. */
+    /** Present when editing: the slug the post is saved under. */
     slug?: string
     initial: PostFormValues
     /** Saves the post. Throw to show the error; resolve when saved. */
@@ -42,7 +43,8 @@ export default function PostForm({
     onDelete,
 }: PostFormProps) {
     const isNew = !slug
-    const draftKey = `posts:${slug ?? 'new'}`
+    // A saved slug can change, so drafts follow the slug the editor opened with.
+    const draftKey = `posts:${isNew ? 'new' : initial.slug}`
     const summaryEditedRef = useRef(!isNew)
     const { values, setValues, set, dirty, saving, error, handleSubmit } =
         useEditorForm(initial, async (v) => {
@@ -65,6 +67,16 @@ export default function PostForm({
     const summaryLen = values.summary.length
 
     const published = values.status === 'published'
+
+    const titleSlug = toSlug(values.title)
+    // The address a save would give the post; an untouched slug stays as saved.
+    const address =
+        !isNew && values.slug === slug
+            ? slug
+            : values.slug.trim()
+              ? toSlug(values.slug)
+              : titleSlug
+    const slugMoved = !isNew && address !== slug
 
     return (
         <EditorLayout
@@ -141,6 +153,63 @@ export default function PostForm({
                             hideLabel
                             selected={values.tags}
                             onChange={(tags) => set('tags', tags)}
+                        />
+                    </DrawerField>
+
+                    <DrawerField
+                        label="Slug"
+                        htmlFor="post-slug"
+                        aside={
+                            <button
+                                type="button"
+                                disabled={
+                                    !titleSlug || values.slug === titleSlug
+                                }
+                                onClick={() => set('slug', titleSlug)}
+                                className="cursor-pointer text-xs text-text-muted underline-offset-2 transition-colors hover:text-text-main hover:underline disabled:cursor-default disabled:no-underline disabled:opacity-40"
+                            >
+                                From title
+                            </button>
+                        }
+                        hint={
+                            slugMoved ? (
+                                <span className="text-danger">
+                                    Saving moves the post to /w/{address}. /w/
+                                    {slug} will stop working; there is no
+                                    redirect.
+                                </span>
+                            ) : address ? (
+                                `Address: /w/${address}`
+                            ) : isNew ? (
+                                'Leave empty to make it from the title.'
+                            ) : (
+                                'Use letters or digits.'
+                            )
+                        }
+                    >
+                        <input
+                            id="post-slug"
+                            type="text"
+                            required={!isNew}
+                            value={values.slug}
+                            onChange={(e) => set('slug', e.target.value)}
+                            // Show what the server will store. An untouched
+                            // older slug is left as saved.
+                            onBlur={(e) => {
+                                const typed = e.target.value
+                                const normalized = toSlug(typed)
+                                if (
+                                    typed !== slug &&
+                                    normalized &&
+                                    normalized !== typed
+                                )
+                                    set('slug', normalized)
+                            }}
+                            placeholder={titleSlug || 'made-from-the-title'}
+                            spellCheck={false}
+                            autoCapitalize="none"
+                            autoComplete="off"
+                            className={`${inputClassName} font-mono`}
                         />
                     </DrawerField>
 
@@ -227,8 +296,8 @@ export default function PostForm({
                 />
                 <p className="mt-2 text-xs text-text-muted">
                     {isNew
-                        ? 'The web address is made from the title when you save.'
-                        : `The web address stays /w/${slug}, even if you rename the post.`}
+                        ? 'The web address is made from the title unless you set a slug in the details.'
+                        : `The web address stays /w/${slug} unless you change the slug in the details.`}
                 </p>
             </div>
 

@@ -42,15 +42,16 @@ A module earns depth by owning behavior that callers would otherwise repeat. The
 
 Route adapters authenticate before reading write bodies, delegate to the content module, then invalidate cache tags and paths after success. Malformed JSON and domain validation failures produce 400; unexpected failures retain generic 500 responses and server-side logging.
 
-- Post creation owns slug generation, draft defaults, publication date, tags and author. Post edits retain the existing required title/content contract, allow publication transitions and explicit citation clearing, and keep the slug and original publication date unchanged.
+- Post creation owns slug generation, draft defaults, publication date, tags and author. Post edits retain the existing required title/content contract, allow publication transitions and explicit citation clearing, and keep the original publication date unchanged.
+- A Post slug is unique: create and edit answer 409 when another Post has it. An edited slug goes through `toSlug` and must keep a letter or digit. Changing it moves the Post: `/w/<old>` answers 404 with no redirect and no record of the old slug, kudos records (`post_kudos`, keyed by slug) move with it, and `/w/<old>` links in Post and project text and summaries are rewritten. The route purges the `posts` and `artposts` tags, `/w` and both addresses. A slug sent back unchanged is ignored, so an older slug that predates `toSlug` survives a save.
 - ArtPost edits retain supported slug, publication-date and image changes. Journal and art authors are server-controlled; Note author/source remain editable attribution.
 - Song and Note edits retain partial-field updates. Optional text may be empty to clear it; supplied required text cannot be blank, and dates must be valid ISO calendar dates or timestamps.
 - Fields outside each write allowlist are discarded. Client ids, kudos and storage-managed timestamps are never forwarded as editable content.
 - Tag name/description/icon validation occurs in the tag module, including normalization of its derived slug.
-- `lib/shared/slug.ts` `toSlug` is the one rule for making slugs from text: Tag slugs, the ProjectForm suggestion and new Post addresses use it. A Post title with no letters or digits gets a dated `post-YYYYMMDD-HHMMSS` address. Stored slugs are never rewritten.
+- `lib/shared/slug.ts` `toSlug` is the one rule for making slugs from text: Tag slugs, the ProjectForm suggestion, new Post addresses and edited Post slugs use it. A Post title with no letters or digits gets a dated `post-YYYYMMDD-HHMMSS` address. Stored slugs are rewritten only when an admin changes one.
 - A Tag page exists while a published Post carries the Tag by name. `getTagPage`, `getTagsWithPublishedPosts` and `tagPageExists` in the tags module own that rule for the page, the sitemap and the proxy.
 
-No schema migration or alternate datastore is introduced. Existing stored content is not rewritten.
+No schema migration or alternate datastore is introduced. Existing stored content is rewritten only when a Post slug changes, as above.
 
 ## Admin editing
 
@@ -58,7 +59,7 @@ Each Content kind has an admin description in `content/kinds/` (noun, label, adm
 
 - A date field is sent only when it differs from the values last loaded or saved; the saved values become the new baseline.
 - A failed save is reported inline in the form; a failed delete is reported by toast, because the editor has no delete banner. Success is a toast.
-- After a create or delete the editor returns to the kind's list. A project whose slug changes moves to its new edit address.
+- After a create or delete the editor returns to the kind's list. A post or project whose slug changes moves to its new edit address.
 - The rail, its create menu, the dashboard and the list pages read paths and labels from the kind descriptions; icons and menu order stay in `AdminSidebar.tsx`.
 
 ## Source identity and failures
