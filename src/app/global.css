@@ -2392,14 +2392,24 @@ pre {
     background-color: var(--color-bg-header);
     border: 1px solid var(--color-line);
 }
+/* A full-width plate fills the column. A sized plate (--fit) is only as
+   wide as the image and stays on justify-content, so a left, center, or
+   right image keeps its place. The caption takes that same width. */
+.mdx-figure {
+    grid-template-columns: minmax(0, 1fr);
+}
+.mdx-figure--fit {
+    grid-template-columns: max-content;
+}
 .mdx-figure__caption {
-    align-self: flex-start;
+    width: 0;
+    min-width: 100%;
     margin-top: 0.6rem;
     font-family: var(--font-hand);
     font-size: 1.4rem;
     line-height: 1.1;
     color: var(--color-accent-dim);
-    text-align: left;
+    text-align: center;
 }
 
 /* Post contents: a rail runs past every section and inks as you read.

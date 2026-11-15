@@ -51,7 +51,9 @@ export default function AttractiveImage({
     const imgClass = 'block h-auto max-w-full'
 
     return (
-        <figure className="mdx-figure my-8 flex w-full max-w-full flex-col items-start">
+        <figure
+            className={`mdx-figure my-8 grid w-full max-w-full justify-start${hasDims ? ' mdx-figure--fit' : ''}`}
+        >
             <div
                 className={`mdx-plate relative flex justify-center ${hasDims ? 'w-fit max-w-full' : 'w-full'}`}
             >
