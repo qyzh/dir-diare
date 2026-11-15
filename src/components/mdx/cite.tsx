@@ -1,4 +1,5 @@
 import React from 'react'
+import { citeRefKey } from '@/lib/shared/citations'
 
 export interface CiteProps {
     /** Target citation anchor ID (default: 'citation' or 'citation-N') */
@@ -15,6 +16,10 @@ export interface CiteProps {
     /** Custom children content */
     children?: React.ReactNode
     className?: string
+    /** Number shown in place of n, once the reference list is sorted (set by the post renderer). */
+    shownAs?: string
+    /** How many cites to the same source came before this one, plus one (set by the MDX pipeline). */
+    occurrence?: number | string
 }
 
 export default function Cite({
@@ -26,16 +31,12 @@ export default function Cite({
     title,
     children,
     className = '',
+    shownAs,
+    occurrence,
 }: CiteProps) {
     const pageRef = page ?? p
-    const numStr = n !== undefined ? String(n) : undefined
-    const baseText = children
-        ? children
-        : numStr !== undefined
-          ? numStr
-          : label
-            ? label
-            : '1'
+    const numStr = n !== undefined && n !== '' ? String(n) : undefined
+    const baseText = children ? children : (shownAs ?? numStr ?? label ?? '1')
     const displayText = pageRef ? `${baseText}: ${pageRef}` : baseText
 
     const resolvedTarget = targetId
@@ -45,7 +46,9 @@ export default function Cite({
           : 'citation'
 
     const href = `#${resolvedTarget}`
-    const refId = numStr ? `cite-ref-${numStr}` : `cite-ref-${resolvedTarget}`
+    // The first cite of a source owns `cite-ref-<key>` (the back-link target); repeats get a suffix.
+    const nth = Number(occurrence) || 1
+    const refId = `cite-ref-${citeRefKey(numStr, targetId)}${nth > 1 ? `-${nth}` : ''}`
     const tooltip =
         title ||
         (pageRef

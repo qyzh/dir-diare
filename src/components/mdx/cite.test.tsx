@@ -7,7 +7,8 @@ describe('Cite component', () => {
     it('renders default citation pointer with #citation target and 1 label', () => {
         const html = renderToStaticMarkup(<Cite />)
         expect(html).toContain('href="#citation"')
-        expect(html).toContain('id="cite-ref-citation"')
+        // A bare cite is source 1, so a single source's back-link (#cite-ref-1) finds it.
+        expect(html).toContain('id="cite-ref-1"')
         expect(html).toContain('>1</a>')
         expect(html).toContain('aria-label="Citation reference: 1"')
     })
@@ -49,6 +50,19 @@ describe('Cite component', () => {
         expect(html).toContain('id="cite-ref-2"')
         expect(html).toContain('>2</a>')
         expect(html).toContain('aria-label="Citation reference: 2"')
+    })
+
+    it('suffixes the id of repeat cites to one source', () => {
+        const html = renderToStaticMarkup(<Cite n="2" occurrence="3" />)
+        expect(html).toContain('href="#citation-2"')
+        expect(html).toContain('id="cite-ref-2-3"')
+    })
+
+    it('shows the listed number while linking to the editor number', () => {
+        const html = renderToStaticMarkup(<Cite n={2} shownAs="4" />)
+        expect(html).toContain('href="#citation-2"')
+        expect(html).toContain('id="cite-ref-2"')
+        expect(html).toContain('>4</a>')
     })
 
     it('combines n prop with page reference', () => {
@@ -123,6 +137,42 @@ describe('PostCitation component', () => {
         expect(html).toContain('href="#cite-ref-2"')
         // References heading for multiple entries
         expect(html).toContain('References')
+    })
+
+    it('keeps editor numbers on anchors after the A-Z sort', async () => {
+        const PostCitation = (
+            await import('@/components/article/post-citation')
+        ).default
+        const html = renderToStaticMarkup(
+            <PostCitation
+                citation={[
+                    { author: 'John Smith', title: 'Zebra Book', year: '2024' },
+                    { author: 'Jane Doe', title: 'Alpha Book', year: '2023' },
+                ]}
+            />
+        )
+        // Doe is listed first as [1] but stays source 2, the target of <Cite n={2} />.
+        const doe = html.slice(html.indexOf('id="citation-2"'))
+        expect(html.indexOf('id="citation-2"')).toBeLessThan(
+            html.indexOf('id="citation-1"')
+        )
+        expect(doe.slice(0, doe.indexOf('</li>'))).toContain('Doe, J.')
+        expect(doe.slice(0, doe.indexOf('</li>'))).toContain(
+            'href="#cite-ref-2"'
+        )
+    })
+
+    it('maps editor numbers to listed numbers, skipping blank sources', async () => {
+        const { citationLabels } = await import('@/lib/shared/citations')
+        const labels = citationLabels([
+            { author: 'John Smith', title: 'Zebra Book' },
+            { author: '', title: ' ' },
+            { author: 'Jane Doe', title: 'Alpha Book' },
+        ])
+        expect([...labels]).toEqual([
+            ['3', '1'],
+            ['1', '2'],
+        ])
     })
 
     it('sorts entries alphabetically by last name (APA A-Z)', async () => {

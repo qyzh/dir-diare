@@ -39,6 +39,57 @@ export function normalizeCitations(
     return list.filter(hasCitationData)
 }
 
+export interface NumberedCitation {
+    source: PostCitation
+    /** Position in the editor's list: what `<Cite n={N} />` and `#citation-N` point at. */
+    number: number
+}
+
+function lastName(author?: string): string {
+    if (!author) return ''
+    const trimmed = author.trim()
+    if (trimmed.includes(',')) return trimmed.split(',')[0].trim().toLowerCase()
+    const parts = trimmed.split(/\s+/).filter(Boolean)
+    return (parts[parts.length - 1] || '').toLowerCase()
+}
+
+/**
+ * Sources in reading order (APA: A-Z by first author's last name). Each keeps the number
+ * it had in the editor, so in-text cites still reach their own entry after sorting.
+ */
+export function orderCitations(
+    citation?: PostCitation | PostCitation[] | null
+): NumberedCitation[] {
+    if (!citation) return []
+    const list = Array.isArray(citation) ? citation : [citation]
+    const numbered = list
+        .map((source, i) => ({ source, number: i + 1 }))
+        .filter(({ source }) => hasCitationData(source))
+    if (numbered.length < 2) return numbered
+    return numbered.sort((a, b) =>
+        lastName(a.source.author).localeCompare(lastName(b.source.author))
+    )
+}
+
+/** Maps each source's editor number to the number readers see in the sorted list. */
+export function citationLabels(
+    citation?: PostCitation | PostCitation[] | null
+): Map<string, string> {
+    return new Map(
+        orderCitations(citation).map(({ number }, i) => [
+            String(number),
+            String(i + 1),
+        ])
+    )
+}
+
+/** The key behind a cite's `cite-ref-<key>` id; a bare `<Cite />` counts as source 1. */
+export function citeRefKey(n?: number | string, targetId?: string): string {
+    if (n !== undefined && String(n) !== '') return String(n)
+    if (targetId) return targetId.replace(/^#/, '')
+    return '1'
+}
+
 export function formatAuthorsAPA(input: string): string {
     const raw = input.trim()
     if (!raw) return ''
