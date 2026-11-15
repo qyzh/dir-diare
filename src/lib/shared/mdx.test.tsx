@@ -63,3 +63,37 @@ it('checks admin access before compiling an editor preview', async () => {
     auth.mockRejectedValueOnce(new Error('Unauthorized'))
     await expect(serializeMdx('<broken')).rejects.toThrow('Unauthorized')
 })
+
+it('keeps literal cite numbers and gives repeat cites their own ids', async () => {
+    const source = `One.<Cite n={2} /> Two.<Cite n={2} /> Three.<Cite n="1" p={'p. 4'} />
+
+<Cite n={someVariable} /> <Image width={1 + 1} />`
+    const components = {
+        Cite: (props: { n?: string; p?: string; occurrence?: string }) => (
+            <a
+                data-n={props.n}
+                data-p={props.p}
+                data-occurrence={props.occurrence}
+            />
+        ),
+        Image: (props: { width?: string }) => <img data-width={props.width} />,
+    }
+    const published = await compileMDX({
+        source,
+        options: { mdxOptions },
+        components,
+    })
+    const html = renderToStaticMarkup(published.content)
+    const preview = renderToStaticMarkup(
+        <MDXRemote {...await serializeMdx(source)} components={components} />
+    )
+    expect(preview).toBe(html)
+    expect(html).toContain('<a data-n="2" data-occurrence="1"></a>')
+    expect(html).toContain('<a data-n="2" data-occurrence="2"></a>')
+    expect(html).toContain(
+        '<a data-n="1" data-p="p. 4" data-occurrence="1"></a>'
+    )
+    // Real expressions are still blocked; a cite without n counts as source 1.
+    expect(html).toContain('<a data-occurrence="2"></a>')
+    expect(html).toContain('<img/>')
+})
