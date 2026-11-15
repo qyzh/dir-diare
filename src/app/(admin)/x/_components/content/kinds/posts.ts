@@ -1,5 +1,6 @@
 import { postsApi } from '@/lib/client/admin-api'
 import type { Post, PostCitation } from '@/lib/server/content/posts'
+import { toSlug } from '@/lib/shared/slug'
 import { toDateTimeLocal } from '../../editor/dateTimeLocal'
 import { changedDate, type AdminKind } from '../contentEditor'
 
@@ -7,6 +8,8 @@ export type PostStatus = Post['status']
 
 export interface PostFormValues {
     title: string
+    /** The address under /w/. Empty on a new post means "make it from the title". */
+    slug: string
     tags: string[]
     content: string
     summary: string
@@ -19,6 +22,7 @@ export interface PostFormValues {
 
 export const EMPTY_POST: PostFormValues = {
     title: '',
+    slug: '',
     tags: [],
     content: '',
     summary: '',
@@ -40,6 +44,7 @@ export const postAdmin: AdminKind<Post, PostFormValues> = {
     empty: EMPTY_POST,
     toValues: (post) => ({
         title: post.title,
+        slug: post.slug,
         tags: Array.isArray(post.tags) ? post.tags : [],
         content: post.content,
         summary: post.summary || '',
@@ -50,6 +55,7 @@ export const postAdmin: AdminKind<Post, PostFormValues> = {
     }),
     toCreateBody: (v) => ({
         title: v.title,
+        ...(v.slug.trim() ? { slug: v.slug } : {}),
         tags: v.tags,
         content: v.content,
         summary: v.summary,
@@ -58,6 +64,8 @@ export const postAdmin: AdminKind<Post, PostFormValues> = {
     }),
     toUpdateBody: (v, baseline) => ({
         title: v.title,
+        // Sent only when edited, so saving never rewrites an older address.
+        slug: v.slug === baseline.slug ? undefined : v.slug,
         tags: v.tags,
         content: v.content,
         summary: v.summary,
@@ -67,6 +75,12 @@ export const postAdmin: AdminKind<Post, PostFormValues> = {
         publishedAt: changedDate(v.publishedAt, baseline.publishedAt),
         updatedAt: changedDate(v.updatedAt, baseline.updatedAt),
     }),
+    // A changed slug moves the post; the server stores it through toSlug too.
+    keyAfterSave: (v, key) => (v.slug === key ? key : toSlug(v.slug)),
+    validate: (v) =>
+        v.slug.trim() && !toSlug(v.slug)
+            ? 'The slug needs at least one letter or digit'
+            : undefined,
     createdMessage: (v) => `“${titleOf(v)}” created`,
     savedMessage: (v) =>
         v.status === 'published'

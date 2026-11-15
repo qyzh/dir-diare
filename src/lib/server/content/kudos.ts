@@ -2,10 +2,7 @@ import 'server-only'
 
 import { MongoServerError } from 'mongodb'
 import { getDb } from '../storage/db-helpers'
-import { POST_COLLECTION, isPublishedPost } from './posts'
-
-/** One record per reader and Post; a unique index makes giving idempotent. */
-const KUDOS_COLLECTION = 'post_kudos'
+import { KUDOS_COLLECTION, POST_COLLECTION, isPublishedPost } from './posts'
 
 /** The count on a Post and whether this reader has given kudos to it. */
 export interface KudosState {

@@ -12,6 +12,7 @@ import {
 } from '../storage/db-helpers'
 import { AUTHORIZED_USER, MAX_RELATED_POSTS } from '../../shared/constants'
 import {
+    ContentConflictError,
     ContentValidationError,
     contentRecord,
     requiredText,
@@ -19,9 +20,12 @@ import {
     contentDate,
     contentTags,
     contentSlug,
+    normalizedSlug,
 } from '../../shared/content-validation'
 import { parseCitations } from '../../shared/citations'
+import { escapeRegExp, linksToPost, relinkPost } from '../../shared/post-links'
 import { toSlug } from '../../shared/slug'
+import { ART_POST_CACHE_TAG, ART_POST_COLLECTION } from './art-posts'
 import type { ContentKind, Viewer } from '../http/content-kind'
 import type { PostCitation } from '../../shared/citations'
 
@@ -46,12 +50,97 @@ export interface Post {
 const COLLECTION_NAME = 'dirpost'
 /** Where Posts are stored; kudos keeps its count on the Post document. */
 export const POST_COLLECTION = COLLECTION_NAME
+/**
+ * One kudos record per reader and Post, keyed by the Post's slug; a unique
+ * index there makes giving idempotent.
+ */
+export const KUDOS_COLLECTION = 'post_kudos'
 const CACHE_TAG = 'posts'
 
 const crud = makeCrud<Post>(COLLECTION_NAME, { timestamps: true })
 
-export const updatePost = async (slug: string, input: unknown) =>
-    crud.updateByField('slug', slug, postFields(input))
+/** A slug names exactly one Post; `/w/<slug>` and kudos records resolve it. */
+async function assertSlugFree(slug: string): Promise<void> {
+    if (await postPageExists(slug))
+        throw new ContentConflictError(
+            `Another post already uses the address /w/${slug}`
+        )
+}
+
+/**
+ * Updates a Post. A `slug` that differs from the current one moves the Post
+ * to a new address: it is normalized with the shared slug rule and must be
+ * free. The old address is not kept, so `/w/<old>` answers 404 from then on;
+ * kudos records and links in Posts and projects follow the Post to its new
+ * slug. A `slug` equal to the current one is ignored, so an older address
+ * that predates the slug rule survives an ordinary save.
+ */
+export async function updatePost(
+    slug: string,
+    input: unknown
+): Promise<Post | null> {
+    const body = contentRecord(input)
+    const fields = postFields(body)
+    const nextSlug =
+        body.slug === undefined || body.slug === slug
+            ? slug
+            : normalizedSlug(body.slug)
+    if (nextSlug === slug) return crud.updateByField('slug', slug, fields)
+    if (!(await postPageExists(slug))) return null
+    await assertSlugFree(nextSlug)
+    const updated = await crud.updateByField('slug', slug, {
+        ...fields,
+        slug: nextSlug,
+    })
+    if (updated) await movePostReferences(slug, nextSlug)
+    return updated
+}
+
+/**
+ * Points what still names `/w/<from>` at `/w/<to>`: the readers' kudos
+ * records, and links in the text and summary of every Post and project.
+ * Kudos records left under `to` by a deleted Post are dropped first; no Post
+ * owned them, and keeping them would mark those readers as having given
+ * kudos to this one.
+ */
+async function movePostReferences(from: string, to: string): Promise<void> {
+    const db = await getDb()
+    const kudos = db.collection(KUDOS_COLLECTION)
+    await kudos.deleteMany({ slug: to })
+    await kudos.updateMany({ slug: from }, { $set: { slug: to } })
+    await Promise.all(
+        [COLLECTION_NAME, ART_POST_COLLECTION].map((name) =>
+            relinkCollection(name, from, to)
+        )
+    )
+}
+
+async function relinkCollection(
+    name: string,
+    from: string,
+    to: string
+): Promise<void> {
+    const db = await getDb()
+    const collection = db.collection(name)
+    const mention = { $regex: escapeRegExp(`/w/${from}`) }
+    const docs = await collection
+        .find(
+            { $or: [{ content: mention }, { summary: mention }] },
+            { projection: { content: 1, summary: 1 } }
+        )
+        .toArray()
+    for (const doc of docs) {
+        const changes: Record<string, string> = {}
+        for (const field of ['content', 'summary'] as const) {
+            const text = doc[field]
+            if (typeof text === 'string' && linksToPost(text, from))
+                changes[field] = relinkPost(text, from, to)
+        }
+        if (Object.keys(changes).length > 0)
+            await collection.updateOne({ _id: doc._id }, { $set: changes })
+    }
+}
+
 export const deletePost = (slug: string) => crud.deleteByField('slug', slug)
 
 export const getAllPublishedPosts = unstable_cache(
@@ -150,16 +239,16 @@ export async function createPost(input: unknown): Promise<Post> {
     const generatedSlug = toSlug(fields.title) || fallbackSlug(new Date())
     const postWithDefaults = {
         ...fields,
-        slug: contentSlug(
+        slug:
             body.slug === undefined || body.slug === ''
-                ? generatedSlug
-                : body.slug
-        ),
+                ? contentSlug(generatedSlug)
+                : normalizedSlug(body.slug),
         publishedAt: fields.publishedAt ?? new Date().toISOString(),
         status: fields.status ?? 'draft',
         summary: fields.summary ?? '',
         tags: fields.tags ?? [],
     }
+    await assertSlugFree(postWithDefaults.slug)
     return createDocument<Post>(COLLECTION_NAME, postWithDefaults, true)
 }
 
@@ -283,8 +372,14 @@ export const postKind: ContentKind<Post> = {
     plural: 'posts',
     param: 'slug',
     cacheTag: CACHE_TAG,
+    // A slug change can relink a project's text.
+    relatedCacheTags: [ART_POST_CACHE_TAG],
     listPath: '/w',
-    detailPaths: ({ key }) => (key ? [`/w/${key}`] : []),
+    // The old and the new address, when an update moved the Post.
+    detailPaths: ({ key, item }) =>
+        [...new Set([key, item?.slug])]
+            .filter((slug): slug is string => Boolean(slug))
+            .map((slug) => `/w/${slug}`),
     list: getVisiblePosts,
     get: getVisiblePost,
     create: createPost,

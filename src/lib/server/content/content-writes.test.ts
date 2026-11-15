@@ -67,13 +67,13 @@ describe('Content-owned write rules', () => {
         expect(post.slug).toBe('post-20261027-080000')
     })
 
-    it('keeps an explicit Post slug as given', async () => {
+    it('puts an explicit Post slug through the shared slug rule', async () => {
         const post = await createPost({
             title: 'Anything',
             slug: 'My,Own',
             content: 'x',
         })
-        expect(post.slug).toBe('My,Own')
+        expect(post.slug).toBe('my-own')
     })
 
     it('preserves a journal status transition and explicit citation clearing', async () => {
@@ -82,7 +82,7 @@ describe('Content-owned write rules', () => {
             content: 'Text',
             status: 'published',
             author: 'forged',
-            slug: 'replacement',
+            slug: 'fixed-slug',
             kudos: 999,
             publishedAt: '2025-12-31T23:00:00.000Z',
             updatedAt: '2026-01-02T03:04:00.000Z',
