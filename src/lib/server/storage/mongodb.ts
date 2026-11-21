@@ -1,37 +1,77 @@
 import 'server-only'
 
-import { MongoClient } from 'mongodb'
+import {
+    MongoClient,
+    MongoNetworkError,
+    MongoNetworkTimeoutError,
+    MongoServerSelectionError,
+} from 'mongodb'
 
 declare global {
     // eslint-disable-next-line no-var
     var _mongoClientPromise: Promise<MongoClient> | undefined
 }
 
-const uri = process.env.MONGODB_URI
 const options = {
     serverSelectionTimeoutMS: 5000,
     connectTimeoutMS: 5000,
     socketTimeoutMS: 10000,
 }
 
-let client
-let clientPromise: Promise<MongoClient>
+/** Pauses before the 2nd and 3rd connect attempt inside one call. */
+export const CONNECT_RETRY_DELAYS_MS = [250, 750]
 
-if (!process.env.MONGODB_URI) {
-    throw new Error('Please add your Mongo URI to .env.local')
+const isTransient = (error: unknown) =>
+    error instanceof MongoServerSelectionError ||
+    error instanceof MongoNetworkError ||
+    error instanceof MongoNetworkTimeoutError
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function connectWithRetry(uri: string): Promise<MongoClient> {
+    for (let attempt = 0; ; attempt++) {
+        const client = new MongoClient(uri, options)
+        try {
+            return await client.connect()
+        } catch (error) {
+            await client.close().catch(() => {})
+            const delay = CONNECT_RETRY_DELAYS_MS[attempt]
+            if (delay === undefined || !isTransient(error)) throw error
+            await sleep(delay)
+        }
+    }
 }
 
-if (process.env.NODE_ENV === 'development') {
-    // In development mode, use a global variable so that the client is preserved across module reloads
-    if (!global._mongoClientPromise) {
-        client = new MongoClient(uri!, options)
-        global._mongoClientPromise = client.connect()
+/**
+ * One client per process, connected on first use. A failed connect is never
+ * cached, so the next call starts fresh instead of replaying the rejection.
+ */
+export function getMongoClient(): Promise<MongoClient> {
+    if (globalThis._mongoClientPromise) return globalThis._mongoClientPromise
+
+    const uri = process.env.MONGODB_URI
+    if (!uri) {
+        return Promise.reject(
+            new Error('Please add your Mongo URI to .env.local')
+        )
     }
-    clientPromise = global._mongoClientPromise
-} else {
-    // In production mode, it's best to not use a global variable.
-    client = new MongoClient(uri!, options)
-    clientPromise = client.connect()
+
+    const pending = connectWithRetry(uri)
+    globalThis._mongoClientPromise = pending
+    pending.catch(() => {
+        if (globalThis._mongoClientPromise === pending)
+            globalThis._mongoClientPromise = undefined
+    })
+    return pending
+}
+
+/**
+ * Awaitable handle kept as the default export so callers (and test mocks)
+ * can keep `await clientPromise`. Nothing connects until it is awaited.
+ */
+const clientPromise: PromiseLike<MongoClient> = {
+    then: (onFulfilled, onRejected) =>
+        getMongoClient().then(onFulfilled, onRejected),
 }
 
 export default clientPromise

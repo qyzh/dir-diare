@@ -1,6 +1,8 @@
+import { revalidateTag } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { checkAuth, createErrorResponse } from '@/lib/server/http/api-helpers'
 import {
+    IMAGES_CACHE_TAG,
     ImageUploadError,
     acceptImageUpload,
     listImages,
@@ -30,6 +32,7 @@ export async function POST(request: NextRequest) {
     try {
         const formData = await request.formData()
         const uploaded = await acceptImageUpload(formData.get('file'))
+        revalidateTag(IMAGES_CACHE_TAG, { expire: 0 })
         return NextResponse.json(
             { ...uploaded, markdown: `![alt text](${uploaded.url})` },
             { status: 201 }

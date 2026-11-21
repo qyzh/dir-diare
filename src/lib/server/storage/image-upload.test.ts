@@ -150,3 +150,32 @@ it('keeps the original when quality-85 WebP would be larger', async () => {
     expect(result.filename).toBe('small.jpg')
     expect(result.contentType).toBe('image/jpeg')
 })
+
+it('reports oriented size and a placeholder under 1KB', async () => {
+    const jpeg = await createImage(640, 320)
+        .jpeg()
+        .withMetadata({ orientation: 6 })
+        .toBuffer()
+    const result = await prepareImageUpload(jpeg, 'photo.jpeg', 'image/jpeg')
+    expect([result.width, result.height]).toEqual([320, 640])
+    expect(result.blurDataURL).toMatch(/^data:image\/webp;base64,/)
+    expect(result.blurDataURL!.length).toBeLessThan(1024)
+})
+
+it('reports one frame height for animated images', async () => {
+    const frames = await Promise.all(
+        [0, 1].map((n) =>
+            createImage(40, 20)
+                .raw()
+                .toBuffer()
+                .then((data) => ({ data, n }))
+        )
+    )
+    const gif = await sharp(Buffer.concat(frames.map((f) => f.data)), {
+        raw: { width: 40, height: 40, channels: 4, pageHeight: 20 },
+    })
+        .gif()
+        .toBuffer()
+    const result = await prepareImageUpload(gif, 'a.gif', 'image/gif')
+    expect([result.width, result.height]).toEqual([40, 20])
+})

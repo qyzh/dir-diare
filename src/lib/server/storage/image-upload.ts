@@ -4,6 +4,7 @@ import sharp from 'sharp'
 import {
     MAX_IMAGE_SIZE_BYTES,
     MIME_BY_FORMAT,
+    type ImageMeta,
 } from '../../shared/image-formats'
 
 export { MAX_IMAGE_SIZE_BYTES }
@@ -23,6 +24,43 @@ function isAnimatedPng(buffer: Buffer): boolean {
         offset += 12 + length
     }
     return false
+}
+
+const BLUR_WIDTH = 16
+
+/**
+ * Display size (after EXIF rotation; one frame for animations) plus a tiny
+ * WebP placeholder. The placeholder is best effort and simply omitted when it
+ * cannot be made.
+ */
+export async function describeImage(buffer: Buffer): Promise<ImageMeta> {
+    const probe = sharp(buffer, {
+        animated: true,
+        limitInputPixels: MAX_IMAGE_PIXELS,
+    })
+    const info = await probe.metadata()
+    const oriented = info.autoOrient
+    const width = oriented?.width ?? info.width ?? 0
+    const height =
+        (info.pages || 1) > 1
+            ? info.pageHeight || info.height || 0
+            : (oriented?.height ?? info.height ?? 0)
+    try {
+        const blur = await sharp(buffer, {
+            limitInputPixels: MAX_IMAGE_PIXELS,
+        })
+            .autoOrient()
+            .resize({ width: BLUR_WIDTH })
+            .webp({ quality: 40 })
+            .toBuffer()
+        return {
+            width,
+            height,
+            blurDataURL: `data:image/webp;base64,${blur.toString('base64')}`,
+        }
+    } catch {
+        return { width, height }
+    }
 }
 
 export function assertImageSize(size: number) {
@@ -80,7 +118,12 @@ export async function prepareImageUpload(
             metadata.depth !== 'uchar'
         ) {
             await image.stats()
-            return { buffer, filename, contentType: detectedType }
+            return {
+                buffer,
+                filename,
+                contentType: detectedType,
+                ...(await describeImage(buffer)),
+            }
         }
 
         const compressed = await image
@@ -95,13 +138,19 @@ export async function prepareImageUpload(
             .toBuffer()
 
         if (compressed.length >= buffer.length)
-            return { buffer, filename, contentType: detectedType }
+            return {
+                buffer,
+                filename,
+                contentType: detectedType,
+                ...(await describeImage(buffer)),
+            }
 
         const stem = filename.replace(/\.[^.]*$/, '') || 'upload-image'
         return {
             buffer: compressed,
             filename: `${stem}.webp`,
             contentType: 'image/webp',
+            ...(await describeImage(compressed)),
         }
     } catch (error) {
         if (error instanceof ImageUploadError) throw error

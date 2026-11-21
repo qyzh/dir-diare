@@ -1,7 +1,7 @@
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import Link from 'next/link'
 import { citationLabels } from '@/lib/shared/citations'
-import { mdxOptions } from '@/lib/shared/mdx'
+import { serverMdxOptions } from '@/lib/server/mdx-options'
 import { formatDate } from '@/lib/shared/utils'
 import type { Post, RelatedPost } from '@/lib/server/content/posts'
 import Cite, { type CiteProps } from '@/components/mdx/cite'
@@ -108,7 +108,7 @@ export default function PostRenderer({
                                 <MDXRemote
                                     source={post.content}
                                     components={articleComponents}
-                                    options={{ mdxOptions }}
+                                    options={{ mdxOptions: serverMdxOptions }}
                                 />
                             </article>
                         </div>

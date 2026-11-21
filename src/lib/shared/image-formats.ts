@@ -41,6 +41,21 @@ export function imageUrl(id: string): string {
     return `/api/images/${id}`
 }
 
+/** Size and blur placeholder stored with an upload (absent on old uploads). */
+export type ImageMeta = {
+    width: number
+    height: number
+    blurDataURL?: string
+}
+
+const UPLOAD_SRC =
+    /^(?:https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?)?\/?api\/images\/([0-9a-f]{24})(?:[?#].*)?$/i
+
+/** The upload id an image src points at, or null for any other src. */
+export function uploadImageId(src: string): string | null {
+    return UPLOAD_SRC.exec(src.trim())?.[1] ?? null
+}
+
 /** Returns the canonical MIME type, or null when the format is not accepted. */
 export function normalizeImageContentType(
     contentType: string,
