@@ -174,14 +174,15 @@ export async function postPageExists(slug: string): Promise<boolean> {
 }
 
 /**
- * Every Post slug, draft or published: the addresses `postPageExists` says
- * yes to, in one query. The proxy keeps this list for a few minutes.
+ * Every published Post slug: the addresses `/w/<slug>` can show, in one
+ * query. A draft has no public page, so its address gets the real 404. The
+ * proxy keeps this list for a few minutes.
  */
 export async function listPostPageSlugs(): Promise<string[]> {
     const db = await getDb()
     const slugs: unknown[] = await db
         .collection(COLLECTION_NAME)
-        .distinct('slug')
+        .distinct('slug', { status: 'published' })
     return slugs.filter((slug): slug is string => typeof slug === 'string')
 }
 
@@ -192,6 +193,15 @@ export async function isPublishedPost(slug: string): Promise<boolean> {
         .collection(COLLECTION_NAME)
         .findOne({ slug, status: 'published' }, { projection: { _id: 1 } })
     return doc !== null
+}
+
+/**
+ * The published Post with this slug, or `null` for a draft or a missing slug.
+ * The public page reads this, so it needs no Viewer and never touches cookies.
+ */
+export async function getPublishedPost(slug: string): Promise<Post | null> {
+    const post = await readPostBySlug(slug)
+    return post?.status === 'published' ? post : null
 }
 
 /**

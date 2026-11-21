@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { File01Icon, Upload01Icon } from '@hugeicons/core-free-icons'
 import Button from '@/components/ui/button'
@@ -94,6 +95,17 @@ export default function PostForm({
             deleteName={values.title}
             actions={
                 <>
+                    {!isNew && (
+                        <Link
+                            href={`/x/posts/preview/${slug}`}
+                            target="_blank"
+                            rel="noopener"
+                            title="Opens the last saved version"
+                            className="inline-flex h-9 items-center justify-center border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
+                        >
+                            Preview
+                        </Link>
+                    )}
                     <Button
                         type="submit"
                         disabled={saving}
