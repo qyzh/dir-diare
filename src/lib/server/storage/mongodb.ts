@@ -12,9 +12,16 @@ declare global {
     var _mongoClientPromise: Promise<MongoClient> | undefined
 }
 
-const options = {
-    serverSelectionTimeoutMS: 5000,
-    connectTimeoutMS: 5000,
+/**
+ * A healthy connect from Vercel to Atlas (same region) takes well under a
+ * second. Each attempt gives up after 2 s so that all three attempts and the
+ * pauses between them fit inside Vercel's 10 s function limit with room for
+ * the request itself; then the caller's fallback runs instead of the function
+ * being killed mid-wait.
+ */
+export const CLIENT_OPTIONS = {
+    serverSelectionTimeoutMS: 2000,
+    connectTimeoutMS: 2000,
     socketTimeoutMS: 10000,
 }
 
@@ -30,7 +37,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function connectWithRetry(uri: string): Promise<MongoClient> {
     for (let attempt = 0; ; attempt++) {
-        const client = new MongoClient(uri, options)
+        const client = new MongoClient(uri, CLIENT_OPTIONS)
         try {
             return await client.connect()
         } catch (error) {

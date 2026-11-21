@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ObjectId } from 'mongodb'
 import {
     getAllPublishedPosts,
-    hasPublishedPostWithTag,
+    listPostPageSlugs,
     postPageExists,
+    getPublishedPost,
     getVisiblePost,
     getVisiblePosts,
     getRelatedPosts,
@@ -21,6 +22,7 @@ const db = vi.hoisted(() => {
         find: vi.fn(() => cursor),
         findOne: vi.fn(),
         findOneAndUpdate: vi.fn(),
+        distinct: vi.fn(),
     }
     return { cursor, collection, getCollection: vi.fn(() => collection) }
 })
@@ -121,6 +123,28 @@ describe('Post reads through the Mongo adapter', () => {
     })
 })
 
+describe('Published Post page read', () => {
+    it('returns a published Post and null for a draft or a missing slug', async () => {
+        const published = {
+            _id: new ObjectId(),
+            slug: 'hello',
+            status: 'published',
+        }
+        db.collection.findOne.mockResolvedValueOnce(published)
+        expect(await getPublishedPost('hello')).toMatchObject({
+            slug: 'hello',
+            status: 'published',
+        })
+        db.collection.findOne.mockResolvedValueOnce({
+            _id: new ObjectId(),
+            slug: 'wip',
+            status: 'draft',
+        })
+        expect(await getPublishedPost('wip')).toBeNull()
+        expect(await getPublishedPost('missing')).toBeNull()
+    })
+})
+
 describe('Post page existence', () => {
     it('exists for any stored slug, draft or published', async () => {
         expect(await postPageExists('missing')).toBe(false)
@@ -133,13 +157,12 @@ describe('Post page existence', () => {
         )
     })
 
-    it('finds a published Post that carries a tag name', async () => {
-        expect(await hasPublishedPostWithTag('Books')).toBe(false)
-        db.collection.findOne.mockResolvedValueOnce({ _id: new ObjectId() })
-        expect(await hasPublishedPostWithTag('Books')).toBe(true)
-        expect(db.collection.findOne).toHaveBeenLastCalledWith(
-            { status: 'published', tags: 'Books' },
-            { projection: { _id: 1 } }
-        )
+    it('lists every published slug in one query and drops non-strings', async () => {
+        db.collection.distinct.mockResolvedValueOnce(['hello', 'again', null])
+        expect(await listPostPageSlugs()).toEqual(['hello', 'again'])
+        expect(db.getCollection).toHaveBeenCalledWith('dirpost')
+        expect(db.collection.distinct).toHaveBeenCalledWith('slug', {
+            status: 'published',
+        })
     })
 })

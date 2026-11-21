@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { File01Icon, Upload01Icon } from '@hugeicons/core-free-icons'
 import Button from '@/components/ui/button'
@@ -8,6 +9,12 @@ import { SUMMARY_PREVIEW_LENGTH } from '@/lib/shared/constants'
 import { toSlug } from '@/lib/shared/slug'
 import { wordCount } from '@/lib/shared/text-stats'
 import type { PostCitation } from '@/lib/server/content/posts'
+import { downloadTextFile } from '@/lib/client/download-text'
+import {
+    postMarkdownFilename,
+    postToMarkdown,
+    type PostMarkdownSource,
+} from '@/lib/shared/post-markdown'
 import CitationEditor from '../editor/CitationEditor'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
@@ -21,6 +28,13 @@ import {
     type PostStatus,
 } from '../content/kinds/posts'
 import { useEditorForm } from '../editor/useEditorForm'
+
+/** A datetime-local value as an ISO string; undefined when empty or invalid. */
+function isoOrUndefined(local: string): string | undefined {
+    if (!local) return undefined
+    const date = new Date(local)
+    return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
+}
 
 interface PostFormProps {
     /** Present when editing: the slug the post is saved under. */
@@ -78,6 +92,22 @@ export default function PostForm({
               : titleSlug
     const slugMoved = !isNew && address !== slug
 
+    // Downloads what is on screen, unsaved edits included.
+    const downloadMarkdown = () => {
+        const source: PostMarkdownSource = {
+            title: values.title,
+            slug: address,
+            status: values.status,
+            content: values.content,
+            summary: values.summary,
+            tags: values.tags,
+            citation: values.citation,
+            publishedAt: isoOrUndefined(values.publishedAt),
+            updatedAt: isoOrUndefined(values.updatedAt),
+        }
+        downloadTextFile(postMarkdownFilename(source), postToMarkdown(source))
+    }
+
     return (
         <EditorLayout
             backHref={postAdmin.paths.list}
@@ -94,6 +124,25 @@ export default function PostForm({
             deleteName={values.title}
             actions={
                 <>
+                    {!isNew && (
+                        <Link
+                            href={`/x/posts/preview/${slug}`}
+                            target="_blank"
+                            rel="noopener"
+                            title="Opens the last saved version"
+                            className="inline-flex h-9 items-center justify-center border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
+                        >
+                            Preview
+                        </Link>
+                    )}
+                    <button
+                        type="button"
+                        onClick={downloadMarkdown}
+                        title="Downloads what's in the editor now, including unsaved changes"
+                        className="inline-flex h-9 cursor-pointer items-center justify-center border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
+                    >
+                        Download .md
+                    </button>
                     <Button
                         type="submit"
                         disabled={saving}

@@ -49,7 +49,7 @@ A "pixel terminal" on graph paper:
 
 ## Development
 
-Requires Node 24 and npm 11. Create `.env.local` with `MONGODB_URI`, `GITHUB_ID`, `GITHUB_SECRET`, `ADMIN_GITHUB_ID`, `NEXT_PUBLIC_ADMIN_GITHUB_ID`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `KUDOS_SECRET`, `UNSPLASH_ACCESS_KEY` and `UNSPLASH_USERNAME`.
+Requires Node 26 and npm 11. Create `.env.local` with `MONGODB_URI`, `GITHUB_ID`, `GITHUB_SECRET`, `ADMIN_GITHUB_ID`, `NEXT_PUBLIC_ADMIN_GITHUB_ID`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `KUDOS_SECRET`, `UNSPLASH_ACCESS_KEY` and `UNSPLASH_USERNAME`.
 
 ```bash
 npm ci

@@ -91,6 +91,15 @@ describe('mongodb client', () => {
         expect(mongo.connect).toHaveBeenCalledTimes(1)
     })
 
+    it('gives up on every connect attempt well inside the 10 s function limit', async () => {
+        const { CLIENT_OPTIONS, CONNECT_RETRY_DELAYS_MS } = await load()
+        const attempts = CONNECT_RETRY_DELAYS_MS.length + 1
+        const worstCase =
+            attempts * CLIENT_OPTIONS.serverSelectionTimeoutMS +
+            CONNECT_RETRY_DELAYS_MS.reduce((sum, ms) => sum + ms, 0)
+        expect(worstCase).toBeLessThanOrEqual(7000)
+    })
+
     it('raises the missing-URI error at first use', async () => {
         delete process.env.MONGODB_URI
         const mod = await load()

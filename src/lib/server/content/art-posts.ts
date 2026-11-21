@@ -57,15 +57,16 @@ export const getArtPostBySlug = unstable_cache(
     { tags: [CACHE_TAG] }
 )
 /**
- * Whether `/l/<slug>` can show anything: a Project with this slug exists. The
- * proxy uses this to answer a slug that matches nothing with the real 404 page.
+ * Every Project slug: the addresses `/l/<slug>` can show, in one query. The
+ * proxy keeps this list for a few minutes and answers any other slug with the
+ * real 404 page.
  */
-export async function artPostPageExists(slug: string): Promise<boolean> {
+export async function listArtPostPageSlugs(): Promise<string[]> {
     const db = await getDb()
-    const doc = await db
-        .collection('dirart')
-        .findOne({ slug }, { projection: { _id: 1 } })
-    return doc !== null
+    const slugs: unknown[] = await db
+        .collection(ART_POST_COLLECTION)
+        .distinct('slug')
+    return slugs.filter((slug): slug is string => typeof slug === 'string')
 }
 
 function artPostFields(input: unknown): Partial<ArtPost> {

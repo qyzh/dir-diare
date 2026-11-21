@@ -16,9 +16,9 @@ import {
 } from '../../shared/content-validation'
 import {
     countPostsWithTag,
+    findPublishedTagNames,
     getPublishedPostsWithTag,
     getPublishedTagNames,
-    hasPublishedPostWithTag,
     renamePostTag,
     type Post,
 } from './posts'
@@ -57,28 +57,32 @@ export const getTagById = unstable_cache(
     { tags: [CACHE_TAG] }
 )
 
-/**
- * A Tag page exists only while a published Post carries the Tag, the same rule
- * the page applies. The proxy uses this to answer an empty or unknown Tag with
- * the real 404 page.
- */
-export async function tagPageExists(slug: string): Promise<boolean> {
-    const tagDoc = await getDocumentByField<Tag>('dirtags', 'slug', slug)
-    if (!tagDoc) return false
-    return hasPublishedPostWithTag(tagDoc.name)
+/** A Tag page exists only while a published Post carries the Tag. */
+function tagsWithPages(tags: Tag[], publishedNames: string[]): Tag[] {
+    const carried = new Set(publishedNames)
+    return tags.filter((tag) => carried.has(tag.name))
 }
 
-/**
- * Tags that have a page, in name order. A Tag page exists while a published
- * Post carries the Tag, the same rule as `tagPageExists`.
- */
+/** Tags that have a page, in name order. */
 export async function getTagsWithPublishedPosts(): Promise<Tag[]> {
     const [tags, names] = await Promise.all([
         getAllTags(),
         getPublishedTagNames(),
     ])
-    const carried = new Set(names)
-    return tags.filter((tag) => carried.has(tag.name))
+    return tagsWithPages(tags, names)
+}
+
+/**
+ * Slugs of every Tag that has a page, read straight from storage (the proxy
+ * cannot use the cached reads). The proxy keeps this list for a few minutes
+ * and answers any other Tag with the real 404 page.
+ */
+export async function listTagPageSlugs(): Promise<string[]> {
+    const [tags, names] = await Promise.all([
+        getAllDocuments<Tag>('dirtags', 'name', 1),
+        findPublishedTagNames(),
+    ])
+    return tagsWithPages(tags, names).map((tag) => tag.slug)
 }
 
 /** A Tag and its published Posts, or null when the Tag has no page. */

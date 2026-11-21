@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ObjectId } from 'mongodb'
-import { artPostPageExists } from './art-posts'
+import { listArtPostPageSlugs } from './art-posts'
 
 const db = vi.hoisted(() => {
-    const collection = { findOne: vi.fn() }
+    const collection = { distinct: vi.fn() }
     return { collection, getCollection: vi.fn(() => collection) }
 })
 
@@ -14,18 +13,14 @@ vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }))
 
 beforeEach(() => {
     vi.clearAllMocks()
-    db.collection.findOne.mockResolvedValue(null)
+    db.collection.distinct.mockResolvedValue([])
 })
 
-describe('Project page existence', () => {
-    it('exists only for a stored slug', async () => {
-        expect(await artPostPageExists('missing')).toBe(false)
-        db.collection.findOne.mockResolvedValueOnce({ _id: new ObjectId() })
-        expect(await artPostPageExists('ukbook')).toBe(true)
+describe('Project page addresses', () => {
+    it('lists every stored slug in one query', async () => {
+        db.collection.distinct.mockResolvedValueOnce(['ukbook', null, 'kiln'])
+        expect(await listArtPostPageSlugs()).toEqual(['ukbook', 'kiln'])
         expect(db.getCollection).toHaveBeenCalledWith('dirart')
-        expect(db.collection.findOne).toHaveBeenLastCalledWith(
-            { slug: 'ukbook' },
-            { projection: { _id: 1 } }
-        )
+        expect(db.collection.distinct).toHaveBeenCalledWith('slug')
     })
 })
