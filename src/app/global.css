@@ -2419,11 +2419,31 @@ pre {
     outline: 1px solid var(--color-accent);
     outline-offset: 3px;
 }
+.toc-rail-sign {
+    display: inline-block;
+    transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+.toc-rail[data-want='open'] .toc-rail-sign {
+    transform: rotate(180deg);
+}
 .toc-rail-sign::before {
     content: '+';
 }
-.toc-rail[open] .toc-rail-sign::before {
+.toc-rail[data-want='open'] .toc-rail-sign::before {
     content: '\2212';
+}
+/* The terminal print (rows typed in, erased bottom-up on close) runs from
+   script in article/use-toc-print.ts. data-want is the target state, set on
+   click so the sign reacts at once; the caret only shows while it blinks. */
+.toc-rail-caret {
+    position: absolute;
+    right: 0;
+    bottom: 7px;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--color-accent);
+    opacity: 0;
+    pointer-events: none;
 }
 .toc-rail-item {
     --toc-top: var(--color-line);
@@ -2496,7 +2516,8 @@ pre {
     color: var(--color-text-bright);
 }
 @media (prefers-reduced-motion: reduce) {
-    .toc-rail-link {
+    .toc-rail-link,
+    .toc-rail-sign {
         transition: none;
     }
 }
