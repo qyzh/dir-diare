@@ -6,6 +6,7 @@ import { Delete02Icon } from '@hugeicons/core-free-icons'
 interface RowQuickActionsProps {
     onPublish?: () => void | Promise<void>
     onDraft?: () => void | Promise<void>
+    onDownload?: () => void | Promise<void>
     onDelete?: () => void | Promise<void>
     disabled?: boolean
 }
@@ -21,6 +22,7 @@ const textButton =
 export default function RowQuickActions({
     onPublish,
     onDraft,
+    onDownload,
     onDelete,
     disabled = false,
 }: RowQuickActionsProps) {
@@ -44,6 +46,16 @@ export default function RowQuickActions({
                     onClick={() => void onDraft()}
                 >
                     Move to draft
+                </button>
+            )}
+            {onDownload && (
+                <button
+                    type="button"
+                    disabled={disabled}
+                    className={textButton}
+                    onClick={() => void onDownload()}
+                >
+                    Download .md
                 </button>
             )}
             {onDelete && (

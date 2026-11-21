@@ -4,6 +4,11 @@ import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
 import { File01Icon } from '@hugeicons/core-free-icons'
 import type { Post } from '@/lib/server/content/posts'
+import { downloadTextFile } from '@/lib/client/download-text'
+import {
+    postMarkdownFilename,
+    postToMarkdown,
+} from '@/lib/shared/post-markdown'
 import Button from '@/components/ui/button'
 import AdminShell from '../_components/shell/AdminShell'
 import ContentListPanel from '../_components/list/ContentListPanel'
@@ -76,6 +81,10 @@ export default function PostsManagePage() {
             change.success
         )
     }
+
+    // The list returns whole posts, so the file is built from the saved post.
+    const downloadPost = (post: Post) =>
+        downloadTextFile(postMarkdownFilename(post), postToMarkdown(post))
 
     const live = posts.filter((p) => p.status === 'published').length
     const drafts = posts.length - live
@@ -170,6 +179,7 @@ export default function PostsManagePage() {
                                             ? () => mutateStatus(post, 'draft')
                                             : undefined
                                     }
+                                    onDownload={() => downloadPost(post)}
                                     onDelete={() =>
                                         actions.requestDelete({
                                             id: post._id,
