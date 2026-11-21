@@ -29,6 +29,27 @@ export function insertText(
     }
 }
 
+/**
+ * The part of `after` that differs from `before`, found from the common
+ * prefix and suffix. `after.slice(start, end)` is the new text; a pure
+ * deletion gives `start === end`. Identical texts give an empty range at the
+ * end. When the edit is ambiguous (`aa` to `aaa`) the change is placed at the
+ * end, which is where a writer would have typed it.
+ */
+export function changedRange(before: string, after: string): TextSelection {
+    const shortest = Math.min(before.length, after.length)
+    let prefix = 0
+    while (prefix < shortest && before[prefix] === after[prefix]) prefix++
+    let suffix = 0
+    while (
+        suffix < shortest - prefix &&
+        before[before.length - 1 - suffix] === after[after.length - 1 - suffix]
+    ) {
+        suffix++
+    }
+    return { start: prefix, end: after.length - suffix }
+}
+
 /** Adds `snippet` on its own line at the end, for when no textarea is shown. */
 export function appendText(text: string, snippet: string): string {
     const separator = text.endsWith('\n') ? '' : '\n'

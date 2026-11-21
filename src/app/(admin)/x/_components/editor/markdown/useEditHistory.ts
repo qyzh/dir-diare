@@ -8,6 +8,7 @@ import {
     undo,
     type EditHistory,
 } from './editHistory'
+import { changedRange, type TextSelection } from './textEdits'
 
 /** Keystrokes closer together than this become one undo step. */
 const GROUP_MS = 400
@@ -15,8 +16,16 @@ const GROUP_MS = 400
 /**
  * Connects the undo history to a controlled textarea. `track` groups typing
  * into one entry; `commit` records at once (before a toolbar edit).
+ *
+ * `onRestore` is told where the caret belongs after an undo or redo (the end
+ * of the text that changed), because setting a new `value` on a textarea
+ * throws the caret to the very end.
  */
-export function useEditHistory(value: string, onChange: (v: string) => void) {
+export function useEditHistory(
+    value: string,
+    onChange: (v: string) => void,
+    onRestore?: (selection: TextSelection) => void
+) {
     const history = useRef<EditHistory>(startHistory(value))
     const pending = useRef<ReturnType<typeof setTimeout> | null>(null)
     // Set by undo/redo; the next typed change is not recorded.
@@ -57,9 +66,13 @@ export function useEditHistory(value: string, onChange: (v: string) => void) {
             history.current = result.history
             if (result.text === null) return
             skipNext.current = true
+            if (onRestore) {
+                const { end } = changedRange(value, result.text)
+                onRestore({ start: end, end })
+            }
             onChange(result.text)
         },
-        [onChange]
+        [onChange, onRestore, value]
     )
 
     const undoEdit = useCallback(() => {

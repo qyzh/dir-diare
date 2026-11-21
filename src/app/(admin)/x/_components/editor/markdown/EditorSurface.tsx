@@ -1,4 +1,4 @@
-import type { ChangeEvent, KeyboardEvent, RefObject } from 'react'
+import type { ChangeEvent, KeyboardEvent, ReactNode, RefObject } from 'react'
 import FormattingToolbar, { type ToolbarHandlers } from './FormattingToolbar'
 import MarkdownPreview from './MarkdownPreview'
 
@@ -8,6 +8,11 @@ interface EditorSurfaceProps extends ToolbarHandlers {
     /** Inline sits in the form; focus fills the screen. */
     variant: 'inline' | 'focus'
     tab: EditorTab
+    /**
+     * The tabs and image buttons. Shown above the toolbar, and pinned with it
+     * in the inline variant.
+     */
+    header: ReactNode
     value: string
     /** Given only to the surface the writer can see. */
     textareaRef?: RefObject<HTMLTextAreaElement | null>
@@ -18,10 +23,15 @@ interface EditorSurfaceProps extends ToolbarHandlers {
     placeholder?: string
 }
 
-/** The toolbar and textarea while writing, or the rendered preview. */
+/**
+ * The header and toolbar with the textarea while writing, or the header with
+ * the rendered preview. Inline, the header and toolbar rows pin to the top of
+ * the screen under the editor page's top bar while the editor is in view.
+ */
 export default function EditorSurface({
     variant,
     tab,
+    header,
     value,
     textareaRef,
     onTextChange,
@@ -33,21 +43,39 @@ export default function EditorSurface({
 }: EditorSurfaceProps) {
     const isFocus = variant === 'focus'
 
-    if (tab === 'preview') {
-        return isFocus ? (
-            <div className="flex flex-1 justify-center overflow-auto">
-                {/* Extra side pad so annotation arrows can overrun the measure */}
-                <div className="w-full max-w-[740px] px-16 py-12 sm:px-20">
-                    <MarkdownPreview value={value} />
-                </div>
-            </div>
+    // `top` follows the top bar, whose height EditorLayout publishes because
+    // it wraps on narrow screens. z-20 keeps it under that bar (z-30). No
+    // ancestor between here and the page may set overflow, or sticky stops
+    // working without any error.
+    const pinned = (content: ReactNode) =>
+        isFocus ? (
+            content
         ) : (
-            <div
-                className="overflow-x-auto px-10 py-5 sm:px-14"
-                style={{ minHeight: `${rows * 1.5}rem` }}
-            >
-                <MarkdownPreview value={value} />
+            <div className="sticky top-[var(--editor-bar-h,52px)] z-20 bg-bg">
+                {content}
             </div>
+        )
+
+    if (tab === 'preview') {
+        return (
+            <>
+                {pinned(header)}
+                {isFocus ? (
+                    <div className="flex flex-1 justify-center overflow-auto">
+                        {/* Extra side pad so annotation arrows can overrun the measure */}
+                        <div className="w-full max-w-[740px] px-16 py-12 sm:px-20">
+                            <MarkdownPreview value={value} />
+                        </div>
+                    </div>
+                ) : (
+                    <div
+                        className="overflow-x-auto px-10 py-5 sm:px-14"
+                        style={{ minHeight: `${rows * 1.5}rem` }}
+                    >
+                        <MarkdownPreview value={value} />
+                    </div>
+                )}
+            </>
         )
     }
 
@@ -71,10 +99,15 @@ export default function EditorSurface({
 
     return (
         <>
-            <FormattingToolbar
-                {...toolbar}
-                className={isFocus ? 'shrink-0 px-5' : ''}
-            />
+            {pinned(
+                <>
+                    {header}
+                    <FormattingToolbar
+                        {...toolbar}
+                        className={isFocus ? 'shrink-0 px-5' : ''}
+                    />
+                </>
+            )}
             {isFocus ? (
                 <div className="flex flex-1 justify-center overflow-auto">
                     {textarea}
