@@ -2,6 +2,7 @@
 
 import {
     useEffect,
+    useLayoutEffect,
     useRef,
     useState,
     type FormEvent,
@@ -72,7 +73,24 @@ export default function EditorLayout({
     const [confirmOpen, setConfirmOpen] = useState(false)
     const [deleting, setDeleting] = useState(false)
     const formRef = useRef<HTMLFormElement>(null)
+    const barRef = useRef<HTMLDivElement>(null)
     const [drawerOpen, setDrawerOpen] = useState(true)
+
+    // The top bar wraps onto more rows on narrow screens, so its height is
+    // measured and shared as --editor-bar-h. Things that stick below it (the
+    // Markdown editor's toolbar) read it for their `top`. Set on the form
+    // directly so a resize never re-renders the editor.
+    useLayoutEffect(() => {
+        const form = formRef.current
+        const bar = barRef.current
+        if (!form || !bar) return
+        const publish = () =>
+            form.style.setProperty('--editor-bar-h', `${bar.offsetHeight}px`)
+        publish()
+        const observer = new ResizeObserver(publish)
+        observer.observe(bar)
+        return () => observer.disconnect()
+    }, [])
 
     useEffect(() => {
         if (localStorage.getItem(DRAWER_KEY) === 'closed') setDrawerOpen(false)
@@ -136,7 +154,10 @@ export default function EditorLayout({
             onSubmit={onSubmit}
             className="flex min-w-0 flex-1 flex-col"
         >
-            <div className="sticky top-0 z-30 flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line/60 bg-bg/95 px-4 py-2 backdrop-blur sm:px-6">
+            <div
+                ref={barRef}
+                className="sticky top-0 z-30 flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line/60 bg-bg/95 px-4 py-2 backdrop-blur sm:px-6"
+            >
                 <div className="flex min-w-0 items-center gap-4">
                     <Link
                         href={backHref}
