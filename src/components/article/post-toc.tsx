@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTocPrint } from './use-toc-print'
 
 interface Heading {
     id: string
@@ -11,6 +12,7 @@ interface Heading {
 export default function PostTOC() {
     const [headings, setHeadings] = useState<Heading[]>([])
     const [activeId, setActiveId] = useState<string>('')
+    const { detailsRef, navRef, onSummaryClick, onToggle } = useTocPrint()
 
     useEffect(() => {
         let observer: IntersectionObserver | undefined
@@ -58,8 +60,15 @@ export default function PostTOC() {
     const activeIndex = headings.findIndex((h) => h.id === activeId)
 
     return (
-        <details className="toc-rail mt-6 border-b border-dashed border-line pb-4">
-            <summary className="flex cursor-pointer select-none list-none items-center gap-2 py-1 [&::-webkit-details-marker]:hidden">
+        <details
+            ref={detailsRef}
+            onToggle={onToggle}
+            className="toc-rail mt-6 border-b border-dashed border-line pb-4"
+        >
+            <summary
+                onClick={onSummaryClick}
+                className="flex cursor-pointer select-none list-none items-center gap-2 py-1 [&::-webkit-details-marker]:hidden"
+            >
                 <span
                     className="text-[24px] leading-none text-accent"
                     style={{ fontFamily: 'var(--font-reenie-beanie), cursive' }}
@@ -83,7 +92,11 @@ export default function PostTOC() {
                     className="toc-rail-sign w-[18px] text-center text-[13px] text-text-muted"
                 />
             </summary>
-            <nav aria-label="Table of contents" className="mt-2.5">
+            <nav
+                ref={navRef}
+                aria-label="Table of contents"
+                className="relative mt-2.5"
+            >
                 <ol className="m-0 list-none p-0">
                     {headings.map((heading, index) => {
                         const state =
@@ -115,6 +128,9 @@ export default function PostTOC() {
                         )
                     })}
                 </ol>
+                <span aria-hidden="true" className="toc-rail-caret">
+                    ▌
+                </span>
             </nav>
         </details>
     )
