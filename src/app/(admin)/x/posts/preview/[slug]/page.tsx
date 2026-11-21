@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { requireAdminSession } from '@/lib/server/auth/admin-auth'
+import { getViewer, requireAdminSession } from '@/lib/server/auth/admin-auth'
 import { getRelatedPosts, getVisiblePost } from '@/lib/server/content/posts'
 import PostRenderer from '@/components/article/post-renderer'
 import SiteShell from '@/components/shell/site-shell'
@@ -9,8 +9,10 @@ type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params
-    // The admin layout already guards the route; the title is the only thing read here.
-    const post = await getVisiblePost(slug, { isAdmin: true })
+    // Metadata can resolve beside the layout's guard, so it checks on its own:
+    // a draft title is read only for the admin.
+    const viewer = await getViewer()
+    const post = viewer.isAdmin ? await getVisiblePost(slug, viewer) : null
     return {
         title: post?.title ?? 'Preview',
         robots: { index: false, follow: false },

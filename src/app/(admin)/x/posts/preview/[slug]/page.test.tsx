@@ -5,6 +5,7 @@ import PostRenderer from '@/components/article/post-renderer'
 
 const mocks = vi.hoisted(() => ({
     requireAdminSession: vi.fn(),
+    getViewer: vi.fn(),
     getVisiblePost: vi.fn(),
     getRelatedPosts: vi.fn(),
     notFound: vi.fn(() => {
@@ -14,6 +15,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/server/auth/admin-auth', () => ({
     requireAdminSession: mocks.requireAdminSession,
+    getViewer: mocks.getViewer,
 }))
 vi.mock('@/lib/server/content/posts', () => ({
     getVisiblePost: mocks.getVisiblePost,
@@ -46,6 +48,7 @@ function findElement(
 beforeEach(() => {
     vi.clearAllMocks()
     mocks.getRelatedPosts.mockResolvedValue([])
+    mocks.getViewer.mockResolvedValue({ isAdmin: true })
 })
 
 describe('admin Post preview page', () => {
@@ -104,5 +107,15 @@ describe('admin Post preview page', () => {
         expect(await generateMetadata(params('nope'))).toMatchObject({
             title: 'Preview',
         })
+    })
+
+    it('never reads a draft title for a non-admin viewer', async () => {
+        mocks.getViewer.mockResolvedValue({ isAdmin: false })
+        mocks.getVisiblePost.mockResolvedValue({ title: 'Secret draft' })
+        expect(await generateMetadata(params('wip'))).toEqual({
+            title: 'Preview',
+            robots: { index: false, follow: false },
+        })
+        expect(mocks.getVisiblePost).not.toHaveBeenCalled()
     })
 })
