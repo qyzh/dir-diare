@@ -606,11 +606,6 @@
     --tabs-pill-bg: var(--color-bg-hover);
     --tabs-text-muted: var(--color-text-dim);
     --tabs-text-active: var(--color-accent);
-    --toggle-dur: 350ms;
-    --toggle-travel: 14px;
-    --toggle-ov1: 1px;
-    --toggle-ov2: 0px;
-    --toggle-ease: cubic-bezier(0.34, 1.35, 0.64, 1);
     --toast-open: 350ms;
     --toast-close: 250ms;
     --toast-distance: 16px;
@@ -681,52 +676,6 @@
     will-change: transform, width;
     z-index: 0;
     pointer-events: none;
-}
-
-/* t-toggle — double-bounce thumb */
-.t-toggle {
-    transition: background var(--duration-quick) var(--ease-smooth-out);
-}
-.t-toggle-thumb {
-    translate: 0 0;
-    will-change: translate;
-}
-.t-toggle[data-on='true'] .t-toggle-thumb {
-    translate: var(--toggle-travel) 0;
-}
-.t-toggle.is-init[data-on='true'] .t-toggle-thumb {
-    animation: t-toggle-on var(--toggle-dur) var(--toggle-ease) both;
-}
-.t-toggle.is-init[data-on='false'] .t-toggle-thumb {
-    animation: t-toggle-off var(--toggle-dur) var(--toggle-ease) both;
-}
-@keyframes t-toggle-on {
-    0% {
-        translate: 0 0;
-    }
-    55% {
-        translate: calc(var(--toggle-travel) + var(--toggle-ov1)) 0;
-    }
-    80% {
-        translate: calc(var(--toggle-travel) - var(--toggle-ov2)) 0;
-    }
-    100% {
-        translate: var(--toggle-travel) 0;
-    }
-}
-@keyframes t-toggle-off {
-    0% {
-        translate: var(--toggle-travel) 0;
-    }
-    55% {
-        translate: calc(0px - var(--toggle-ov1)) 0;
-    }
-    80% {
-        translate: var(--toggle-ov2) 0;
-    }
-    100% {
-        translate: 0 0;
-    }
 }
 
 /* t-tilt — card hover tilt */
@@ -984,9 +933,6 @@
     .t-tabs-pill,
     .t-tab {
         transition: none !important;
-    }
-    .t-toggle-thumb {
-        animation: none !important;
     }
     .t-tilt-card {
         transform: none !important;
