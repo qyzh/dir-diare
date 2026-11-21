@@ -8,18 +8,18 @@ import Button from '@/components/ui/button'
 import { SUMMARY_PREVIEW_LENGTH } from '@/lib/shared/constants'
 import { toSlug } from '@/lib/shared/slug'
 import { wordCount } from '@/lib/shared/text-stats'
-import type { PostCitation } from '@/lib/server/content/posts'
+import { normalizeCitations } from '@/lib/shared/citations'
 import { downloadTextFile } from '@/lib/client/download-text'
 import {
     postMarkdownFilename,
     postToMarkdown,
     type PostMarkdownSource,
 } from '@/lib/shared/post-markdown'
-import CitationEditor from '../editor/CitationEditor'
 import EditorLayout, { DrawerField } from '../editor/EditorLayout'
 import { inputClassName } from '../ui/formStyles'
 import MarkdownEditor from '../editor/markdown/MarkdownEditor'
 import { browserDrafts } from '../editor/markdown/draftStore'
+import SourcesSection from '../editor/SourcesSection'
 import TagPicker from '../editor/TagPicker'
 import SegmentedControl from '../ui/SegmentedControl'
 import {
@@ -48,7 +48,8 @@ interface PostFormProps {
 
 /**
  * Create and edit share this form: title and text in the middle, everything
- * else (status, tags, summary, dates, reference) in the details drawer.
+ * else (status, tags, summary, dates) in the details drawer. Sources sit under the
+ * text, with a pointer to them in the drawer.
  */
 export default function PostForm({
     slug,
@@ -81,6 +82,25 @@ export default function PostForm({
     const summaryLen = values.summary.length
 
     const published = values.status === 'published'
+
+    // Sources with something filled in; blank cards don't count.
+    const sourceCount = normalizeCitations(values.citation).length
+    // The drawer's pointer: bring the Sources section into view and put the
+    // cursor in it (its first control is "Add source").
+    const jumpToSources = () => {
+        const section = document.getElementById('post-sources')
+        if (!section) return
+        const reduceMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+        ).matches
+        section.scrollIntoView({
+            behavior: reduceMotion ? 'auto' : 'smooth',
+            block: 'start',
+        })
+        section
+            .querySelector<HTMLElement>('button, input, textarea')
+            ?.focus({ preventScroll: true })
+    }
 
     const titleSlug = toSlug(values.title)
     // The address a save would give the post; an untouched slug stays as saved.
@@ -287,11 +307,21 @@ export default function PostForm({
                         />
                     </DrawerField>
 
-                    <DrawerField label="Reference">
-                        <CitationEditor
-                            value={values.citation}
-                            onChange={(c) => set('citation', c)}
-                        />
+                    <DrawerField label="Sources">
+                        <div className="flex items-center justify-between gap-3 border border-line bg-bg px-3 py-2.5 text-[13px] text-text-main">
+                            <span>
+                                {sourceCount === 0
+                                    ? 'None'
+                                    : `${sourceCount} ${sourceCount === 1 ? 'source' : 'sources'}`}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={jumpToSources}
+                                className="cursor-pointer py-1.5 text-xs text-text-dim underline underline-offset-2 transition-colors hover:text-accent"
+                            >
+                                Edit below ↓
+                            </button>
+                        </div>
                     </DrawerField>
 
                     {!isNew && (
@@ -365,6 +395,12 @@ export default function PostForm({
                     {readingTime} min read
                 </p>
             </div>
+
+            <SourcesSection
+                id="post-sources"
+                value={values.citation}
+                onChange={(c) => set('citation', c)}
+            />
         </EditorLayout>
     )
 }
