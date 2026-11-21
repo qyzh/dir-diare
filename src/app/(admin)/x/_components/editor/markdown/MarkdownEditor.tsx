@@ -253,10 +253,46 @@ export default function MarkdownEditor({
         />
     )
 
+    const inlineHeaderSlot = (
+        <div className="ml-auto flex items-center gap-0 pr-1">
+            <span className="pr-3 font-mono text-[9px] text-line">
+                markdown
+            </span>
+            <button
+                type="button"
+                title="Focus mode (Esc to exit)"
+                onClick={() => setIsFocusMode(true)}
+                className="mr-1 flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
+            >
+                <HugeiconsIcon icon={Maximize01Icon} size={12} />
+            </button>
+        </div>
+    )
+
+    const focusHeaderSlot = (
+        <>
+            <div className="flex-1" />
+            <span className="mr-4 font-mono text-[9px] text-line">
+                {wc} words · {charCount} chars
+            </span>
+            <button
+                type="button"
+                onClick={() => setIsFocusMode(false)}
+                title="Exit focus mode (Esc)"
+                className="flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
+            >
+                <HugeiconsIcon icon={Minimize01Icon} size={12} />
+            </button>
+        </>
+    )
+
     const surface = (variant: 'inline' | 'focus') => (
         <EditorSurface
             variant={variant}
             tab={tab}
+            header={header(
+                variant === 'inline' ? inlineHeaderSlot : focusHeaderSlot
+            )}
             value={value}
             // Only the visible textarea owns the ref; sharing it would leave
             // the ref empty after focus mode closes.
@@ -277,22 +313,6 @@ export default function MarkdownEditor({
     return (
         <>
             <div className="flex flex-col border border-line bg-bg-card">
-                {header(
-                    <div className="ml-auto flex items-center gap-0 pr-1">
-                        <span className="pr-3 font-mono text-[9px] text-line">
-                            markdown
-                        </span>
-                        <button
-                            type="button"
-                            title="Focus mode (Esc to exit)"
-                            onClick={() => setIsFocusMode(true)}
-                            className="mr-1 flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
-                        >
-                            <HugeiconsIcon icon={Maximize01Icon} size={12} />
-                        </button>
-                    </div>
-                )}
-
                 <input
                     ref={fileInputRef}
                     type="file"
@@ -364,25 +384,6 @@ export default function MarkdownEditor({
                 typeof document !== 'undefined' &&
                 createPortal(
                     <div className="fixed inset-0 z-[9999] flex flex-col bg-bg">
-                        {header(
-                            <>
-                                <div className="flex-1" />
-                                <span className="mr-4 font-mono text-[9px] text-line">
-                                    {wc} words · {charCount} chars
-                                </span>
-                                <button
-                                    type="button"
-                                    onClick={() => setIsFocusMode(false)}
-                                    title="Exit focus mode (Esc)"
-                                    className="flex items-center cursor-pointer border border-line rounded-[3px] bg-transparent p-1.5 text-text-dim transition-colors duration-150 hover:border-accent hover:text-accent"
-                                >
-                                    <HugeiconsIcon
-                                        icon={Minimize01Icon}
-                                        size={12}
-                                    />
-                                </button>
-                            </>
-                        )}
                         {surface('focus')}
                         {uploadError && (
                             <p className="mx-6 my-2 font-mono text-[11px] text-danger">
