@@ -1,23 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 
-const checks = vi.hoisted(() => ({
-    tagPageExists: vi.fn(),
-    postPageExists: vi.fn(),
-    artPostPageExists: vi.fn(),
+const lists = vi.hoisted(() => ({
+    listTagPageSlugs: vi.fn(),
+    listPostPageSlugs: vi.fn(),
+    listArtPostPageSlugs: vi.fn(),
 }))
 
 vi.mock('@/lib/server/content/tags', () => ({
-    tagPageExists: checks.tagPageExists,
+    listTagPageSlugs: lists.listTagPageSlugs,
 }))
 vi.mock('@/lib/server/content/posts', () => ({
-    postPageExists: checks.postPageExists,
+    listPostPageSlugs: lists.listPostPageSlugs,
 }))
 vi.mock('@/lib/server/content/art-posts', () => ({
-    artPostPageExists: checks.artPostPageExists,
+    listArtPostPageSlugs: lists.listArtPostPageSlugs,
 }))
 
-import { forgetKnownPages, proxy } from './proxy'
+import {
+    CHECK_TIMEOUT_MS,
+    LIST_TTL_MS,
+    RELOAD_GAP_MS,
+    forgetKnownPages,
+    proxy,
+} from './proxy'
 
 const request = (path: string) =>
     new NextRequest(`https://dir-diare.test${path}`)
@@ -25,48 +31,53 @@ const request = (path: string) =>
 const rewrite = (response: Response) =>
     response.headers.get('x-middleware-rewrite')
 
+const START = new Date('2026-11-21T00:00:00Z').getTime()
+
 beforeEach(() => {
     vi.clearAllMocks()
     forgetKnownPages()
-    checks.tagPageExists.mockResolvedValue(true)
-    checks.postPageExists.mockResolvedValue(true)
-    checks.artPostPageExists.mockResolvedValue(true)
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    vi.setSystemTime(START)
+    lists.listTagPageSlugs.mockResolvedValue(['used'])
+    lists.listPostPageSlugs.mockResolvedValue(['used'])
+    lists.listArtPostPageSlugs.mockResolvedValue(['used'])
 })
 
 afterEach(() => {
     vi.useRealTimers()
 })
 
+/** Moves the clock past the reload gap, so the next unknown key reloads. */
+const pastReloadGap = () => vi.setSystemTime(Date.now() + RELOAD_GAP_MS + 1)
+
 describe('detail page 404 proxy', () => {
     const routes = [
-        ['tag', '/w/tags', checks.tagPageExists],
-        ['post', '/w', checks.postPageExists],
-        ['project', '/l', checks.artPostPageExists],
+        ['tag', '/w/tags', lists.listTagPageSlugs],
+        ['post', '/w', lists.listPostPageSlugs],
+        ['project', '/l', lists.listArtPostPageSlugs],
     ] as const
 
-    for (const [name, base, check] of routes) {
+    for (const [name, base, list] of routes) {
         it(`lets an existing ${name} through`, async () => {
             const response = await proxy(request(`${base}/used`))
 
-            expect(check).toHaveBeenCalledWith('used')
+            expect(list).toHaveBeenCalledOnce()
             expect(response.status).toBe(200)
             expect(rewrite(response)).toBeNull()
         })
 
         it(`rewrites a missing ${name} to a real 404 page`, async () => {
-            check.mockResolvedValue(false)
             const response = await proxy(request(`${base}/nope`))
 
-            expect(check).toHaveBeenCalledWith('nope')
             expect(response.status).toBe(404)
             expect(rewrite(response)).toContain('/_not-found')
         })
 
-        it(`passes a ${name} through when the check fails`, async () => {
+        it(`passes a ${name} through when the list cannot be read`, async () => {
             const error = vi
                 .spyOn(console, 'error')
                 .mockImplementation(() => {})
-            check.mockRejectedValue(new Error('database unreachable'))
+            list.mockRejectedValue(new Error('database unreachable'))
             const response = await proxy(request(`${base}/any`))
 
             expect(response.status).toBe(200)
@@ -76,41 +87,36 @@ describe('detail page 404 proxy', () => {
         })
     }
 
-    it('checks a tag, never a post, for a tag path', async () => {
+    it('reads the tag list, never the post list, for a tag path', async () => {
         await proxy(request('/w/tags/used'))
-        expect(checks.tagPageExists).toHaveBeenCalledWith('used')
-        expect(checks.postPageExists).not.toHaveBeenCalled()
+        expect(lists.listTagPageSlugs).toHaveBeenCalled()
+        expect(lists.listPostPageSlugs).not.toHaveBeenCalled()
     })
 
-    it('answers a bare /w/tags through the post check', async () => {
-        checks.postPageExists.mockResolvedValue(false)
+    it('answers a bare /w/tags through the post list', async () => {
         const response = await proxy(request('/w/tags'))
 
-        expect(checks.postPageExists).toHaveBeenCalledWith('tags')
-        expect(checks.tagPageExists).not.toHaveBeenCalled()
+        expect(lists.listPostPageSlugs).toHaveBeenCalled()
+        expect(lists.listTagPageSlugs).not.toHaveBeenCalled()
         expect(response.status).toBe(404)
     })
 
     it('accepts a trailing slash', async () => {
-        checks.tagPageExists.mockResolvedValue(false)
-        const response = await proxy(request('/w/tags/nope/'))
-
-        expect(checks.tagPageExists).toHaveBeenCalledWith('nope')
-        expect(response.status).toBe(404)
+        expect((await proxy(request('/w/tags/used/'))).status).toBe(200)
+        expect((await proxy(request('/w/tags/nope/'))).status).toBe(404)
     })
 
-    it('checks the decoded key', async () => {
-        checks.tagPageExists.mockResolvedValue(false)
+    it('looks up the decoded key', async () => {
+        lists.listTagPageSlugs.mockResolvedValue(['two words'])
         const response = await proxy(request('/w/tags/two%20words'))
 
-        expect(checks.tagPageExists).toHaveBeenCalledWith('two words')
-        expect(response.status).toBe(404)
+        expect(response.status).toBe(200)
     })
 
     it('treats malformed encoding as not found', async () => {
         const response = await proxy(request('/w/tags/%E0%A4%A'))
 
-        expect(checks.tagPageExists).not.toHaveBeenCalled()
+        expect(lists.listTagPageSlugs).not.toHaveBeenCalled()
         expect(response.status).toBe(404)
     })
 
@@ -128,50 +134,120 @@ describe('detail page 404 proxy', () => {
             const response = await proxy(request(path))
             expect(response.status).toBe(200)
         }
-        expect(checks.tagPageExists).not.toHaveBeenCalled()
-        expect(checks.postPageExists).not.toHaveBeenCalled()
-        expect(checks.artPostPageExists).not.toHaveBeenCalled()
+        expect(lists.listTagPageSlugs).not.toHaveBeenCalled()
+        expect(lists.listPostPageSlugs).not.toHaveBeenCalled()
+        expect(lists.listArtPostPageSlugs).not.toHaveBeenCalled()
     })
 })
 
-describe('remembering pages that exist', () => {
-    it('skips the check for a page it found a moment ago', async () => {
-        await proxy(request('/w/hello'))
-        const again = await proxy(request('/w/hello'))
-
-        expect(checks.postPageExists).toHaveBeenCalledTimes(1)
-        expect(again.status).toBe(200)
+describe('keeping the list of pages', () => {
+    it('answers many pages from one read', async () => {
+        lists.listPostPageSlugs.mockResolvedValue(['a', 'b', 'c'])
+        for (const slug of ['a', 'b', 'c', 'a']) {
+            expect((await proxy(request(`/w/${slug}`))).status).toBe(200)
+        }
+        expect(lists.listPostPageSlugs).toHaveBeenCalledOnce()
     })
 
-    it('keeps pages of different kinds apart', async () => {
-        await proxy(request('/w/same'))
-        await proxy(request('/l/same'))
-
-        expect(checks.postPageExists).toHaveBeenCalledTimes(1)
-        expect(checks.artPostPageExists).toHaveBeenCalledTimes(1)
+    it('shares one read between requests that arrive together', async () => {
+        lists.listPostPageSlugs.mockResolvedValue(['a', 'b'])
+        const responses = await Promise.all([
+            proxy(request('/w/a')),
+            proxy(request('/w/b')),
+            proxy(request('/w/a')),
+        ])
+        expect(responses.map((r) => r.status)).toEqual([200, 200, 200])
+        expect(lists.listPostPageSlugs).toHaveBeenCalledOnce()
     })
 
-    it('never remembers a missing page, so a new one shows at once', async () => {
-        checks.postPageExists.mockResolvedValueOnce(false)
-        const before = await proxy(request('/w/new-post'))
-        const after = await proxy(request('/w/new-post'))
+    it('keeps the lists of different kinds apart', async () => {
+        await proxy(request('/w/used'))
+        await proxy(request('/l/used'))
 
-        expect(before.status).toBe(404)
-        expect(after.status).toBe(200)
-        expect(checks.postPageExists).toHaveBeenCalledTimes(2)
+        expect(lists.listPostPageSlugs).toHaveBeenCalledOnce()
+        expect(lists.listArtPostPageSlugs).toHaveBeenCalledOnce()
     })
 
-    it('checks again once the memory has expired', async () => {
-        vi.useFakeTimers()
-        vi.setSystemTime(new Date('2026-11-04T00:00:00Z'))
-        await proxy(request('/w/hello'))
+    it('reloads the list for an unknown key, so a new Post shows at once', async () => {
+        await proxy(request('/w/used'))
+        lists.listPostPageSlugs.mockResolvedValue(['used', 'new-post'])
+        pastReloadGap()
 
-        vi.setSystemTime(new Date('2026-11-04T00:04:59Z'))
-        await proxy(request('/w/hello'))
-        expect(checks.postPageExists).toHaveBeenCalledTimes(1)
+        const response = await proxy(request('/w/new-post'))
 
-        vi.setSystemTime(new Date('2026-11-04T00:05:01Z'))
-        await proxy(request('/w/hello'))
-        expect(checks.postPageExists).toHaveBeenCalledTimes(2)
+        expect(response.status).toBe(200)
+        expect(lists.listPostPageSlugs).toHaveBeenCalledTimes(2)
+    })
+
+    it('reloads at most once per gap, however many unknown keys arrive', async () => {
+        await proxy(request('/w/used'))
+        for (const slug of ['x1', 'x2', 'x3', 'x4']) {
+            expect((await proxy(request(`/w/${slug}`))).status).toBe(404)
+        }
+        expect(lists.listPostPageSlugs).toHaveBeenCalledOnce()
+
+        pastReloadGap()
+        await proxy(request('/w/x5'))
+        await proxy(request('/w/x6'))
+        expect(lists.listPostPageSlugs).toHaveBeenCalledTimes(2)
+    })
+
+    it('reads the list again once it has expired', async () => {
+        await proxy(request('/w/used'))
+
+        vi.setSystemTime(START + LIST_TTL_MS - 1)
+        await proxy(request('/w/used'))
+        expect(lists.listPostPageSlugs).toHaveBeenCalledOnce()
+
+        vi.setSystemTime(START + LIST_TTL_MS + 1)
+        await proxy(request('/w/used'))
+        expect(lists.listPostPageSlugs).toHaveBeenCalledTimes(2)
+    })
+
+    it('never keeps a failed read', async () => {
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+        lists.listPostPageSlugs.mockRejectedValueOnce(new Error('down'))
+        expect((await proxy(request('/w/nope'))).status).toBe(200)
+
+        expect((await proxy(request('/w/nope'))).status).toBe(404)
+        expect(lists.listPostPageSlugs).toHaveBeenCalledTimes(2)
+        error.mockRestore()
+    })
+})
+
+describe('a slow database', () => {
+    it('passes the request through after the time limit and keeps the late list', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        let finish: (keys: string[]) => void = () => {}
+        lists.listPostPageSlugs.mockReturnValueOnce(
+            new Promise<string[]>((resolve) => (finish = resolve))
+        )
+
+        const pending = proxy(request('/w/nope'))
+        await vi.advanceTimersByTimeAsync(CHECK_TIMEOUT_MS)
+        const response = await pending
+
+        expect(response.status).toBe(200)
+        expect(rewrite(response)).toBeNull()
+        expect(warn).toHaveBeenCalled()
+
+        finish(['used'])
+        await vi.advanceTimersByTimeAsync(0)
+        expect((await proxy(request('/w/nope'))).status).toBe(404)
+        expect((await proxy(request('/w/used'))).status).toBe(200)
+        expect(lists.listPostPageSlugs).toHaveBeenCalledOnce()
+        warn.mockRestore()
+    })
+
+    it('answers normally when the list arrives within the limit', async () => {
+        lists.listPostPageSlugs.mockReturnValueOnce(
+            new Promise<string[]>((resolve) =>
+                setTimeout(() => resolve(['used']), CHECK_TIMEOUT_MS - 100)
+            )
+        )
+        const pending = proxy(request('/w/nope'))
+        await vi.advanceTimersByTimeAsync(CHECK_TIMEOUT_MS - 100)
+
+        expect((await pending).status).toBe(404)
     })
 })

@@ -5,7 +5,7 @@ import {
     deleteTag,
     getTagPage,
     getTagsWithPublishedPosts,
-    tagPageExists,
+    listTagPageSlugs,
     updateTag,
 } from './tags'
 import { ContentConflictError } from '../../shared/content-validation'
@@ -121,22 +121,23 @@ describe('Tag identity: name and slug', () => {
     })
 })
 
-describe('Tag page existence', () => {
-    it('exists only while a published Post carries the Tag', async () => {
-        db.tagFindOne.mockResolvedValue(stored('Books', 'books'))
-        expect(await tagPageExists('books')).toBe(false)
-
-        db.postFindOne.mockResolvedValue({ _id: new ObjectId() })
-        expect(await tagPageExists('books')).toBe(true)
-        expect(db.postFindOne).toHaveBeenLastCalledWith(
-            { status: 'published', tags: 'Books' },
-            { projection: { _id: 1 } }
-        )
+describe('Tag page addresses', () => {
+    it('lists the slugs of Tags a published Post carries', async () => {
+        db.tagList.mockResolvedValue([
+            stored('Books', 'books'),
+            stored('Empty', 'empty', new ObjectId()),
+        ])
+        db.postDistinct.mockResolvedValue(['Books', 'Unknown'])
+        expect(await listTagPageSlugs()).toEqual(['books'])
+        expect(db.postDistinct).toHaveBeenCalledWith('tags', {
+            status: 'published',
+        })
     })
 
-    it('does not exist for an unknown slug', async () => {
-        expect(await tagPageExists('missing')).toBe(false)
-        expect(db.postFindOne).not.toHaveBeenCalled()
+    it('lists nothing while no published Post carries a Tag', async () => {
+        db.tagList.mockResolvedValue([stored('Books', 'books')])
+        db.postDistinct.mockResolvedValue([])
+        expect(await listTagPageSlugs()).toEqual([])
     })
 })
 

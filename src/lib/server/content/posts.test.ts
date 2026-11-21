@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ObjectId } from 'mongodb'
 import {
     getAllPublishedPosts,
-    hasPublishedPostWithTag,
+    listPostPageSlugs,
     postPageExists,
     getVisiblePost,
     getVisiblePosts,
@@ -21,6 +21,7 @@ const db = vi.hoisted(() => {
         find: vi.fn(() => cursor),
         findOne: vi.fn(),
         findOneAndUpdate: vi.fn(),
+        distinct: vi.fn(),
     }
     return { cursor, collection, getCollection: vi.fn(() => collection) }
 })
@@ -133,13 +134,10 @@ describe('Post page existence', () => {
         )
     })
 
-    it('finds a published Post that carries a tag name', async () => {
-        expect(await hasPublishedPostWithTag('Books')).toBe(false)
-        db.collection.findOne.mockResolvedValueOnce({ _id: new ObjectId() })
-        expect(await hasPublishedPostWithTag('Books')).toBe(true)
-        expect(db.collection.findOne).toHaveBeenLastCalledWith(
-            { status: 'published', tags: 'Books' },
-            { projection: { _id: 1 } }
-        )
+    it('lists every stored slug, draft or published, in one query', async () => {
+        db.collection.distinct.mockResolvedValueOnce(['hello', 'wip', null])
+        expect(await listPostPageSlugs()).toEqual(['hello', 'wip'])
+        expect(db.getCollection).toHaveBeenCalledWith('dirpost')
+        expect(db.collection.distinct).toHaveBeenCalledWith('slug')
     })
 })

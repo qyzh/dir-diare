@@ -173,6 +173,18 @@ export async function postPageExists(slug: string): Promise<boolean> {
     return doc !== null
 }
 
+/**
+ * Every Post slug, draft or published: the addresses `postPageExists` says
+ * yes to, in one query. The proxy keeps this list for a few minutes.
+ */
+export async function listPostPageSlugs(): Promise<string[]> {
+    const db = await getDb()
+    const slugs: unknown[] = await db
+        .collection(COLLECTION_NAME)
+        .distinct('slug')
+    return slugs.filter((slug): slug is string => typeof slug === 'string')
+}
+
 /** Whether a published Post has this slug; drafts do not count. */
 export async function isPublishedPost(slug: string): Promise<boolean> {
     const db = await getDb()
@@ -263,14 +275,20 @@ export const getPublishedPostsWithTag = unstable_cache(
     { tags: [CACHE_TAG] }
 )
 
+/**
+ * Every Tag name that at least one published Post carries, read straight from
+ * storage. `getPublishedTagNames` is the cached read for pages.
+ */
+export async function findPublishedTagNames(): Promise<string[]> {
+    const db = await getDb()
+    return db
+        .collection(COLLECTION_NAME)
+        .distinct('tags', { status: 'published' })
+}
+
 /** Every Tag name that at least one published Post carries. */
 export const getPublishedTagNames = unstable_cache(
-    async (): Promise<string[]> => {
-        const db = await getDb()
-        return db
-            .collection(COLLECTION_NAME)
-            .distinct('tags', { status: 'published' })
-    },
+    findPublishedTagNames,
     ['published-tag-names'],
     { tags: [CACHE_TAG] }
 )
@@ -279,18 +297,6 @@ export const getPublishedTagNames = unstable_cache(
 export async function countPostsWithTag(name: string): Promise<number> {
     const db = await getDb()
     return db.collection(COLLECTION_NAME).countDocuments({ tags: name })
-}
-
-/** Whether any published Post carries this tag name. */
-export async function hasPublishedPostWithTag(name: string): Promise<boolean> {
-    const db = await getDb()
-    const doc = await db
-        .collection(COLLECTION_NAME)
-        .findOne(
-            { status: 'published', tags: name },
-            { projection: { _id: 1 } }
-        )
-    return doc !== null
 }
 
 /** Rewrites a tag name on every Post that carries it, dropping duplicates. */
