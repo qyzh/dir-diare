@@ -1949,8 +1949,14 @@ pre {
 .cover-plate-img {
     animation: plate-develop 700ms steps(5, end) 200ms backwards;
 }
-.t-stagger:not(.is-shown) .cover-plate-img {
+.t-stagger:not(.is-shown) .cover-plate-img,
+.cover-plate-img[data-load='loading'] {
     animation-play-state: paused;
+}
+@media (scripting: none) {
+    .cover-plate-img[data-load='loading'] {
+        animation-play-state: running;
+    }
 }
 @keyframes plate-develop {
     from {
@@ -2398,6 +2404,55 @@ pre {
 .mdx-figure {
     grid-template-columns: minmax(0, 1fr);
 }
+
+/* Uploads (ui/managed-image.tsx): fade in once loaded, a quiet card colour
+   while waiting, and a tile (never the broken-image icon) on failure. */
+.img-fade {
+    transition: opacity var(--duration-fast) var(--ease-smooth-out);
+}
+.img-fade[data-load='loading'] {
+    opacity: 0;
+}
+@media (scripting: none) {
+    .img-fade[data-load='loading'] {
+        opacity: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .img-fade {
+        transition: none;
+    }
+}
+.mdx-plate:has(.img-fade[data-load='loading']) {
+    background-color: var(--color-bg-card);
+}
+.img-fail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 3rem;
+    overflow: hidden;
+    border: 1px dashed var(--color-line);
+    font-family: var(--font-courier-prime), 'Courier New', monospace;
+    font-size: 0.7rem;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--color-text-dim);
+}
+.img-fail__retry {
+    padding: 0 0.25rem;
+    font: inherit;
+    color: var(--color-text-mid);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+.img-fail__retry:hover,
+.img-fail__retry:focus-visible {
+    color: var(--color-accent);
+}
 .mdx-figure--fit {
     grid-template-columns: max-content;
 }
@@ -2419,11 +2474,31 @@ pre {
     outline: 1px solid var(--color-accent);
     outline-offset: 3px;
 }
+.toc-rail-sign {
+    display: inline-block;
+    transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+.toc-rail[data-want='open'] .toc-rail-sign {
+    transform: rotate(180deg);
+}
 .toc-rail-sign::before {
     content: '+';
 }
-.toc-rail[open] .toc-rail-sign::before {
+.toc-rail[data-want='open'] .toc-rail-sign::before {
     content: '\2212';
+}
+/* The terminal print (rows typed in, erased bottom-up on close) runs from
+   script in article/use-toc-print.ts. data-want is the target state, set on
+   click so the sign reacts at once; the caret only shows while it blinks. */
+.toc-rail-caret {
+    position: absolute;
+    right: 0;
+    bottom: 7px;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--color-accent);
+    opacity: 0;
+    pointer-events: none;
 }
 .toc-rail-item {
     --toc-top: var(--color-line);
@@ -2496,7 +2571,8 @@ pre {
     color: var(--color-text-bright);
 }
 @media (prefers-reduced-motion: reduce) {
-    .toc-rail-link {
+    .toc-rail-link,
+    .toc-rail-sign {
         transition: none;
     }
 }

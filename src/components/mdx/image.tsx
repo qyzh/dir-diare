@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import { ManagedImage } from '@/components/ui/managed-image'
 
 type ImageProps = {
     src?: string
@@ -12,6 +12,10 @@ type ImageProps = {
     height?: number
     priority?: boolean
     quality?: number
+    // Stamped on upload images by rehypeImageMeta (lib/shared/mdx.ts).
+    naturalWidth?: number | string
+    naturalHeight?: number | string
+    blurDataURL?: string
 }
 
 function normalizeImageSrc(src: string): string {
@@ -42,11 +46,18 @@ export default function AttractiveImage({
     height,
     priority,
     quality,
+    naturalWidth,
+    naturalHeight,
+    blurDataURL,
 }: ImageProps) {
     if (typeof src !== 'string' || !src.trim()) return null
     const normalizedSrc = normalizeImageSrc(src)
 
     const hasDims = Boolean(width && height)
+
+    // Real size from storage when known, so the box does not jump on load.
+    const knownWidth = Number(naturalWidth) || 1600
+    const knownHeight = Number(naturalHeight) || 1200
 
     const imgClass = 'block h-auto max-w-full'
 
@@ -58,9 +69,10 @@ export default function AttractiveImage({
                 className={`mdx-plate relative flex justify-center ${hasDims ? 'w-fit max-w-full' : 'w-full'}`}
             >
                 {hasDims ? (
-                    <Image
+                    <ManagedImage
                         src={normalizedSrc}
                         alt={alt || ''}
+                        blurDataURL={blurDataURL}
                         width={width!}
                         height={height!}
                         priority={priority}
@@ -72,11 +84,12 @@ export default function AttractiveImage({
                         }}
                     />
                 ) : (
-                    <Image
+                    <ManagedImage
                         src={normalizedSrc}
                         alt={alt || ''}
-                        width={1600}
-                        height={1200}
+                        width={knownWidth}
+                        height={knownHeight}
+                        blurDataURL={blurDataURL}
                         priority={priority}
                         quality={quality}
                         sizes="(max-width: 768px) 92vw, 700px"

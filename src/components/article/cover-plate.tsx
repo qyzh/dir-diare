@@ -1,4 +1,5 @@
-import Image from 'next/image'
+import { getImageMetaForSrc } from '@/lib/server/storage/images'
+import { ManagedImage } from '@/components/ui/managed-image'
 
 interface CoverPlateProps {
     src?: string | null
@@ -13,8 +14,9 @@ const CORNERS = ['tl', 'tr', 'bl', 'br'] as const
  * The cover is shown whole on the plate's dark mat, never cropped, so a logo
  * or a banner keeps its edges. Renders nothing without a cover.
  */
-export function CoverPlate({ src, alt }: CoverPlateProps) {
+export async function CoverPlate({ src, alt }: CoverPlateProps) {
     if (!src) return null
+    const meta = await getImageMetaForSrc(src)
 
     return (
         <div className="cover-zone">
@@ -22,8 +24,10 @@ export function CoverPlate({ src, alt }: CoverPlateProps) {
                 <span aria-hidden className="cover-sheet" />
                 <figure className="cover-plate">
                     <div className="absolute inset-0 overflow-hidden">
-                        <Image
+                        <ManagedImage
                             src={src}
+                            blurDataURL={meta?.blurDataURL}
+                            style={{ objectFit: 'contain' }}
                             alt={alt}
                             fill
                             priority

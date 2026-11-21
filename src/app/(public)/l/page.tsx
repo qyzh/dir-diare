@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getAllArtPosts } from '@/lib/server/content/art-posts'
+import { getImageMetaForSrc } from '@/lib/server/storage/images'
 import Footer from '@/components/shell/footer'
 import { formatDate } from '@/lib/shared/utils'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
@@ -21,17 +22,17 @@ export const revalidate = 3600
 export default async function Page() {
     const posts = await getAllArtPosts()
     // Only what the list shows goes to the client, never the project body.
+    const blurs = await Promise.all(
+        posts.map(
+            async (post) => (await getImageMetaForSrc(post.image))?.blurDataURL
+        )
+    )
     const projects: ProjectIndexItem[] = posts.map(
-        ({
-            _id,
-            slug,
-            title,
-            summary,
-            publishedAt,
-            image,
-            liveUrl,
-            repoUrl,
-        }) => ({
+        (
+            { _id, slug, title, summary, publishedAt, image, liveUrl, repoUrl },
+            i
+        ) => ({
+            imageBlur: blurs[i],
             _id,
             slug,
             title,
