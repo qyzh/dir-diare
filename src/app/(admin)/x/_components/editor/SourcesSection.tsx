@@ -159,7 +159,9 @@ export default function SourcesSection({
         <section
             id={id}
             aria-labelledby={headingId}
-            className="scroll-mt-20 grid gap-3.5 border-t border-dashed border-line pt-5"
+            // minmax(0,1fr): an auto grid column grows to fit a folded card's
+            // one-line summary and pushes the section past the writing column.
+            className="scroll-mt-20 grid grid-cols-[minmax(0,1fr)] gap-3.5 border-t border-dashed border-line pt-5"
         >
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2.5">
                 <div>
