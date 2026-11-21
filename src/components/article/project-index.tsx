@@ -1,10 +1,10 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
 import { formatDate, parseDate } from '@/lib/shared/utils'
 import type { ArtPost } from '@/lib/server/content/art-posts'
+import { ManagedImage } from '@/components/ui/managed-image'
 
 export type ProjectIndexItem = Pick<
     ArtPost,
@@ -16,7 +16,10 @@ export type ProjectIndexItem = Pick<
     | 'image'
     | 'liveUrl'
     | 'repoUrl'
->
+> & {
+    /** Tiny preview of `image`, when its upload has one stored. */
+    imageBlur?: string
+}
 
 const CORNERS = ['tl', 'tr', 'bl', 'br'] as const
 
@@ -56,11 +59,15 @@ export function ProjectIndex({ projects }: { projects: ProjectIndexItem[] }) {
                 <div className="absolute inset-0 overflow-hidden">
                     {projects.map((project, i) =>
                         project.image ? (
-                            <Image
+                            <ManagedImage
                                 key={project._id}
                                 src={project.image}
                                 alt=""
                                 fill
+                                fade={false}
+                                retry={false}
+                                blurDataURL={project.imageBlur}
+                                style={{ objectFit: 'contain' }}
                                 priority={i === 0}
                                 sizes="704px"
                                 className={`object-contain ${FADE} ${
@@ -148,10 +155,14 @@ export function ProjectIndex({ projects }: { projects: ProjectIndexItem[] }) {
                                 className={`relative col-start-2 ${thumbRows} mt-1 aspect-[2/1] self-start border border-line bg-bg-header sm:hidden`}
                             >
                                 {project.image ? (
-                                    <Image
+                                    <ManagedImage
                                         src={project.image}
                                         alt=""
                                         fill
+                                        fade={false}
+                                        retry={false}
+                                        blurDataURL={project.imageBlur}
+                                        style={{ objectFit: 'contain' }}
                                         sizes="96px"
                                         // On phones the first thumbnail is
                                         // the largest image above the fold.

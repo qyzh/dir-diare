@@ -1,4 +1,5 @@
-import Image from 'next/image'
+import { getImageMetaForSrc } from '@/lib/server/storage/images'
+import { ManagedImage } from '@/components/ui/managed-image'
 import type { CSSProperties } from 'react'
 import { songWaveform } from '@/lib/shared/song-waveform'
 
@@ -14,12 +15,19 @@ interface SongWaveformProps {
  * the cover in the same frame instead. Hovering the row (`.song-row` in
  * global.css) moves the playhead and lights the bars it passes.
  */
-export function SongWaveform({ title, singer, cover }: SongWaveformProps) {
+export async function SongWaveform({
+    title,
+    singer,
+    cover,
+}: SongWaveformProps) {
     if (cover) {
+        const meta = await getImageMetaForSrc(cover)
         return (
             <div className="song-wave song-wave-cover">
-                <Image
+                <ManagedImage
                     src={cover}
+                    blurDataURL={meta?.blurDataURL}
+                    style={{ objectFit: 'cover' }}
                     alt={`${title} cover`}
                     width={112}
                     height={64}

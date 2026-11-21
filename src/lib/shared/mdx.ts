@@ -3,6 +3,7 @@ import remarkFrontmatter from 'remark-frontmatter'
 import rehypeSlug from 'rehype-slug'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import { citeRefKey } from './citations'
+import { uploadImageId, type ImageMeta } from './image-formats'
 import { rehypeSmartQuotes } from './rehype-smart-quotes'
 
 type MdxAttribute = {
@@ -13,6 +14,8 @@ type MdxAttribute = {
 type MdxNode = {
     type: string
     name?: string
+    tagName?: string
+    properties?: Record<string, unknown>
     attributes?: MdxAttribute[]
     children?: MdxNode[]
 }
@@ -105,4 +108,63 @@ export const mdxOptions = {
         rehypeRenameMark,
         rehypeNumberCites,
     ],
+}
+
+type ResolveImageMeta = (id: string) => Promise<ImageMeta | null>
+
+// Stamps each upload image with its stored size and blur placeholder so it can
+// reserve its box and fade in from a preview. The resolver is injected: it
+// reads storage, which this shared module must not import. Images without
+// metadata (old uploads, other hosts) are left untouched.
+function rehypeImageMeta({ resolve }: { resolve: ResolveImageMeta }) {
+    return async (tree: MdxNode) => {
+        const found: { node: MdxNode; id: string }[] = []
+        walk(tree, (node) => {
+            const src =
+                node.type === 'element' && node.tagName === 'img'
+                    ? node.properties?.src
+                    : isJsxElement(node) &&
+                        (node.name === 'img' || node.name === 'Image')
+                      ? attributeText(node, 'src')
+                      : undefined
+            const id = typeof src === 'string' ? uploadImageId(src) : null
+            if (id) found.push({ node, id })
+        })
+        await Promise.all(
+            found.map(async ({ node, id }) => {
+                const meta = await resolve(id)
+                if (!meta) return
+                const values = {
+                    naturalWidth: String(meta.width),
+                    naturalHeight: String(meta.height),
+                    ...(meta.blurDataURL
+                        ? { blurDataURL: meta.blurDataURL }
+                        : {}),
+                }
+                if (node.type === 'element') {
+                    node.properties = { ...node.properties, ...values }
+                } else {
+                    node.attributes = [
+                        ...(node.attributes ?? []),
+                        ...Object.entries(values).map(([name, value]) => ({
+                            type: 'mdxJsxAttribute',
+                            name,
+                            value,
+                        })),
+                    ]
+                }
+            })
+        )
+    }
+}
+
+/** `mdxOptions` plus image metadata; both server render paths use this. */
+export function mdxOptionsWithImageMeta(resolve: ResolveImageMeta) {
+    return {
+        ...mdxOptions,
+        rehypePlugins: [
+            ...mdxOptions.rehypePlugins,
+            [rehypeImageMeta, { resolve }],
+        ] as unknown as typeof mdxOptions.rehypePlugins,
+    }
 }

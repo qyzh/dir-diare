@@ -3,13 +3,17 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { compileMDX } from 'next-mdx-remote/rsc'
 import { MDXRemote } from 'next-mdx-remote'
 import { serializeMdx } from '@/app/(admin)/x/_components/editor/mdxActions'
-import { mdxOptions } from './mdx'
+import { serverMdxOptions } from '@/lib/server/mdx-options'
+
+const images = vi.hoisted(() => ({ meta: vi.fn() }))
+vi.mock('@/lib/server/storage/images', () => ({ getImageMeta: images.meta }))
 
 const auth = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/server/auth/admin-auth', () => ({ requireAdminSession: auth }))
-beforeEach(() =>
+beforeEach(() => {
     auth.mockReset().mockResolvedValue({ user: { githubId: 'admin' } })
-)
+    images.meta.mockReset().mockResolvedValue(null)
+})
 
 it('renders the same syntax through publication and editor-preview adapters', async () => {
     const source = `---
@@ -41,7 +45,7 @@ internal: hidden
     }
     const published = await compileMDX({
         source,
-        options: { mdxOptions },
+        options: { mdxOptions: serverMdxOptions },
         components,
     })
     const serialized = await serializeMdx(source)
@@ -80,7 +84,7 @@ it('keeps literal cite numbers and gives repeat cites their own ids', async () =
     }
     const published = await compileMDX({
         source,
-        options: { mdxOptions },
+        options: { mdxOptions: serverMdxOptions },
         components,
     })
     const html = renderToStaticMarkup(published.content)
@@ -96,4 +100,50 @@ it('keeps literal cite numbers and gives repeat cites their own ids', async () =
     // Real expressions are still blocked; a cite without n counts as source 1.
     expect(html).toContain('<a data-occurrence="2"></a>')
     expect(html).toContain('<img/>')
+})
+
+it('stamps stored size and blur on upload images, identically in preview', async () => {
+    const id = 'b'.repeat(24)
+    images.meta.mockImplementation(async (found: string) =>
+        found === id
+            ? {
+                  width: 800,
+                  height: 600,
+                  blurDataURL: 'data:image/webp;base64,QQ',
+              }
+            : null
+    )
+    const source = `![a cat](/api/images/${id})
+
+<Image src="/api/images/${id}" alt="again" />
+
+![old](/api/images/${'c'.repeat(24)})
+
+![elsewhere](https://example.com/api/images/${id})`
+    const seen: Record<string, unknown>[] = []
+    const Probe = (props: Record<string, unknown>) => {
+        seen.push(props)
+        return <img alt={String(props.alt)} />
+    }
+    const components = { img: Probe, Image: Probe }
+    const published = await compileMDX({
+        source,
+        options: { mdxOptions: serverMdxOptions },
+        components,
+    })
+    const html = renderToStaticMarkup(published.content)
+    const preview = renderToStaticMarkup(
+        <MDXRemote {...await serializeMdx(source)} components={components} />
+    )
+    expect(preview).toBe(html)
+    const byAlt = (alt: string) => seen.find((p) => p.alt === alt)!
+    for (const alt of ['a cat', 'again']) {
+        expect(byAlt(alt)).toMatchObject({
+            naturalWidth: '800',
+            naturalHeight: '600',
+            blurDataURL: 'data:image/webp;base64,QQ',
+        })
+    }
+    expect(byAlt('old')).not.toHaveProperty('naturalWidth')
+    expect(byAlt('elsewhere')).not.toHaveProperty('naturalWidth')
 })

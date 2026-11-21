@@ -1,5 +1,5 @@
 import { MDXRemote } from 'next-mdx-remote/rsc'
-import { mdxOptions } from '@/lib/shared/mdx'
+import { serverMdxOptions } from '@/lib/server/mdx-options'
 import { formatDate } from '@/lib/shared/utils'
 import type { ArtPost } from '@/lib/server/content/art-posts'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
@@ -76,7 +76,7 @@ export default function ArtPostRenderer({ post }: { post: ArtPost }) {
                                 <MDXRemote
                                     source={post.content}
                                     components={components}
-                                    options={{ mdxOptions }}
+                                    options={{ mdxOptions: serverMdxOptions }}
                                 />
                             </article>
                         </div>
