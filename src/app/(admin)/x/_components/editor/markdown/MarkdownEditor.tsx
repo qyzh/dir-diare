@@ -5,6 +5,7 @@ import {
     type KeyboardEvent,
     useCallback,
     useEffect,
+    useLayoutEffect,
     useRef,
     useState,
 } from 'react'
@@ -52,12 +53,11 @@ const selectionOf = (ta: HTMLTextAreaElement): TextSelection => ({
     end: ta.selectionEnd,
 })
 
-/** Puts focus and the selection back after React re-renders the text. */
-function restoreSelection(ta: HTMLTextAreaElement, selection: TextSelection) {
-    requestAnimationFrame(() => {
-        ta.focus()
-        ta.setSelectionRange(selection.start, selection.end)
-    })
+/** What to put back once React has committed a toolbar or undo edit. */
+interface PendingRestore {
+    selection: TextSelection
+    textareaTop: number
+    pageY: number
 }
 
 export default function MarkdownEditor({
@@ -76,10 +76,51 @@ export default function MarkdownEditor({
     const fileInputRef = useRef<HTMLInputElement | null>(null)
     // MDX buttons take focus from the textarea, so keep the selection first.
     const savedSelection = useRef<TextSelection | null>(null)
-    const history = useEditHistory(value, onChange)
+    // Written by an edit, applied by the layout effect below once the new text
+    // is in the textarea.
+    const pendingRestore = useRef<PendingRestore | null>(null)
+
+    /**
+     * Asks for the selection and both scroll positions to be put back after
+     * the edit that is about to be committed. Read the scroll positions now:
+     * they are right before the new text lands and wrong after it.
+     */
+    const queueRestore = useCallback((selection: TextSelection) => {
+        const ta = textareaRef.current
+        if (!ta) return
+        pendingRestore.current = {
+            selection,
+            textareaTop: ta.scrollTop,
+            pageY: window.scrollY,
+        }
+    }, [])
+
+    const history = useEditHistory(value, onChange, queueRestore)
     const drafts = useDraftAutosave(value, draftKey)
     const autoSaveStatus = drafts.status
     const picker = useImagePicker()
+
+    // A layout effect, not a frame callback, so the caret and scroll are fixed
+    // before the browser paints and the writer never sees the jump.
+    //
+    // Setting a controlled textarea's `value` moves its caret to the end, and
+    // a plain `focus()` then scrolls the textarea and the page to that caret.
+    // `preventScroll` stops both; `setSelectionRange` does not scroll back, so
+    // the textarea's own scroll is restored by hand. The page is only touched
+    // if something moved it.
+    useLayoutEffect(() => {
+        const pending = pendingRestore.current
+        const ta = textareaRef.current
+        if (!pending) return
+        pendingRestore.current = null
+        if (!ta) return
+        ta.focus({ preventScroll: true })
+        ta.setSelectionRange(pending.selection.start, pending.selection.end)
+        ta.scrollTop = pending.textareaTop
+        if (window.scrollY !== pending.pageY) {
+            window.scrollTo({ top: pending.pageY, behavior: 'instant' })
+        }
+    }, [value])
 
     useEffect(() => {
         if (!isFocusMode) return
@@ -112,11 +153,13 @@ export default function MarkdownEditor({
                 return
             }
             const edit = insertText(value, selectionOf(ta), snippet)
+            // An upload finishes long after the click, so this reads the
+            // scroll position as of the insert, not when the dialog opened.
+            queueRestore(edit.selection)
             commitEdit(edit.text)
             setTab('write')
-            restoreSelection(ta, edit.selection)
         },
-        [value, commitEdit]
+        [value, commitEdit, queueRestore]
     )
 
     const onMdxAction = useCallback(
@@ -131,12 +174,12 @@ export default function MarkdownEditor({
                 },
                 action
             )
+            if (ta) queueRestore(edit.selection)
             commitEdit(edit.text)
             savedSelection.current = null
             setTab('write')
-            if (ta) restoreSelection(ta, edit.selection)
         },
-        [value, commitEdit]
+        [value, commitEdit, queueRestore]
     )
 
     const onAction = useCallback(
@@ -144,10 +187,10 @@ export default function MarkdownEditor({
             const ta = textareaRef.current
             if (!ta) return
             const edit = applyToolbarAction(value, selectionOf(ta), action)
+            queueRestore(edit.selection)
             commitEdit(edit.text)
-            restoreSelection(ta, edit.selection)
         },
-        [value, commitEdit]
+        [value, commitEdit, queueRestore]
     )
 
     const onMdxPress = useCallback(() => {
@@ -174,6 +217,8 @@ export default function MarkdownEditor({
     )
 
     const onTextChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+        // Typing already keeps its own caret; a leftover restore would undo it.
+        pendingRestore.current = null
         history.track(e.target.value)
         onChange(e.target.value)
     }

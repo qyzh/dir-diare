@@ -8,6 +8,7 @@ import {
     appendText,
     applyMdxAction,
     applyToolbarAction,
+    changedRange,
     insertText,
     shortcutCommand,
 } from './textEdits'
@@ -134,5 +135,41 @@ describe('keyboard shortcuts', () => {
     it('ignores keys without Ctrl or Cmd, and plain cut', () => {
         expect(press('b', false, false)).toBeNull()
         expect(press('x')).toBeNull()
+    })
+})
+
+describe('changed range', () => {
+    it('finds an insertion', () => {
+        expect(changedRange('one two', 'one big two')).toEqual(at(4, 8))
+    })
+
+    it('finds a deletion as an empty range at the cut', () => {
+        expect(changedRange('one big two', 'one two')).toEqual(at(4))
+    })
+
+    it('finds a replacement', () => {
+        expect(changedRange('one two three', 'one 2 three')).toEqual(at(4, 5))
+    })
+
+    it('handles edits at the start and the end', () => {
+        expect(changedRange('two', 'one two')).toEqual(at(0, 4))
+        expect(changedRange('one', 'one two')).toEqual(at(3, 7))
+        expect(changedRange('one two', 'two')).toEqual(at(0))
+        expect(changedRange('one two', 'one')).toEqual(at(3))
+    })
+
+    it('handles a whole-text change and empty texts', () => {
+        expect(changedRange('abc', 'xyz')).toEqual(at(0, 3))
+        expect(changedRange('', 'abc')).toEqual(at(0, 3))
+        expect(changedRange('abc', '')).toEqual(at(0))
+    })
+
+    it('does not count the same characters twice', () => {
+        expect(changedRange('aa', 'aaa')).toEqual(at(2, 3))
+        expect(changedRange('aaa', 'aa')).toEqual(at(2))
+    })
+
+    it('gives an empty range at the end for identical texts', () => {
+        expect(changedRange('same', 'same')).toEqual(at(4))
     })
 })
