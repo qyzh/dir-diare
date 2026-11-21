@@ -4,6 +4,7 @@ import {
     getAllPublishedPosts,
     listPostPageSlugs,
     postPageExists,
+    getPublishedPost,
     getVisiblePost,
     getVisiblePosts,
     getRelatedPosts,
@@ -122,6 +123,28 @@ describe('Post reads through the Mongo adapter', () => {
     })
 })
 
+describe('Published Post page read', () => {
+    it('returns a published Post and null for a draft or a missing slug', async () => {
+        const published = {
+            _id: new ObjectId(),
+            slug: 'hello',
+            status: 'published',
+        }
+        db.collection.findOne.mockResolvedValueOnce(published)
+        expect(await getPublishedPost('hello')).toMatchObject({
+            slug: 'hello',
+            status: 'published',
+        })
+        db.collection.findOne.mockResolvedValueOnce({
+            _id: new ObjectId(),
+            slug: 'wip',
+            status: 'draft',
+        })
+        expect(await getPublishedPost('wip')).toBeNull()
+        expect(await getPublishedPost('missing')).toBeNull()
+    })
+})
+
 describe('Post page existence', () => {
     it('exists for any stored slug, draft or published', async () => {
         expect(await postPageExists('missing')).toBe(false)
@@ -134,10 +157,12 @@ describe('Post page existence', () => {
         )
     })
 
-    it('lists every stored slug, draft or published, in one query', async () => {
-        db.collection.distinct.mockResolvedValueOnce(['hello', 'wip', null])
-        expect(await listPostPageSlugs()).toEqual(['hello', 'wip'])
+    it('lists every published slug in one query and drops non-strings', async () => {
+        db.collection.distinct.mockResolvedValueOnce(['hello', 'again', null])
+        expect(await listPostPageSlugs()).toEqual(['hello', 'again'])
         expect(db.getCollection).toHaveBeenCalledWith('dirpost')
-        expect(db.collection.distinct).toHaveBeenCalledWith('slug')
+        expect(db.collection.distinct).toHaveBeenCalledWith('slug', {
+            status: 'published',
+        })
     })
 })

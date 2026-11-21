@@ -4,7 +4,7 @@ A personal diary collecting journal writing, creative work, quotations, music, a
 
 ## Language
 
-**Post**: A long-form journal entry, either a private draft or published writing, at `/w/<slug>`. Its slug is unique; changing it moves the Post, and the old address stops working. ArtPost is a separate kind of content.
+**Post**: A long-form journal entry, either a private draft or published writing. Published Posts are at `/w/<slug>`, which shows published Posts only; the admin previews a draft at `/x/posts/preview/<slug>`. Its slug is unique; changing it moves the Post, and the old address stops working. ArtPost is a separate kind of content.
 
 **ArtPost**: A published entry about creative work or a project, with its own title, body, and optional image.
 
@@ -20,4 +20,4 @@ A personal diary collecting journal writing, creative work, quotations, music, a
 
 **Content kind**: One of Post, ArtPost, Note, Song, or Tag as the HTTP layer sees it: its routes, cache tag, and the pages that must be purged when it changes.
 
-**Viewer**: Whoever is reading a request. Only an admin Viewer may see a draft Post; every other Viewer sees published writing only.
+**Viewer**: Whoever is reading a request to the HTTP API. Only an admin Viewer may see a draft Post; every other Viewer sees published writing only.

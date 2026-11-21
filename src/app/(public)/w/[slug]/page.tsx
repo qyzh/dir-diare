@@ -1,11 +1,10 @@
 import {
-    getVisiblePost,
+    getPublishedPost,
     getAllPublishedPosts,
     getRelatedPosts,
 } from '@/lib/server/content/posts'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
-import { getViewer } from '@/lib/server/auth/admin-auth'
 import { SITE_URL } from '@/lib/shared/constants'
 import { clampSummary } from '@/lib/shared/share-source'
 import PostRenderer from '@/components/article/post-renderer'
@@ -16,25 +15,12 @@ export async function generateMetadata({
     params: Promise<{ slug: string }>
 }): Promise<Metadata> {
     const { slug } = await params
-    // A draft comes back only for an admin viewer.
-    const post = await getVisiblePost(slug, await getViewer())
+    const post = await getPublishedPost(slug)
 
     if (!post) {
         return {
             title: 'Post Not Found',
             description: 'The requested post could not be found',
-        }
-    }
-
-    if (post.status !== 'published') {
-        // draft preview for author — real title but noindex, no og leak beyond title
-        return {
-            title: post.title,
-            description:
-                post.summary ||
-                `Read ${post.title} by ${post.author || 'qyzh'}`,
-            robots: { index: false, follow: false },
-            alternates: { canonical: `/w/${post.slug}` },
         }
     }
 
@@ -74,22 +60,15 @@ export default async function Page({
     params: Promise<{ slug: string }>
 }) {
     const { slug } = await params
-    const post = await getVisiblePost(slug, await getViewer())
+    const post = await getPublishedPost(slug)
 
     if (!post) {
         notFound()
     }
-    const isDraftPreview = post.status !== 'published'
 
     const relatedPosts = await getRelatedPosts(post.tags, post.slug)
 
-    return (
-        <PostRenderer
-            post={post}
-            relatedPosts={relatedPosts}
-            isDraftPreview={isDraftPreview}
-        />
-    )
+    return <PostRenderer post={post} relatedPosts={relatedPosts} />
 }
 
 export async function generateStaticParams() {
