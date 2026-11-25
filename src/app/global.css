@@ -49,7 +49,7 @@
 
 /* Themes. The @theme block above holds dirOridiare, the default. Each
    [data-theme] block sets a full palette, so a theme applies to <html> (set
-   by next-themes before paint) and to any element that carries the
+   by @wrksz/themes before paint) and to any element that carries the
    attribute, such as the picker's preview cards. src/lib/shared/themes.ts
    lists them; themes.test.ts checks every block against the @theme tokens. */
 [data-theme='dirOridiare'] {

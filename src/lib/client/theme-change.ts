@@ -1,5 +1,5 @@
 /**
- * Calls `onChange` whenever the active theme changes (next-themes rewrites
+ * Calls `onChange` whenever the active theme changes (@wrksz/themes rewrites
  * `data-theme` on <html>). Canvases read their colours from CSS once per
  * layout, so they use this to read them again. Returns an unsubscribe.
  */
