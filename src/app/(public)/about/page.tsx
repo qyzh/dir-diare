@@ -3,13 +3,18 @@ import Footer from '@/components/shell/footer'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
 import { TTilt } from '@/components/motion/t-tilt'
 import { PageHeader } from '@/components/shell/page-header'
+import { AboutJsonLd } from '@/components/article/json-ld'
+import { buildPageMetadata } from '@/lib/shared/seo'
 
-export const metadata: Metadata = {
+const ABOUT_DESCRIPTION =
+    'Personal journal by qyzh — writing, art, and digital notes from a corner of the internet.'
+
+export const metadata: Metadata = buildPageMetadata({
     title: 'About',
-    description:
-        'Personal journal by qyzh — writing, art, and digital notes from a corner of the internet.',
-    alternates: { canonical: '/about' },
-}
+    description: ABOUT_DESCRIPTION,
+    path: '/about',
+    ogSummary: ABOUT_DESCRIPTION,
+})
 
 const CONTENT_TYPES = ['writing', 'art', 'notes', 'music']
 
@@ -41,6 +46,7 @@ const NAME_PARTS = [
 export default function Page() {
     return (
         <main>
+            <AboutJsonLd description={ABOUT_DESCRIPTION} />
             <PageHeader
                 title="About"
                 sprite={{ src: '/images/dirabout.png', width: 32, height: 32 }}

@@ -4,12 +4,16 @@ import type { Metadata } from 'next'
 import type { UnsplashPhoto } from '@/types/unsplash'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
 import { PageHeader } from '@/components/shell/page-header'
+import { buildPageMetadata } from '@/lib/shared/seo'
 
-export const metadata: Metadata = {
+const GALLERY_DESCRIPTION = 'Photographs, a visual archive from Unsplash.'
+
+export const metadata: Metadata = buildPageMetadata({
     title: 'Gallery',
-    description: 'Photographs, a visual archive from Unsplash.',
-    alternates: { canonical: '/g' },
-}
+    description: GALLERY_DESCRIPTION,
+    path: '/g',
+    ogSummary: GALLERY_DESCRIPTION,
+})
 
 export const revalidate = 3600
 

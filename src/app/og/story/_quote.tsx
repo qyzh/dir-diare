@@ -1,28 +1,38 @@
 import { ADVANCE, fitText } from '@/lib/shared/story-image'
-import { FONT, INK, Signature, STORY, StoryFrame, svgDataUrl } from '../_shared'
+import {
+    CornerBrackets,
+    DitherLight,
+    FONT,
+    INK,
+    PixelStar,
+    Signature,
+    Starfield,
+    STORY,
+    StoryFrame,
+    svgDataUrl,
+} from '../_shared'
 
-const { width: W, pad: PAD } = STORY
-const PAGE_TOP = 300
-const PAGE_HEIGHT = 1240
-/** The margin rule, and where the handwriting starts to its right. */
-const MARGIN = PAD + 40
-const TEXT_LEFT = PAD + 80
-const TEXT_WIDTH = W - TEXT_LEFT - (PAD - 10)
-/** Room the words may take, leaving a line or two for the speaker. */
-const TEXT_ROOM = 1060
+const { width: W, height: H, pad: PAD } = STORY
+const QUOTE_PAD = 84
+const BAR_WIDTH = 4
+const BAR_GAP = 32
+const TEXT_WIDTH = W - QUOTE_PAD * 2 - BAR_WIDTH - BAR_GAP
 
-/** Handwriting steps down for longer quotes; `line` is also the ruling. */
+/**
+ * Larger handwriting steps so short and medium quotes fill the nocturnal
+ * frame boldly while long passages still fit comfortably above the signature.
+ */
 const HAND_STEPS = [
-    { size: 132, line: 118 },
-    { size: 112, line: 100 },
-    { size: 96, line: 86 },
-    { size: 84, line: 76 },
-    { size: 72, line: 66 },
+    { size: 184, line: 158 },
+    { size: 156, line: 134 },
+    { size: 136, line: 118 },
+    { size: 118, line: 102 },
+    { size: 102, line: 90 },
 ] as const
 
-/** One ruled line, at the bottom of a `line`-tall tile across the page. */
-function ruling(line: number) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${line}" shape-rendering="crispEdges"><path d="M0 ${line - 1}H${W}" stroke="${INK.line}" stroke-width="2"/></svg>`
+/** Dotted pixel rule at the bottom of each `line`-tall band across the quote box. */
+function dotRule(line: number) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="${line}" shape-rendering="crispEdges"><rect x="0" y="${line - 2}" width="3" height="2" fill="${INK.lineStrong}"/></svg>`
     return `url(${svgDataUrl(svg)})`
 }
 
@@ -33,85 +43,131 @@ interface QuoteStoryProps {
 }
 
 /**
- * A quote written out by hand on a ruled page, the speaker typed under it.
- * Selected passages from posts use it too, with the post's title as `by`.
+ * A quote or selected passage set in large handwriting under a stippled
+ * starfield with a warm Bayer lamplight behind the vertical accent rule.
  */
 export function QuoteStory({ text, by, date }: QuoteStoryProps) {
-    const hand = fitText(text, TEXT_WIDTH, ADVANCE.hand, HAND_STEPS, TEXT_ROOM)
-    // Baselines sit just above each ruled line.
-    const drop = Math.round(hand.line * 0.25)
+    const hand = fitText(text, TEXT_WIDTH, ADVANCE.hand, HAND_STEPS, 1040)
 
     return (
         <StoryFrame>
-            {date ? (
-                <span
-                    style={{
-                        position: 'absolute',
-                        left: PAD,
-                        top: 200,
-                        color: INK.muted,
-                        fontSize: 28,
-                    }}
-                >
-                    kept {date}
-                </span>
-            ) : null}
-            <div
-                style={{
-                    position: 'absolute',
-                    left: 0,
-                    top: PAGE_TOP,
-                    width: W,
-                    height: PAGE_HEIGHT,
-                    backgroundImage: ruling(hand.line),
-                    backgroundSize: `${W}px ${hand.line}px`,
-                    backgroundRepeat: 'repeat',
-                    opacity: 0.8,
-                }}
+            <DitherLight
+                x={540}
+                y={820}
+                rx={460}
+                ry={440}
+                color={INK.accentDeep}
+                cell={8}
+                gamma={1.7}
             />
-            <div
-                style={{
-                    position: 'absolute',
-                    left: MARGIN,
-                    top: PAGE_TOP,
-                    width: 3,
-                    height: PAGE_HEIGHT,
-                    background: INK.accentDeep,
-                }}
+            <Starfield
+                width={W}
+                height={H}
+                clearRect={{ x1: 70, y1: 240, x2: 1010, y2: 1580 }}
             />
+            <CornerBrackets
+                width={W}
+                height={H}
+                inset={48}
+                len={34}
+                stroke={3}
+            />
+
             <div
                 style={{
                     position: 'absolute',
-                    left: TEXT_LEFT,
-                    top: PAGE_TOP + drop,
-                    width: TEXT_WIDTH,
+                    top: 108,
+                    left: PAD,
+                    right: PAD,
                     display: 'flex',
-                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    fontSize: 22,
+                    letterSpacing: '0.12em',
                 }}
             >
-                <span
+                <div
                     style={{
-                        color: INK.bright,
-                        fontFamily: FONT.hand,
-                        fontSize: hand.size,
-                        lineHeight: `${hand.line}px`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        color: INK.accent,
                     }}
                 >
-                    {text}
-                </span>
-                {by ? (
-                    <span
+                    <PixelStar size={16} color={INK.accent} />
+                    <span>KEPT IN THE MARGIN</span>
+                </div>
+                <span style={{ color: INK.dim }}>{date || 'NOCTURNE'}</span>
+            </div>
+
+            <div
+                style={{
+                    position: 'absolute',
+                    left: QUOTE_PAD,
+                    right: QUOTE_PAD,
+                    top: 250,
+                    height: 1260,
+                    backgroundImage: dotRule(hand.line),
+                    backgroundSize: `16px ${hand.line}px`,
+                    backgroundRepeat: 'repeat',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                }}
+            >
+                <div style={{ display: 'flex', gap: BAR_GAP }}>
+                    <div
                         style={{
-                            marginTop: Math.round(hand.line * 0.45),
-                            color: INK.dim,
-                            fontSize: 34,
-                            lineHeight: 1.45,
+                            width: BAR_WIDTH,
+                            background: INK.accent,
+                            flexShrink: 0,
+                            display: 'flex',
+                        }}
+                    />
+                    <div
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            width: TEXT_WIDTH,
                         }}
                     >
-                        — {by}
-                    </span>
-                ) : null}
+                        <span
+                            style={{
+                                color: INK.bright,
+                                fontFamily: FONT.hand,
+                                fontSize: hand.size,
+                                lineHeight: `${hand.line}px`,
+                            }}
+                        >
+                            {text}
+                        </span>
+                        {by ? (
+                            <div
+                                style={{
+                                    marginTop: 44,
+                                    display: 'flex',
+                                    alignItems: 'flex-start',
+                                    gap: 14,
+                                }}
+                            >
+                                <div style={{ marginTop: 14, display: 'flex' }}>
+                                    <PixelStar size={18} color={INK.accent} />
+                                </div>
+                                <span
+                                    style={{
+                                        color: INK.accentBright,
+                                        fontSize: 38,
+                                        lineHeight: 1.35,
+                                    }}
+                                >
+                                    {by}
+                                </span>
+                            </div>
+                        ) : null}
+                    </div>
+                </div>
             </div>
+
             <Signature />
         </StoryFrame>
     )

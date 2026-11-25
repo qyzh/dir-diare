@@ -246,8 +246,9 @@ export const Blockquote = ({
 }
 
 const components = {
+    // PageHeader owns the page's single <h1>; demote MDX top-level headings to <h2>.
     h1: (props: HeadingProps) => (
-        <h1
+        <h2
             className="mdx-h1 font-serif text-[1.75rem] font-normal text-text-bright leading-[1.2] mt-[2.5em] mb-[0.75em]"
             {...props}
         />

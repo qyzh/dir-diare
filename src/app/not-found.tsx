@@ -1,5 +1,11 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { VortexField } from '@/components/scenes/vortex-field'
+
+export const metadata: Metadata = {
+    title: 'Not Found',
+    robots: { index: false, follow: true },
+}
 
 export default function NotFound() {
     return (

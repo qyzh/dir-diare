@@ -14,6 +14,7 @@ import ArticleProgress from './article-progress'
 import ArticleFooter from './article-footer'
 import RelatedPosts from './related-posts'
 import PostJsonLd from './post-json-ld'
+import { BreadcrumbJsonLd } from './json-ld'
 import PostTOC from './post-toc'
 import PostCitation from './post-citation'
 
@@ -78,7 +79,23 @@ export default function PostRenderer({
                         </Link>
                     </div>
                 )}
-                <PostJsonLd post={post} type="writing" />
+                {!isDraftPreview && (
+                    <>
+                        <PostJsonLd post={post} type="writing" />
+                        <BreadcrumbJsonLd
+                            items={[
+                                { name: 'Home', path: '/' },
+                                { name: 'Journal', path: '/w' },
+                                {
+                                    name:
+                                        post.title ||
+                                        post.slug.replace(/-/g, ' '),
+                                    path: `/w/${post.slug}`,
+                                },
+                            ]}
+                        />
+                    </>
+                )}
 
                 <PageHeader
                     size="entry"

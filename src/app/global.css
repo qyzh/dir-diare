@@ -49,7 +49,7 @@
 
 /* Themes. The @theme block above holds dirOridiare, the default. Each
    [data-theme] block sets a full palette, so a theme applies to <html> (set
-   by next-themes before paint) and to any element that carries the
+   by @wrksz/themes before paint) and to any element that carries the
    attribute, such as the picker's preview cards. src/lib/shared/themes.ts
    lists them; themes.test.ts checks every block against the @theme tokens. */
 [data-theme='dirOridiare'] {
@@ -855,8 +855,33 @@
 }
 
 /* t-stagger — texts reveal (staggered blurred rise) */
+@keyframes t-stagger-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--stagger-distance));
+        filter: blur(var(--stagger-blur));
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
 .t-stagger-line {
     display: block;
+}
+.t-stagger--auto .t-stagger-line {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation: t-stagger-in var(--stagger-dur) var(--stagger-ease)
+        calc(
+            var(--stagger-base-delay, 0ms) + var(--stagger-stagger) *
+                var(--stagger-index, 0)
+        )
+        backwards;
+}
+.t-stagger--on-view .t-stagger-line {
     opacity: 0;
     transform: translateY(var(--stagger-distance));
     filter: blur(var(--stagger-blur));
@@ -875,6 +900,7 @@
 .t-stagger-line--4 {
     transition-delay: calc(var(--stagger-stagger) * 3);
 }
+.t-stagger--on-view.is-shown .t-stagger-line,
 .t-stagger.is-shown .t-stagger-line {
     opacity: 1;
     transform: translateY(0);
@@ -1004,7 +1030,11 @@
         stroke-dashoffset: 0 !important;
     }
     .t-stagger-line {
+        animation: none !important;
         transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
     }
     .t-skel-skeleton,
     .t-skel-content {
@@ -1168,16 +1198,19 @@ pre {
         transform var(--duration-fast) var(--ease-smooth-out);
 }
 .journal-row:focus-visible,
+.journal-row:has(:focus-visible),
 .journal-row:active {
     background-color: var(--color-bg-card);
     border-color: var(--color-line);
 }
 .journal-row:focus-visible .journal-row-dither,
+.journal-row:has(:focus-visible) .journal-row-dither,
 .journal-row:active .journal-row-dither {
     opacity: 0.18;
     transform: translateX(0);
 }
 .journal-row:focus-visible::after,
+.journal-row:has(:focus-visible)::after,
 .journal-row:active::after {
     opacity: 0.8;
     transform: scaleY(1);
@@ -1617,7 +1650,7 @@ pre {
     }
 }
 
-.t-stagger:not(.is-shown)
+.t-stagger--on-view:not(.is-shown)
     .journal-article-body
     :is(
         .marker-mark,
@@ -1627,7 +1660,9 @@ pre {
         .annotation-mark__note,
         .circle-mark__ink path
     ),
-.t-stagger:not(.is-shown) .journal-article-body .strike-mark__text::after {
+.t-stagger--on-view:not(.is-shown)
+    .journal-article-body
+    .strike-mark__text::after {
     animation-play-state: paused;
 }
 
@@ -1949,7 +1984,7 @@ pre {
 .cover-plate-img {
     animation: plate-develop 700ms steps(5, end) 200ms backwards;
 }
-.t-stagger:not(.is-shown) .cover-plate-img,
+.t-stagger--on-view:not(.is-shown) .cover-plate-img,
 .cover-plate-img[data-load='loading'] {
     animation-play-state: paused;
 }

@@ -2,7 +2,7 @@
  * The site's colour themes. Each one is a palette, nothing else: the same
  * layout and type in different colours. The palette values live in
  * global.css (`@theme` for the default, `:root[data-theme='…']` for the
- * rest); this list names them for the picker and for next-themes.
+ * rest); this list names them for the picker and for @wrksz/themes.
  */
 export type Theme = {
     id: string

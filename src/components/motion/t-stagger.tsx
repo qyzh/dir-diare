@@ -9,8 +9,9 @@ import { useEffect, useRef } from 'react'
  * - `delay` on TStagger offsets the whole group — use it to sync shell → page.
  *   Shell owns lines 1..2 (delay 0), so page headers should use delay={80}
  *   (= 2 * 40ms) to continue the cascade without overlap.
- * - TStaggerLine `index` is 1-based and now supports any n via inline delay
- *   (1..4 keep class-based delays for backwards compat, 5+ uses inline style).
+ * - Default (`revealOnView=false`) runs via pure CSS `@keyframes`, so initial
+ *   SSR HTML stays visible at `opacity: 1` without waiting on JS hydration.
+ * - `revealOnView=true` defers below-fold content until scrolled into view.
  */
 export function TStagger({
     children,
@@ -32,6 +33,7 @@ export function TStagger({
     const ref = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
+        if (!revealOnView) return
         const el = ref.current
         if (!el) return
         let t: number | undefined
@@ -42,7 +44,7 @@ export function TStagger({
                 el.classList.add('is-shown')
             }, delay)
         }
-        if (!revealOnView || typeof IntersectionObserver === 'undefined') {
+        if (typeof IntersectionObserver === 'undefined') {
             show()
             return () => window.clearTimeout(t)
         }
@@ -66,7 +68,13 @@ export function TStagger({
     }, [delay, revealOnView])
 
     return (
-        <div ref={ref} className={`t-stagger ${className}`}>
+        <div
+            ref={ref}
+            style={
+                { '--stagger-base-delay': `${delay}ms` } as React.CSSProperties
+            }
+            className={`t-stagger ${revealOnView ? 't-stagger--on-view' : 't-stagger--auto'} ${className}`}
+        >
             {children}
         </div>
     )
@@ -91,13 +99,14 @@ export function TStaggerLine({
                 : index === 4
                   ? 't-stagger-line--4'
                   : ''
-    // indices 1..4 are handled by CSS classes; 5+ falls back to inline delay
-    const style =
-        index > 4
-            ? ({
+    const style = {
+        '--stagger-index': index - 1,
+        ...(index > 4
+            ? {
                   transitionDelay: `calc(var(--stagger-stagger) * ${index - 1})`,
-              } as React.CSSProperties)
-            : undefined
+              }
+            : {}),
+    } as React.CSSProperties
     return (
         <span style={style} className={`t-stagger-line ${mod} ${className}`}>
             {children}

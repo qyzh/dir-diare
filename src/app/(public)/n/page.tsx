@@ -8,12 +8,17 @@ import ShareStoryButton from '@/components/share/share-story'
 import { formatDate } from '@/lib/shared/utils'
 import { toNoteDate } from '@/lib/shared/note-date'
 import { describeNoteSource } from '@/lib/shared/note-source'
+import { buildPageMetadata } from '@/lib/shared/seo'
 
-export const metadata: Metadata = {
+const QUOTES_DESCRIPTION =
+    'Collection of quotes and notes from various sources.'
+
+export const metadata: Metadata = buildPageMetadata({
     title: 'Quotes',
-    description: 'Collection of quotes and notes from various sources.',
-    alternates: { canonical: '/n' },
-}
+    description: QUOTES_DESCRIPTION,
+    path: '/n',
+    ogSummary: QUOTES_DESCRIPTION,
+})
 
 export const revalidate = 3600
 

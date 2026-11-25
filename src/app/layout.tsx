@@ -1,21 +1,54 @@
 import './global.css'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Pixelify_Sans, Courier_Prime, Reenie_Beanie } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import Providers from '@/components/shell/providers'
 import { SITE_URL } from '@/lib/shared/constants'
+import {
+    buildOgImageUrl,
+    DEFAULT_DESCRIPTION,
+    OG_IMAGE_HEIGHT,
+    OG_IMAGE_WIDTH,
+    RSS_ALTERNATE_TYPES,
+    SITE_LOCALE,
+    SITE_NAME,
+} from '@/lib/shared/seo'
+
+const defaultOgImage = buildOgImageUrl({ title: SITE_NAME })
+
+export const viewport: Viewport = {
+    themeColor: '#151515',
+}
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     title: {
-        default: 'Dir-diare',
-        template: '%s | Dir-diare',
+        default: SITE_NAME,
+        template: `%s | ${SITE_NAME}`,
     },
-    description:
-        'My Dir - My little space on internet, place to share my thoughts and ideas',
+    description: DEFAULT_DESCRIPTION,
+    alternates: {
+        types: RSS_ALTERNATE_TYPES,
+    },
     openGraph: {
-        images: [{ url: `${SITE_URL}/og?title=Dir-diare` }],
+        siteName: SITE_NAME,
+        locale: SITE_LOCALE,
+        type: 'website',
+        images: [
+            {
+                url: defaultOgImage,
+                width: OG_IMAGE_WIDTH,
+                height: OG_IMAGE_HEIGHT,
+                alt: SITE_NAME,
+            },
+        ],
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: SITE_NAME,
+        description: DEFAULT_DESCRIPTION,
+        images: [defaultOgImage],
     },
 }
 
