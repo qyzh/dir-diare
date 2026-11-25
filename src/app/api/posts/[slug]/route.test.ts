@@ -71,7 +71,13 @@ describe('PUT /api/posts/[slug] with a new slug', () => {
         expect(mocks.updatePost).toHaveBeenCalledWith('old', body)
         const paths = mocks.revalidatePath.mock.calls.map(([path]) => path)
         expect(paths).toEqual(
-            expect.arrayContaining(['/w', '/w/old', '/w/fresh'])
+            expect.arrayContaining([
+                '/w',
+                '/w/old',
+                '/w/fresh',
+                '/sitemap.xml',
+                '/rss.xml',
+            ])
         )
         const tags = mocks.revalidateTag.mock.calls.map(([tag]) => tag)
         expect(tags).toEqual(expect.arrayContaining(['posts', 'artposts']))

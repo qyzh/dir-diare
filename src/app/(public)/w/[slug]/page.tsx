@@ -5,8 +5,8 @@ import {
 } from '@/lib/server/content/posts'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
-import { SITE_URL } from '@/lib/shared/constants'
-import { clampSummary } from '@/lib/shared/share-source'
+import { AUTHORIZED_USER } from '@/lib/shared/constants'
+import { buildPageMetadata } from '@/lib/shared/seo'
 import PostRenderer from '@/components/article/post-renderer'
 
 export async function generateMetadata({
@@ -21,37 +21,24 @@ export async function generateMetadata({
         return {
             title: 'Post Not Found',
             description: 'The requested post could not be found',
+            robots: { index: false, follow: false },
         }
     }
 
-    const description =
-        post.summary || `Read ${post.title} by ${post.author || 'qyzh'}`
-    const ogParams = new URLSearchParams({ title: post.title })
-    const ogSummary = clampSummary(post.summary)
-    if (ogSummary) ogParams.set('summary', ogSummary)
-    const ogImage = `${SITE_URL}/og?${ogParams.toString()}`
+    const author = post.author || AUTHORIZED_USER
+    const description = post.summary || `Read ${post.title} by ${author}`
 
-    return {
+    return buildPageMetadata({
         title: post.title,
         description,
-        alternates: { canonical: `/w/${post.slug}` },
-        openGraph: {
-            title: post.title,
-            description,
-            type: 'article',
-            publishedTime: post.publishedAt,
-            url: `${SITE_URL}/w/${post.slug}`,
-            authors: [post.author || 'qyzh'],
-            tags: post.tags,
-            images: [{ url: ogImage }],
-        },
-        twitter: {
-            card: 'summary_large_image',
-            title: post.title,
-            description,
-            images: [ogImage],
-        },
-    }
+        path: `/w/${post.slug}`,
+        type: 'article',
+        ogSummary: post.summary,
+        publishedTime: post.publishedAt,
+        modifiedTime: post.updatedAt || post.publishedAt,
+        authors: [author],
+        tags: post.tags,
+    })
 }
 
 export default async function Page({

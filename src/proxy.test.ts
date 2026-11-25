@@ -93,12 +93,14 @@ describe('detail page 404 proxy', () => {
         expect(lists.listPostPageSlugs).not.toHaveBeenCalled()
     })
 
-    it('answers a bare /w/tags through the post list', async () => {
-        const response = await proxy(request('/w/tags'))
-
-        expect(lists.listPostPageSlugs).toHaveBeenCalled()
+    it('lets a bare /w/tags index path through without querying lists', async () => {
+        for (const path of ['/w/tags', '/w/tags/']) {
+            const response = await proxy(request(path))
+            expect(response.status).toBe(200)
+            expect(rewrite(response)).toBeNull()
+        }
+        expect(lists.listPostPageSlugs).not.toHaveBeenCalled()
         expect(lists.listTagPageSlugs).not.toHaveBeenCalled()
-        expect(response.status).toBe(404)
     })
 
     it('accepts a trailing slash', async () => {

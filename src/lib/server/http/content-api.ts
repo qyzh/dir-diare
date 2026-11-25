@@ -24,7 +24,12 @@ function invalidate<T>(
 ) {
     for (const tag of [kind.cacheTag, ...(kind.relatedCacheTags ?? [])])
         revalidateTag(tag, { expire: 0 })
-    const paths = [kind.listPath, ...(kind.detailPaths?.(ref) ?? [])]
+    const paths = [
+        kind.listPath,
+        '/sitemap.xml',
+        '/rss.xml',
+        ...(kind.detailPaths?.(ref) ?? []),
+    ]
     for (const path of new Set(paths)) revalidatePath(path)
 }
 

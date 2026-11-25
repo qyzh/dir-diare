@@ -1,11 +1,13 @@
+import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/shared/constants'
 
-export default function robots() {
+export default function robots(): MetadataRoute.Robots {
     return {
         rules: [
             {
                 userAgent: '*',
-                disallow: ['/x/'],
+                allow: ['/api/images/'],
+                disallow: ['/x/', '/unauthorized', '/api/'],
             },
         ],
         sitemap: `${SITE_URL}/sitemap.xml`,

@@ -5,8 +5,8 @@ import {
     getAllArtPosts,
 } from '@/lib/server/content/art-posts'
 import ArtPostRenderer from '@/components/article/art-post-renderer'
-import { SITE_URL } from '@/lib/shared/constants'
-import { clampSummary } from '@/lib/shared/share-source'
+import { AUTHORIZED_USER } from '@/lib/shared/constants'
+import { buildPageMetadata } from '@/lib/shared/seo'
 
 export async function generateStaticParams() {
     const posts = await getAllArtPosts()
@@ -26,41 +26,26 @@ export async function generateMetadata({
 
     if (!post) {
         return {
-            title: 'Post Not Found',
-            description: 'The requested post could not be found',
+            title: 'Project Not Found',
+            description: 'The requested project could not be found',
+            robots: { index: false, follow: false },
         }
     }
 
-    const { title, publishedAt: publishedTime, summary } = post
-    const description = summary || undefined
-    const ogParams = new URLSearchParams({ title })
-    const ogSummary = clampSummary(summary)
-    if (ogSummary) ogParams.set('summary', ogSummary)
-    const ogImage = `${SITE_URL}/og?${ogParams.toString()}`
+    const author = post.author || AUTHORIZED_USER
+    const description = post.summary || `${post.title} — project by ${author}`
 
-    return {
-        title,
+    return buildPageMetadata({
+        title: post.title,
         description,
-        alternates: { canonical: `/l/${post.slug}` },
-        openGraph: {
-            title,
-            description,
-            type: 'article',
-            publishedTime,
-            url: `${SITE_URL}/l/${post.slug}`,
-            images: [
-                {
-                    url: ogImage,
-                },
-            ],
-        },
-        twitter: {
-            card: 'summary_large_image',
-            title,
-            description,
-            images: [ogImage],
-        },
-    }
+        path: `/l/${post.slug}`,
+        type: 'article',
+        ogSummary: post.summary,
+        publishedTime: post.publishedAt,
+        modifiedTime: post.updatedAt || post.publishedAt,
+        authors: [author],
+        tags: post.tags,
+    })
 }
 export default async function ArtPost({
     params,

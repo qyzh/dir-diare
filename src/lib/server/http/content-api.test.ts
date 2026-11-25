@@ -73,22 +73,30 @@ describe('Content-kind HTTP interface', () => {
         }
     })
 
-    it('creates with a bare 201 body and purges the tag, list and nothing else', async () => {
+    it('creates with a bare 201 body and purges the tag, list, sitemap, rss and nothing else', async () => {
         const response = await collection.POST(post({ any: 1 }))
         expect(response.status).toBe(201)
         expect(await response.json()).toEqual({ id: 'new', secret: true })
         expect(adapter.tag).toHaveBeenCalledWith('things', { expire: 0 })
-        expect(adapter.path.mock.calls).toEqual([['/t']])
+        expect(adapter.path.mock.calls).toEqual([
+            ['/t'],
+            ['/sitemap.xml'],
+            ['/rss.xml'],
+        ])
     })
 
-    it('purges the list and the detail page on update and delete', async () => {
+    it('purges the list, sitemap, rss and detail page on update and delete', async () => {
         expect((await item.PUT(post({}), at('a'))).status).toBe(200)
         expect((await item.DELETE(anyRequest, at('a'))).status).toBe(204)
         expect(adapter.tag).toHaveBeenCalledTimes(2)
         expect(adapter.path.mock.calls).toEqual([
             ['/t'],
+            ['/sitemap.xml'],
+            ['/rss.xml'],
             ['/t/a'],
             ['/t'],
+            ['/sitemap.xml'],
+            ['/rss.xml'],
             ['/t/a'],
         ])
     })
