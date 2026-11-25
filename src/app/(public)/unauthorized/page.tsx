@@ -12,11 +12,10 @@ export default function UnauthorizedPage() {
             />
             <div data-dune-clear className="px-6 py-3">
                 <TStagger delay={80}>
-                    <TStaggerLine
-                        index={1}
-                        className="mb-3 block font-serif text-[clamp(2.25rem,6vw,3.5rem)] leading-tight font-normal text-text-bright"
-                    >
-                        Unauthorized
+                    <TStaggerLine index={1} className="mb-3 block">
+                        <h1 className="m-0 font-serif text-[clamp(2.25rem,6vw,3.5rem)] leading-tight font-normal text-text-bright">
+                            Unauthorized
+                        </h1>
                     </TStaggerLine>
                     <TStaggerLine
                         index={2}

@@ -10,7 +10,9 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import type { Metadata } from 'next'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
 import { PageHeader } from '@/components/shell/page-header'
+import { BreadcrumbJsonLd } from '@/components/article/json-ld'
 import { formatDate } from '@/lib/shared/utils'
+import { buildPageMetadata } from '@/lib/shared/seo'
 
 export async function generateMetadata({
     params,
@@ -19,13 +21,22 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { tag } = await params
     const found = await getTagPage(tag)
-    if (!found) return { title: 'Tag not found' }
-    const tagDoc = found.tag
-    return {
-        title: `#${tagDoc.name} — Journal`,
-        description: `Posts tagged with ${tagDoc.name}`,
-        alternates: { canonical: `/w/tags/${tag}` },
+    if (!found) {
+        return {
+            title: 'Tag Not Found',
+            robots: { index: false, follow: false },
+        }
     }
+    const tagDoc = found.tag
+    const description =
+        tagDoc.description || `Journal entries tagged ${tagDoc.name}.`
+    return buildPageMetadata({
+        title: `#${tagDoc.name} — Journal`,
+        description,
+        path: `/w/tags/${tagDoc.slug}`,
+        ogTitle: `#${tagDoc.name}`,
+        ogSummary: description,
+    })
 }
 
 export async function generateStaticParams() {
@@ -50,6 +61,14 @@ export default async function TagPage({
 
     return (
         <main>
+            <BreadcrumbJsonLd
+                items={[
+                    { name: 'Home', path: '/' },
+                    { name: 'Journal', path: '/w' },
+                    { name: 'Tags', path: '/w/tags' },
+                    { name: `#${tagDoc.name}`, path: `/w/tags/${tagDoc.slug}` },
+                ]}
+            />
             <PageHeader
                 title={
                     <span className="inline-flex items-center gap-3">

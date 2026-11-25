@@ -1,3 +1,15 @@
+const NOINDEX_API_SOURCES = [
+    '/api/posts/:path*',
+    '/api/artposts/:path*',
+    '/api/noteqs/:path*',
+    '/api/songs/:path*',
+    '/api/tags/:path*',
+    '/api/photos/:path*',
+    '/api/auth/:path*',
+    '/api/health',
+    '/api/images',
+]
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     transpilePackages: ['next-mdx-remote'],
@@ -34,6 +46,15 @@ const nextConfig = {
                     },
                 ],
             },
+            ...NOINDEX_API_SOURCES.map((source) => ({
+                source,
+                headers: [
+                    {
+                        key: 'X-Robots-Tag',
+                        value: 'noindex, nofollow',
+                    },
+                ],
+            })),
         ]
     },
 }

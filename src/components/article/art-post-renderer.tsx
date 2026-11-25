@@ -9,6 +9,7 @@ import { useMDXComponents } from '../../../mdx-components'
 import ArticleProgress from './article-progress'
 import ArticleFooter from './article-footer'
 import PostJsonLd from './post-json-ld'
+import { BreadcrumbJsonLd } from './json-ld'
 import PostTOC from './post-toc'
 import { CoverPlate } from './cover-plate'
 import { ProjectLinks } from './project-links'
@@ -34,6 +35,13 @@ export default function ArtPostRenderer({ post }: { post: ArtPost }) {
             <ArticleProgress />
             <main>
                 <PostJsonLd post={post} type="art" />
+                <BreadcrumbJsonLd
+                    items={[
+                        { name: 'Home', path: '/' },
+                        { name: 'Projects', path: '/l' },
+                        { name: title, path: `/l/${post.slug}` },
+                    ]}
+                />
 
                 <PageHeader
                     size="entry"

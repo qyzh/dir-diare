@@ -9,13 +9,17 @@ import {
     ProjectIndex,
     type ProjectIndexItem,
 } from '@/components/article/project-index'
+import { buildPageMetadata } from '@/lib/shared/seo'
 
-export const metadata: Metadata = {
+const PROJECTS_DESCRIPTION =
+    'Labs of things, experiments, and other creative works but random.'
+
+export const metadata: Metadata = buildPageMetadata({
     title: 'Projects',
-    description:
-        'Labs of things, experiments, and other creative works but random.',
-    alternates: { canonical: '/l' },
-}
+    description: PROJECTS_DESCRIPTION,
+    path: '/l',
+    ogSummary: PROJECTS_DESCRIPTION,
+})
 
 export const revalidate = 3600
 

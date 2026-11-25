@@ -8,12 +8,16 @@ import { SongWaveform } from '@/components/article/song-waveform'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
 import { PageHeader } from '@/components/shell/page-header'
 import ShareStoryButton from '@/components/share/share-story'
+import { buildPageMetadata } from '@/lib/shared/seo'
 
-export const metadata: Metadata = {
+const SONGS_DESCRIPTION = 'Songs that hit me different.'
+
+export const metadata: Metadata = buildPageMetadata({
     title: 'Favourite Songs',
-    description: 'Songs that hit me different.',
-    alternates: { canonical: '/m' },
-}
+    description: SONGS_DESCRIPTION,
+    path: '/m',
+    ogSummary: SONGS_DESCRIPTION,
+})
 
 export const revalidate = 3600
 
@@ -62,12 +66,9 @@ export default async function Page() {
                             >
                                 {/* Each day reads as a folder in the listing. */}
                                 <div className="mb-1 flex items-baseline justify-between gap-4 text-[13px] text-text-dim">
-                                    <time
-                                        dateTime={g.date}
-                                        className="text-text-mid"
-                                    >
-                                        {g.date}/
-                                    </time>
+                                    <h2 className="m-0 font-body text-[13px] font-normal text-text-mid">
+                                        <time dateTime={g.date}>{g.date}/</time>
+                                    </h2>
                                     <span>
                                         {plural(
                                             g.songs.length,

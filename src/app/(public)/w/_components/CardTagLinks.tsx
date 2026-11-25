@@ -1,6 +1,4 @@
-'use client'
-
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { tagIcon } from '@/lib/shared/tag-icons'
 import { toSlug } from '@/lib/shared/slug'
@@ -13,35 +11,18 @@ interface CardTagLinksProps {
 }
 
 export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
-    const router = useRouter()
     if (tags.length === 0) return null
     return (
-        <span
-            className="flex flex-wrap items-center gap-1.5"
-            onClick={(e) => e.preventDefault()}
-        >
+        <span className="flex flex-wrap items-center gap-1.5">
             {tags.map((tag) => {
                 const meta = tagData.find((t) => t.name === tag)
                 const Icon = tagIcon(meta?.icon)
-                const href = `/w/tags/${toSlug(tag)}`
+                const href = `/w/tags/${meta?.slug || toSlug(tag)}`
                 return (
-                    <span
+                    <Link
                         key={tag}
-                        role="link"
-                        tabIndex={0}
-                        className={`${tagBadgeBaseClass} hover:animate-pulse group/tag cursor-pointer`}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            router.push(href)
-                        }}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.stopPropagation()
-                                e.preventDefault()
-                                router.push(href)
-                            }
-                        }}
+                        href={href}
+                        className={`${tagBadgeBaseClass} relative z-10 hover:animate-pulse group/tag`}
                     >
                         <HugeiconsIcon
                             icon={Icon}
@@ -52,7 +33,7 @@ export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
                         <span className="leading-none -translate-y-[0.5px]">
                             {tag}
                         </span>
-                    </span>
+                    </Link>
                 )
             })}
         </span>

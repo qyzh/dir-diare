@@ -12,6 +12,7 @@
         "typecheck": "tsc --noEmit",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
+        "seo:check": "node scripts/seo-check.mjs",
         "prepare": "husky"
     },
     "dependencies": {

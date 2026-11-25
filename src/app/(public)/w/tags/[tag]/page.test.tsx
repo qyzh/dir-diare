@@ -47,7 +47,8 @@ describe('/w/tags/[tag]', () => {
     it('404s when the tag has no page', async () => {
         await expect(TagPage(params('empty'))).rejects.toThrow('NEXT_NOT_FOUND')
         expect(await generateMetadata(params('empty'))).toEqual({
-            title: 'Tag not found',
+            title: 'Tag Not Found',
+            robots: { index: false, follow: false },
         })
     })
 

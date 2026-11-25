@@ -6,25 +6,23 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
 import { getAllPublishedPosts } from '@/lib/server/content/posts'
 import { formatDate } from '@/lib/shared/utils'
-import { SITE_URL } from '@/lib/shared/constants'
+import {
+    buildPageMetadata,
+    DEFAULT_DESCRIPTION,
+    SITE_NAME,
+} from '@/lib/shared/seo'
 import Footer from '@/components/shell/footer'
 import { GridField } from '@/components/scenes/grid-field'
 import { JournalPostRow } from '@/components/article/journal-post-row'
+import { WebsiteJsonLd } from '@/components/article/json-ld'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
 
-export const metadata: Metadata = {
-    title: { absolute: 'Dir-diare' },
-    description:
-        'A personal journal. Notes on building things, reading things, and the slow accumulation of days.',
-    alternates: { canonical: '/' },
-    openGraph: {
-        title: 'Dir-diare',
-        description:
-            'A personal journal. Notes on building things, reading things, and the slow accumulation of days.',
-        url: SITE_URL,
-        type: 'website',
-    },
-}
+export const metadata: Metadata = buildPageMetadata({
+    absoluteTitle: SITE_NAME,
+    description: DEFAULT_DESCRIPTION,
+    path: '/',
+    ogTitle: SITE_NAME,
+})
 
 /**
  * Pixel objects scattered around the crystal's light. Those near the lamp
@@ -124,6 +122,7 @@ export default async function Page() {
 
     return (
         <main className="min-h-screen">
+            <WebsiteJsonLd />
             <section id="about" className="home-hero relative isolate pb-10">
                 {/* Graph paper spans the whole viewport; the text keeps the column.
                     It reaches up through the layout's top padding (p-8) so it

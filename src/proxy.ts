@@ -15,7 +15,7 @@ interface DetailRoute {
 /**
  * The detail pages that can 404 on a key, each with the list its content
  * module owns. `/w/tags/<tag>` is tested before `/w/<slug>`; a bare `/w/tags`
- * falls to the Post list, which has no such Post, and answers 404.
+ * serves the Tags index page and passes straight through.
  */
 const ROUTES: DetailRoute[] = [
     { name: 'tag', pattern: /^\/w\/tags\/([^/]+)\/?$/, keys: listTagPageSlugs },
@@ -126,6 +126,9 @@ function notFound(request: NextRequest) {
  */
 export async function proxy(request: NextRequest) {
     const path = request.nextUrl.pathname
+    if (path === '/w/tags' || path === '/w/tags/') {
+        return NextResponse.next()
+    }
     for (const route of ROUTES) {
         const match = route.pattern.exec(path)
         if (!match) continue

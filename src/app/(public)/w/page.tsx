@@ -7,13 +7,17 @@ import CardTagLinks from './_components/CardTagLinks'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
 import { PageHeader } from '@/components/shell/page-header'
 import { formatDate } from '@/lib/shared/utils'
+import { buildPageMetadata } from '@/lib/shared/seo'
 
-export const metadata: Metadata = {
+const JOURNAL_DESCRIPTION =
+    'Notes on building things, reading things, and the slow accumulation of days.'
+
+export const metadata: Metadata = buildPageMetadata({
     title: 'Journal',
-    description:
-        'Notes on building things, reading things, and the slow accumulation of days.',
-    alternates: { canonical: '/w' },
-}
+    description: JOURNAL_DESCRIPTION,
+    path: '/w',
+    ogSummary: JOURNAL_DESCRIPTION,
+})
 
 export const revalidate = 86400
 

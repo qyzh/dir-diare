@@ -1,4 +1,6 @@
 import { SITE_URL } from '@/lib/shared/constants'
+import { absoluteUrl } from '@/lib/shared/seo'
+import { JsonLd } from './json-ld'
 
 interface SongsJsonLdProps {
     songs: {
@@ -30,17 +32,11 @@ export default function SongsJsonLd({ songs }: SongsJsonLdProps) {
                 },
                 ...(song.lyric ? { description: song.lyric } : {}),
                 datePublished: song.date,
-                ...(song.cover ? { image: song.cover } : {}),
-                url: `${SITE_URL}/m#${song.date}`,
+                ...(song.cover ? { image: absoluteUrl(song.cover) } : {}),
+                url: `${SITE_URL}/m#${song._id}`,
             },
         })),
     }
 
-    return (
-        <script
-            type="application/ld+json"
-            suppressHydrationWarning
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-    )
+    return <JsonLd data={schema} />
 }
