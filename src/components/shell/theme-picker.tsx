@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
-import { useTheme } from 'next-themes'
+import { useTheme } from '@wrksz/themes/client'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
     ArrowLeft01Icon,
@@ -22,7 +22,7 @@ const SWIPE_PX = 40
  * turn the ring; choosing the centre card applies its theme.
  */
 export default function ThemePicker() {
-    const { theme, setTheme } = useTheme()
+    const { theme, setTheme } = useTheme<string>()
     const current = isThemeId(theme) ? theme : DEFAULT_THEME
     const [open, setOpen] = useState(false)
     const trigger = useRef<HTMLButtonElement>(null)

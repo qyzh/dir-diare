@@ -37,7 +37,7 @@ A "pixel terminal" on graph paper:
 ## Tech Stack
 
 - **Framework**: [Next.js 16](https://nextjs.org/) (App Router, Server Components, ISR) on React 19 and TypeScript
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com) with theme tokens; [next-themes](https://github.com/pacocoursey/next-themes) for the theme switch
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com) with theme tokens; [@wrksz/themes](https://themes.wrksz.dev/) for the theme switch
 - **Database**: [MongoDB](https://www.mongodb.com/), with GridFS for uploaded images
 - **Authentication**: [NextAuth.js](https://next-auth.js.org/) (GitHub OAuth, allowlisted by GitHub user id)
 - **MDX**: [next-mdx-remote](https://github.com/hashicorp/next-mdx-remote) with [sugar-high](https://github.com/huozhi/sugar-high) syntax highlighting

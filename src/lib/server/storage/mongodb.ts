@@ -5,6 +5,7 @@ import {
     MongoNetworkError,
     MongoNetworkTimeoutError,
     MongoServerSelectionError,
+    type MongoClientOptions,
 } from 'mongodb'
 
 declare global {
@@ -13,20 +14,59 @@ declare global {
 }
 
 /**
- * A healthy connect from Vercel to Atlas (same region) takes well under a
- * second. Each attempt gives up after 2 s so that all three attempts and the
- * pauses between them fit inside Vercel's 10 s function limit with room for
- * the request itself; then the caller's fallback runs instead of the function
- * being killed mid-wait.
+ * Total connect budget on Vercel so slow Atlas handshakes fail cleanly inside
+ * the 10 s function limit and let the caller's fallback run.
  */
-export const CLIENT_OPTIONS = {
-    serverSelectionTimeoutMS: 2000,
-    connectTimeoutMS: 2000,
-    socketTimeoutMS: 10000,
-}
+export const VERCEL_CONNECT_BUDGET_MS = 6500
+
+/**
+ * More forgiving connect budget for local dev and `next build`, where cold
+ * cross-region handshakes to Atlas often exceed 2 s.
+ */
+export const LOCAL_CONNECT_BUDGET_MS = 15000
 
 /** Pauses before the 2nd and 3rd connect attempt inside one call. */
 export const CONNECT_RETRY_DELAYS_MS = [250, 750]
+
+const MIN_RETRY_BUDGET_MS = 500
+const MAX_CONNECT_TIMEOUT_MS = 10000
+const SOCKET_TIMEOUT_MS = 10000
+const MAX_POOL_SIZE = 10
+const MAX_IDLE_TIME_MS = 60000
+
+/**
+ * Resolves the total connect budget (ms) for one `getMongoClient()` call.
+ * Honors a valid `MONGODB_CONNECT_TIMEOUT_MS` (>= 500 ms), otherwise picks a
+ * tight Vercel budget or a longer local-dev budget.
+ */
+export function getConnectBudgetMs(
+    env: Record<string, string | undefined> = process.env
+): number {
+    const raw = env.MONGODB_CONNECT_TIMEOUT_MS
+    if (raw !== undefined && raw.trim() !== '') {
+        const parsed = Number(raw)
+        if (Number.isFinite(parsed) && parsed >= MIN_RETRY_BUDGET_MS) {
+            return Math.floor(parsed)
+        }
+    }
+
+    return env.VERCEL ? VERCEL_CONNECT_BUDGET_MS : LOCAL_CONNECT_BUDGET_MS
+}
+
+/**
+ * Builds MongoClient options bounded by the remaining connect budget and sized
+ * for serverless connection pooling.
+ */
+export function buildClientOptions(budgetMs: number): MongoClientOptions {
+    const timeout = Math.max(MIN_RETRY_BUDGET_MS, Math.floor(budgetMs))
+    return {
+        serverSelectionTimeoutMS: timeout,
+        connectTimeoutMS: Math.min(timeout, MAX_CONNECT_TIMEOUT_MS),
+        socketTimeoutMS: SOCKET_TIMEOUT_MS,
+        maxPoolSize: MAX_POOL_SIZE,
+        maxIdleTimeMS: MAX_IDLE_TIME_MS,
+    }
+}
 
 const isTransient = (error: unknown) =>
     error instanceof MongoServerSelectionError ||
@@ -36,14 +76,23 @@ const isTransient = (error: unknown) =>
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function connectWithRetry(uri: string): Promise<MongoClient> {
+    const deadline = Date.now() + getConnectBudgetMs()
+
     for (let attempt = 0; ; attempt++) {
-        const client = new MongoClient(uri, CLIENT_OPTIONS)
+        const remaining = deadline - Date.now()
+        const client = new MongoClient(uri, buildClientOptions(remaining))
         try {
             return await client.connect()
         } catch (error) {
             await client.close().catch(() => {})
             const delay = CONNECT_RETRY_DELAYS_MS[attempt]
-            if (delay === undefined || !isTransient(error)) throw error
+            if (
+                delay === undefined ||
+                !isTransient(error) ||
+                deadline - Date.now() - delay < MIN_RETRY_BUDGET_MS
+            ) {
+                throw error
+            }
             await sleep(delay)
         }
     }
