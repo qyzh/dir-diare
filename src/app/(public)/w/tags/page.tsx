@@ -46,7 +46,6 @@ export default async function TagsIndexPage() {
             />
             <PageHeader
                 title="Tags"
-                sprite={{ src: '/images/dirpen.png', width: 32, height: 34 }}
                 description="Topics and tags across journal entries."
                 command="ls ~/w/tags"
                 count={`${tags.length} ${tags.length === 1 ? 'tag' : 'tags'}`}

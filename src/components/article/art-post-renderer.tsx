@@ -45,12 +45,9 @@ export default function ArtPostRenderer({ post }: { post: ArtPost }) {
 
                 <PageHeader
                     size="entry"
+                    celestial="planet"
+                    back={{ href: '/l', label: '~/l' }}
                     title={title}
-                    sprite={{
-                        src: '/images/dirhammer.png',
-                        width: 27,
-                        height: 39,
-                    }}
                     description={post.summary}
                     note={
                         post.publishedAt
