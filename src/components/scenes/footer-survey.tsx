@@ -7,22 +7,26 @@ import { pinSpots, type PinSpot } from '@/lib/canvas/survey-terrain'
 import { pinNote, type Survey } from '@/lib/shared/survey-entries'
 
 /**
- * The foot of every page: grid-free valley hills rising into view beneath a
- * quiet horizon glow, with six drifting golden fireflies and an entry pin on
- * each hilltop. Ends with an open metadata strip and the way back up.
+ * The foot of every page: on `/` (`survey !== null`), full valley hills rise
+ * into view beneath a horizon glow with six golden fireflies and pinned journal
+ * entries. On inner pages (`survey === null`), renders a compact zero-DB
+ * shallow ground ridge with four fireflies and no entry pins.
  */
 export default function FooterSurvey({
     survey,
     year,
 }: {
-    survey: Survey
+    survey: Survey | null
     year: number
 }) {
+    const shallow = survey === null
     const sceneRef = useRef<HTMLDivElement>(null)
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const [spots, setSpots] = useState<PinSpot[] | null>(null)
-    const [risen, setRisen] = useState(false)
-    const words = survey.entries.map((entry) => entry.words).join(',')
+    const [risen, setRisen] = useState(shallow)
+    const words = survey
+        ? survey.entries.map((entry) => entry.words).join(',')
+        : ''
 
     useEffect(() => {
         const host = sceneRef.current
@@ -32,9 +36,17 @@ export default function FooterSurvey({
         const scene: SurveyScene | null = createSurveyScene(
             host,
             canvas,
-            (width, height) => setSpots(pinSpots(counts, width, height))
+            (width, height) => {
+                if (!shallow) setSpots(pinSpots(counts, width, height))
+            },
+            shallow ? 'shallow' : 'full'
         )
         if (!scene) return
+
+        if (shallow) {
+            setRisen(true)
+            return () => scene.destroy()
+        }
 
         const rise = () => {
             scene.rise()
@@ -62,7 +74,7 @@ export default function FooterSurvey({
             observer?.disconnect()
             scene.destroy()
         }
-    }, [words])
+    }, [shallow, words])
 
     function climbBackUp() {
         const reduce = window.matchMedia(
@@ -74,14 +86,18 @@ export default function FooterSurvey({
             ?.focus({ preventScroll: true })
     }
 
-    const newest = survey.entries.length - 1
+    const newest = survey ? survey.entries.length - 1 : -1
 
     return (
-        <div className="footer-survey" data-risen={risen}>
+        <div
+            className="footer-survey"
+            data-risen={risen}
+            data-variant={shallow ? 'shallow' : 'full'}
+        >
             <div ref={sceneRef} className="footer-survey-scene">
                 <div className="footer-survey-horizon" aria-hidden="true" />
                 <canvas ref={canvasRef} aria-hidden="true" />
-                {spots && survey.entries.length > 0 ? (
+                {!shallow && survey && spots && survey.entries.length > 0 ? (
                     <ul
                         className="footer-survey-pins"
                         aria-label="Entries on the map"
@@ -117,9 +133,11 @@ export default function FooterSurvey({
                         })}
                     </ul>
                 ) : null}
-                <p className="footer-survey-here" aria-hidden="true">
-                    you are here, at the bottom of the page
-                </p>
+                {!shallow ? (
+                    <p className="footer-survey-here" aria-hidden="true">
+                        you are here, at the bottom of the page
+                    </p>
+                ) : null}
             </div>
 
             <div className="footer-survey-strip">
@@ -136,12 +154,19 @@ export default function FooterSurvey({
                     <span className="footer-survey-motto">
                         a mental dump folder
                     </span>
-                    <span className="footer-survey-sep" aria-hidden="true">
-                        ·
-                    </span>
-                    <span className="footer-survey-note">
-                        {pinNote(survey)}
-                    </span>
+                    {!shallow && survey ? (
+                        <>
+                            <span
+                                className="footer-survey-sep"
+                                aria-hidden="true"
+                            >
+                                ·
+                            </span>
+                            <span className="footer-survey-note">
+                                {pinNote(survey)}
+                            </span>
+                        </>
+                    ) : null}
                 </div>
                 <button
                     type="button"

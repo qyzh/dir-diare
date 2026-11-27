@@ -315,6 +315,31 @@
     height: 100%;
     mask-image: linear-gradient(to bottom, transparent, black 22%);
 }
+.footer-survey[data-variant='shallow'] .footer-survey-scene {
+    height: 96px;
+}
+@media (min-width: 768px) {
+    .footer-survey[data-variant='shallow'] .footer-survey-scene {
+        height: 124px;
+    }
+}
+.footer-survey[data-variant='shallow'] .footer-survey-horizon {
+    background: radial-gradient(
+        ellipse 74% 80% at 50% 78%,
+        color-mix(in srgb, var(--color-accent) 13%, transparent) 0%,
+        color-mix(in srgb, var(--color-bg-accent) 26%, transparent) 46%,
+        transparent 80%
+    );
+    opacity: 0.6;
+}
+:root[data-theme='dirPaper']
+    .footer-survey[data-variant='shallow']
+    .footer-survey-horizon {
+    opacity: 0.42;
+}
+.footer-survey[data-variant='shallow'] .footer-survey-scene canvas {
+    mask-image: linear-gradient(to bottom, transparent, black 26%);
+}
 
 /* Pins: one per entry, a dotted line up from a hilltop with a head on top.
    survey-terrain.ts places them (--x, --y: the foot; --h: the height). */
