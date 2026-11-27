@@ -254,3 +254,55 @@ export function pinSpots(
         side: foot.x > width * 0.62 ? 'left' : 'right',
     }))
 }
+
+export const FIREFLY_COUNT = 6
+
+export interface Firefly {
+    u: number
+    v: number
+    phase: number
+    speed: number
+}
+
+/** Six slow golden fireflies hovering low in the valley. */
+export const FIREFLIES: readonly Firefly[] = Array.from(
+    { length: FIREFLY_COUNT },
+    (_, idx) => ({
+        u: 0.14 + idx * 0.14,
+        v: 0.66 + (idx % 3) * 0.08,
+        phase: idx * 1.9,
+        speed: 0.35 + (idx % 2) * 0.18,
+    })
+)
+
+export interface FireflyFrame {
+    x: number
+    y: number
+    bright: boolean
+    alpha: number
+}
+
+/** Position and pulse brightness of one valley firefly at `tSec` seconds. */
+export function fireflyState(
+    fly: Firefly,
+    width: number,
+    height: number,
+    tSec: number,
+    still: boolean
+): FireflyFrame {
+    const u = still
+        ? fly.u
+        : (((fly.u + Math.sin(tSec * fly.speed + fly.phase) * 0.035) % 1) + 1) %
+          1
+    const v = still
+        ? fly.v
+        : fly.v + Math.cos(tSec * fly.speed * 1.2 + fly.phase) * 0.03
+    const bright = !still && Math.sin(tSec * 2.1 + fly.phase) > 0.35
+
+    return {
+        x: Math.round(u * width),
+        y: Math.round(v * height),
+        bright,
+        alpha: bright ? 0.95 : 0.65,
+    }
+}

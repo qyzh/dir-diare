@@ -262,21 +262,23 @@
     }
 }
 
-/* Footer: a survey sheet of the land under the site's "space" header (see
-   footer-survey.tsx). The canvas reads the --survey-* colours, so theme
-   edits flow through. */
+/* Footer: grid-free valley hills under a soft horizon glow with drifting
+   fireflies (see footer-survey.tsx). The canvas reads --survey-* colours,
+   so theme edits flow through. */
 .footer-survey {
     --survey-dot: var(--color-text-main);
     --survey-ridge: var(--color-text-bright);
     --survey-contour: var(--color-accent);
     --survey-haze: var(--color-text-mid);
+    --survey-firefly: var(--color-accent);
+    --survey-firefly-bright: var(--color-accent-bright);
     position: relative;
     font-family: var(--font-body);
 }
 
 .footer-survey-scene {
     position: relative;
-    /* Full viewport width, like the headers' paper; text stays in the column. */
+    /* Full viewport width, matching the home galaxy hero. */
     width: 100vw;
     height: calc(var(--paper-cell) * 14);
     margin-left: calc(50% - 50vw);
@@ -284,27 +286,34 @@
     /* Vertical swipes still scroll the page on touch screens. */
     touch-action: pan-y;
 }
-.footer-survey-scene::before {
-    --paper-line: color-mix(in srgb, var(--color-line) 55%, transparent);
-    content: '';
+.footer-survey-horizon {
     position: absolute;
     inset: 0;
-    background-image:
-        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
-    background-size: var(--paper-cell) var(--paper-cell);
-    background-position: var(--paper-x) 0;
+    background: radial-gradient(
+        ellipse 78% 58% at 50% 62%,
+        color-mix(in srgb, var(--color-accent) 13%, transparent) 0%,
+        color-mix(in srgb, var(--color-bg-accent) 26%, transparent) 44%,
+        transparent 78%
+    );
+    opacity: 0.55;
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 8%,
+        black 34%,
+        black 90%,
+        transparent
+    );
     pointer-events: none;
 }
-.footer-survey-scene::before,
-.footer-survey-scene canvas {
-    mask-image: linear-gradient(to bottom, transparent, black 22%);
+:root[data-theme='dirPaper'] .footer-survey-horizon {
+    opacity: 0.42;
 }
 .footer-survey-scene canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    mask-image: linear-gradient(to bottom, transparent, black 22%);
 }
 
 /* Pins: one per entry, a dotted line up from a hilltop with a head on top.
@@ -415,7 +424,7 @@
 
 .footer-survey-here {
     position: absolute;
-    bottom: calc(var(--paper-cell) * 1.5);
+    bottom: 28px;
     left: var(--paper-x);
     margin: 0;
     color: var(--color-text-bright);
@@ -426,50 +435,33 @@
     transform: rotate(-2deg);
     pointer-events: none;
 }
+@media (min-width: 768px) {
+    .footer-survey-here {
+        bottom: 36px;
+    }
+}
 
-/* The map's title block: wordmark, sheet facts and the way back up. Under
-   the map on narrow screens; on wider ones it sits in the map's lower right
-   corner with every edge on a grid line (see the 1px offsets). */
-.footer-survey-block {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin-top: var(--paper-cell);
-    border-right: 1px solid var(--color-line-strong);
-    border-bottom: 1px solid var(--color-line-strong);
-    background: var(--color-bg);
-    color: var(--color-text-dim);
-    font-size: 11px;
-}
-.footer-survey-row,
-.footer-survey-facts > div {
-    min-width: 0;
-    padding: 6px 10px;
-    border-top: 1px solid var(--color-line-strong);
-    border-left: 1px solid var(--color-line-strong);
-}
-.footer-survey-row {
+/* Open minimal metadata strip below the valley hills. */
+.footer-survey-strip {
     display: flex;
-    grid-column: 1 / -1;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 4px 12px;
+    gap: 10px 16px;
+    padding: 14px 0 24px;
+    border-top: 1px dashed
+        color-mix(in srgb, var(--color-line) 75%, transparent);
+    color: var(--color-text-dim);
+    font-size: 11.5px;
 }
-.footer-survey-facts {
-    display: contents;
-}
-.footer-survey-facts > div {
+.footer-survey-strip-meta {
     display: flex;
-    flex-direction: column;
-    margin: 0;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
 }
-.footer-survey-facts dt {
-    color: var(--color-text-muted);
-    font-size: 10px;
-}
-.footer-survey-facts dd {
-    margin: 0;
-    color: var(--color-text-mid);
+.footer-survey-sep {
+    color: var(--color-line-strong);
 }
 .footer-survey-word {
     margin-right: 6px;
@@ -522,31 +514,6 @@
 .footer-survey-up:focus-visible {
     outline: 1px solid var(--color-accent);
     outline-offset: 2px;
-}
-
-@media (min-width: 768px) {
-    .footer-survey-block {
-        position: absolute;
-        right: -1px;
-        bottom: calc(var(--paper-cell) - 1px);
-        grid-template-columns: repeat(2, calc(var(--paper-cell) * 6));
-        grid-template-rows: repeat(4, var(--paper-cell));
-        width: calc(var(--paper-cell) * 12 + 1px);
-        height: calc(var(--paper-cell) * 4 + 1px);
-        margin: 0;
-    }
-    .footer-survey-row,
-    .footer-survey-facts > div {
-        padding: 0 10px;
-    }
-    .footer-survey-row {
-        flex-wrap: nowrap;
-    }
-    .footer-survey-facts > div {
-        flex-direction: row;
-        align-items: center;
-        gap: 8px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,20 +1,23 @@
-import { onThemeChange } from '@/lib/client/theme-change'
+import { DOT_FRAME_MS } from '@/lib/canvas/dot-field'
 import { fitCanvas } from '@/lib/canvas/graph-paper'
 import {
     buildTerrainDots,
     dotStyle,
+    FIREFLIES,
+    fireflyState,
     liftAt,
     riseProgress,
     TONES,
     type TerrainDots,
 } from '@/lib/canvas/survey-terrain'
+import { onThemeChange } from '@/lib/client/theme-change'
 
 /**
  * Draws the footer's survey terrain (see `survey-terrain.ts`) into a canvas
  * that fills `host`. The land waits as a flat plane of dots until `rise`,
  * then rises across the sheet once. The pointer lifts the dots near it a
- * little. Frames run only while something moves; with reduced motion the
- * land is drawn risen and stays still.
+ * little, while six golden pixel fireflies drift low in the valley. Frames
+ * throttle to ~30fps when settled and pause off-screen or in reduced motion.
  *
  * Colours come from the `--survey-*` properties on `host`, so theme changes
  * flow through. `onLayout` reports the drawn size after each resize, so the
@@ -39,15 +42,25 @@ export function createSurveyScene(
     let dots: TerrainDots | null = null
     let lift = new Float32Array(0)
     let colors: string[] = []
+    let fireflyColor = '#c4aa7e'
+    let fireflyBright = '#e6cea5'
     let riseStart = -1
     let pointer: { x: number; y: number } | null = null
     let raf = 0
+    let onScreen = true
+    let settled = false
+    let lastFireflyFrame = 0
 
     function readColors() {
         const style = getComputedStyle(host)
         colors = TONES.map((tone) =>
             style.getPropertyValue(`--survey-${tone}`).trim()
         )
+        fireflyColor =
+            style.getPropertyValue('--survey-firefly').trim() || '#c4aa7e'
+        fireflyBright =
+            style.getPropertyValue('--survey-firefly-bright').trim() ||
+            '#e6cea5'
     }
 
     function measure() {
@@ -105,34 +118,64 @@ export function createSurveyScene(
             const y = dots.flatY[i] + (dots.y[i] - dots.flatY[i]) * p - lift[i]
             ctx!.fillRect(Math.round(dots.x[i]), Math.round(y), size, size)
         }
+
+        const tSec = now / 1000
+        for (const fly of FIREFLIES) {
+            const f = fireflyState(fly, width, height, tSec, still)
+            ctx!.fillStyle = f.bright ? fireflyBright : fireflyColor
+            ctx!.globalAlpha = f.alpha
+            ctx!.fillRect(f.x, f.y, 2, 2)
+        }
+
         ctx!.globalAlpha = 1
+        settled = !moving
         return moving
     }
 
+    function canAnimate() {
+        return !reduce.matches && onScreen && !document.hidden
+    }
+
     function frame(now: number) {
-        raf = draw(now) ? requestAnimationFrame(frame) : 0
+        raf = 0
+        if (!canAnimate()) return
+        if (settled && now - lastFireflyFrame < DOT_FRAME_MS) {
+            raf = requestAnimationFrame(frame)
+            return
+        }
+        lastFireflyFrame = now
+        draw(now)
+        if (canAnimate()) raf = requestAnimationFrame(frame)
     }
 
     function schedule() {
-        if (!raf) raf = requestAnimationFrame(frame)
+        if (!raf && canAnimate()) raf = requestAnimationFrame(frame)
     }
 
     function redraw() {
         cancelAnimationFrame(raf)
         raf = 0
-        frame(performance.now())
+        lastFireflyFrame = performance.now()
+        draw(lastFireflyFrame)
+        schedule()
     }
 
     function onPointerMove(e: PointerEvent) {
         if (reduce.matches) return
         const box = host.getBoundingClientRect()
         pointer = { x: e.clientX - box.left, y: e.clientY - box.top }
+        settled = false
         schedule()
     }
 
     function onPointerLeave() {
         pointer = null
+        settled = false
         schedule()
+    }
+
+    function onVisibilityChange() {
+        if (!document.hidden && onScreen) schedule()
     }
 
     readColors()
@@ -144,11 +187,22 @@ export function createSurveyScene(
         redraw()
     })
     resize.observe(host)
+
+    let seen: IntersectionObserver | null = null
+    if (typeof IntersectionObserver !== 'undefined') {
+        seen = new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting
+            if (onScreen) schedule()
+        })
+        seen.observe(host)
+    }
+
     const offTheme = onThemeChange(() => {
         readColors()
         redraw()
     })
     reduce.addEventListener('change', redraw)
+    document.addEventListener('visibilitychange', onVisibilityChange)
     host.addEventListener('pointermove', onPointerMove, { passive: true })
     host.addEventListener('pointerleave', onPointerLeave)
 
@@ -156,13 +210,16 @@ export function createSurveyScene(
         rise() {
             if (riseStart >= 0) return
             riseStart = performance.now()
+            settled = false
             redraw()
         },
         destroy() {
             cancelAnimationFrame(raf)
             resize.disconnect()
+            seen?.disconnect()
             offTheme()
             reduce.removeEventListener('change', redraw)
+            document.removeEventListener('visibilitychange', onVisibilityChange)
             host.removeEventListener('pointermove', onPointerMove)
             host.removeEventListener('pointerleave', onPointerLeave)
         },
