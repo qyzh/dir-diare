@@ -1,9 +1,14 @@
-import { getAllPublishedPosts } from '@/lib/server/content/posts'
+import type { Post } from '@/lib/server/content/posts'
 import { toSurvey } from '@/lib/shared/survey-entries'
 import FooterSurvey from '../scenes/footer-survey'
 
-export default async function Footer() {
-    const survey = toSurvey(await getAllPublishedPosts())
+/**
+ * Site footer with zero DB queries: pass `posts` on `/` to render the full
+ * rising valley with pinned entries; omit `posts` on inner pages for the
+ * compact shallow ground ridge.
+ */
+export default function Footer({ posts }: { posts?: readonly Post[] }) {
+    const survey = posts ? toSurvey(posts) : null
 
     return (
         // -mb-8 cancels the layout's bottom padding (p-8), so the valley strip

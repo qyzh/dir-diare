@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+    buildShallowTerrainDots,
     buildTerrainDots,
     CONTOUR_STEP,
     dotStyle,
@@ -14,6 +15,8 @@ import {
     project,
     riseProgress,
     RISE_MS,
+    SHALLOW_FIREFLIES,
+    SHALLOW_FIREFLY_COUNT,
     SWEEP_MS,
     terrainHeight,
     terrainLight,
@@ -175,5 +178,44 @@ describe('Fireflies', () => {
         }
         expect(seen.has(true)).toBe(true)
         expect(seen.has(false)).toBe(true)
+    })
+
+    it('places SHALLOW_FIREFLY_COUNT fireflies low along the compact ridge', () => {
+        expect(SHALLOW_FIREFLIES).toHaveLength(SHALLOW_FIREFLY_COUNT)
+        for (const fly of SHALLOW_FIREFLIES) {
+            expect(fly.v).toBeGreaterThanOrEqual(0.6)
+            expect(fly.u).toBeGreaterThan(0)
+            expect(fly.u).toBeLessThan(1)
+        }
+    })
+})
+
+describe('Shallow terrain dots', () => {
+    const shallow = buildShallowTerrainDots(1280, 124)
+    const full = buildTerrainDots(1280, 448)
+
+    it('stays inside canvas bounds with fewer dots than the full valley', () => {
+        expect(shallow.count).toBeGreaterThan(500)
+        expect(shallow.count).toBeLessThan(full.count)
+        for (let i = 0; i < shallow.count; i++) {
+            expect(shallow.x[i]).toBeGreaterThanOrEqual(-2)
+            expect(shallow.x[i]).toBeLessThanOrEqual(1282)
+            expect(shallow.flatY[i]).toBe(shallow.y[i])
+        }
+    })
+
+    it('stays sorted by style with valid tones, sizes, and alpha', () => {
+        for (let i = 1; i < shallow.count; i++) {
+            expect(shallow.style[i]).toBeGreaterThanOrEqual(
+                shallow.style[i - 1]
+            )
+        }
+        for (const style of new Set(shallow.style)) {
+            const look = dotStyle(style)
+            expect(['dot', 'ridge', 'contour', 'haze']).toContain(look.tone)
+            expect([1, 2]).toContain(look.size)
+            expect(look.alpha).toBeGreaterThan(0)
+            expect(look.alpha).toBeLessThanOrEqual(1)
+        }
     })
 })
