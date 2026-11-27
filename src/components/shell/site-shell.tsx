@@ -3,9 +3,10 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowDown01Icon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
-import ThemePicker from './theme-picker'
 
 const menulinks = [
     { label: 'Journal', href: '/w' },
@@ -26,15 +27,36 @@ const logoImages = [
     '/images/dirrose.png',
 ]
 
+/**
+ * The island's glass: the header tone at this opacity over a blur. Raise the
+ * number for a more solid pill, lower it for more see-through.
+ */
+const ISLAND_GLASS = 'bg-bg-header/78 backdrop-blur-md'
+
+/**
+ * Optical centring for a Courier Prime label at line-height 1. The font's
+ * ascent (1600) outweighs its descent (700), so its capitals centre 0.07em
+ * above the line box: nudge the label down by that much. The negative margin
+ * takes back the trailing `tracking-wide` letter-spacing after the last
+ * glyph, which would otherwise push the label left of centre.
+ */
+const LABEL_CENTRE = 'translate-y-[0.07em] -mr-[0.025em]'
+
 function isActive(pathname: string, href: string) {
     if (href === '/about') return pathname === href
     return pathname === href || pathname.startsWith(`${href}/`)
 }
 
+function currentLabel(pathname: string) {
+    const match = menulinks.find((link) => isActive(pathname, link.href))
+    return match ? match.label : 'dir-diare'
+}
+
 export default function SiteShell() {
-    const pathname = usePathname()
+    const pathname = usePathname() ?? ''
     const [open, setOpen] = useState(false)
     const [logoSrc, setLogoSrc] = useState<string | null>(null)
+    const islandRef = useRef<HTMLDivElement>(null)
 
     // Pick random logo on mount (changes per refresh only)
     useEffect(() => {
@@ -46,18 +68,25 @@ export default function SiteShell() {
         setOpen(false)
     }, [pathname])
 
-    // Close on Escape and lock body scroll when open
+    // Close on Escape or outside click
     useEffect(() => {
+        if (!open) return
         function onKey(e: KeyboardEvent) {
             if (e.key === 'Escape') setOpen(false)
         }
-        if (open) {
-            document.addEventListener('keydown', onKey)
-            document.body.style.overflow = 'hidden'
+        function onPointerDown(e: PointerEvent) {
+            if (
+                islandRef.current &&
+                !islandRef.current.contains(e.target as Node)
+            ) {
+                setOpen(false)
+            }
         }
+        document.addEventListener('keydown', onKey)
+        document.addEventListener('pointerdown', onPointerDown)
         return () => {
             document.removeEventListener('keydown', onKey)
-            document.body.style.overflow = ''
+            document.removeEventListener('pointerdown', onPointerDown)
         }
     }, [open])
 
@@ -71,236 +100,197 @@ export default function SiteShell() {
         return () => mql.removeEventListener('change', onChange)
     }, [])
 
+    const activeName = currentLabel(pathname)
+
     return (
         <header
             id="flex-header"
-            className="sticky top-0 z-40 w-full border-b border-line/60 bg-bg-header"
+            className="fixed top-3 inset-x-0 z-40 flex justify-center px-4 pointer-events-none"
         >
-            <div className="max-w-5xl mx-auto px-4 sm:px-8 py-2.5 sm:py-3">
-                <TStagger delay={0} className="block w-full">
-                    <TStaggerLine index={1}>
-                        <div className="flex w-full items-center justify-between gap-4">
-                            <div className="flex items-center">
-                                <Link
-                                    href="/"
-                                    className="group inline-flex items-baseline gap-2 shrink-0 text-text-bright hover:scale-120 duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-header rounded-[1px]"
-                                    aria-label="dir-diare — home"
-                                    onClick={() => setOpen(false)}
+            <TStagger delay={0} className="pointer-events-auto max-w-full">
+                <TStaggerLine index={1}>
+                    <div
+                        ref={islandRef}
+                        className={[
+                            'group/island relative flex flex-col md:flex-row md:items-center',
+                            'rounded-2xl md:rounded-full border border-line-strong/80',
+                            ISLAND_GLASS,
+                            'shadow-[0_10px_28px_-8px_rgb(0_0_0/0.55)]',
+                            'px-3 py-1.5 transition-all duration-300 ease-out',
+                            'max-w-[calc(100vw-2rem)]',
+                        ].join(' ')}
+                    >
+                        <div className="flex items-center justify-between gap-2.5">
+                            <Link
+                                href="/"
+                                className="inline-flex items-center shrink-0 text-text-bright hover:scale-110 duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 rounded-full"
+                                aria-label="dir-diare — home"
+                                onClick={() => setOpen(false)}
+                            >
+                                {logoSrc ? (
+                                    <Image
+                                        src={logoSrc}
+                                        alt=""
+                                        width={24}
+                                        height={28}
+                                        className="h-6 w-6 shrink-0 object-contain [image-rendering:pixelated]"
+                                        aria-hidden
+                                        priority
+                                    />
+                                ) : (
+                                    <span
+                                        className="h-6 w-6 shrink-0"
+                                        aria-hidden
+                                    />
+                                )}
+                            </Link>
+
+                            {/* Compact label at rest; toggles menu on mobile, reveals inline links on desktop hover/focus */}
+                            <button
+                                type="button"
+                                aria-label={
+                                    open
+                                        ? 'Close navigation'
+                                        : 'Open navigation'
+                                }
+                                aria-expanded={open}
+                                aria-controls="island-nav"
+                                onClick={() => setOpen((v) => !v)}
+                                className={[
+                                    'inline-flex items-center gap-2.5 px-1.5',
+                                    'font-body text-[13px] leading-none tracking-wide text-text-mid',
+                                    'hover:text-text-bright transition-colors duration-150',
+                                    'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 rounded-sm',
+                                    'md:group-hover/island:hidden md:group-focus-within/island:hidden',
+                                    open ? 'md:hidden' : '',
+                                ].join(' ')}
+                            >
+                                <span className={`text-accent ${LABEL_CENTRE}`}>
+                                    {activeName}
+                                </span>
+                                {/* Same 24px box and gap as the logo on the
+                                    other side, so the label sits on the
+                                    pill's centre line. */}
+                                <span
+                                    aria-hidden
+                                    className={[
+                                        'inline-flex h-6 w-6 shrink-0 items-center justify-center text-text-muted transition-transform duration-200',
+                                        open ? 'rotate-180' : '',
+                                    ].join(' ')}
                                 >
-                                    {logoSrc ? (
-                                        <Image
-                                            src={logoSrc}
-                                            alt=""
-                                            width={28}
-                                            height={33}
-                                            className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]"
-                                            aria-hidden
-                                            priority
-                                        />
-                                    ) : (
-                                        <span
-                                            className="h-8 w-8 shrink-0"
-                                            aria-hidden
-                                        />
-                                    )}
-                                </Link>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                {/* Desktop nav */}
-                                <nav
-                                    aria-label="Primary"
-                                    className="hidden md:flex items-center"
-                                >
-                                    <ul className="flex flex-wrap items-center gap-x-1 gap-y-1 sm:gap-x-1.5">
-                                        {menulinks.map((link) => {
-                                            const active = isActive(
-                                                pathname ?? '',
-                                                link.href
-                                            )
-                                            return (
-                                                <li
-                                                    key={link.href}
-                                                    className="list-none"
+                                    <HugeiconsIcon
+                                        icon={ArrowDown01Icon}
+                                        size={12}
+                                        strokeWidth={2}
+                                    />
+                                </span>
+                            </button>
+
+                            {/* Desktop inline links (expand on hover, focus-within, or click) */}
+                            <nav
+                                aria-label="Primary"
+                                className={[
+                                    'hidden md:flex items-center overflow-hidden transition-all duration-300 ease-out',
+                                    // Collapsed, the nav is 0px wide but still a flex
+                                    // item, so the row's gap would leave 10px of
+                                    // empty pill after the label: -ml-2.5 takes it back.
+                                    open
+                                        ? 'md:ml-0 md:max-w-[520px] md:opacity-100'
+                                        : 'md:-ml-2.5 md:max-w-0 md:opacity-0 md:group-hover/island:ml-0 md:group-hover/island:max-w-[520px] md:group-hover/island:opacity-100 md:group-focus-within/island:ml-0 md:group-focus-within/island:max-w-[520px] md:group-focus-within/island:opacity-100',
+                                ].join(' ')}
+                            >
+                                <ul className="flex items-center gap-1 px-1">
+                                    {menulinks.map((link) => {
+                                        const active = isActive(
+                                            pathname,
+                                            link.href
+                                        )
+                                        return (
+                                            <li
+                                                key={link.href}
+                                                className="list-none"
+                                            >
+                                                <Link
+                                                    href={link.href}
+                                                    aria-current={
+                                                        active
+                                                            ? 'page'
+                                                            : undefined
+                                                    }
+                                                    onClick={() =>
+                                                        setOpen(false)
+                                                    }
+                                                    className={[
+                                                        'inline-flex items-center whitespace-nowrap',
+                                                        'px-2 py-1 rounded-full text-[13px] leading-none tracking-wide font-body',
+                                                        'transition-colors duration-150',
+                                                        'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50',
+                                                        active
+                                                            ? 'text-accent bg-bg-card'
+                                                            : 'text-text-mid hover:text-text-bright hover:bg-bg-card/60',
+                                                    ].join(' ')}
                                                 >
-                                                    <Link
-                                                        href={link.href}
-                                                        aria-current={
-                                                            active
-                                                                ? 'page'
-                                                                : undefined
-                                                        }
-                                                        className={[
-                                                            'inline-flex items-center justify-center',
-                                                            'min-h-[28px] px-2 sm:px-2.5',
-                                                            'rounded-[2px] border text-[12px] sm:text-[13px] leading-none tracking-wide',
-                                                            'font-body transition-colors duration-200',
-                                                            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header',
-                                                            active
-                                                                ? 'bg-bg-card border-accent/30 text-accent'
-                                                                : 'bg-transparent border-transparent text-text-mid hover:text-text-bright hover:bg-bg-card hover:border-line active:bg-bg-hover',
-                                                        ].join(' ')}
+                                                    <span
+                                                        className={LABEL_CENTRE}
                                                     >
-                                                        <span
-                                                            aria-hidden
-                                                            className={
-                                                                active
-                                                                    ? 'text-accent/60 pr-[1px]'
-                                                                    : 'text-text-muted/60 pr-[1px]'
-                                                            }
-                                                        >
-                                                            [
-                                                        </span>
-                                                        <span>
-                                                            {link.label}
-                                                        </span>
-                                                        <span
-                                                            aria-hidden
-                                                            className={
-                                                                active
-                                                                    ? 'text-accent/60 pl-[1px]'
-                                                                    : 'text-text-muted/60 pl-[1px]'
-                                                            }
-                                                        >
-                                                            ]
-                                                        </span>
-                                                    </Link>
-                                                </li>
-                                            )
-                                        })}
-                                    </ul>
-                                </nav>
-
-                                <ThemePicker />
-
-                                {/* Hamburger — mobile only */}
-                                <button
-                                    type="button"
-                                    aria-label={
-                                        open ? 'Close menu' : 'Open menu'
-                                    }
-                                    aria-expanded={open}
-                                    aria-controls="mobile-menu"
-                                    onClick={() => setOpen((v) => !v)}
-                                    className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-line/60 bg-transparent text-text-mid hover:text-text-bright hover:bg-bg-card hover:border-line active:bg-bg-hover transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header"
-                                >
-                                    <span className="relative block h-3.5 w-4">
-                                        <span
-                                            className={[
-                                                'absolute left-0 top-0 block h-0.5 w-full bg-current transition-all duration-200',
-                                                open
-                                                    ? 'translate-y-[6px] rotate-45'
-                                                    : '',
-                                            ].join(' ')}
-                                        />
-                                        <span
-                                            className={[
-                                                'absolute left-0 top-[6px] block h-0.5 w-full bg-current transition-opacity duration-150',
-                                                open
-                                                    ? 'opacity-0'
-                                                    : 'opacity-100',
-                                            ].join(' ')}
-                                        />
-                                        <span
-                                            className={[
-                                                'absolute left-0 top-[12px] block h-0.5 w-full bg-current transition-all duration-200',
-                                                open
-                                                    ? '-translate-y-[6px] -rotate-45'
-                                                    : '',
-                                            ].join(' ')}
-                                        />
-                                    </span>
-                                </button>
-                            </div>
+                                                        {link.label}
+                                                    </span>
+                                                </Link>
+                                            </li>
+                                        )
+                                    })}
+                                </ul>
+                            </nav>
                         </div>
-                    </TStaggerLine>
-                </TStagger>
-            </div>
 
-            {/* Mobile menu panel */}
-            <div
-                id="mobile-menu"
-                aria-hidden={!open}
-                className={[
-                    'md:hidden overflow-hidden border-t border-line/60 bg-bg-header transition-all duration-200 ease-out',
-                    open
-                        ? 'max-h-[420px] opacity-100'
-                        : 'max-h-0 opacity-0 pointer-events-none border-t-transparent',
-                ].join(' ')}
-            >
-                <nav aria-label="Mobile primary" className="px-4 py-3 sm:px-8">
-                    <ul className="flex flex-col gap-1">
-                        {menulinks.map((link) => {
-                            const active = isActive(pathname ?? '', link.href)
-                            return (
-                                <li key={link.href} className="list-none">
-                                    <Link
-                                        href={link.href}
-                                        aria-current={
-                                            active ? 'page' : undefined
-                                        }
-                                        onClick={() => setOpen(false)}
-                                        className={[
-                                            'flex items-center justify-between',
-                                            'min-h-[40px] px-3',
-                                            'rounded-[2px] border text-[14px] leading-none tracking-wide',
-                                            'font-body transition-colors duration-200',
-                                            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header',
-                                            active
-                                                ? 'bg-bg-card border-accent/30 text-accent'
-                                                : 'bg-transparent border-transparent text-text-mid hover:text-text-bright hover:bg-bg-card hover:border-line active:bg-bg-hover',
-                                        ].join(' ')}
-                                    >
-                                        <span className="inline-flex items-center">
-                                            <span
-                                                aria-hidden
-                                                className={
-                                                    active
-                                                        ? 'text-accent/60 pr-[1px]'
-                                                        : 'text-text-muted/60 pr-[1px]'
-                                                }
-                                            >
-                                                [
-                                            </span>
-                                            <span>{link.label}</span>
-                                            <span
-                                                aria-hidden
-                                                className={
-                                                    active
-                                                        ? 'text-accent/60 pl-[1px]'
-                                                        : 'text-text-muted/60 pl-[1px]'
-                                                }
-                                            >
-                                                ]
-                                            </span>
-                                        </span>
-                                        <span
-                                            aria-hidden
-                                            className={
-                                                active
-                                                    ? 'text-accent/40 text-[11px]'
-                                                    : 'text-text-muted/30 text-[11px]'
-                                            }
+                        {/* Mobile expanded links */}
+                        <nav
+                            id="island-nav"
+                            aria-label="Mobile primary"
+                            aria-hidden={!open}
+                            className={[
+                                'md:hidden overflow-hidden transition-all duration-200 ease-out',
+                                open
+                                    ? 'max-h-60 opacity-100 pt-2 mt-2 border-t border-line/60'
+                                    : 'max-h-0 opacity-0 pointer-events-none',
+                            ].join(' ')}
+                        >
+                            <ul className="flex flex-wrap items-center justify-center gap-1.5 pb-0.5">
+                                {menulinks.map((link) => {
+                                    const active = isActive(pathname, link.href)
+                                    return (
+                                        <li
+                                            key={link.href}
+                                            className="list-none"
                                         >
-                                            →
-                                        </span>
-                                    </Link>
-                                </li>
-                            )
-                        })}
-                    </ul>
-                </nav>
-            </div>
-
-            {/* Backdrop — click to close */}
-            {open && (
-                <button
-                    type="button"
-                    aria-label="Close menu"
-                    onClick={() => setOpen(false)}
-                    className="md:hidden fixed inset-0 top-[57px] z-[-1] bg-black/40 backdrop-blur-[1px]"
-                    tabIndex={-1}
-                />
-            )}
+                                            <Link
+                                                href={link.href}
+                                                aria-current={
+                                                    active ? 'page' : undefined
+                                                }
+                                                onClick={() => setOpen(false)}
+                                                className={[
+                                                    'inline-flex items-center px-2.5 py-1.5 rounded-full',
+                                                    'text-[13px] leading-none tracking-wide font-body',
+                                                    'transition-colors duration-150',
+                                                    'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50',
+                                                    active
+                                                        ? 'text-accent bg-bg-card border border-accent/30'
+                                                        : 'text-text-mid hover:text-text-bright hover:bg-bg-card',
+                                                ].join(' ')}
+                                            >
+                                                <span className={LABEL_CENTRE}>
+                                                    {link.label}
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    )
+                                })}
+                            </ul>
+                        </nav>
+                    </div>
+                </TStaggerLine>
+            </TStagger>
         </header>
     )
 }

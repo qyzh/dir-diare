@@ -5,6 +5,7 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { createSurveyScene, type SurveyScene } from '@/lib/canvas/survey-scene'
 import { pinSpots, type PinSpot } from '@/lib/canvas/survey-terrain'
 import { pinNote, type Survey } from '@/lib/shared/survey-entries'
+import ThemePicker from '@/components/shell/theme-picker'
 
 /**
  * The foot of every page: on `/` (`survey !== null`), full valley hills rise
@@ -168,15 +169,18 @@ export default function FooterSurvey({
                         </>
                     ) : null}
                 </div>
-                <button
-                    type="button"
-                    className="footer-survey-up"
-                    onClick={climbBackUp}
-                >
-                    <span aria-hidden="true">[</span>
-                    climb back up
-                    <span aria-hidden="true">]</span>
-                </button>
+                <div className="flex items-center gap-3">
+                    <ThemePicker />
+                    <button
+                        type="button"
+                        className="footer-survey-up"
+                        onClick={climbBackUp}
+                    >
+                        <span aria-hidden="true">[</span>
+                        climb back up
+                        <span aria-hidden="true">]</span>
+                    </button>
+                </div>
             </div>
         </div>
     )

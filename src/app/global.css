@@ -1978,12 +1978,12 @@ pre {
     }
 }
 .page-header[data-size='entry'] {
-    /* Combined with PublicLayout's p-8 (32px), totals 48px mobile / 62px desktop. */
-    padding-top: 16px;
+    /* Combined with PublicLayout's p-8 (32px), totals 60px mobile / 68px desktop, clearing the floating nav. */
+    padding-top: 28px;
 }
 @media (min-width: 768px) {
     .page-header[data-size='entry'] {
-        padding-top: 30px;
+        padding-top: 36px;
     }
 }
 
