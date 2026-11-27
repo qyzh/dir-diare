@@ -1,11 +1,12 @@
-import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
+import { PageSky } from '@/components/scenes/page-sky'
+import type { CelestialMark } from '@/lib/canvas/page-sky'
 
 interface PageHeaderProps {
     title: ReactNode
-    /** The page's pixel sprite; it hangs top-right as the paper's lamp. */
-    sprite: { src: string; width: number; height: number }
+    /** Optional stippled celestial mark rendered top-right in the sky. */
+    celestial?: CelestialMark
     description?: ReactNode
     /** A handwritten aside, e.g. when the latest item was added. */
     note?: string | null
@@ -45,15 +46,13 @@ export function ListingLine({
 }
 
 /**
- * The header of each list page: the home hero's graph paper, held still.
- * The page's sprite is the lamp and the grid lines near it are lit in steps
- * (see `.page-header` in global.css). Ends with the terminal-style listing
- * line that the home page uses above its entries, unless `command` is left
- * out.
+ * The header of each list and entry page: a shallow slice of the home galaxy
+ * sky with an optional section-specific stippled celestial mark. Ends with
+ * the terminal-style listing line unless `command` is left out.
  */
 export function PageHeader({
     title,
-    sprite,
+    celestial = 'none',
     description,
     note,
     actions,
@@ -65,17 +64,10 @@ export function PageHeader({
         <header className="page-header relative isolate mb-2">
             <div
                 aria-hidden
-                className="page-header-paper pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 select-none"
-            />
-            <Image
-                src={sprite.src}
-                alt=""
-                aria-hidden
-                width={sprite.width}
-                height={sprite.height}
-                priority
-                className="page-header-lamp pointer-events-none absolute object-contain select-none"
-            />
+                className="page-header-bg pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
+            >
+                <PageSky mark={celestial} />
+            </div>
             <TStagger delay={80}>
                 <TStaggerLine index={1} className="block">
                     <h1

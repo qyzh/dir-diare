@@ -35,11 +35,7 @@ export default async function Page() {
             <main>
                 <PageHeader
                     title="Songs"
-                    sprite={{
-                        src: '/images/dirhorn.png',
-                        width: 41,
-                        height: 29,
-                    }}
+                    celestial="pulsar"
                     description="Songs that hit me different, whenever they did."
                     note={
                         groups[0]

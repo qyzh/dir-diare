@@ -46,11 +46,6 @@ export default function ArtPostRenderer({ post }: { post: ArtPost }) {
                 <PageHeader
                     size="entry"
                     title={title}
-                    sprite={{
-                        src: '/images/dirhammer.png',
-                        width: 27,
-                        height: 39,
-                    }}
                     description={post.summary}
                     note={
                         post.publishedAt

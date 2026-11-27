@@ -82,7 +82,6 @@ export default async function TagPage({
                         {tagDoc.name}
                     </span>
                 }
-                sprite={{ src: '/images/dirpen.png', width: 32, height: 34 }}
                 description={
                     tagDoc.description ||
                     `Journal entries tagged ${tagDoc.name}.`

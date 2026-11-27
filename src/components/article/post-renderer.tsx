@@ -100,11 +100,6 @@ export default function PostRenderer({
                 <PageHeader
                     size="entry"
                     title={post.title || post.slug.replace(/-/g, ' ')}
-                    sprite={{
-                        src: '/images/dirpen.png',
-                        width: 32,
-                        height: 34,
-                    }}
                     description={post.summary}
                     note={
                         post.publishedAt

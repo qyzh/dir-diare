@@ -63,7 +63,7 @@ export default async function GalleryPage() {
         <main>
             <PageHeader
                 title="Gallery"
-                sprite={{ src: '/images/dirframe.png', width: 46, height: 35 }}
+                celestial="cluster"
                 description="Photographs, a visual archive from Unsplash."
                 command="ls ~/g"
             />

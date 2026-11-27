@@ -52,7 +52,7 @@ export default async function Page() {
         <main>
             <PageHeader
                 title="Projects"
-                sprite={{ src: '/images/dirhammer.png', width: 27, height: 39 }}
+                celestial="planet"
                 description="Labs of things, experiments, and other creative works but random."
                 note={
                     posts[0]

@@ -49,7 +49,7 @@ export default function Page() {
             <AboutJsonLd description={ABOUT_DESCRIPTION} />
             <PageHeader
                 title="About"
-                sprite={{ src: '/images/dirabout.png', width: 32, height: 32 }}
+                celestial="polaris"
                 description="I'm qyzh. I write, make digital art, and keep notes about things I find interesting."
                 command="whoami"
                 count={CONTENT_TYPES.join(', ')}
