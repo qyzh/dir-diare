@@ -1,6 +1,4 @@
 import Link from 'next/link'
-import Image from 'next/image'
-import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
@@ -12,7 +10,7 @@ import {
     SITE_NAME,
 } from '@/lib/shared/seo'
 import Footer from '@/components/shell/footer'
-import { GridField } from '@/components/scenes/grid-field'
+import { GalaxyField } from '@/components/scenes/galaxy-field'
 import { JournalPostRow } from '@/components/article/journal-post-row'
 import { WebsiteJsonLd } from '@/components/article/json-ld'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
@@ -23,94 +21,6 @@ export const metadata: Metadata = buildPageMetadata({
     path: '/',
     ogTitle: SITE_NAME,
 })
-
-/**
- * Pixel objects scattered around the crystal's light. Those near the lamp
- * are lit (more opaque); those out in the dark barely show.
- */
-const SPRITES: {
-    src: string
-    x: string
-    /** Pixels from the top of the hero, inside the lamp's space. */
-    y: number
-    size: number
-    lit: number
-    bob: string
-    delay: string
-}[] = [
-    {
-        src: 'dirpen',
-        x: '95%',
-        y: 34,
-        size: 24,
-        lit: 0.85,
-        bob: '3.6s',
-        delay: '0ms',
-    },
-    {
-        src: 'dirhat',
-        x: '70%',
-        y: 150,
-        size: 22,
-        lit: 0.9,
-        bob: '4s',
-        delay: '900ms',
-    },
-    {
-        src: 'dirball',
-        x: '99%',
-        y: 196,
-        size: 20,
-        lit: 0.8,
-        bob: '3.8s',
-        delay: '1.2s',
-    },
-    {
-        src: 'dirscroll',
-        x: '62%',
-        y: 44,
-        size: 20,
-        lit: 0.55,
-        bob: '3s',
-        delay: '600ms',
-    },
-    {
-        src: 'dirhelm',
-        x: '42%',
-        y: 84,
-        size: 20,
-        lit: 0.3,
-        bob: '3.4s',
-        delay: '1.5s',
-    },
-    {
-        src: 'dirrose',
-        x: '24%',
-        y: 30,
-        size: 20,
-        lit: 0.14,
-        bob: '3.2s',
-        delay: '300ms',
-    },
-    {
-        src: 'dirhat',
-        x: '4%',
-        y: 96,
-        size: 18,
-        lit: 0.08,
-        bob: '3.8s',
-        delay: '1.8s',
-    },
-    {
-        src: 'dirscroll',
-        x: '14%',
-        y: 176,
-        size: 16,
-        lit: 0.07,
-        bob: '4.2s',
-        delay: '400ms',
-    },
-]
 
 export default async function Page() {
     const posts = await getAllPublishedPosts()
@@ -124,63 +34,15 @@ export default async function Page() {
         <main className="min-h-screen">
             <WebsiteJsonLd />
             <section id="about" className="home-hero relative isolate pb-10">
-                {/* Graph paper spans the whole viewport; the text keeps the column.
+                {/* Galaxy backdrop spans the full viewport; text keeps the column.
                     It reaches up through the layout's top padding (p-8) so it
                     meets the header with no gap. */}
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
+                    className="home-hero-bg pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
                 >
-                    <GridField />
+                    <GalaxyField />
                 </div>
-                {/* The lamp's exact center, which the grid measures. */}
-                <span
-                    aria-hidden
-                    data-grid-lamp
-                    className="pointer-events-none absolute"
-                    style={{ left: 'var(--light-x)', top: 'var(--light-y)' }}
-                />
-
-                {SPRITES.map((s, i) => (
-                    <Image
-                        key={i}
-                        aria-hidden
-                        alt=""
-                        src={`/images/${s.src}.png`}
-                        width={s.size}
-                        height={s.size}
-                        className="hero-sprite pointer-events-none absolute object-contain select-none"
-                        style={
-                            {
-                                left: s.x,
-                                top: s.y,
-                                width: s.size,
-                                height: s.size,
-                                opacity: s.lit,
-                                '--bob': s.bob,
-                                '--bob-delay': s.delay,
-                            } as CSSProperties
-                        }
-                    />
-                ))}
-
-                {/* The crystal is the lamp: it sits at the grid's light. */}
-                <Image
-                    src="/images/dircrystal.png"
-                    alt=""
-                    aria-hidden
-                    width={28}
-                    height={33}
-                    priority
-                    className="hero-sprite pointer-events-none absolute h-10 w-10 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_0_14px_color-mix(in_srgb,var(--color-accent)_55%,transparent)] md:h-12 md:w-12"
-                    style={
-                        {
-                            left: 'var(--light-x)',
-                            top: 'var(--light-y)',
-                            '--bob': '2.4s',
-                        } as CSSProperties
-                    }
-                />
 
                 <TStagger delay={80}>
                     <TStaggerLine index={2} className="block">
@@ -232,18 +94,6 @@ export default async function Page() {
                                 </span>
                                 read the journal
                                 <span aria-hidden className="text-accent/60">
-                                    ]
-                                </span>
-                            </Link>
-                            <Link
-                                href="/about"
-                                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[2px] border border-line px-3 font-body text-[13px] tracking-wide text-text-mid transition-colors hover:bg-bg-card hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50"
-                            >
-                                <span aria-hidden className="text-text-muted">
-                                    [
-                                </span>
-                                about
-                                <span aria-hidden className="text-text-muted">
                                     ]
                                 </span>
                             </Link>

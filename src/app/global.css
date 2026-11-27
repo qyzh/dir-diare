@@ -1757,44 +1757,64 @@ pre {
     }
 }
 
-/* home hero — graph paper under the crystal's lamp (see grid-field.tsx).
-   The lamp's center and radii place the crystal sprite in CSS; the canvas
-   reads the crystal's position and these radii, so both stay aligned. */
+/* home hero — combined galaxy sky (see galaxy-field.tsx). */
 .home-hero {
-    --light-x: calc(50% + 70px);
-    --light-y: 118px;
-    --light-rx: 250px;
-    --light-ry: 150px;
-    --grid-cell: 24px;
-    /* Canvas palette, resolved from the theme so token edits flow through. */
-    --grid-line: var(--color-line);
-    --grid-lit: var(--color-accent-dim);
-    --grid-glow: var(--color-bg-accent);
-    --grid-ink: var(--color-accent);
-    --grid-ink-hot: var(--color-accent-bright);
-    /* The lamp owns the space above the words, so text never sits on it. */
-    padding-top: 220px;
+    /* Combined with PublicLayout's p-8 (32px), totals 88px mobile / 116px desktop. */
+    padding-top: 56px;
 }
 @media (min-width: 768px) {
     .home-hero {
-        --light-x: calc(50% + 270px);
-        --light-y: 170px;
-        --light-rx: 520px;
-        --light-ry: 230px;
-        --grid-cell: 32px;
-        padding-top: 250px;
+        padding-top: 84px;
     }
 }
 
-/* Sprites move in whole steps so the pixel art never blurs mid-bob. */
-.hero-sprite {
-    animation: hero-bob var(--bob, 3.4s) steps(6, jump-none) infinite;
-    animation-delay: var(--bob-delay, 0ms);
-    image-rendering: pixelated;
+.home-hero-bg {
+    mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
+}
+
+@keyframes galaxy-nebula-breathe {
+    0%,
+    100% {
+        opacity: 0.9;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.025);
+    }
+}
+
+.home-hero-nebula {
+    --neb-x: 78%;
+    --neb-y: 24%;
+    background:
+        radial-gradient(
+            ellipse 38% 58% at var(--neb-x) var(--neb-y),
+            color-mix(in srgb, var(--color-accent) 14%, transparent) 0%,
+            color-mix(in srgb, var(--color-bg-accent) 26%, transparent) 42%,
+            transparent 76%
+        ),
+        radial-gradient(
+            ellipse 52% 42% at 46% 52%,
+            color-mix(in srgb, var(--color-bg-accent) 22%, transparent) 0%,
+            transparent 74%
+        );
+    animation: galaxy-nebula-breathe 10s ease-in-out infinite;
+}
+
+@media (min-width: 600px) {
+    .home-hero-nebula {
+        --neb-x: 69%;
+        --neb-y: 28%;
+    }
+}
+
+:root[data-theme='dirPaper'] .home-hero-nebula {
+    opacity: 0.65;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .hero-sprite {
+    .home-hero-nebula {
         animation: none;
     }
 }
