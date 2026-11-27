@@ -4,6 +4,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { ArrowDown01Icon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
 
 const menulinks = [
@@ -24,6 +26,21 @@ const logoImages = [
     '/images/dirball.png',
     '/images/dirrose.png',
 ]
+
+/**
+ * The island's glass: the header tone at this opacity over a blur. Raise the
+ * number for a more solid pill, lower it for more see-through.
+ */
+const ISLAND_GLASS = 'bg-bg-header/78 backdrop-blur-md'
+
+/**
+ * Optical centring for a Courier Prime label at line-height 1. The font's
+ * ascent (1600) outweighs its descent (700), so its capitals centre 0.07em
+ * above the line box: nudge the label down by that much. The negative margin
+ * takes back the trailing `tracking-wide` letter-spacing after the last
+ * glyph, which would otherwise push the label left of centre.
+ */
+const LABEL_CENTRE = 'translate-y-[0.07em] -mr-[0.025em]'
 
 function isActive(pathname: string, href: string) {
     if (href === '/about') return pathname === href
@@ -97,7 +114,7 @@ export default function SiteShell() {
                         className={[
                             'group/island relative flex flex-col md:flex-row md:items-center',
                             'rounded-2xl md:rounded-full border border-line-strong/80',
-                            'bg-bg-header/95 backdrop-blur-md',
+                            ISLAND_GLASS,
                             'shadow-[0_10px_28px_-8px_rgb(0_0_0/0.55)]',
                             'px-3 py-1.5 transition-all duration-300 ease-out',
                             'max-w-[calc(100vw-2rem)]',
@@ -140,7 +157,7 @@ export default function SiteShell() {
                                 aria-controls="island-nav"
                                 onClick={() => setOpen((v) => !v)}
                                 className={[
-                                    'inline-flex items-center gap-1.5 px-1.5 py-0.5',
+                                    'inline-flex items-center gap-2.5 px-1.5',
                                     'font-body text-[13px] leading-none tracking-wide text-text-mid',
                                     'hover:text-text-bright transition-colors duration-150',
                                     'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 rounded-sm',
@@ -148,17 +165,24 @@ export default function SiteShell() {
                                     open ? 'md:hidden' : '',
                                 ].join(' ')}
                             >
-                                <span className="text-accent">
+                                <span className={`text-accent ${LABEL_CENTRE}`}>
                                     {activeName}
                                 </span>
+                                {/* Same 24px box and gap as the logo on the
+                                    other side, so the label sits on the
+                                    pill's centre line. */}
                                 <span
                                     aria-hidden
                                     className={[
-                                        'text-[10px] text-text-muted transition-transform duration-200',
+                                        'inline-flex h-6 w-6 shrink-0 items-center justify-center text-text-muted transition-transform duration-200',
                                         open ? 'rotate-180' : '',
                                     ].join(' ')}
                                 >
-                                    ▾
+                                    <HugeiconsIcon
+                                        icon={ArrowDown01Icon}
+                                        size={12}
+                                        strokeWidth={2}
+                                    />
                                 </span>
                             </button>
 
@@ -167,9 +191,12 @@ export default function SiteShell() {
                                 aria-label="Primary"
                                 className={[
                                     'hidden md:flex items-center overflow-hidden transition-all duration-300 ease-out',
+                                    // Collapsed, the nav is 0px wide but still a flex
+                                    // item, so the row's gap would leave 10px of
+                                    // empty pill after the label: -ml-2.5 takes it back.
                                     open
-                                        ? 'md:max-w-[520px] md:opacity-100'
-                                        : 'md:max-w-0 md:opacity-0 md:group-hover/island:max-w-[520px] md:group-hover/island:opacity-100 md:group-focus-within/island:max-w-[520px] md:group-focus-within/island:opacity-100',
+                                        ? 'md:ml-0 md:max-w-[520px] md:opacity-100'
+                                        : 'md:-ml-2.5 md:max-w-0 md:opacity-0 md:group-hover/island:ml-0 md:group-hover/island:max-w-[520px] md:group-hover/island:opacity-100 md:group-focus-within/island:ml-0 md:group-focus-within/island:max-w-[520px] md:group-focus-within/island:opacity-100',
                                 ].join(' ')}
                             >
                                 <ul className="flex items-center gap-1 px-1">
@@ -203,7 +230,11 @@ export default function SiteShell() {
                                                             : 'text-text-mid hover:text-text-bright hover:bg-bg-card/60',
                                                     ].join(' ')}
                                                 >
-                                                    {link.label}
+                                                    <span
+                                                        className={LABEL_CENTRE}
+                                                    >
+                                                        {link.label}
+                                                    </span>
                                                 </Link>
                                             </li>
                                         )
@@ -248,7 +279,9 @@ export default function SiteShell() {
                                                         : 'text-text-mid hover:text-text-bright hover:bg-bg-card',
                                                 ].join(' ')}
                                             >
-                                                {link.label}
+                                                <span className={LABEL_CENTRE}>
+                                                    {link.label}
+                                                </span>
                                             </Link>
                                         </li>
                                     )
