@@ -3,6 +3,9 @@ import {
     buildTerrainDots,
     CONTOUR_STEP,
     dotStyle,
+    FIREFLIES,
+    FIREFLY_COUNT,
+    fireflyState,
     isContour,
     LIFT_MAX,
     LIFT_RADIUS,
@@ -138,5 +141,39 @@ describe('Pins', () => {
     it('center a single entry and handle none', () => {
         expect(pinSpots([500], 1000, 400)[0].x).toBeCloseTo(500, 0)
         expect(pinSpots([], 1000, 400)).toEqual([])
+    })
+})
+
+describe('Fireflies', () => {
+    it('places FIREFLY_COUNT fireflies low in the valley', () => {
+        expect(FIREFLIES).toHaveLength(FIREFLY_COUNT)
+        for (const fly of FIREFLIES) {
+            expect(fly.v).toBeGreaterThanOrEqual(0.6)
+            expect(fly.u).toBeGreaterThan(0)
+            expect(fly.u).toBeLessThan(1)
+        }
+    })
+
+    it('keeps fireflies still and unpulsed when still is true', () => {
+        const fly = FIREFLIES[0]
+        const a = fireflyState(fly, 1000, 400, 0, true)
+        const b = fireflyState(fly, 1000, 400, 12.5, true)
+        expect(a).toEqual(b)
+        expect(a.bright).toBe(false)
+    })
+
+    it('drifts within bounds and pulses brightness over time when animated', () => {
+        const fly = FIREFLIES[1]
+        const seen = new Set<boolean>()
+        for (let t = 0; t <= 6; t += 0.4) {
+            const frame = fireflyState(fly, 1000, 400, t, false)
+            expect(frame.x).toBeGreaterThanOrEqual(0)
+            expect(frame.x).toBeLessThanOrEqual(1000)
+            expect(frame.y).toBeGreaterThan(200)
+            expect(frame.y).toBeLessThan(400)
+            seen.add(frame.bright)
+        }
+        expect(seen.has(true)).toBe(true)
+        expect(seen.has(false)).toBe(true)
     })
 })

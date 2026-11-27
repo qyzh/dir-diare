@@ -7,11 +7,9 @@ import { pinSpots, type PinSpot } from '@/lib/canvas/survey-terrain'
 import { pinNote, type Survey } from '@/lib/shared/survey-entries'
 
 /**
- * The foot of every page: a survey sheet of the land under the site's
- * "space" header. The terrain is a point cloud (`survey-scene.ts`) that
- * rises once when it scrolls into view; each journal entry is a pin on a
- * hilltop, linking to the entry, taller for longer entries. The map's title
- * block carries the wordmark and the way back up.
+ * The foot of every page: grid-free valley hills rising into view beneath a
+ * quiet horizon glow, with six drifting golden fireflies and an entry pin on
+ * each hilltop. Ends with an open metadata strip and the way back up.
  */
 export default function FooterSurvey({
     survey,
@@ -81,6 +79,7 @@ export default function FooterSurvey({
     return (
         <div className="footer-survey" data-risen={risen}>
             <div ref={sceneRef} className="footer-survey-scene">
+                <div className="footer-survey-horizon" aria-hidden="true" />
                 <canvas ref={canvasRef} aria-hidden="true" />
                 {spots && survey.entries.length > 0 ? (
                     <ul
@@ -123,50 +122,36 @@ export default function FooterSurvey({
                 </p>
             </div>
 
-            <div className="footer-survey-block">
-                <div className="footer-survey-row">
+            <div className="footer-survey-strip">
+                <div className="footer-survey-strip-meta">
                     <span>
                         <Link href="/" className="footer-survey-word">
                             dir<span>—</span>diare
                         </Link>
                         &copy;&thinsp;{year}
                     </span>
+                    <span className="footer-survey-sep" aria-hidden="true">
+                        ·
+                    </span>
                     <span className="footer-survey-motto">
                         a mental dump folder
                     </span>
-                </div>
-                <dl className="footer-survey-facts">
-                    <div>
-                        <dt>sheet</dt>
-                        <dd>the bottom</dd>
-                    </div>
-                    <div>
-                        <dt>scale</dt>
-                        <dd>1 square to 1 day</dd>
-                    </div>
-                    <div>
-                        <dt>last surveyed</dt>
-                        <dd>{survey.lastSurveyed ?? 'not yet'}</dd>
-                    </div>
-                    <div>
-                        <dt>elevation</dt>
-                        <dd>sea level</dd>
-                    </div>
-                </dl>
-                <div className="footer-survey-row">
+                    <span className="footer-survey-sep" aria-hidden="true">
+                        ·
+                    </span>
                     <span className="footer-survey-note">
                         {pinNote(survey)}
                     </span>
-                    <button
-                        type="button"
-                        className="footer-survey-up"
-                        onClick={climbBackUp}
-                    >
-                        <span aria-hidden="true">[</span>
-                        climb back up
-                        <span aria-hidden="true">]</span>
-                    </button>
                 </div>
+                <button
+                    type="button"
+                    className="footer-survey-up"
+                    onClick={climbBackUp}
+                >
+                    <span aria-hidden="true">[</span>
+                    climb back up
+                    <span aria-hidden="true">]</span>
+                </button>
             </div>
         </div>
     )
