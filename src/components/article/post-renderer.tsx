@@ -99,6 +99,8 @@ export default function PostRenderer({
 
                 <PageHeader
                     size="entry"
+                    celestial="moon"
+                    back={{ href: '/w', label: '~/w' }}
                     title={post.title || post.slug.replace(/-/g, ' ')}
                     description={post.summary}
                     note={

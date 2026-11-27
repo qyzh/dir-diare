@@ -1797,6 +1797,15 @@ pre {
         padding-top: 46px;
     }
 }
+.page-header[data-size='entry'] {
+    /* Combined with PublicLayout's p-8 (32px), totals 48px mobile / 62px desktop. */
+    padding-top: 16px;
+}
+@media (min-width: 768px) {
+    .page-header[data-size='entry'] {
+        padding-top: 30px;
+    }
+}
 
 .page-header-bg {
     mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
@@ -1825,8 +1834,16 @@ pre {
         --neb-y: 28%;
     }
 }
+.page-header[data-size='entry'] .page-header-nebula {
+    opacity: 0.72;
+}
 :root[data-theme='dirPaper'] .page-header-nebula {
     opacity: 0.6;
+}
+:root[data-theme='dirPaper']
+    .page-header[data-size='entry']
+    .page-header-nebula {
+    opacity: 0.5;
 }
 
 /* Admin page headers (AdminShell): the same graph paper as the list-page
@@ -1876,27 +1893,22 @@ pre {
 }
 
 .cover-sheet {
-    --paper-line: color-mix(in srgb, var(--color-line) 55%, transparent);
     position: absolute;
-    inset-block: 0;
+    inset-block: -12px;
     left: 50%;
     z-index: -1;
     width: 100vw;
     transform: translateX(-50%);
     pointer-events: none;
-    background-image:
-        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
-    background-size: var(--cell) var(--cell);
-    /* Lines start at the column's left edge, whatever the scrollbar width. */
-    background-position: calc((100vw - 100cqw) / 2) 0;
-    mask-image: linear-gradient(
-        to bottom,
-        transparent,
-        black var(--cell),
-        black calc(100% - var(--cell)),
-        transparent
+    background: radial-gradient(
+        ellipse 60% 70% at 50% 50%,
+        color-mix(in srgb, var(--color-accent) 11%, transparent) 0%,
+        color-mix(in srgb, var(--color-bg-accent) 20%, transparent) 45%,
+        transparent 78%
     );
+}
+:root[data-theme='dirPaper'] .cover-sheet {
+    opacity: 0.65;
 }
 
 .cover-plate {

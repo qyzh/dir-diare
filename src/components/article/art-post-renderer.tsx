@@ -45,6 +45,8 @@ export default function ArtPostRenderer({ post }: { post: ArtPost }) {
 
                 <PageHeader
                     size="entry"
+                    celestial="planet"
+                    back={{ href: '/l', label: '~/l' }}
                     title={title}
                     description={post.summary}
                     note={

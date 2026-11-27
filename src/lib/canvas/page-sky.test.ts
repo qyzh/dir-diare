@@ -21,6 +21,13 @@ describe('pageSkyLayout', () => {
         expect(MOBILE.cx).toBeGreaterThan(MOBILE.width * 0.75)
         expect(MOBILE.cy).toBeLessThan(MOBILE.height * 0.5)
     })
+
+    it('uses a smaller echo scale for entry headers', () => {
+        const entryDesktop = pageSkyLayout(1120, 220, 2, 'entry')
+        const entryMobile = pageSkyLayout(390, 190, 1.5, 'entry')
+        expect(entryDesktop.rBase).toBeLessThan(DESKTOP.rBase)
+        expect(entryMobile.rBase).toBeLessThan(MOBILE.rBase)
+    })
 })
 
 describe('pageSkyTextShade', () => {
@@ -71,6 +78,20 @@ describe('buildPageSky', () => {
         expect(buildPageSky(DESKTOP, 'polaris').markCount).toBe(110)
         expect(buildPageSky(DESKTOP, 'none').markCount).toBe(0)
     })
+
+    it('builds dimmer echo moon and planet marks for entry headers', () => {
+        const entryLayout = pageSkyLayout(1120, 220, 2, 'entry')
+        for (const mark of ['moon', 'planet'] as const) {
+            const field = buildPageSky(entryLayout, mark, undefined, 'entry')
+            expect(field.variant).toBe('entry')
+            expect(field.markCount).toBeGreaterThan(0)
+            for (let i = 0; i < field.markCount; i++) {
+                expect(field.mLevel[i]).toBeGreaterThanOrEqual(2)
+                expect(field.mLevel[i]).toBeLessThanOrEqual(4)
+                expect(field.mBig[i]).toBe(1)
+            }
+        }
+    })
 })
 
 describe('paintPageSky', () => {
@@ -113,6 +134,36 @@ describe('paintPageSky', () => {
             if (mark === 'constellation') {
                 expect(ctx.stroke).toHaveBeenCalled()
             }
+        }
+    })
+
+    it('renders entry echo marks without errors', () => {
+        const entryLayout = pageSkyLayout(1120, 220, 2, 'entry')
+        for (const mark of ['moon', 'planet'] as const) {
+            const field = buildPageSky(entryLayout, mark, undefined, 'entry')
+            const ctx = {
+                clearRect: vi.fn(),
+                fillStyle: '',
+                fillRect: vi.fn(),
+                strokeStyle: '',
+                lineWidth: 1,
+                setLineDash: vi.fn(),
+                beginPath: vi.fn(),
+                moveTo: vi.fn(),
+                lineTo: vi.fn(),
+                stroke: vi.fn(),
+            }
+            paintPageSky(ctx, field, entryLayout, palette, {
+                t: 0.5,
+                still: false,
+            })
+            expect(ctx.clearRect).toHaveBeenCalledWith(
+                0,
+                0,
+                entryLayout.width,
+                entryLayout.height
+            )
+            expect(ctx.fillRect).toHaveBeenCalled()
         }
     })
 })

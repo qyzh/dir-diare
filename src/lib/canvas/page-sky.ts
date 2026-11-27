@@ -16,6 +16,8 @@ export type CelestialMark =
     | 'polaris'
     | 'none'
 
+export type PageSkyVariant = 'page' | 'entry'
+
 export const CELESTIAL_MARKS: readonly CelestialMark[] = [
     'moon',
     'planet',
@@ -44,6 +46,7 @@ export interface ConstellationNode {
 
 export interface PageSkyField {
     mark: CelestialMark
+    variant: PageSkyVariant
     starCount: number
     sx: Float32Array
     sy: Float32Array
@@ -81,31 +84,44 @@ const CONSTELLATION_EDGES: readonly (readonly [number, number])[] = [
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 
-function defaultSeed(mark: CelestialMark): number {
+function defaultSeed(mark: CelestialMark, variant: PageSkyVariant): number {
     let sum = 0
     for (let i = 0; i < mark.length; i++) sum += mark.charCodeAt(i)
-    return (sum * 131 + 37) >>> 0
+    return (sum * 131 + (variant === 'entry' ? 79 : 37)) >>> 0
 }
 
 /**
  * Computes canvas dimensions and column-anchored upper-right center for a
- * `PageHeader` sky canvas.
+ * `PageHeader` sky canvas. Entry headers use a smaller echo scale clear of
+ * longer titles.
  */
 export function pageSkyLayout(
     cssWidth: number,
     cssHeight: number,
-    scale: number
+    scale: number,
+    variant: PageSkyVariant = 'page'
 ): PageSkyLayout {
     const safeScale = Math.max(0.5, scale)
     const wide = cssWidth >= 600
     const width = Math.max(1, Math.floor(cssWidth / safeScale))
     const height = Math.max(1, Math.floor(cssHeight / safeScale))
-    const cxCss = wide
-        ? cssWidth / 2 + Math.min(cssWidth * 0.32, 300)
-        : cssWidth * 0.84
-    const cyCss = wide
-        ? Math.min(cssHeight * 0.32, 54)
-        : Math.min(cssHeight * 0.27, 42)
+    const cxCss =
+        variant === 'entry'
+            ? wide
+                ? cssWidth / 2 + Math.min(cssWidth * 0.34, 316)
+                : cssWidth * 0.85
+            : wide
+              ? cssWidth / 2 + Math.min(cssWidth * 0.32, 300)
+              : cssWidth * 0.84
+    const cyCss =
+        variant === 'entry'
+            ? wide
+                ? 40
+                : 32
+            : wide
+              ? Math.min(cssHeight * 0.32, 54)
+              : Math.min(cssHeight * 0.27, 42)
+    const rBaseCss = variant === 'entry' ? (wide ? 15 : 12) : wide ? 24 : 18
 
     return {
         width,
@@ -114,7 +130,7 @@ export function pageSkyLayout(
         wide,
         cx: cxCss / safeScale,
         cy: cyCss / safeScale,
-        rBase: (wide ? 24 : 18) / safeScale,
+        rBase: rBaseCss / safeScale,
     }
 }
 
@@ -122,9 +138,16 @@ export function pageSkyLayout(
  * 0 in open upper-right sky, up to 1 over the lower-left title & summary so
  * foreground text stays readable in every theme.
  */
-export function pageSkyTextShade(u: number, v: number, wide: boolean): number {
-    const across = wide ? clamp01((0.64 - u) / 0.14) : 1
-    const down = clamp01((v - 0.34) / 0.18)
+export function pageSkyTextShade(
+    u: number,
+    v: number,
+    wide: boolean,
+    variant: PageSkyVariant = 'page'
+): number {
+    const acrossCutoff = variant === 'entry' ? 0.68 : 0.64
+    const downStart = variant === 'entry' ? 0.28 : 0.34
+    const across = wide ? clamp01((acrossCutoff - u) / 0.14) : 1
+    const down = clamp01((v - downStart) / 0.18)
     return across * down
 }
 
@@ -132,12 +155,17 @@ export function pageSkyTextShade(u: number, v: number, wide: boolean): number {
 export function buildPageSky(
     layout: PageSkyLayout,
     mark: CelestialMark,
-    seed = defaultSeed(mark)
+    seed?: number,
+    variant: PageSkyVariant = 'page'
 ): PageSkyField {
     const { width, height, cx, cy, rBase } = layout
-    const rand = mulberry32(seed)
+    const rand = mulberry32(seed ?? defaultSeed(mark, variant))
+    const isEntry = variant === 'entry'
 
-    const starCount = Math.min(600, Math.floor(width * height * 0.0045))
+    const starCount = Math.min(
+        600,
+        Math.floor(width * height * (isEntry ? 0.0042 : 0.0045))
+    )
     const sx = new Float32Array(starCount)
     const sy = new Float32Array(starCount)
     const sLevel = new Uint8Array(starCount)
@@ -146,9 +174,9 @@ export function buildPageSky(
 
     for (let i = 0; i < starCount; i++) {
         sx[i] = rand() * width
-        sy[i] = rand() * height * 0.88
-        sLevel[i] = 1 + Math.floor(rand() * 3.5)
-        sAccent[i] = rand() < 0.25 ? 1 : 0
+        sy[i] = rand() * height * (isEntry ? 0.86 : 0.88)
+        sLevel[i] = 1 + Math.floor(rand() * (isEntry ? 3.1 : 3.5))
+        sAccent[i] = rand() < (isEntry ? 0.22 : 0.25) ? 1 : 0
         sPhase[i] = rand() * Math.PI * 2
     }
 
@@ -162,7 +190,8 @@ export function buildPageSky(
     let constellation: PageSkyField['constellation'] = null
 
     if (mark === 'moon') {
-        for (let i = 0; i < 240; i++) {
+        const samples = isEntry ? 140 : 240
+        for (let i = 0; i < samples; i++) {
             const a = rand() * Math.PI * 2
             const rr = Math.sqrt(rand()) * rBase * 1.15
             const px = cx + Math.cos(a) * rr
@@ -176,19 +205,22 @@ export function buildPageSky(
             markDots.push({
                 x: px,
                 y: py,
-                lvl: Math.max(
-                    3,
-                    Math.min(
-                        GALAXY_LEVELS - 1,
-                        Math.round(3 + edge * 2.8 + rand())
-                    )
-                ),
-                big: rand() < 0.12 ? 2 : 1,
+                lvl: isEntry
+                    ? Math.max(2, Math.min(4, Math.round(2.4 + rand() * 1.6)))
+                    : Math.max(
+                          3,
+                          Math.min(
+                              GALAXY_LEVELS - 1,
+                              Math.round(3 + edge * 2.8 + rand())
+                          )
+                      ),
+                big: !isEntry && rand() < 0.12 ? 2 : 1,
                 phase: rand() * Math.PI * 2,
             })
         }
     } else if (mark === 'planet') {
-        for (let i = 0; i < 150; i++) {
+        const bodySamples = isEntry ? 90 : 150
+        for (let i = 0; i < bodySamples; i++) {
             const a = rand() * Math.PI * 2
             const rr = Math.sqrt(rand()) * rBase * 0.65
             const x = cx + Math.cos(a) * rr
@@ -200,10 +232,15 @@ export function buildPageSky(
             markDots.push({
                 x,
                 y,
-                lvl: Math.max(
-                    2,
-                    Math.min(GALAXY_LEVELS - 1, Math.round(2.4 + lit * 3.4))
-                ),
+                lvl: isEntry
+                    ? Math.max(2, Math.min(4, Math.round(2.2 + rand() * 1.5)))
+                    : Math.max(
+                          2,
+                          Math.min(
+                              GALAXY_LEVELS - 1,
+                              Math.round(2.4 + lit * 3.4)
+                          )
+                      ),
                 big: 1,
                 phase: rand() * Math.PI * 2,
             })
@@ -211,9 +248,10 @@ export function buildPageSky(
         const tilt = -0.38
         const cosR = Math.cos(tilt)
         const sinR = Math.sin(tilt)
-        for (let i = 0; i < 170; i++) {
+        const ringSamples = isEntry ? 110 : 170
+        for (let i = 0; i < ringSamples; i++) {
             const a = rand() * Math.PI * 2
-            const rr = rBase * (1.05 + rand() * 0.48)
+            const rr = rBase * (1.05 + rand() * (isEntry ? 0.45 : 0.48))
             const dx = Math.cos(a) * rr
             const dy = Math.sin(a) * rr * 0.34
             const x = cx + dx * cosR - dy * sinR
@@ -223,8 +261,14 @@ export function buildPageSky(
             markDots.push({
                 x,
                 y,
-                lvl: Math.sin(a) > 0 ? 5 : 3,
-                big: rand() < 0.1 ? 2 : 1,
+                lvl: isEntry
+                    ? Math.sin(a) > 0
+                        ? 4
+                        : 2
+                    : Math.sin(a) > 0
+                      ? 5
+                      : 3,
+                big: !isEntry && rand() < 0.1 ? 2 : 1,
                 phase: rand() * Math.PI * 2,
             })
         }
@@ -233,17 +277,15 @@ export function buildPageSky(
             const a = rand() * Math.PI * 2
             const rr = rand() ** 1.35 * rBase * 1.45
             const near = Math.exp(-(rr / (rBase * 0.75)))
+            const rawLvl = Math.max(
+                2,
+                Math.min(GALAXY_LEVELS - 1, Math.round(2 + near * 3.8 + rand()))
+            )
             markDots.push({
                 x: cx + Math.cos(a) * rr * 1.2,
                 y: cy + Math.sin(a) * rr * 0.85,
-                lvl: Math.max(
-                    2,
-                    Math.min(
-                        GALAXY_LEVELS - 1,
-                        Math.round(2 + near * 3.8 + rand())
-                    )
-                ),
-                big: near > 0.65 && rand() < 0.16 ? 2 : 1,
+                lvl: isEntry ? Math.min(4, rawLvl) : rawLvl,
+                big: !isEntry && near > 0.65 && rand() < 0.16 ? 2 : 1,
                 phase: rand() * Math.PI * 2,
             })
         }
@@ -258,13 +300,14 @@ export function buildPageSky(
         for (let i = 0; i < 110; i++) {
             const a = rand() * Math.PI * 2
             const rr = rand() ** 1.4 * rBase * 1.25
+            const rawLvl = Math.max(
+                2,
+                Math.min(5, Math.round(4.6 - (rr / rBase) * 2.2))
+            )
             markDots.push({
                 x: cx + Math.cos(a) * rr,
                 y: cy + Math.sin(a) * rr,
-                lvl: Math.max(
-                    2,
-                    Math.min(5, Math.round(4.6 - (rr / rBase) * 2.2))
-                ),
+                lvl: isEntry ? Math.min(4, rawLvl) : rawLvl,
                 big: 1,
                 phase: rand() * Math.PI * 2,
             })
@@ -288,6 +331,7 @@ export function buildPageSky(
 
     return {
         mark,
+        variant,
         starCount,
         sx,
         sy,
@@ -328,18 +372,20 @@ export function paintPageSky(
 ): void {
     const { width, height, wide, cx, cy, rBase } = layout
     const { t, still } = input
+    const isEntry = field.variant === 'entry'
 
     ctx.clearRect(0, 0, width, height)
 
     for (let i = 0; i < field.starCount; i++) {
         let lvl = field.sLevel[i]
         if (!still && Math.sin(t * 1.3 + field.sPhase[i] * 2.4) > 0.9) {
-            lvl = Math.min(GALAXY_LEVELS - 1, lvl + 1)
+            lvl = Math.min(isEntry ? 5 : GALAXY_LEVELS - 1, lvl + 1)
         }
         const shade = pageSkyTextShade(
             field.sx[i] / width,
             field.sy[i] / height,
-            wide
+            wide,
+            field.variant
         )
         if (shade > 0) lvl = Math.max(0, lvl - Math.round(shade * 2))
         if (lvl <= 0) continue
@@ -352,10 +398,11 @@ export function paintPageSky(
     for (let i = 0; i < field.markCount; i++) {
         let lvl = field.mLevel[i]
         if (!still && Math.sin(t * 1.5 + field.mPhase[i] * 3) > 0.92) {
-            lvl = Math.min(GALAXY_LEVELS - 1, lvl + 1)
+            lvl = Math.min(isEntry ? 5 : GALAXY_LEVELS - 1, lvl + 1)
         }
         const size = field.mBig[i]
-        ctx.fillStyle = lvl >= 5 ? palette.accentBright : palette.ramp[lvl]
+        ctx.fillStyle =
+            !isEntry && lvl >= 5 ? palette.accentBright : palette.ramp[lvl]
         ctx.fillRect(
             Math.round(field.mx[i]),
             Math.round(field.my[i]),

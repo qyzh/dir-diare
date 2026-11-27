@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { TStagger, TStaggerLine } from '@/components/motion/t-stagger'
 import { PageSky } from '@/components/scenes/page-sky'
@@ -7,6 +8,8 @@ interface PageHeaderProps {
     title: ReactNode
     /** Optional stippled celestial mark rendered top-right in the sky. */
     celestial?: CelestialMark
+    /** Optional quiet breadcrumb above the title (e.g. `~/w` on entry pages). */
+    back?: { href: string; label: string }
     description?: ReactNode
     /** A handwritten aside, e.g. when the latest item was added. */
     note?: string | null
@@ -53,6 +56,7 @@ export function ListingLine({
 export function PageHeader({
     title,
     celestial = 'none',
+    back,
     description,
     note,
     actions,
@@ -61,15 +65,26 @@ export function PageHeader({
     size = 'page',
 }: PageHeaderProps) {
     return (
-        <header className="page-header relative isolate mb-2">
+        <header className="page-header relative isolate mb-2" data-size={size}>
             <div
                 aria-hidden
                 className="page-header-bg pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
             >
-                <PageSky mark={celestial} />
+                <PageSky mark={celestial} variant={size} />
             </div>
             <TStagger delay={80}>
                 <TStaggerLine index={1} className="block">
+                    {back ? (
+                        <p className="mb-3 font-body text-xs tracking-wide text-text-dim">
+                            <Link
+                                href={back.href}
+                                className="inline-flex items-center gap-1.5 transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+                            >
+                                <span aria-hidden>←</span>
+                                <span>{back.label}</span>
+                            </Link>
+                        </p>
+                    ) : null}
                     <h1
                         className={
                             size === 'entry'

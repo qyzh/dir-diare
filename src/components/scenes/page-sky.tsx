@@ -10,18 +10,25 @@ import {
     type CelestialMark,
     type PageSkyField,
     type PageSkyLayout,
+    type PageSkyVariant,
 } from '@/lib/canvas/page-sky'
 import { onThemeChange } from '@/lib/client/theme-change'
 
 /**
  * Shallow night-sky backdrop for `PageHeader`: a soft CSS nebula whisper
  * behind a pixelated canvas of sparse twinkling stars and an optional
- * section-specific celestial mark.
+ * section-specific celestial mark (or a dimmer echo on `entry` headers).
  *
  * Updates at ~30fps only while on screen and visible; reduced motion draws
  * a single static frame.
  */
-export function PageSky({ mark = 'none' }: { mark?: CelestialMark }) {
+export function PageSky({
+    mark = 'none',
+    variant = 'page',
+}: {
+    mark?: CelestialMark
+    variant?: PageSkyVariant
+}) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
 
     useEffect(() => {
@@ -49,8 +56,8 @@ export function PageSky({ mark = 'none' }: { mark?: CelestialMark }) {
         }
 
         let palette = readColors()
-        let layout: PageSkyLayout = pageSkyLayout(1, 1, 1.5)
-        let field: PageSkyField = buildPageSky(layout, mark)
+        let layout: PageSkyLayout = pageSkyLayout(1, 1, 1.5, variant)
+        let field: PageSkyField = buildPageSky(layout, mark, undefined, variant)
         let raf = 0
         let start = 0
         let last = 0
@@ -60,10 +67,10 @@ export function PageSky({ mark = 'none' }: { mark?: CelestialMark }) {
             const rect = host!.getBoundingClientRect()
             if (rect.width < 2 || rect.height < 2) return
             const scale = rect.width >= 600 ? 2 : 1.5
-            layout = pageSkyLayout(rect.width, rect.height, scale)
+            layout = pageSkyLayout(rect.width, rect.height, scale, variant)
             canvas!.width = layout.width
             canvas!.height = layout.height
-            field = buildPageSky(layout, mark)
+            field = buildPageSky(layout, mark, undefined, variant)
         }
 
         function drawFrame(now: number) {
@@ -138,7 +145,7 @@ export function PageSky({ mark = 'none' }: { mark?: CelestialMark }) {
             document.removeEventListener('visibilitychange', onVisibility)
             reduce.removeEventListener('change', onMotionPreference)
         }
-    }, [mark])
+    }, [mark, variant])
 
     return (
         <>
