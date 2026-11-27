@@ -125,7 +125,7 @@ export default async function Page() {
                     </TStaggerLine>
                     <TStaggerLine index={2} className="block">
                         {recent.length > 0 ? (
-                            <div className="mt-2">
+                            <div className="post-list mt-2">
                                 {recent.map((post) => (
                                     <JournalPostRow
                                         key={post._id}

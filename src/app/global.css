@@ -1237,6 +1237,161 @@ pre {
     }
 }
 
+/* post-row — constellation hairline trace, shared by /, /w, and /w/tags/[tag] */
+.post-row {
+    position: relative;
+    transition: opacity var(--duration-fast) var(--ease-smooth-out);
+}
+.post-row::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 1px;
+    background: color-mix(in srgb, var(--color-line) 55%, transparent);
+    pointer-events: none;
+}
+.post-row::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        var(--color-accent-bright),
+        var(--color-accent) 48%,
+        color-mix(in srgb, var(--color-accent) 18%, transparent)
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 340ms var(--ease-smooth-out);
+    pointer-events: none;
+}
+@media (min-width: 640px) {
+    .post-row::before,
+    .post-row::after {
+        left: 16px;
+        right: 16px;
+    }
+}
+.post-row-content {
+    display: block;
+}
+.post-row-diamond {
+    display: block;
+    flex-shrink: 0;
+    width: 5px;
+    height: 5px;
+    margin-left: -2px;
+    margin-right: -3px;
+    margin-top: 13px;
+    background: var(--color-accent-bright);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 70%, transparent);
+    opacity: 0;
+    transform: rotate(45deg) scale(0.2);
+    transition:
+        opacity var(--duration-fast) var(--ease-smooth-out),
+        transform 300ms var(--ease-smooth-out);
+    pointer-events: none;
+}
+:root[data-theme='dirPaper'] .post-row-diamond {
+    box-shadow: 0 0 6px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+.post-row-date,
+.post-row-summary {
+    transition: color var(--duration-fast) var(--ease-smooth-out);
+}
+.post-row-title {
+    transition:
+        color var(--duration-fast) var(--ease-smooth-out),
+        transform 260ms var(--ease-smooth-out);
+}
+.post-row-cue {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+        opacity 220ms var(--ease-smooth-out),
+        transform 280ms var(--ease-smooth-out);
+    pointer-events: none;
+}
+.post-list:has(.post-row:focus-visible) .post-row:not(:focus-visible),
+.post-list:has(.post-row:has(:focus-visible))
+    .post-row:not(:has(:focus-visible)) {
+    opacity: 0.54;
+}
+.post-row:focus-visible::after,
+.post-row:has(:focus-visible)::after,
+.post-row:active::after {
+    transform: scaleX(1);
+}
+.post-row:focus-within .post-row-date,
+.post-row:active .post-row-date {
+    color: var(--color-accent);
+}
+.post-row:focus-within .post-row-diamond,
+.post-row:active .post-row-diamond {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+}
+.post-row:focus-within .post-row-title,
+.post-row:active .post-row-title {
+    color: var(--color-accent-bright);
+    transform: translateX(9px);
+}
+.post-row:focus-within .post-row-summary,
+.post-row:active .post-row-summary {
+    color: var(--color-text-main);
+}
+.post-row:focus-within .post-row-cue,
+.post-row:active .post-row-cue {
+    opacity: 1;
+    transform: translateX(0);
+}
+@media (hover: hover) and (pointer: fine) {
+    .post-list:has(.post-row:hover) .post-row:not(:hover) {
+        opacity: 0.54;
+    }
+    .post-row:hover::after {
+        transform: scaleX(1);
+    }
+    .post-row:hover .post-row-date {
+        color: var(--color-accent);
+    }
+    .post-row:hover .post-row-diamond {
+        opacity: 1;
+        transform: rotate(45deg) scale(1);
+    }
+    .post-row:hover .post-row-title {
+        color: var(--color-accent-bright);
+        transform: translateX(9px);
+    }
+    .post-row:hover .post-row-summary {
+        color: var(--color-text-main);
+    }
+    .post-row:hover .post-row-cue {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .post-row,
+    .post-row::after,
+    .post-row-diamond,
+    .post-row-date,
+    .post-row-title,
+    .post-row-summary,
+    .post-row-cue {
+        transition: none !important;
+    }
+    .post-row-title,
+    .post-row-cue {
+        transform: none !important;
+    }
+}
+
 /* song-row — a /m entry. It takes the .journal-row dither and tick; the
    rows are articles rather than links, so focus inside (the Share button)
    shows the same state. Its waveform (SongWaveform) sits on 8px graph

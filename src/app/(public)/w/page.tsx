@@ -43,7 +43,7 @@ export default async function Page() {
             />
             <TStagger delay={160}>
                 <TStaggerLine index={1} className="block">
-                    <div className="mt-2">
+                    <div className="post-list mt-2">
                         {posts.map((post) => (
                             <JournalPostRow
                                 key={post._id}
