@@ -61,7 +61,8 @@ export default function EditorSurface({
             <>
                 {pinned(header)}
                 {isFocus ? (
-                    <div className="flex flex-1 justify-center overflow-auto">
+                    <div className="flex flex-1 justify-center overflow-auto [container-type:inline-size]">
+                        {/* The pane is the size container, so wide and full images break out to its edges. */}
                         {/* Extra side pad so annotation arrows can overrun the measure */}
                         <div className="w-full max-w-[740px] px-16 py-12 sm:px-20">
                             <MarkdownPreview value={value} />
@@ -69,10 +70,12 @@ export default function EditorSurface({
                     </div>
                 ) : (
                     <div
-                        className="overflow-x-auto px-10 py-5 sm:px-14"
+                        className="overflow-x-auto [container-type:inline-size]"
                         style={{ minHeight: `${rows * 1.5}rem` }}
                     >
-                        <MarkdownPreview value={value} />
+                        <div className="px-10 py-5 sm:px-14">
+                            <MarkdownPreview value={value} />
+                        </div>
                     </div>
                 )}
             </>

@@ -147,3 +147,47 @@ it('stamps stored size and blur on upload images, identically in preview', async
     expect(byAlt('old')).not.toHaveProperty('naturalWidth')
     expect(byAlt('elsewhere')).not.toHaveProperty('naturalWidth')
 })
+
+it('passes image spans, captions and shortcut titles through with the stamps', async () => {
+    const id = 'd'.repeat(24)
+    images.meta.mockResolvedValue({
+        width: 1200,
+        height: 800,
+        blurDataURL: 'data:image/webp;base64,QQ',
+    })
+    const source = `![md](/api/images/${id} "wide | cap")
+
+<Image src="/api/images/${id}" alt="jsx" caption="c" span="full" />`
+    const seen: Record<string, unknown>[] = []
+    const Probe = (props: Record<string, unknown>) => {
+        seen.push(props)
+        return <img alt={String(props.alt)} />
+    }
+    const components = { img: Probe, Image: Probe }
+    const published = await compileMDX({
+        source,
+        options: { mdxOptions: serverMdxOptions },
+        components,
+    })
+    renderToStaticMarkup(published.content)
+    const byAlt = (alt: string) => seen.find((p) => p.alt === alt)!
+    expect(byAlt('md')).toMatchObject({
+        title: 'wide | cap',
+        naturalWidth: '1200',
+        blurDataURL: 'data:image/webp;base64,QQ',
+    })
+    expect(byAlt('jsx')).toMatchObject({
+        caption: 'c',
+        span: 'full',
+        naturalWidth: '1200',
+        naturalHeight: '800',
+    })
+
+    // The editor preview compiles the same props.
+    seen.length = 0
+    renderToStaticMarkup(
+        <MDXRemote {...await serializeMdx(source)} components={components} />
+    )
+    expect(byAlt('md')).toMatchObject({ title: 'wide | cap' })
+    expect(byAlt('jsx')).toMatchObject({ caption: 'c', span: 'full' })
+})

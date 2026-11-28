@@ -17,5 +17,6 @@ it('snaps up to the next allowed width', () => {
     expect(snapImageWidth(1)).toBe(16)
     expect(snapImageWidth(384)).toBe(384)
     expect(snapImageWidth(385)).toBe(640)
-    expect(snapImageWidth(5000)).toBe(1920)
+    expect(snapImageWidth(1921)).toBe(2560)
+    expect(snapImageWidth(5000)).toBe(2560)
 })

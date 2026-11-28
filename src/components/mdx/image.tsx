@@ -1,12 +1,17 @@
 'use client'
 
 import { ManagedImage } from '@/components/ui/managed-image'
+import { imageSizesFor, resolveImageOptions } from '@/lib/shared/mdx-image'
 
 type ImageProps = {
     src?: string
     alt?: string
-    model?: 'blueprint' | 'wsketch' | 'oldsketch' | 'blackboard'
-    size?: 'small' | 'medium' | 'large' | 'hero' | 'thumbnail'
+    /** Width mode: normal (text column), wide (outflow) or full (edge to edge). */
+    span?: string
+    /** Visible caption. Without it (and without a span) `alt` is shown, as before. */
+    caption?: string
+    /** Markdown title; `"wide | caption"` is a shortcut for span and caption. */
+    title?: string
     className?: string
     width?: number
     height?: number
@@ -42,6 +47,9 @@ function normalizeImageSrc(src: string): string {
 export default function AttractiveImage({
     src,
     alt,
+    title,
+    span: spanProp,
+    caption: captionProp,
     width,
     height,
     priority,
@@ -54,6 +62,14 @@ export default function AttractiveImage({
     const normalizedSrc = normalizeImageSrc(src)
 
     const hasDims = Boolean(width && height)
+    const { span, caption } = resolveImageOptions({
+        span: spanProp,
+        caption: captionProp,
+        title,
+        alt,
+    })
+    // Fit (a pixel cap from width+height) only applies to the text column.
+    const fit = span === 'normal' && hasDims
 
     // Real size from storage when known, so the box does not jump on load.
     const knownWidth = Number(naturalWidth) || 1600
@@ -63,12 +79,17 @@ export default function AttractiveImage({
 
     return (
         <figure
-            className={`mdx-figure my-8 grid w-full max-w-full justify-start${hasDims ? ' mdx-figure--fit' : ''}`}
+            data-span={span}
+            className={
+                span === 'normal'
+                    ? `mdx-figure my-8 grid w-full max-w-full justify-start${fit ? ' mdx-figure--fit' : ''}`
+                    : `mdx-figure mdx-figure--${span} grid shrink-0 justify-start`
+            }
         >
             <div
-                className={`mdx-plate relative flex justify-center ${hasDims ? 'w-fit max-w-full' : 'w-full'}`}
+                className={`mdx-plate relative flex justify-center ${fit ? 'w-fit max-w-full' : 'w-full'}`}
             >
-                {hasDims ? (
+                {fit ? (
                     <ManagedImage
                         src={normalizedSrc}
                         alt={alt || ''}
@@ -87,12 +108,12 @@ export default function AttractiveImage({
                     <ManagedImage
                         src={normalizedSrc}
                         alt={alt || ''}
-                        width={knownWidth}
-                        height={knownHeight}
+                        width={hasDims ? width! : knownWidth}
+                        height={hasDims ? height! : knownHeight}
                         blurDataURL={blurDataURL}
                         priority={priority}
                         quality={quality}
-                        sizes="(max-width: 768px) 92vw, 700px"
+                        sizes={imageSizesFor(span, false)}
                         className={imgClass}
                         style={{
                             width: '100%',
@@ -102,8 +123,10 @@ export default function AttractiveImage({
                     />
                 )}
             </div>
-            {alt && (
-                <figcaption className="mdx-figure__caption">{alt}</figcaption>
+            {caption && (
+                <figcaption className="mdx-figure__caption">
+                    {caption}
+                </figcaption>
             )}
         </figure>
     )
