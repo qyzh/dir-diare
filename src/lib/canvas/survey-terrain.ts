@@ -78,6 +78,56 @@ export function isContour(h: number, tolerance = 0.006): boolean {
     )
 }
 
+interface ProjectionConfig {
+    horizonRatio: number
+    nearRatio: number
+    scaleBase: number
+    scaleRange: number
+    xSpread: number
+    vPow: number
+    hScale: number
+}
+
+const FULL_PROJECTION: ProjectionConfig = {
+    horizonRatio: 0.34,
+    nearRatio: 1.02,
+    scaleBase: 0.5,
+    scaleRange: 0.75,
+    xSpread: 1.25,
+    vPow: 1.2,
+    hScale: 0.47,
+}
+
+const SHALLOW_PROJECTION: ProjectionConfig = {
+    horizonRatio: 0.42,
+    nearRatio: 1.04,
+    scaleBase: 0.52,
+    scaleRange: 0.68,
+    xSpread: 1.22,
+    vPow: 1.15,
+    hScale: 0.5,
+}
+
+function projectWith(
+    u: number,
+    v: number,
+    h: number,
+    width: number,
+    height: number,
+    cfg: ProjectionConfig
+) {
+    const horizon = height * cfg.horizonRatio
+    const scale = cfg.scaleBase + cfg.scaleRange * v
+    return {
+        x: width / 2 + (u - 0.5) * width * cfg.xSpread * scale,
+        y:
+            horizon +
+            (height * cfg.nearRatio - horizon) * v ** cfg.vPow -
+            h * height * cfg.hScale * scale,
+        scale,
+    }
+}
+
 /** Screen position of a terrain point, with nearer rows wider and lower. */
 export function project(
     u: number,
@@ -86,16 +136,7 @@ export function project(
     width: number,
     height: number
 ) {
-    const horizon = height * 0.34
-    const scale = 0.5 + 0.75 * v
-    return {
-        x: width / 2 + (u - 0.5) * width * 1.25 * scale,
-        y:
-            horizon +
-            (height * 1.02 - horizon) * v ** 1.2 -
-            h * height * 0.47 * scale,
-        scale,
-    }
+    return projectWith(u, v, h, width, height, FULL_PROJECTION)
 }
 
 /**
@@ -126,57 +167,67 @@ const encode = (tone: number, big: boolean, alpha: number) =>
     (big ? 8 : 0) +
     Math.max(1, Math.min(ALPHA_STEPS, Math.round(alpha * ALPHA_STEPS)))
 
-export function buildTerrainDots(width: number, height: number): TerrainDots {
-    const cols = Math.max(80, Math.round(width / 2.8))
-    const rows = Math.max(48, Math.round(height / 5))
-    const dots: { x: number; y: number; flat: number; d: number; s: number }[] =
-        []
+interface RawTerrainDot {
+    x: number
+    y: number
+    flat: number
+    d: number
+    s: number
+}
 
-    for (let j = 0; j <= rows; j++) {
-        const v = j / rows
+interface GridConfig {
+    cols: number
+    rows: number
+    densityBase: number
+    densityLight: number
+    lightPow: number
+    lightScale: number
+    contourTol: number
+    contourBoost: number
+    bigLight: number
+    flat: boolean
+    projection: ProjectionConfig
+}
+
+function sampleGridDots(
+    width: number,
+    height: number,
+    cfg: GridConfig
+): RawTerrainDot[] {
+    const dots: RawTerrainDot[] = []
+    for (let j = 0; j <= cfg.rows; j++) {
+        const v = j / cfg.rows
         const near = 0.35 + 0.65 * v
-        for (let i = 0; i <= cols; i++) {
-            const u = i / cols
+        for (let i = 0; i <= cfg.cols; i++) {
+            const u = i / cfg.cols
             const light = terrainLight(u, v)
             // Valleys thin out to dust; lit slopes fill in.
-            if (hash(i, j) > 0.12 + light * 0.95) continue
+            if (hash(i, j) > cfg.densityBase + light * cfg.densityLight)
+                continue
             const h = terrainHeight(u, v)
-            const at = project(u, v, h, width, height)
+            const at = projectWith(u, v, h, width, height, cfg.projection)
             if (at.x < -2 || at.x > width + 2) continue
-            const contour = isContour(h)
-            const alpha = (0.12 + light ** 1.4 * 1.1) * near
+            const contour = isContour(h, cfg.contourTol)
+            const alpha = (0.12 + light ** cfg.lightPow * cfg.lightScale) * near
             dots.push({
                 x: at.x,
                 y: at.y,
-                flat: project(u, v, 0, width, height).y,
+                flat: cfg.flat
+                    ? at.y
+                    : projectWith(u, v, 0, width, height, cfg.projection).y,
                 d: u,
                 s: encode(
                     contour ? 2 : light > 0.7 ? 1 : 0,
-                    light > 0.75 && at.scale > 0.9,
-                    contour ? alpha + 0.3 : alpha
+                    light > cfg.bigLight && at.scale > 0.9,
+                    contour ? alpha + cfg.contourBoost : alpha
                 ),
             })
         }
     }
+    return dots
+}
 
-    // A little haze over the near ground.
-    const haze = Math.round(width * 0.7)
-    for (let k = 0; k < haze; k++) {
-        const u = hash(k, 1)
-        const v = 0.55 + 0.45 * hash(k, 2)
-        const drop = 6 + hash(k, 4) * 30
-        const at = project(u, v, terrainHeight(u, v), width, height)
-        const flat = project(u, v, 0, width, height)
-        if (at.y + drop > height || at.x < -2 || at.x > width + 2) continue
-        dots.push({
-            x: at.x,
-            y: at.y + drop,
-            flat: flat.y + drop,
-            d: u,
-            s: encode(3, false, 0.15 + 0.25 * hash(k, 3)),
-        })
-    }
-
+function packTerrainDots(dots: RawTerrainDot[]): TerrainDots {
     dots.sort((a, b) => a.s - b.s)
     const out: TerrainDots = {
         count: dots.length,
@@ -196,6 +247,63 @@ export function buildTerrainDots(width: number, height: number): TerrainDots {
     return out
 }
 
+export function buildTerrainDots(width: number, height: number): TerrainDots {
+    const dots = sampleGridDots(width, height, {
+        cols: Math.max(80, Math.round(width / 2.8)),
+        rows: Math.max(48, Math.round(height / 5)),
+        densityBase: 0.12,
+        densityLight: 0.95,
+        lightPow: 1.4,
+        lightScale: 1.1,
+        contourTol: 0.006,
+        contourBoost: 0.3,
+        bigLight: 0.75,
+        flat: false,
+        projection: FULL_PROJECTION,
+    })
+
+    // A little haze over the near ground.
+    const haze = Math.round(width * 0.7)
+    for (let k = 0; k < haze; k++) {
+        const u = hash(k, 1)
+        const v = 0.55 + 0.45 * hash(k, 2)
+        const drop = 6 + hash(k, 4) * 30
+        const at = project(u, v, terrainHeight(u, v), width, height)
+        const flat = project(u, v, 0, width, height)
+        if (at.y + drop > height || at.x < -2 || at.x > width + 2) continue
+        dots.push({
+            x: at.x,
+            y: at.y + drop,
+            flat: flat.y + drop,
+            d: u,
+            s: encode(3, false, 0.15 + 0.25 * hash(k, 3)),
+        })
+    }
+
+    return packTerrainDots(dots)
+}
+
+/** Builds the compact ground-ridge dot cloud used by inner-page footers. */
+export function buildShallowTerrainDots(
+    width: number,
+    height: number
+): TerrainDots {
+    const dots = sampleGridDots(width, height, {
+        cols: Math.max(76, Math.round(width / 3.2)),
+        rows: Math.max(22, Math.round(height / 4.2)),
+        densityBase: 0.14,
+        densityLight: 0.92,
+        lightPow: 1.35,
+        lightScale: 1.05,
+        contourTol: 0.007,
+        contourBoost: 0.28,
+        bigLight: 0.76,
+        flat: true,
+        projection: SHALLOW_PROJECTION,
+    })
+    return packTerrainDots(dots)
+}
+
 /** How far into its rise a dot is (0..1) `elapsed` ms after the rise began. */
 export function riseProgress(elapsed: number, delay: number): number {
     const t = (elapsed - delay * SWEEP_MS) / RISE_MS
@@ -205,9 +313,13 @@ export function riseProgress(elapsed: number, delay: number): number {
 }
 
 /** How high the pointer lifts a dot `distance` px away from it. */
-export function liftAt(distance: number): number {
-    if (distance >= LIFT_RADIUS) return 0
-    return LIFT_MAX * (1 - distance / LIFT_RADIUS) ** 2
+export function liftAt(
+    distance: number,
+    radius = LIFT_RADIUS,
+    max = LIFT_MAX
+): number {
+    if (distance >= radius) return 0
+    return max * (1 - distance / radius) ** 2
 }
 
 /** Where an entry's pin stands: its foot on a hilltop, its top `height` above. */
@@ -253,4 +365,72 @@ export function pinSpots(
         height: Math.max(8, Math.min(foot.tall * fit, foot.y - 12)),
         side: foot.x > width * 0.62 ? 'left' : 'right',
     }))
+}
+
+export type TerrainMode = 'full' | 'shallow'
+
+export const FIREFLY_COUNT = 6
+export const SHALLOW_FIREFLY_COUNT = 4
+export const SHALLOW_LIFT_RADIUS = 64
+export const SHALLOW_LIFT_MAX = 9
+
+export interface Firefly {
+    u: number
+    v: number
+    phase: number
+    speed: number
+}
+
+/** Six slow golden fireflies hovering low in the valley. */
+export const FIREFLIES: readonly Firefly[] = Array.from(
+    { length: FIREFLY_COUNT },
+    (_, idx) => ({
+        u: 0.14 + idx * 0.14,
+        v: 0.66 + (idx % 3) * 0.08,
+        phase: idx * 1.9,
+        speed: 0.35 + (idx % 2) * 0.18,
+    })
+)
+
+/** Four slow golden fireflies for the compact inner-page ground ridge. */
+export const SHALLOW_FIREFLIES: readonly Firefly[] = Array.from(
+    { length: SHALLOW_FIREFLY_COUNT },
+    (_, idx) => ({
+        u: 0.18 + idx * 0.21,
+        v: 0.62 + (idx % 2) * 0.14,
+        phase: idx * 1.7,
+        speed: 0.36 + (idx % 2) * 0.16,
+    })
+)
+
+export interface FireflyFrame {
+    x: number
+    y: number
+    bright: boolean
+    alpha: number
+}
+
+/** Position and pulse brightness of one valley firefly at `tSec` seconds. */
+export function fireflyState(
+    fly: Firefly,
+    width: number,
+    height: number,
+    tSec: number,
+    still: boolean
+): FireflyFrame {
+    const u = still
+        ? fly.u
+        : (((fly.u + Math.sin(tSec * fly.speed + fly.phase) * 0.035) % 1) + 1) %
+          1
+    const v = still
+        ? fly.v
+        : fly.v + Math.cos(tSec * fly.speed * 1.2 + fly.phase) * 0.03
+    const bright = !still && Math.sin(tSec * 2.1 + fly.phase) > 0.35
+
+    return {
+        x: Math.round(u * width),
+        y: Math.round(v * height),
+        bright,
+        alpha: bright ? 0.95 : 0.65,
+    }
 }

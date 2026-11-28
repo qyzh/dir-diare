@@ -31,7 +31,7 @@ export default async function Page() {
         <main>
             <PageHeader
                 title="Journal"
-                sprite={{ src: '/images/dirpen.png', width: 32, height: 34 }}
+                celestial="moon"
                 description="Notes on building things, reading things, and the slow accumulation of days."
                 note={
                     posts[0]
@@ -43,7 +43,7 @@ export default async function Page() {
             />
             <TStagger delay={160}>
                 <TStaggerLine index={1} className="block">
-                    <div className="mt-2">
+                    <div className="post-list mt-2">
                         {posts.map((post) => (
                             <JournalPostRow
                                 key={post._id}

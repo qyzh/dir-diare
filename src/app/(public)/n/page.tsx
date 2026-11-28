@@ -100,7 +100,7 @@ export default async function Page() {
         <main>
             <PageHeader
                 title="Quotes"
-                sprite={{ src: '/images/dirscroll.png', width: 32, height: 35 }}
+                celestial="constellation"
                 description="Collection of quotes and notes from various sources, slowly collected."
                 note={latest ? `the latest on ${formatDate(latest)}` : null}
                 command="ls ~/n"

@@ -9,10 +9,10 @@ interface CoverPlateProps {
 const CORNERS = ['tl', 'tr', 'bl', 'br'] as const
 
 /**
- * A project's cover, pinned on a sheet of graph paper. The plate is always
- * 2:1 and sits on the paper's grid lines (see `.cover-zone` in global.css).
- * The cover is shown whole on the plate's dark mat, never cropped, so a logo
- * or a banner keeps its edges. Renders nothing without a cover.
+ * A project's cover, pinned over a soft ambient glow (see `.cover-zone` in
+ * global.css). The plate is always 2:1, and the cover is shown whole on the
+ * plate's dark mat, never cropped, so a logo or banner keeps its edges.
+ * Renders nothing without a cover.
  */
 export async function CoverPlate({ src, alt }: CoverPlateProps) {
     if (!src) return null

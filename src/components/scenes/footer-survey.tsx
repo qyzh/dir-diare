@@ -5,26 +5,29 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { createSurveyScene, type SurveyScene } from '@/lib/canvas/survey-scene'
 import { pinSpots, type PinSpot } from '@/lib/canvas/survey-terrain'
 import { pinNote, type Survey } from '@/lib/shared/survey-entries'
+import ThemePicker from '@/components/shell/theme-picker'
 
 /**
- * The foot of every page: a survey sheet of the land under the site's
- * "space" header. The terrain is a point cloud (`survey-scene.ts`) that
- * rises once when it scrolls into view; each journal entry is a pin on a
- * hilltop, linking to the entry, taller for longer entries. The map's title
- * block carries the wordmark and the way back up.
+ * The foot of every page: on `/` (`survey !== null`), full valley hills rise
+ * into view beneath a horizon glow with six golden fireflies and pinned journal
+ * entries. On inner pages (`survey === null`), renders a compact zero-DB
+ * shallow ground ridge with four fireflies and no entry pins.
  */
 export default function FooterSurvey({
     survey,
     year,
 }: {
-    survey: Survey
+    survey: Survey | null
     year: number
 }) {
+    const shallow = survey === null
     const sceneRef = useRef<HTMLDivElement>(null)
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const [spots, setSpots] = useState<PinSpot[] | null>(null)
-    const [risen, setRisen] = useState(false)
-    const words = survey.entries.map((entry) => entry.words).join(',')
+    const [risen, setRisen] = useState(shallow)
+    const words = survey
+        ? survey.entries.map((entry) => entry.words).join(',')
+        : ''
 
     useEffect(() => {
         const host = sceneRef.current
@@ -34,9 +37,17 @@ export default function FooterSurvey({
         const scene: SurveyScene | null = createSurveyScene(
             host,
             canvas,
-            (width, height) => setSpots(pinSpots(counts, width, height))
+            (width, height) => {
+                if (!shallow) setSpots(pinSpots(counts, width, height))
+            },
+            shallow ? 'shallow' : 'full'
         )
         if (!scene) return
+
+        if (shallow) {
+            setRisen(true)
+            return () => scene.destroy()
+        }
 
         const rise = () => {
             scene.rise()
@@ -64,7 +75,7 @@ export default function FooterSurvey({
             observer?.disconnect()
             scene.destroy()
         }
-    }, [words])
+    }, [shallow, words])
 
     function climbBackUp() {
         const reduce = window.matchMedia(
@@ -76,13 +87,18 @@ export default function FooterSurvey({
             ?.focus({ preventScroll: true })
     }
 
-    const newest = survey.entries.length - 1
+    const newest = survey ? survey.entries.length - 1 : -1
 
     return (
-        <div className="footer-survey" data-risen={risen}>
+        <div
+            className="footer-survey"
+            data-risen={risen}
+            data-variant={shallow ? 'shallow' : 'full'}
+        >
             <div ref={sceneRef} className="footer-survey-scene">
+                <div className="footer-survey-horizon" aria-hidden="true" />
                 <canvas ref={canvasRef} aria-hidden="true" />
-                {spots && survey.entries.length > 0 ? (
+                {!shallow && survey && spots && survey.entries.length > 0 ? (
                     <ul
                         className="footer-survey-pins"
                         aria-label="Entries on the map"
@@ -118,45 +134,43 @@ export default function FooterSurvey({
                         })}
                     </ul>
                 ) : null}
-                <p className="footer-survey-here" aria-hidden="true">
-                    you are here, at the bottom of the page
-                </p>
+                {!shallow ? (
+                    <p className="footer-survey-here" aria-hidden="true">
+                        you are here, at the bottom of the page
+                    </p>
+                ) : null}
             </div>
 
-            <div className="footer-survey-block">
-                <div className="footer-survey-row">
+            <div className="footer-survey-strip">
+                <div className="footer-survey-strip-meta">
                     <span>
                         <Link href="/" className="footer-survey-word">
                             dir<span>—</span>diare
                         </Link>
                         &copy;&thinsp;{year}
                     </span>
+                    <span className="footer-survey-sep" aria-hidden="true">
+                        ·
+                    </span>
                     <span className="footer-survey-motto">
                         a mental dump folder
                     </span>
+                    {!shallow && survey ? (
+                        <>
+                            <span
+                                className="footer-survey-sep"
+                                aria-hidden="true"
+                            >
+                                ·
+                            </span>
+                            <span className="footer-survey-note">
+                                {pinNote(survey)}
+                            </span>
+                        </>
+                    ) : null}
                 </div>
-                <dl className="footer-survey-facts">
-                    <div>
-                        <dt>sheet</dt>
-                        <dd>the bottom</dd>
-                    </div>
-                    <div>
-                        <dt>scale</dt>
-                        <dd>1 square to 1 day</dd>
-                    </div>
-                    <div>
-                        <dt>last surveyed</dt>
-                        <dd>{survey.lastSurveyed ?? 'not yet'}</dd>
-                    </div>
-                    <div>
-                        <dt>elevation</dt>
-                        <dd>sea level</dd>
-                    </div>
-                </dl>
-                <div className="footer-survey-row">
-                    <span className="footer-survey-note">
-                        {pinNote(survey)}
-                    </span>
+                <div className="flex items-center gap-3">
+                    <ThemePicker />
                     <button
                         type="button"
                         className="footer-survey-up"

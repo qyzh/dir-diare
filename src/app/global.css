@@ -262,21 +262,23 @@
     }
 }
 
-/* Footer: a survey sheet of the land under the site's "space" header (see
-   footer-survey.tsx). The canvas reads the --survey-* colours, so theme
-   edits flow through. */
+/* Footer: grid-free valley hills under a soft horizon glow with drifting
+   fireflies (see footer-survey.tsx). The canvas reads --survey-* colours,
+   so theme edits flow through. */
 .footer-survey {
     --survey-dot: var(--color-text-main);
     --survey-ridge: var(--color-text-bright);
     --survey-contour: var(--color-accent);
     --survey-haze: var(--color-text-mid);
+    --survey-firefly: var(--color-accent);
+    --survey-firefly-bright: var(--color-accent-bright);
     position: relative;
     font-family: var(--font-body);
 }
 
 .footer-survey-scene {
     position: relative;
-    /* Full viewport width, like the headers' paper; text stays in the column. */
+    /* Full viewport width, matching the home galaxy hero. */
     width: 100vw;
     height: calc(var(--paper-cell) * 14);
     margin-left: calc(50% - 50vw);
@@ -284,27 +286,59 @@
     /* Vertical swipes still scroll the page on touch screens. */
     touch-action: pan-y;
 }
-.footer-survey-scene::before {
-    --paper-line: color-mix(in srgb, var(--color-line) 55%, transparent);
-    content: '';
+.footer-survey-horizon {
     position: absolute;
     inset: 0;
-    background-image:
-        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
-    background-size: var(--paper-cell) var(--paper-cell);
-    background-position: var(--paper-x) 0;
+    background: radial-gradient(
+        ellipse 78% 58% at 50% 62%,
+        color-mix(in srgb, var(--color-accent) 13%, transparent) 0%,
+        color-mix(in srgb, var(--color-bg-accent) 26%, transparent) 44%,
+        transparent 78%
+    );
+    opacity: 0.55;
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 8%,
+        black 34%,
+        black 90%,
+        transparent
+    );
     pointer-events: none;
 }
-.footer-survey-scene::before,
-.footer-survey-scene canvas {
-    mask-image: linear-gradient(to bottom, transparent, black 22%);
+:root[data-theme='dirPaper'] .footer-survey-horizon {
+    opacity: 0.42;
 }
 .footer-survey-scene canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    mask-image: linear-gradient(to bottom, transparent, black 22%);
+}
+.footer-survey[data-variant='shallow'] .footer-survey-scene {
+    height: 96px;
+}
+@media (min-width: 768px) {
+    .footer-survey[data-variant='shallow'] .footer-survey-scene {
+        height: 124px;
+    }
+}
+.footer-survey[data-variant='shallow'] .footer-survey-horizon {
+    background: radial-gradient(
+        ellipse 74% 80% at 50% 78%,
+        color-mix(in srgb, var(--color-accent) 13%, transparent) 0%,
+        color-mix(in srgb, var(--color-bg-accent) 26%, transparent) 46%,
+        transparent 80%
+    );
+    opacity: 0.6;
+}
+:root[data-theme='dirPaper']
+    .footer-survey[data-variant='shallow']
+    .footer-survey-horizon {
+    opacity: 0.42;
+}
+.footer-survey[data-variant='shallow'] .footer-survey-scene canvas {
+    mask-image: linear-gradient(to bottom, transparent, black 26%);
 }
 
 /* Pins: one per entry, a dotted line up from a hilltop with a head on top.
@@ -415,7 +449,7 @@
 
 .footer-survey-here {
     position: absolute;
-    bottom: calc(var(--paper-cell) * 1.5);
+    bottom: 28px;
     left: var(--paper-x);
     margin: 0;
     color: var(--color-text-bright);
@@ -426,50 +460,33 @@
     transform: rotate(-2deg);
     pointer-events: none;
 }
+@media (min-width: 768px) {
+    .footer-survey-here {
+        bottom: 36px;
+    }
+}
 
-/* The map's title block: wordmark, sheet facts and the way back up. Under
-   the map on narrow screens; on wider ones it sits in the map's lower right
-   corner with every edge on a grid line (see the 1px offsets). */
-.footer-survey-block {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin-top: var(--paper-cell);
-    border-right: 1px solid var(--color-line-strong);
-    border-bottom: 1px solid var(--color-line-strong);
-    background: var(--color-bg);
-    color: var(--color-text-dim);
-    font-size: 11px;
-}
-.footer-survey-row,
-.footer-survey-facts > div {
-    min-width: 0;
-    padding: 6px 10px;
-    border-top: 1px solid var(--color-line-strong);
-    border-left: 1px solid var(--color-line-strong);
-}
-.footer-survey-row {
+/* Open minimal metadata strip below the valley hills. */
+.footer-survey-strip {
     display: flex;
-    grid-column: 1 / -1;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 4px 12px;
+    gap: 10px 16px;
+    padding: 14px 0 24px;
+    border-top: 1px dashed
+        color-mix(in srgb, var(--color-line) 75%, transparent);
+    color: var(--color-text-dim);
+    font-size: 11.5px;
 }
-.footer-survey-facts {
-    display: contents;
-}
-.footer-survey-facts > div {
+.footer-survey-strip-meta {
     display: flex;
-    flex-direction: column;
-    margin: 0;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
 }
-.footer-survey-facts dt {
-    color: var(--color-text-muted);
-    font-size: 10px;
-}
-.footer-survey-facts dd {
-    margin: 0;
-    color: var(--color-text-mid);
+.footer-survey-sep {
+    color: var(--color-line-strong);
 }
 .footer-survey-word {
     margin-right: 6px;
@@ -522,31 +539,6 @@
 .footer-survey-up:focus-visible {
     outline: 1px solid var(--color-accent);
     outline-offset: 2px;
-}
-
-@media (min-width: 768px) {
-    .footer-survey-block {
-        position: absolute;
-        right: -1px;
-        bottom: calc(var(--paper-cell) - 1px);
-        grid-template-columns: repeat(2, calc(var(--paper-cell) * 6));
-        grid-template-rows: repeat(4, var(--paper-cell));
-        width: calc(var(--paper-cell) * 12 + 1px);
-        height: calc(var(--paper-cell) * 4 + 1px);
-        margin: 0;
-    }
-    .footer-survey-row,
-    .footer-survey-facts > div {
-        padding: 0 10px;
-    }
-    .footer-survey-row {
-        flex-wrap: nowrap;
-    }
-    .footer-survey-facts > div {
-        flex-direction: row;
-        align-items: center;
-        gap: 8px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1245,6 +1237,161 @@ pre {
     }
 }
 
+/* post-row — constellation hairline trace, shared by /, /w, and /w/tags/[tag] */
+.post-row {
+    position: relative;
+    transition: opacity var(--duration-fast) var(--ease-smooth-out);
+}
+.post-row::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 1px;
+    background: color-mix(in srgb, var(--color-line) 55%, transparent);
+    pointer-events: none;
+}
+.post-row::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        var(--color-accent-bright),
+        var(--color-accent) 48%,
+        color-mix(in srgb, var(--color-accent) 18%, transparent)
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 340ms var(--ease-smooth-out);
+    pointer-events: none;
+}
+@media (min-width: 640px) {
+    .post-row::before,
+    .post-row::after {
+        left: 16px;
+        right: 16px;
+    }
+}
+.post-row-content {
+    display: block;
+}
+.post-row-diamond {
+    display: block;
+    flex-shrink: 0;
+    width: 5px;
+    height: 5px;
+    margin-left: -2px;
+    margin-right: -3px;
+    margin-top: 13px;
+    background: var(--color-accent-bright);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 70%, transparent);
+    opacity: 0;
+    transform: rotate(45deg) scale(0.2);
+    transition:
+        opacity var(--duration-fast) var(--ease-smooth-out),
+        transform 300ms var(--ease-smooth-out);
+    pointer-events: none;
+}
+:root[data-theme='dirPaper'] .post-row-diamond {
+    box-shadow: 0 0 6px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+.post-row-date,
+.post-row-summary {
+    transition: color var(--duration-fast) var(--ease-smooth-out);
+}
+.post-row-title {
+    transition:
+        color var(--duration-fast) var(--ease-smooth-out),
+        transform 260ms var(--ease-smooth-out);
+}
+.post-row-cue {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+        opacity 220ms var(--ease-smooth-out),
+        transform 280ms var(--ease-smooth-out);
+    pointer-events: none;
+}
+.post-list:has(.post-row:focus-visible) .post-row:not(:focus-visible),
+.post-list:has(.post-row:has(:focus-visible))
+    .post-row:not(:has(:focus-visible)) {
+    opacity: 0.54;
+}
+.post-row:focus-visible::after,
+.post-row:has(:focus-visible)::after,
+.post-row:active::after {
+    transform: scaleX(1);
+}
+.post-row:focus-within .post-row-date,
+.post-row:active .post-row-date {
+    color: var(--color-accent);
+}
+.post-row:focus-within .post-row-diamond,
+.post-row:active .post-row-diamond {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+}
+.post-row:focus-within .post-row-title,
+.post-row:active .post-row-title {
+    color: var(--color-accent-bright);
+    transform: translateX(9px);
+}
+.post-row:focus-within .post-row-summary,
+.post-row:active .post-row-summary {
+    color: var(--color-text-main);
+}
+.post-row:focus-within .post-row-cue,
+.post-row:active .post-row-cue {
+    opacity: 1;
+    transform: translateX(0);
+}
+@media (hover: hover) and (pointer: fine) {
+    .post-list:has(.post-row:hover) .post-row:not(:hover) {
+        opacity: 0.54;
+    }
+    .post-row:hover::after {
+        transform: scaleX(1);
+    }
+    .post-row:hover .post-row-date {
+        color: var(--color-accent);
+    }
+    .post-row:hover .post-row-diamond {
+        opacity: 1;
+        transform: rotate(45deg) scale(1);
+    }
+    .post-row:hover .post-row-title {
+        color: var(--color-accent-bright);
+        transform: translateX(9px);
+    }
+    .post-row:hover .post-row-summary {
+        color: var(--color-text-main);
+    }
+    .post-row:hover .post-row-cue {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .post-row,
+    .post-row::after,
+    .post-row-diamond,
+    .post-row-date,
+    .post-row-title,
+    .post-row-summary,
+    .post-row-cue {
+        transition: none !important;
+    }
+    .post-row-title,
+    .post-row-cue {
+        transform: none !important;
+    }
+}
+
 /* song-row — a /m entry. It takes the .journal-row dither and tick; the
    rows are articles rather than links, so focus inside (the Share button)
    shows the same state. Its waveform (SongWaveform) sits on 8px graph
@@ -1757,108 +1904,126 @@ pre {
     }
 }
 
-/* home hero — graph paper under the crystal's lamp (see grid-field.tsx).
-   The lamp's center and radii place the crystal sprite in CSS; the canvas
-   reads the crystal's position and these radii, so both stay aligned. */
+/* home hero — combined galaxy sky (see galaxy-field.tsx). */
 .home-hero {
-    --light-x: calc(50% + 70px);
-    --light-y: 118px;
-    --light-rx: 250px;
-    --light-ry: 150px;
-    --grid-cell: 24px;
-    /* Canvas palette, resolved from the theme so token edits flow through. */
-    --grid-line: var(--color-line);
-    --grid-lit: var(--color-accent-dim);
-    --grid-glow: var(--color-bg-accent);
-    --grid-ink: var(--color-accent);
-    --grid-ink-hot: var(--color-accent-bright);
-    /* The lamp owns the space above the words, so text never sits on it. */
-    padding-top: 220px;
+    /* Combined with PublicLayout's p-8 (32px), totals 88px mobile / 116px desktop. */
+    padding-top: 56px;
 }
 @media (min-width: 768px) {
     .home-hero {
-        --light-x: calc(50% + 270px);
-        --light-y: 170px;
-        --light-rx: 520px;
-        --light-ry: 230px;
-        --grid-cell: 32px;
-        padding-top: 250px;
+        padding-top: 84px;
     }
 }
 
-/* Sprites move in whole steps so the pixel art never blurs mid-bob. */
-.hero-sprite {
-    animation: hero-bob var(--bob, 3.4s) steps(6, jump-none) infinite;
-    animation-delay: var(--bob-delay, 0ms);
-    image-rendering: pixelated;
+.home-hero-bg {
+    mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
+}
+
+@keyframes galaxy-nebula-breathe {
+    0%,
+    100% {
+        opacity: 0.9;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.025);
+    }
+}
+
+.home-hero-nebula {
+    --neb-x: 78%;
+    --neb-y: 24%;
+    background:
+        radial-gradient(
+            ellipse 38% 58% at var(--neb-x) var(--neb-y),
+            color-mix(in srgb, var(--color-accent) 14%, transparent) 0%,
+            color-mix(in srgb, var(--color-bg-accent) 26%, transparent) 42%,
+            transparent 76%
+        ),
+        radial-gradient(
+            ellipse 52% 42% at 46% 52%,
+            color-mix(in srgb, var(--color-bg-accent) 22%, transparent) 0%,
+            transparent 74%
+        );
+    animation: galaxy-nebula-breathe 10s ease-in-out infinite;
+}
+
+@media (min-width: 600px) {
+    .home-hero-nebula {
+        --neb-x: 69%;
+        --neb-y: 28%;
+    }
+}
+
+:root[data-theme='dirPaper'] .home-hero-nebula {
+    opacity: 0.65;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .hero-sprite {
+    .home-hero-nebula {
         animation: none;
     }
 }
 
-/* List-page headers (page-header.tsx): the hero's graph paper, held still.
-   The grid lines up with the text column; the page's sprite is the lamp
-   and lines near it are lit in steps, like the hero's stepped glow. */
+/* List-page and entry headers (page-header.tsx): a shallower slice of the
+   home galaxy sky with an optional per-section stippled celestial mark. */
 .page-header {
-    --cell: var(--paper-cell);
-    --grid-x: var(--paper-x);
-    /* Sprite center: 32px in from the column's right edge, 56px down. */
-    --lamp-x: calc(50% + min(352px, 50vw - 32px) - 32px);
-    --lamp-y: 56px;
-    /* The paper reaches up through the layout's top padding (p-8, the
-       -top-8 in page-header.tsx) to meet the site header without a gap. */
-    --paper-bleed: 2rem;
-    padding-top: 112px;
+    /* Combined with PublicLayout's p-8 (32px), totals 64px mobile / 78px desktop. */
+    padding-top: 32px;
 }
 @media (min-width: 768px) {
     .page-header {
-        padding-top: 128px;
+        padding-top: 46px;
+    }
+}
+.page-header[data-size='entry'] {
+    /* Combined with PublicLayout's p-8 (32px), totals 60px mobile / 68px desktop, clearing the floating nav. */
+    padding-top: 28px;
+}
+@media (min-width: 768px) {
+    .page-header[data-size='entry'] {
+        padding-top: 36px;
     }
 }
 
-.page-header-paper,
-.page-header-paper::after {
-    background-image:
-        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
-    background-size: var(--cell) var(--cell);
-    /* Lines stay where they were before the paper grew upward. */
-    background-position: var(--grid-x) var(--paper-bleed);
-}
-.page-header-paper {
-    --paper-line: color-mix(in srgb, var(--color-line) 55%, transparent);
-    mask-image: linear-gradient(to bottom, black 45%, transparent 92%);
-}
-.page-header-paper::after {
-    --paper-line: var(--color-accent-dim);
-    content: '';
-    position: absolute;
-    inset: 0;
-    mask-image: radial-gradient(
-        ellipse 440px 230px at var(--lamp-x)
-            calc(var(--lamp-y) + var(--paper-bleed)),
-        black 0 12%,
-        rgb(0 0 0 / 0.72) 12% 26%,
-        rgb(0 0 0 / 0.5) 26% 42%,
-        rgb(0 0 0 / 0.32) 42% 58%,
-        rgb(0 0 0 / 0.18) 58% 74%,
-        rgb(0 0 0 / 0.08) 74% 90%,
-        transparent 90%
-    );
+.page-header-bg {
+    mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
 }
 
-.page-header-lamp {
-    top: 32px;
-    right: 8px;
-    width: 48px;
-    height: 48px;
-    image-rendering: pixelated;
-    filter: drop-shadow(
-        0 0 12px color-mix(in srgb, var(--color-accent) 45%, transparent)
-    );
+.page-header-nebula {
+    --neb-x: 78%;
+    --neb-y: 24%;
+    background:
+        radial-gradient(
+            ellipse 38% 68% at var(--neb-x) var(--neb-y),
+            color-mix(in srgb, var(--color-accent) 12%, transparent) 0%,
+            color-mix(in srgb, var(--color-bg-accent) 22%, transparent) 42%,
+            transparent 78%
+        ),
+        radial-gradient(
+            ellipse 48% 46% at 44% 48%,
+            color-mix(in srgb, var(--color-bg-accent) 18%, transparent) 0%,
+            transparent 76%
+        );
+    opacity: 0.85;
+}
+@media (min-width: 600px) {
+    .page-header-nebula {
+        --neb-x: 70%;
+        --neb-y: 28%;
+    }
+}
+.page-header[data-size='entry'] .page-header-nebula {
+    opacity: 0.72;
+}
+:root[data-theme='dirPaper'] .page-header-nebula {
+    opacity: 0.6;
+}
+:root[data-theme='dirPaper']
+    .page-header[data-size='entry']
+    .page-header-nebula {
+    opacity: 0.5;
 }
 
 /* Admin page headers (AdminShell): the same graph paper as the list-page
@@ -1908,27 +2073,22 @@ pre {
 }
 
 .cover-sheet {
-    --paper-line: color-mix(in srgb, var(--color-line) 55%, transparent);
     position: absolute;
-    inset-block: 0;
+    inset-block: -12px;
     left: 50%;
     z-index: -1;
     width: 100vw;
     transform: translateX(-50%);
     pointer-events: none;
-    background-image:
-        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
-    background-size: var(--cell) var(--cell);
-    /* Lines start at the column's left edge, whatever the scrollbar width. */
-    background-position: calc((100vw - 100cqw) / 2) 0;
-    mask-image: linear-gradient(
-        to bottom,
-        transparent,
-        black var(--cell),
-        black calc(100% - var(--cell)),
-        transparent
+    background: radial-gradient(
+        ellipse 60% 70% at 50% 50%,
+        color-mix(in srgb, var(--color-accent) 11%, transparent) 0%,
+        color-mix(in srgb, var(--color-bg-accent) 20%, transparent) 45%,
+        transparent 78%
     );
+}
+:root[data-theme='dirPaper'] .cover-sheet {
+    opacity: 0.65;
 }
 
 .cover-plate {

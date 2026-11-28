@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+    buildShallowTerrainDots,
     buildTerrainDots,
     CONTOUR_STEP,
     dotStyle,
+    FIREFLIES,
+    FIREFLY_COUNT,
+    fireflyState,
     isContour,
     LIFT_MAX,
     LIFT_RADIUS,
@@ -11,6 +15,8 @@ import {
     project,
     riseProgress,
     RISE_MS,
+    SHALLOW_FIREFLIES,
+    SHALLOW_FIREFLY_COUNT,
     SWEEP_MS,
     terrainHeight,
     terrainLight,
@@ -138,5 +144,78 @@ describe('Pins', () => {
     it('center a single entry and handle none', () => {
         expect(pinSpots([500], 1000, 400)[0].x).toBeCloseTo(500, 0)
         expect(pinSpots([], 1000, 400)).toEqual([])
+    })
+})
+
+describe('Fireflies', () => {
+    it('places FIREFLY_COUNT fireflies low in the valley', () => {
+        expect(FIREFLIES).toHaveLength(FIREFLY_COUNT)
+        for (const fly of FIREFLIES) {
+            expect(fly.v).toBeGreaterThanOrEqual(0.6)
+            expect(fly.u).toBeGreaterThan(0)
+            expect(fly.u).toBeLessThan(1)
+        }
+    })
+
+    it('keeps fireflies still and unpulsed when still is true', () => {
+        const fly = FIREFLIES[0]
+        const a = fireflyState(fly, 1000, 400, 0, true)
+        const b = fireflyState(fly, 1000, 400, 12.5, true)
+        expect(a).toEqual(b)
+        expect(a.bright).toBe(false)
+    })
+
+    it('drifts within bounds and pulses brightness over time when animated', () => {
+        const fly = FIREFLIES[1]
+        const seen = new Set<boolean>()
+        for (let t = 0; t <= 6; t += 0.4) {
+            const frame = fireflyState(fly, 1000, 400, t, false)
+            expect(frame.x).toBeGreaterThanOrEqual(0)
+            expect(frame.x).toBeLessThanOrEqual(1000)
+            expect(frame.y).toBeGreaterThan(200)
+            expect(frame.y).toBeLessThan(400)
+            seen.add(frame.bright)
+        }
+        expect(seen.has(true)).toBe(true)
+        expect(seen.has(false)).toBe(true)
+    })
+
+    it('places SHALLOW_FIREFLY_COUNT fireflies low along the compact ridge', () => {
+        expect(SHALLOW_FIREFLIES).toHaveLength(SHALLOW_FIREFLY_COUNT)
+        for (const fly of SHALLOW_FIREFLIES) {
+            expect(fly.v).toBeGreaterThanOrEqual(0.6)
+            expect(fly.u).toBeGreaterThan(0)
+            expect(fly.u).toBeLessThan(1)
+        }
+    })
+})
+
+describe('Shallow terrain dots', () => {
+    const shallow = buildShallowTerrainDots(1280, 124)
+    const full = buildTerrainDots(1280, 448)
+
+    it('stays inside canvas bounds with fewer dots than the full valley', () => {
+        expect(shallow.count).toBeGreaterThan(500)
+        expect(shallow.count).toBeLessThan(full.count)
+        for (let i = 0; i < shallow.count; i++) {
+            expect(shallow.x[i]).toBeGreaterThanOrEqual(-2)
+            expect(shallow.x[i]).toBeLessThanOrEqual(1282)
+            expect(shallow.flatY[i]).toBe(shallow.y[i])
+        }
+    })
+
+    it('stays sorted by style with valid tones, sizes, and alpha', () => {
+        for (let i = 1; i < shallow.count; i++) {
+            expect(shallow.style[i]).toBeGreaterThanOrEqual(
+                shallow.style[i - 1]
+            )
+        }
+        for (const style of new Set(shallow.style)) {
+            const look = dotStyle(style)
+            expect(['dot', 'ridge', 'contour', 'haze']).toContain(look.tone)
+            expect([1, 2]).toContain(look.size)
+            expect(look.alpha).toBeGreaterThan(0)
+            expect(look.alpha).toBeLessThanOrEqual(1)
+        }
     })
 })
