@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Maximize01Icon, Minimize01Icon } from '@hugeicons/core-free-icons'
 import { uploadImageFile } from '@/lib/client/admin-api'
+import { buildImageMarkdown } from '@/lib/shared/mdx-image'
 import { wordCount } from '@/lib/shared/text-stats'
 import {
     TOOLBAR_ACTIONS,
@@ -228,7 +229,9 @@ export default function MarkdownEditor({
         setUploadError(null)
         try {
             const { url } = await uploadImageFile(file)
-            insertAtCursor(`\n\n![${file.name}](${url})\n\n`)
+            insertAtCursor(
+                buildImageMarkdown({ url, alt: file.name, span: 'normal' })
+            )
         } catch (error) {
             setUploadError(
                 error instanceof Error ? error.message : 'Unknown upload error'
@@ -372,8 +375,15 @@ export default function MarkdownEditor({
                     error={picker.error}
                     images={picker.images}
                     onRetry={() => void picker.open()}
-                    onSelect={(img) => {
-                        insertAtCursor(`\n\n![${img.filename}](${img.url})\n\n`)
+                    onSelect={(img, { span, caption, alt }) => {
+                        insertAtCursor(
+                            buildImageMarkdown({
+                                url: img.url,
+                                alt: alt.trim() || img.filename,
+                                span,
+                                caption,
+                            })
+                        )
                         picker.close()
                     }}
                     onClose={picker.close}

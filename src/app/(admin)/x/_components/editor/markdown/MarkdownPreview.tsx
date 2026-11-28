@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import MdxPreview from '../MdxPreview'
 
 /** Shared preview pane for both inline and focus modes. */
@@ -16,7 +17,11 @@ export default function MarkdownPreview({
         )
     }
     return (
-        <div className={`journal-article-body ${className}`}>
+        // Breakout images measure against the preview pane, not the viewport.
+        <div
+            className={`journal-article-body ${className}`}
+            style={{ '--bleed-w': '100cqw' } as CSSProperties}
+        >
             <MdxPreview source={value} />
         </div>
     )
