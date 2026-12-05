@@ -16,6 +16,7 @@ import {
     Heading02Icon,
     Heading03Icon,
     HighlighterIcon,
+    Image01Icon,
     InformationCircleIcon,
     ItalicIcon,
     Link02Icon,
@@ -29,6 +30,7 @@ import {
     Tag01Icon,
     TextUnderlineIcon,
 } from '@hugeicons/core-free-icons'
+import { imageJsxSnippet } from '@/lib/shared/mdx-image'
 
 /**
  * What each editor button inserts. Icons are plain data objects, so this
@@ -217,6 +219,27 @@ export const MDX_ACTIONS: MdxAction[] = [
         snippet:
             '\n<Blockquote model="minimal">\nQuote text here.\n</Blockquote>\n',
     },
+    // Images: normal column, wide outflow, full width
+    {
+        group: 'image',
+        icon: Image01Icon,
+        title: 'Image: normal (column)',
+        snippet: imageJsxSnippet('normal'),
+    },
+    {
+        group: 'image',
+        icon: Image01Icon,
+        iconColor: 'var(--color-accent)',
+        title: 'Image: wide (outflow)',
+        snippet: imageJsxSnippet('wide'),
+    },
+    {
+        group: 'image',
+        icon: Image01Icon,
+        iconColor: 'var(--color-accent-bright)',
+        title: 'Image: full width',
+        snippet: imageJsxSnippet('full'),
+    },
     // Mark highlights
     {
         group: 'mark',
@@ -301,6 +324,7 @@ export const MDX_GROUPS = [
     'callout',
     'button',
     'quote',
+    'image',
     'mark',
     'circle',
     'underline',

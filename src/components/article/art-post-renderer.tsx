@@ -77,7 +77,7 @@ export default function ArtPostRenderer({ post }: { post: ArtPost }) {
                     </TStaggerLine>
                     <TStaggerLine index={2} className="block">
                         <div className="pt-8">
-                            <article className="journal-article-body max-w-[68ch] overflow-visible">
+                            <article className="journal-article-body mx-auto max-w-[68ch] overflow-visible">
                                 <MDXRemote
                                     source={post.content}
                                     components={components}

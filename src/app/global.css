@@ -2587,17 +2587,37 @@ pre {
     outline-offset: 2px;
 }
 
-/* Image plate: square, on a dark mat, with a handwritten caption. */
-.mdx-plate {
-    padding: 10px;
-    background-color: var(--color-bg-header);
-    border: 1px solid var(--color-line);
+/* Image figures: frameless (no padding, mat, plate or border in any mode)
+   with a handwritten caption. The plate is only the image's positioning
+   box. Three widths: normal (the text column), wide (centred, capped, with
+   a gutter) and full (edge to edge). The public pages measure a breakout
+   against the viewport; the editor preview sets --bleed-w to its pane. */
+:root {
+    --figure-wide-max: 1040px;
+    --figure-wide-gutter: clamp(12px, 4vw, 48px);
 }
 /* A full-width plate fills the column. A sized plate (--fit) is only as
    wide as the image and stays on justify-content, so a left, center, or
    right image keeps its place. The caption takes that same width. */
 .mdx-figure {
     grid-template-columns: minmax(0, 1fr);
+}
+.mdx-figure--wide {
+    --figure-w: max(
+        100%,
+        min(
+            var(--figure-wide-max),
+            var(--bleed-w, 100vw) - 2 * var(--figure-wide-gutter)
+        )
+    );
+    width: var(--figure-w);
+    margin-inline: calc((100% - var(--figure-w)) / 2);
+    margin-block: 2.5rem;
+}
+.mdx-figure--full {
+    width: var(--bleed-w, 100vw);
+    margin-inline: calc(50% - var(--bleed-w, 100vw) / 2);
+    margin-block: 3rem;
 }
 
 /* Uploads (ui/managed-image.tsx): fade in once loaded, a quiet card colour
@@ -2654,12 +2674,25 @@ pre {
 .mdx-figure__caption {
     width: 0;
     min-width: 100%;
-    margin-top: 0.6rem;
+    margin-top: 0.75rem;
     font-family: var(--font-hand);
     font-size: 1.4rem;
     line-height: 1.1;
     color: var(--color-accent-dim);
     text-align: center;
+    text-wrap: balance;
+}
+.mdx-figure--wide .mdx-figure__caption,
+.mdx-figure--full .mdx-figure__caption {
+    width: auto;
+    min-width: 0;
+    justify-self: center;
+}
+.mdx-figure--wide .mdx-figure__caption {
+    max-width: min(100% - 2rem, 30em);
+}
+.mdx-figure--full .mdx-figure__caption {
+    max-width: min(100% - 4rem, 30em);
 }
 
 /* Post contents: a rail runs past every section and inks as you read.

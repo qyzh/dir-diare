@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
     MDX_ACTIONS,
+    MDX_GROUPS,
     TOOLBAR_ACTIONS,
     type ToolbarActionId,
 } from './editorActions'
@@ -115,6 +116,46 @@ describe('MDX actions', () => {
             expect(applyMdxAction('word', at(0, 4), mdx(title)).text).toMatch(
                 />word<\/\w+>$/
             )
+    })
+})
+
+describe('image actions', () => {
+    const titles = [
+        ['Image: normal (column)', 'normal'],
+        ['Image: wide (outflow)', 'wide'],
+        ['Image: full width', 'full'],
+    ] as const
+
+    it('inserts the snippet unchanged when nothing is selected', () => {
+        for (const [title, span] of titles)
+            expect(applyMdxAction('', at(0), mdx(title)).text).toBe(
+                `\n<Image src="" alt="" caption="" span="${span}" />\n`
+            )
+    })
+
+    it('turns the selection into the caption and keeps the span', () => {
+        for (const [title, span] of titles)
+            expect(applyMdxAction('a cap', at(0, 5), mdx(title)).text).toBe(
+                `\n<Image src="" alt="" caption="a cap" span="${span}" />\n`
+            )
+    })
+
+    it('quotes a selection that holds double quotes with single quotes', () => {
+        expect(
+            applyMdxAction(
+                'my "quoted" cap',
+                at(0, 15),
+                mdx('Image: wide (outflow)')
+            ).text
+        ).toBe(
+            `\n<Image src="" alt="" caption='my "quoted" cap' span="wide" />\n`
+        )
+    })
+
+    it('lists the image group, and every group has an action', () => {
+        expect(MDX_GROUPS).toContain('image')
+        for (const group of MDX_GROUPS)
+            expect(MDX_ACTIONS.some((a) => a.group === group)).toBe(true)
     })
 })
 

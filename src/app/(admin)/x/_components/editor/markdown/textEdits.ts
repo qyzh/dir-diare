@@ -1,3 +1,4 @@
+import { imageJsxSnippet, normalizeImageSpan } from '@/lib/shared/mdx-image'
 import type { MdxAction, ToolbarAction, ToolbarActionId } from './editorActions'
 
 /** A textarea selection; `start === end` is a caret. */
@@ -146,6 +147,11 @@ export function mdxSnippet(action: MdxAction, selected: string): string {
             return snippet.replace(/>([^<]+)(<\/Button>)/, `>${selected}$2`)
         case 'cite':
             return `<Cite>${selected}</Cite>`
+        case 'image':
+            return imageJsxSnippet(
+                normalizeImageSpan(/span="(\w+)"/.exec(snippet)?.[1]),
+                selected
+            )
         default:
             return snippet
     }
