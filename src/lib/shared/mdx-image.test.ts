@@ -128,7 +128,7 @@ describe('resolveImageOptions', () => {
 describe('imageSizesFor', () => {
     it('returns the sizes of each mode', () => {
         expect(imageSizesFor('normal', false)).toBe(
-            '(min-width: 768px) 704px, calc(100vw - 64px)'
+            '(min-width: 768px) 704px, calc(100vw - 40px)'
         )
         expect(imageSizesFor('wide', false)).toBe(
             '(min-width: 1136px) 1040px, 92vw'

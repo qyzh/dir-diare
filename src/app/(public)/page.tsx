@@ -35,11 +35,11 @@ export default async function Page() {
             <WebsiteJsonLd />
             <section id="about" className="home-hero relative isolate pb-10">
                 {/* Galaxy backdrop spans the full viewport; text keeps the column.
-                    It reaches up through the layout's top padding (p-8) so it
-                    meets the header with no gap. */}
+                    It reaches up through the layout's top padding
+                    (--page-block) so it meets the header with no gap. */}
                 <div
                     aria-hidden
-                    className="home-hero-bg pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
+                    className="home-hero-bg pointer-events-none absolute -top-(--page-block) bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
                 >
                     <GalaxyField />
                 </div>

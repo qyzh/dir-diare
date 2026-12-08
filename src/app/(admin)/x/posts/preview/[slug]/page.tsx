@@ -36,7 +36,7 @@ export default async function PostPreviewPage({ params }: Props) {
     return (
         <>
             <SiteShell />
-            <div className="max-w-3xl m-auto p-8">
+            <div className="m-auto max-w-(--page-max) px-(--page-gutter) py-(--page-block)">
                 <PostRenderer
                     post={post}
                     relatedPosts={relatedPosts}
