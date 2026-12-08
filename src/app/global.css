@@ -2053,22 +2053,9 @@
     /* List-page and entry headers (page-header.tsx): a shallower slice of the
        home galaxy sky with an optional per-section stippled celestial mark. */
     .page-header {
-        /* Combined with PublicLayout's --page-block (32px) above it, totals 64px mobile / 78px desktop. */
-        padding-top: 32px;
-    }
-    @media (min-width: 768px) {
-        .page-header {
-            padding-top: 46px;
-        }
-    }
-    .page-header[data-size='entry'] {
-        /* Combined with PublicLayout's --page-block (32px) above it, totals 60px mobile / 68px desktop, clearing the floating nav. */
-        padding-top: 28px;
-    }
-    @media (min-width: 768px) {
-        .page-header[data-size='entry'] {
-            padding-top: 36px;
-        }
+        /* Clears the fixed nav pill: --page-block above it plus this padding
+           lands the title --nav-clearance (80px) from the top of the page. */
+        padding-top: calc(var(--nav-clearance) - var(--page-block));
     }
 
     .page-header-bg {
