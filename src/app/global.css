@@ -97,6 +97,8 @@
     --control-h: 2.75rem;
     /* Admin, pointer: fine only. */
     --control-h-dense: 2.25rem;
+    /* Admin mobile tab bar, home-indicator inset included. */
+    --admin-tabbar-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
     --icon-sm: 0.75rem;
     --icon-md: 0.875rem;
     --icon-lg: 1rem;

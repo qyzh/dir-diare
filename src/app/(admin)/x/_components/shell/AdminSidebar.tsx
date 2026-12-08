@@ -209,7 +209,7 @@ export default function AdminSidebar({
             {/* Mobile: bottom nav, 44px+ hit areas */}
             <nav
                 aria-label="Admin primary"
-                className="fixed inset-x-0 bottom-0 z-50 flex border-t border-line bg-bg-header md:hidden"
+                className="fixed inset-x-0 bottom-0 z-50 flex h-[var(--admin-tabbar-h)] border-t border-line bg-bg-header pb-[env(safe-area-inset-bottom,0px)] md:hidden"
             >
                 {MOBILE_ITEMS.map((item) => {
                     const active = isActive(item)
@@ -219,7 +219,7 @@ export default function AdminSidebar({
                             href={item.href}
                             aria-current={active ? 'page' : undefined}
                             className={[
-                                'pb-safe flex flex-1 flex-col items-center justify-center gap-1 border-t-2 py-2.5 font-mono text-xs transition-colors duration-150',
+                                'flex flex-1 flex-col items-center justify-center gap-1 border-t-2 py-2 font-mono text-xs transition-colors duration-150',
                                 active
                                     ? 'border-t-accent bg-bg-card text-accent'
                                     : 'border-t-transparent text-text-dim hover:text-text-mid',
