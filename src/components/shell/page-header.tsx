@@ -88,8 +88,8 @@ export function PageHeader({
                     <h1
                         className={
                             size === 'entry'
-                                ? 'font-serif text-[2.1rem] leading-[1.05] tracking-tight text-text-bright sm:text-5xl'
-                                : 'font-serif text-[2.75rem] leading-[0.9] tracking-tight text-text-bright sm:text-6xl'
+                                ? 'font-serif text-entry leading-[1.05] tracking-tight text-text-bright'
+                                : 'font-serif text-page leading-[0.9] tracking-tight text-text-bright'
                         }
                     >
                         {title}
@@ -103,7 +103,7 @@ export function PageHeader({
                     ) : null}
                     {note ? (
                         <p
-                            className="mt-3 -rotate-2 text-[1.45rem] leading-[1.05] text-balance text-accent/85 sm:text-[1.6rem]"
+                            className="mt-3 -rotate-2 text-hand-sm leading-[1.05] text-balance text-accent/85 sm:text-hand"
                             style={{
                                 fontFamily:
                                     'var(--font-reenie-beanie), cursive',

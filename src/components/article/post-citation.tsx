@@ -32,7 +32,7 @@ export default function PostCitation({ citation }: PostCitationProps) {
                 {isSingle && (
                     <a
                         href="#cite-ref-1"
-                        className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-dim hover:text-accent inline-flex items-center gap-1 transition-colors no-underline"
+                        className="font-mono text-xs uppercase tracking-[0.14em] text-text-dim hover:text-accent inline-flex items-center gap-1 transition-colors no-underline"
                         title="Jump back to manuscript reference"
                         aria-label="Back to manuscript reference"
                     >
@@ -123,7 +123,7 @@ export default function PostCitation({ citation }: PostCitationProps) {
                                 {!isSingle && (
                                     <a
                                         href={`#${backRefId}`}
-                                        className="font-mono text-[9px] uppercase tracking-[0.12em] text-text-dim hover:text-accent inline-flex items-center gap-0.5 shrink-0 pt-0.5 transition-colors no-underline"
+                                        className="font-mono text-xs uppercase tracking-[0.12em] text-text-dim hover:text-accent inline-flex items-center gap-0.5 shrink-0 pt-0.5 transition-colors no-underline"
                                         title={`Back to reference [${itemNum}]`}
                                         aria-label={`Back to reference ${itemNum}`}
                                     >

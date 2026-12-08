@@ -60,11 +60,11 @@ function QuoteItem({ note }: { note: Note }) {
                 “
             </span>
             <figure className="min-w-0">
-                <blockquote className="max-w-[58ch] text-[16.5px] leading-[1.7] text-pretty text-text-main sm:text-lg">
+                <blockquote className="max-w-[58ch] text-prose leading-prose text-pretty text-text-main">
                     <p>{note.note}</p>
                 </blockquote>
                 {note.author ? (
-                    <figcaption className="quote-hand mt-2.5 text-[27px] leading-none text-accent">
+                    <figcaption className="quote-hand mt-2.5 text-hand leading-none text-accent">
                         {note.author}
                     </figcaption>
                 ) : null}

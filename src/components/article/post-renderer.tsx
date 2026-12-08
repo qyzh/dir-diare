@@ -117,7 +117,7 @@ export default function PostRenderer({
                 {/* Body — continues cascade (header 2 lines at 80ms → body 160ms) */}
                 <TStagger delay={160}>
                     <TStaggerLine index={1} className="block">
-                        <div className="pt-8">
+                        <div className="pt-(--space-block)">
                             <article className="journal-article-body max-w-[68ch] mx-auto overflow-visible">
                                 <MDXRemote
                                     source={post.content}

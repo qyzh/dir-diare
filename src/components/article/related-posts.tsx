@@ -70,7 +70,7 @@ export default function RelatedPosts({ posts, tags }: RelatedPostsProps) {
             </svg>
             <h2
                 id="related-posts-heading"
-                className="absolute top-[22px] left-0 origin-left -rotate-[2.5deg] text-[1.7rem] leading-none text-accent/85"
+                className="absolute top-[22px] left-0 origin-left -rotate-[2.5deg] text-hand-lg leading-none text-accent/85"
                 style={{ fontFamily: 'var(--font-reenie-beanie), cursive' }}
             >
                 more like this

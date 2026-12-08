@@ -216,10 +216,10 @@ export const BLOCKQUOTE_STYLES: Record<
     string
 > = {
     default:
-        'flex flex-col justify-center items-start text-left my-6 mx-auto p-4 border-l-2 border-dashed border-accent text-text-main leading-[1.7] italic',
-    minimal: 'quote-minimal text-left my-9 leading-[1.7]',
-    accent: 'quote-accent text-left my-8 mr-1 leading-[1.7]',
-    bordered: 'quote-bordered text-left my-8 leading-[1.7]',
+        'flex flex-col justify-center items-start text-left px-4 border-l-2 border-dashed border-accent text-text-main italic',
+    minimal: 'quote-minimal text-left',
+    accent: 'quote-accent text-left mr-1',
+    bordered: 'quote-bordered text-left',
 }
 
 export const Blockquote = ({
@@ -247,27 +247,28 @@ export const Blockquote = ({
 
 const components = {
     // PageHeader owns the page's single <h1>; demote MDX top-level headings to <h2>.
+    // The prose flow rule in global.css spaces every block; headings set no margins.
     h1: (props: HeadingProps) => (
         <h2
-            className="mdx-h1 font-serif text-[1.75rem] font-normal text-text-bright leading-[1.2] mt-[2.5em] mb-[0.75em]"
+            className="mdx-h1 font-serif text-h1 font-normal text-text-bright leading-[1.2]"
             {...props}
         />
     ),
     h2: (props: HeadingProps) => (
         <h2
-            className="mdx-h2 font-serif text-[1.375rem] font-normal text-text-bright leading-[1.3] mt-[2em] mb-[0.75em]"
+            className="mdx-h2 font-serif text-h2 font-normal text-text-bright leading-[1.3]"
             {...props}
         />
     ),
     h3: (props: HeadingProps) => (
         <h3
-            className="mdx-h3 font-serif text-[1.125rem] font-normal text-text-bright leading-[1.3] mt-[1.75em] mb-[0.6em]"
+            className="mdx-h3 font-serif text-h3 font-normal text-text-bright leading-[1.3]"
             {...props}
         />
     ),
     h4: (props: HeadingProps) => (
         <h4
-            className="mdx-h4 text-base font-medium text-text-mid mt-[1.5em] mb-[0.5em]"
+            className="mdx-h4 font-serif text-h4 font-normal text-text-mid leading-[1.3]"
             {...props}
         />
     ),
@@ -280,7 +281,11 @@ const components = {
                     child.type === 'div')
         )
         return hasBlock ? (
-            <div className="w-full flex justify-center" {...props}>
+            // Owns the figure's place in the prose flow; the figure sets no margin.
+            <div
+                className="mdx-figure-wrap w-full flex justify-center"
+                {...props}
+            >
                 {children}
             </div>
         ) : (
@@ -359,7 +364,7 @@ const components = {
         </pre>
     ),
     table: ({ children, ...props }: ComponentPropsWithoutRef<'table'>) => (
-        <div className="overflow-x-auto my-[1.5em]">
+        <div className="mdx-table-wrap overflow-x-auto">
             <table className="mdx-table" {...props}>
                 {children}
             </table>
