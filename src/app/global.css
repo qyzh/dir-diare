@@ -1996,12 +1996,14 @@
 
     /* home hero — combined galaxy sky (see galaxy-field.tsx). */
     .home-hero {
-        /* Combined with PublicLayout's --page-block (32px) above it, totals 88px mobile / 116px desktop. */
-        padding-top: 56px;
+        /* Clears the nav like the list-page headers, plus one step: with
+           PublicLayout's --page-block above it that is --nav-clearance + 8px
+           (88px) on mobile and + 32px (112px) from 768px. */
+        padding-top: calc(var(--nav-clearance) - var(--page-block) + 0.5rem);
     }
     @media (min-width: 768px) {
         .home-hero {
-            padding-top: 84px;
+            padding-top: calc(var(--nav-clearance) - var(--page-block) + 2rem);
         }
     }
 
