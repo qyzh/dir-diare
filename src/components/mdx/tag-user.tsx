@@ -34,7 +34,7 @@ export default function TagUser({
                 href={link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${className} no-underline inline-flex`}
+                className={`${className} hit-area no-underline inline-flex`}
             >
                 {chip}
             </Link>

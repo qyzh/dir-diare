@@ -2354,6 +2354,17 @@
         color: var(--color-accent);
         pointer-events: none;
     }
+    /* Narrow screens: the mark sits above the text, not beside it, so the
+       quote keeps a readable measure. */
+    @media (max-width: 639.98px) {
+        .quote-accent {
+            padding: 2.75rem 1rem 1.1rem;
+        }
+        .quote-accent::before {
+            left: 0.75rem;
+            top: 0.25rem;
+        }
+    }
 
     /* Headings: a gold underline on h1, a dashed rule on h2, pixel squares on h3 and h4. */
     .mdx-h1 {
@@ -2671,10 +2682,24 @@
         font-weight: 500;
         text-decoration: none;
     }
+    /* A centred --hit square. Where two marks touch, the shared side shrinks
+       to 4px so each keeps a 26px target and neither steals the other's tap. */
     .mdx-cite__link::after {
+        --cite-l: calc(var(--hit) / 2);
+        --cite-r: calc(var(--hit) / 2);
         content: '';
         position: absolute;
-        inset: -10px -7px;
+        top: 50%;
+        left: calc(50% - var(--cite-l));
+        width: calc(var(--cite-l) + var(--cite-r));
+        height: var(--hit);
+        transform: translateY(-50%);
+    }
+    .mdx-cite + .mdx-cite .mdx-cite__link::after {
+        --cite-l: 4px;
+    }
+    .mdx-cite:has(+ .mdx-cite) .mdx-cite__link::after {
+        --cite-r: 4px;
     }
     /* Back-links land here: clear the sticky header and mark the cite. */
     .mdx-cite__link {
@@ -2947,6 +2972,16 @@
         color: var(--color-text-mid);
         text-decoration: none;
         transition: color var(--duration-quick) var(--ease-smooth-out);
+    }
+    /* Rows are 30px apart, so an overlay could not give each link its own
+       44px target: on touch the row itself grows to --hit instead. */
+    @media (pointer: coarse) {
+        .toc-rail-link {
+            display: flex;
+            align-items: center;
+            min-height: var(--hit);
+            padding-block: 0;
+        }
     }
     .toc-rail-item[data-level='3'] .toc-rail-link {
         margin-left: 14px;
