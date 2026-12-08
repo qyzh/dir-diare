@@ -60,37 +60,38 @@ export default async function GalleryPage() {
     const { photos, hasMore } = await getFirstPage()
 
     return (
-        <main>
-            <PageHeader
-                title="Gallery"
-                celestial="cluster"
-                description="Photographs, a visual archive from Unsplash."
-                command="ls ~/g"
-            />
+        <>
+            <main>
+                <PageHeader
+                    title="Gallery"
+                    celestial="cluster"
+                    description="Photographs, a visual archive from Unsplash."
+                    command="ls ~/g"
+                />
 
-            <TStagger delay={160}>
-                <TStaggerLine index={1} className="block">
-                    {photos.length > 0 ? (
-                        <div className="mt-6">
-                            <GalleryClient
-                                initialPhotos={photos}
-                                initialHasMore={hasMore}
-                            />
-                        </div>
-                    ) : (
-                        <p className="mt-6 text-sm text-text-muted">
-                            No photos yet. New photographs appear here once they
-                            are on Unsplash.
-                        </p>
-                    )}
-                </TStaggerLine>
-            </TStagger>
-
+                <TStagger delay={160}>
+                    <TStaggerLine index={1} className="block">
+                        {photos.length > 0 ? (
+                            <div className="mt-6">
+                                <GalleryClient
+                                    initialPhotos={photos}
+                                    initialHasMore={hasMore}
+                                />
+                            </div>
+                        ) : (
+                            <p className="mt-6 text-sm text-text-muted">
+                                No photos yet. New photographs appear here once
+                                they are on Unsplash.
+                            </p>
+                        )}
+                    </TStaggerLine>
+                </TStagger>
+            </main>
             <TStagger delay={120} revealOnView>
                 <TStaggerLine index={1} className="block">
                     <Footer />
                 </TStaggerLine>
             </TStagger>
-        </main>
+        </>
     )
 }

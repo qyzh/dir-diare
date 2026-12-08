@@ -97,35 +97,37 @@ export default async function Page() {
     const latest = toNoteDate(notes[0]?.date)
 
     return (
-        <main>
-            <PageHeader
-                title="Quotes"
-                celestial="constellation"
-                description="Collection of quotes and notes from various sources, slowly collected."
-                note={latest ? `the latest on ${formatDate(latest)}` : null}
-                command="ls ~/n"
-                count={`${notes.length} ${notes.length === 1 ? 'quote' : 'quotes'}`}
-            />
-            <TStagger delay={160}>
-                <TStaggerLine index={1} className="block">
-                    <div className="mt-2">
-                        {notes.map((note) => (
-                            <QuoteItem key={note._id} note={note} />
-                        ))}
-                        {notes.length === 0 && (
-                            <p className="mt-4 text-sm text-text-muted">
-                                No quotes yet. The first one is still being
-                                written down.
-                            </p>
-                        )}
-                    </div>
-                </TStaggerLine>
-            </TStagger>
+        <>
+            <main>
+                <PageHeader
+                    title="Quotes"
+                    celestial="constellation"
+                    description="Collection of quotes and notes from various sources, slowly collected."
+                    note={latest ? `the latest on ${formatDate(latest)}` : null}
+                    command="ls ~/n"
+                    count={`${notes.length} ${notes.length === 1 ? 'quote' : 'quotes'}`}
+                />
+                <TStagger delay={160}>
+                    <TStaggerLine index={1} className="block">
+                        <div className="mt-2">
+                            {notes.map((note) => (
+                                <QuoteItem key={note._id} note={note} />
+                            ))}
+                            {notes.length === 0 && (
+                                <p className="mt-4 text-sm text-text-muted">
+                                    No quotes yet. The first one is still being
+                                    written down.
+                                </p>
+                            )}
+                        </div>
+                    </TStaggerLine>
+                </TStagger>
+            </main>
             <TStagger delay={120} revealOnView>
                 <TStaggerLine index={1} className="block">
                     <Footer />
                 </TStaggerLine>
             </TStagger>
-        </main>
+        </>
     )
 }

@@ -2371,6 +2371,18 @@
         border: 1px solid var(--color-accent-dim);
     }
 
+    /* Public pages: the shell fills the viewport and the footer, a sibling of
+       <main>, takes the auto margin, so a short page has no empty band under
+       it. <main> stays a block, so its margins keep collapsing. (The home page
+       keeps its footer inside <main>, which is already a screen tall.) */
+    .public-shell {
+        display: flex;
+        flex-direction: column;
+    }
+    .public-shell > :not(main):has(footer) {
+        margin-top: auto;
+    }
+
     /* Heading anchors: a "#" after the heading text, hidden until the heading
        is hovered or the anchor is focused. It reserves its width, so showing
        it moves nothing. */
