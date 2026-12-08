@@ -45,6 +45,11 @@
     --font-serif: var(--font-pixel), 'Pixelify Sans', monospace;
     --font-body: var(--font-courier-prime), 'Courier New', monospace;
     --font-fell: var(--font-courier-prime), 'Courier New', monospace;
+    /* UI mono text (the font-mono utility, cite links, the admin). */
+    --font-mono: var(--font-courier-prime), 'Courier New', monospace;
+    /* Code blocks and inline code keep their own face. */
+    --font-code:
+        'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
     /* Layout. The public column is --page-max wide including its gutters:
        704px of text on desktop. Use the spacing steps 1, 2, 3, 4, 6, 8, 12,
@@ -484,8 +489,7 @@
 
     code,
     pre {
-        font-family:
-            'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        font-family: var(--font-code);
     }
 
     /* ── Design System: dir-diare worn-notebook aesthetic ── */
