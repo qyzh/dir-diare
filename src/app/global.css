@@ -68,6 +68,30 @@
     --space-block: 1.5rem;
     --space-section: 3rem;
 
+    /* Type. UI steps, with 12px (--text-xs) as the floor. */
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1.35;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.45;
+    --text-base: 1rem;
+    --text-base--line-height: 1.6;
+    /* Running text: articles, quotes and about. 16px to 18px. */
+    --text-prose: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    --leading-prose: 1.7;
+    /* Prose headings (Pixelify), about a 1.2 ratio over the 18px prose. */
+    --text-h4: 1.125rem;
+    --text-h3: 1.3125rem;
+    --text-h2: 1.625rem;
+    --text-h1: 2rem;
+    /* Display titles: entries, list pages and the home hero. */
+    --text-entry: clamp(2.1rem, 5vw, 3rem);
+    --text-page: clamp(2.75rem, 6vw, 3.75rem);
+    --text-hero: clamp(3.6rem, 12vw, 6.5rem);
+    /* Handwriting (Reenie Beanie): three sizes only. */
+    --text-hand-sm: 1.375rem;
+    --text-hand: 1.625rem;
+    --text-hand-lg: 1.75rem;
+
     /* Targets and icons */
     --hit: 2.75rem;
     --control-h: 2.75rem;
@@ -601,7 +625,7 @@
         padding: 2px 6px;
         background: var(--color-bg);
         color: var(--color-text-dim);
-        font-size: 10px;
+        font-size: var(--text-xs);
         line-height: 1.4;
         white-space: nowrap;
         opacity: 0;
@@ -687,7 +711,7 @@
         border-top: 1px dashed
             color-mix(in srgb, var(--color-line) 75%, transparent);
         color: var(--color-text-dim);
-        font-size: 11.5px;
+        font-size: var(--text-xs);
     }
     .footer-survey-strip-meta {
         display: flex;
@@ -716,7 +740,7 @@
     .footer-survey-motto {
         display: inline-block;
         font-family: var(--font-reenie-beanie), cursive;
-        font-size: 1.2rem;
+        font-size: var(--text-hand-sm);
         line-height: 1;
         transform: rotate(-1deg);
     }
@@ -736,7 +760,7 @@
         background: color-mix(in srgb, var(--color-bg-accent) 25%, transparent);
         color: var(--color-accent);
         font-family: var(--font-body);
-        font-size: 11px;
+        font-size: var(--text-xs);
         letter-spacing: 0.02em;
         cursor: pointer;
         transition: background-color var(--duration-fast) var(--ease-smooth-out);
@@ -1177,35 +1201,25 @@
     :where(.mdx-p) {
         margin-block: 1.25em;
         color: var(--color-text-main);
-        line-height: 1.7;
+        line-height: var(--leading-prose);
     }
 
-    /* Polish: measure + rhythm for prose readability (no visual redesign) */
+    /* Article prose: one size and one line-height. The flow rule at the end
+       of this layer spaces its blocks. */
     .journal-article-body {
+        /* Block gaps, in the prose em even on a heading or a quote. */
+        --flow: calc(1.25 * var(--text-prose));
+        --flow-lg: calc(2 * var(--text-prose));
+        font-size: var(--text-prose);
+        line-height: var(--leading-prose);
         hanging-punctuation: first;
         text-wrap: pretty;
         hyphens: auto;
         font-variant-ligatures: none;
+        padding-bottom: var(--flow-lg);
         border-bottom: 1px dashed var(--color-line);
         margin-bottom: 1.5rem;
         overflow: visible;
-    }
-
-    .journal-article-body p {
-        text-wrap: pretty;
-    }
-
-    .journal-article-body p,
-    .journal-article-body li {
-        font-size: clamp(15px, 3.6vw, 17px);
-        line-height: 1.72;
-    }
-
-    @media (min-width: 768px) {
-        .journal-article-body p,
-        .journal-article-body li {
-            line-height: 1.78;
-        }
     }
 
     .journal-article-body q {
@@ -2239,24 +2253,25 @@
     }
 
     /* Blockquote models. The paragraph component (.mdx-p) carries its own
-       margins and colour, so these rules reset the inner paragraphs. They win
-       because .mdx-p is set through :where(), not through utilities. */
+       margins and colour, so these rules reset the inner paragraphs of every
+       model, the default included. They win because .mdx-p is set through
+       :where(), not through utilities. */
     .quote-minimal,
     .quote-bordered,
     .quote-accent {
         position: relative;
         font-style: italic;
     }
+    .journal-article-body blockquote > p {
+        margin-block: 0;
+    }
+    .journal-article-body blockquote > p + p {
+        margin-top: 0.75em;
+    }
     .quote-minimal > p,
     .quote-bordered > p,
     .quote-accent > p {
-        margin-block: 0;
         color: var(--color-text-bright);
-    }
-    .quote-minimal > p + p,
-    .quote-bordered > p + p,
-    .quote-accent > p + p {
-        margin-top: 0.75em;
     }
 
     /* minimal: a pen-stroke quote mark hangs in the margin */
@@ -2402,7 +2417,6 @@
        Native markers keep `start` and screen-reader list semantics. */
     .mdx-ul,
     .mdx-ol {
-        margin-block: 1.25em;
         padding-left: 1.7rem;
     }
     .mdx-ul {
@@ -2436,10 +2450,9 @@
         color: var(--color-accent-dim);
     }
     .mdx-pre {
-        margin-block: 1.5em;
         padding: 1rem 1.15rem;
         overflow-x: auto;
-        font-size: 0.875rem;
+        font-size: var(--text-sm);
         line-height: 1.65;
         background-color: var(--color-bg-card);
         border: 1px dashed color-mix(in srgb, var(--color-line) 80%, white);
@@ -2472,7 +2485,7 @@
     .mdx-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.875rem;
+        font-size: var(--text-sm);
         border: 1px solid var(--color-line);
     }
     .mdx-th {
@@ -2501,7 +2514,6 @@
     /* Callout: a pixel sprite and a handwritten title that names the type. */
     .mdx-callout {
         --callout-color: var(--color-text-mid);
-        margin-block: 1.5rem;
         padding: 0.75rem 1rem;
         background-color: var(--color-bg-card);
         border: 1px solid var(--color-line);
@@ -2525,7 +2537,7 @@
         gap: 0.55rem;
         margin-bottom: 0.3rem;
         font-family: var(--font-hand);
-        font-size: 1.45rem;
+        font-size: var(--text-hand-sm);
         line-height: 1;
         color: var(--callout-color);
     }
@@ -2535,7 +2547,7 @@
     }
     .mdx-callout .mdx-callout__body > p {
         margin: 0;
-        font-size: 0.925rem;
+        font-size: var(--text-sm);
         line-height: 1.6;
         color: var(--color-text-main);
     }
@@ -2639,7 +2651,7 @@
         padding: 0 1px;
         color: var(--color-accent);
         font-family: var(--font-serif);
-        font-size: 0.72rem;
+        font-size: var(--text-xs);
         font-weight: 500;
         text-decoration: none;
     }
@@ -2688,12 +2700,10 @@
         );
         width: var(--figure-w);
         margin-inline: calc((100% - var(--figure-w)) / 2);
-        margin-block: 2.5rem;
     }
     .mdx-figure--full {
         width: var(--bleed-w, 100vw);
         margin-inline: calc(50% - var(--bleed-w, 100vw) / 2);
-        margin-block: 3rem;
     }
 
     /* Uploads (ui/managed-image.tsx): fade in once loaded, a quiet card colour
@@ -2727,7 +2737,7 @@
         overflow: hidden;
         border: 1px dashed var(--color-line);
         font-family: var(--font-courier-prime), 'Courier New', monospace;
-        font-size: 0.7rem;
+        font-size: var(--text-xs);
         line-height: 1.3;
         text-align: center;
         color: var(--color-text-dim);
@@ -2752,7 +2762,7 @@
         min-width: 100%;
         margin-top: 0.75rem;
         font-family: var(--font-hand);
-        font-size: 1.4rem;
+        font-size: var(--text-hand-sm);
         line-height: 1.1;
         color: var(--color-accent-dim);
         text-align: center;
@@ -2769,6 +2779,64 @@
     }
     .mdx-figure--full .mdx-figure__caption {
         max-width: min(100% - 4rem, 30em);
+    }
+
+    /* Prose flow: the only owner of the vertical space between article
+       blocks. The components set no outer margins. --flow separates
+       paragraphs and lists, --flow-lg sets off quotes, code, tables, callouts,
+       figures and rules, and a heading sits close to the text it introduces.
+       Every gap is measured in the prose em, so a heading's own size doesn't
+       scale it. The first and last blocks carry no margin. */
+    .journal-article-body > * {
+        margin-block: 0;
+    }
+    /* A <Mark> on a line of its own is a top-level inline element; make it a
+       block, as wide as its text, so the flow can space it. */
+    .journal-article-body > mark {
+        display: block;
+        width: fit-content;
+    }
+    .journal-article-body > * + * {
+        margin-top: var(--flow);
+    }
+    .journal-article-body
+        > :is(
+            blockquote,
+            pre,
+            figure,
+            .mdx-table-wrap,
+            .mdx-callout,
+            .mdx-figure-wrap,
+            .mdx-hr-wrap
+        )
+        + *,
+    .journal-article-body
+        > *
+        + :is(
+            blockquote,
+            pre,
+            figure,
+            .mdx-table-wrap,
+            .mdx-callout,
+            .mdx-figure-wrap,
+            .mdx-hr-wrap
+        ) {
+        margin-top: var(--flow-lg);
+    }
+    .journal-article-body > * + .mdx-h1 {
+        margin-top: calc(2.5 * var(--text-prose));
+    }
+    .journal-article-body > * + .mdx-h2 {
+        margin-top: calc(2.25 * var(--text-prose));
+    }
+    .journal-article-body > * + .mdx-h3 {
+        margin-top: calc(1.75 * var(--text-prose));
+    }
+    .journal-article-body > * + .mdx-h4 {
+        margin-top: calc(1.5 * var(--text-prose));
+    }
+    .journal-article-body > :is(.mdx-h1, .mdx-h2, .mdx-h3, .mdx-h4) + * {
+        margin-top: calc(0.5 * var(--text-prose));
     }
 
     /* Post contents: a rail runs past every section and inks as you read.

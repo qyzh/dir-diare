@@ -82,7 +82,7 @@ export default function AttractiveImage({
             data-span={span}
             className={
                 span === 'normal'
-                    ? `mdx-figure my-8 grid w-full max-w-full justify-start${fit ? ' mdx-figure--fit' : ''}`
+                    ? `mdx-figure grid w-full max-w-full justify-start${fit ? ' mdx-figure--fit' : ''}`
                     : `mdx-figure mdx-figure--${span} grid shrink-0 justify-start`
             }
         >

@@ -261,7 +261,7 @@ function ThemeRing({
                 <HugeiconsIcon icon={ArrowRight01Icon} size={18} />
             </button>
 
-            <p className="absolute bottom-5 hidden text-[11px] text-white/45 sm:block">
+            <p className="absolute bottom-5 hidden text-xs text-white/45 sm:block">
                 ← → browse · enter to use · esc to close
             </p>
         </div>,

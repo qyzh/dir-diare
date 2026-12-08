@@ -57,7 +57,7 @@ export default function KudosButton({
             </svg>
             {count > 0 && (
                 <span
-                    className="inline-block -rotate-3 text-[1.75rem] leading-none transition-colors duration-200"
+                    className="inline-block -rotate-3 text-hand-lg leading-none transition-colors duration-200"
                     style={{ fontFamily: 'var(--font-reenie-beanie), cursive' }}
                 >
                     {count}

@@ -42,7 +42,7 @@ describe('AttractiveImage', () => {
     it('keeps legacy images as they were: alt caption, column width', () => {
         const html = render({ src: SRC, alt: 'a cat' })
         expect(figureClass(html)).toBe(
-            'mdx-figure my-8 grid w-full max-w-full justify-start'
+            'mdx-figure grid w-full max-w-full justify-start'
         )
         expect(html).toContain('data-span="normal"')
         expect(html).toContain('<figcaption class="mdx-figure__caption">a cat')

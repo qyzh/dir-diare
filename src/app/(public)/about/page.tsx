@@ -66,7 +66,7 @@ export default function Page() {
 
                 <TStagger delay={200}>
                     <TStaggerLine index={1} className="block">
-                        <p className="max-w-[60ch] leading-relaxed text-text-mid">
+                        <p className="max-w-[60ch] text-prose leading-prose text-text-mid">
                             It started with the classic <em>dear diary</em>{' '}
                             idea. Sweet, right? But then I thought — nah, too
                             plain. Needs more nerd... and maybe a bit more
@@ -97,13 +97,13 @@ export default function Page() {
                         </div>
                     </TStaggerLine>
                     <TStaggerLine index={3} className="block">
-                        <p className="max-w-[60ch] leading-relaxed text-text-mid">
+                        <p className="max-w-[60ch] text-prose leading-prose text-text-mid">
                             So yeah — this is my mental dump folder. Raw, weird,
                             and sometimes mildly alarming. Read at your own
                             risk, and maybe bring some digital tissues.
                         </p>
                         <p
-                            className="mt-4 -rotate-2 text-[1.8rem] leading-none text-accent/85"
+                            className="mt-4 -rotate-2 text-hand-lg leading-none text-accent/85"
                             style={{
                                 fontFamily:
                                     'var(--font-reenie-beanie), cursive',

@@ -46,7 +46,7 @@ export default async function Page() {
 
                 <TStagger delay={80}>
                     <TStaggerLine index={2} className="block">
-                        <h1 className="font-serif text-[3.6rem] leading-[0.86] tracking-tight text-text-bright sm:text-[5rem] md:text-[6.5rem]">
+                        <h1 className="font-serif text-hero leading-[0.86] tracking-tight text-text-bright">
                             dir<span className="text-accent">—</span>diare
                         </h1>
                     </TStaggerLine>
@@ -71,7 +71,7 @@ export default async function Page() {
                         </p>
                         {total > 0 ? (
                             <p
-                                className="mt-4 -rotate-2 text-[1.45rem] leading-[1.05] text-balance text-accent/85 sm:text-[1.65rem]"
+                                className="mt-4 -rotate-2 text-hand-sm leading-[1.05] text-balance text-accent/85 sm:text-hand"
                                 style={{
                                     fontFamily:
                                         'var(--font-reenie-beanie), cursive',

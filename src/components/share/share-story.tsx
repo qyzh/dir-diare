@@ -213,14 +213,14 @@ export default function ShareStoryButton({
                         ].join(' ')}
                     >
                         <div className="px-2 pt-1.5 pb-2">
-                            <p className="font-mono text-[10px] tracking-[0.08em] uppercase text-text-muted">
+                            <p className="font-mono text-xs tracking-[0.08em] uppercase text-text-muted">
                                 {kind === 'quote'
                                     ? 'Share this quote'
                                     : kind === 'song'
                                       ? 'Share this song'
                                       : 'Share this post'}
                             </p>
-                            <p className="mt-1 font-mono text-[11px] leading-[1.4] text-text-dim line-clamp-2 break-words">
+                            <p className="mt-1 font-mono text-xs leading-[1.4] text-text-dim line-clamp-2 break-words">
                                 {preview}
                             </p>
                         </div>
@@ -273,7 +273,7 @@ export default function ShareStoryButton({
                             </span>
                         </button>
                         {!actions.canShareFile ? (
-                            <p className="px-2.5 pb-1.5 -mt-1 font-mono text-[10px] leading-[1.4] text-text-muted">
+                            <p className="px-2.5 pb-1.5 -mt-1 font-mono text-xs leading-[1.4] text-text-muted">
                                 Your browser can&apos;t share files — will
                                 download instead.
                             </p>
