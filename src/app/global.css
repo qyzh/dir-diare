@@ -304,6 +304,22 @@
     }
 }
 
+/* A 44px hit area for a control that looks smaller: an invisible ::after
+   centred on the element, at least --hit wide and tall. Overlap with a
+   neighbour goes to whichever comes later in the DOM. */
+@utility hit-area {
+    position: relative;
+    &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, var(--hit));
+        height: max(100%, var(--hit));
+        translate: -50% -50%;
+    }
+}
+
 /* Element defaults and site-wide custom properties. Tailwind's preflight
    sits in this layer too; these come after it. */
 @layer base {
@@ -585,18 +601,18 @@
     .survey-pin {
         --pin: var(--color-text-mid);
         position: absolute;
-        top: calc(var(--y) - var(--h) - 4px);
-        left: calc(var(--x) - 8px);
-        width: 16px;
-        height: calc(var(--h) + 4px);
+        top: calc(var(--y) - max(var(--h) + 4px, var(--hit)));
+        left: calc(var(--x) - 22px);
+        width: var(--hit);
+        height: max(var(--h) + 4px, var(--hit));
         outline: none;
     }
     .survey-pin::before {
         content: '';
         position: absolute;
-        top: 4px;
+        top: calc(100% - var(--h));
         bottom: 0;
-        left: 7px;
+        left: 21px;
         width: 1px;
         background: repeating-linear-gradient(
             to top,
@@ -611,8 +627,8 @@
     .survey-pin::after {
         content: '';
         position: absolute;
-        top: 3px;
-        left: 6px;
+        top: calc(100% - var(--h) - 1px);
+        left: 20px;
         width: 3px;
         height: 3px;
         background: var(--color-text-bright);
@@ -620,8 +636,8 @@
     }
     .survey-pin-label {
         position: absolute;
-        top: -6px;
-        left: 18px;
+        top: calc(100% - var(--h) - 10px);
+        left: 32px;
         padding: 2px 6px;
         background: var(--color-bg);
         color: var(--color-text-dim);
@@ -633,7 +649,7 @@
         transition: opacity 150ms;
     }
     .survey-pin[data-side='left'] .survey-pin-label {
-        right: 18px;
+        right: 32px;
         left: auto;
         text-align: right;
     }

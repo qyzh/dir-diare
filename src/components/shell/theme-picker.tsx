@@ -42,7 +42,7 @@ export default function ThemePicker() {
                 aria-expanded={open}
                 title="Theme"
                 onClick={() => setOpen(true)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-line/60 bg-transparent transition-colors duration-200 hover:border-line hover:bg-bg-card focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header"
+                className="hit-area inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-line/60 bg-transparent transition-colors duration-200 hover:border-line hover:bg-bg-card focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header"
             >
                 {/* Split swatch of the theme in use: page and accent. */}
                 <span

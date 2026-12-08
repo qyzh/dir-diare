@@ -47,7 +47,7 @@ export default function ArticleTags({
                         <Link
                             href={`/w/tags/${toSlug(tag)}`}
                             title={tag}
-                            className="-my-2 py-2 text-accent transition-colors duration-200 hover:text-accent-bright hover:underline hover:decoration-dashed hover:underline-offset-4 focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none"
+                            className="hit-area -my-2 py-2 text-accent transition-colors duration-200 hover:text-accent-bright hover:underline hover:decoration-dashed hover:underline-offset-4 focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none"
                         >
                             {toSlug(tag) || tag}
                             <span

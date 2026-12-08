@@ -1,5 +1,5 @@
 export const tagBadgeBaseClass = [
-    'group inline-flex items-center gap-1.5',
+    'group hit-area inline-flex items-center gap-1.5',
     'px-2.5 py-2',
     'font-body text-xs tracking-wide leading-none',
     'border border-dashed border-line',
