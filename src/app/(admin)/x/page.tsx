@@ -133,7 +133,7 @@ export default function AdminDashboard() {
                                 )}
                                 <Link
                                     href={group.href}
-                                    className="mt-2 inline-flex min-h-8 items-center text-sm text-text-dim transition-colors duration-150 hover:text-accent"
+                                    className="mt-2 inline-flex min-h-8 pointer-coarse:min-h-11 items-center text-sm text-text-dim transition-colors duration-150 hover:text-accent"
                                 >
                                     All {group.title.replace('Latest ', '')}
                                 </Link>

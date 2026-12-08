@@ -99,7 +99,9 @@ export default function PostsManagePage() {
             }
             actions={
                 <Link href={postAdmin.paths.create}>
-                    <Button variant="primary">New post</Button>
+                    <Button variant="primary" className="pointer-coarse:h-11">
+                        New post
+                    </Button>
                 </Link>
             }
         >

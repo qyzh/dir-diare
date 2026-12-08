@@ -45,7 +45,9 @@ export default function TagsManagePage() {
             note={isLoading ? null : `${tags.length} in use`}
             actions={
                 <Link href={tagAdmin.paths.create}>
-                    <Button variant="primary">New tag</Button>
+                    <Button variant="primary" className="pointer-coarse:h-11">
+                        New tag
+                    </Button>
                 </Link>
             }
         >

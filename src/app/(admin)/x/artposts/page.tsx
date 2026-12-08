@@ -42,7 +42,9 @@ export default function ArtPostsPage() {
             note={isLoading ? null : `${artPosts.length} on show`}
             actions={
                 <Link href={artPostAdmin.paths.create}>
-                    <Button variant="primary">New project</Button>
+                    <Button variant="primary" className="pointer-coarse:h-11">
+                        New project
+                    </Button>
                 </Link>
             }
         >

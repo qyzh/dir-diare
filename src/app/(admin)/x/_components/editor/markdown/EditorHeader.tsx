@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Image01Icon, ImageUploadIcon } from '@hugeicons/core-free-icons'
 
 const tabBtnClass =
-    'cursor-pointer bg-transparent border-0 border-b-2 font-mono text-xs transition-colors duration-150'
+    'cursor-pointer bg-transparent border-0 border-b-2 font-mono text-xs transition-colors duration-150 pointer-coarse:min-h-11'
 
 /** Top bar: tab switcher + image upload. Right slot varies by context. */
 export default function EditorHeader({
