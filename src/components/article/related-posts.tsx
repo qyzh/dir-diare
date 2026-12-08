@@ -43,7 +43,7 @@ export default function RelatedPosts({ posts, tags }: RelatedPostsProps) {
 
     return (
         <section
-            className="relative pt-[72px] md:pt-24"
+            className="relative pt-(--space-section)"
             aria-labelledby="related-posts-heading"
         >
             <Image
