@@ -71,7 +71,7 @@ export default function ArticleFooter({
                     icon={ArrowLeft01Icon}
                     size={14}
                     strokeWidth={1.5}
-                    className="shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5"
+                    className="size-(--icon-md) shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5"
                     aria-hidden="true"
                 />
                 <span>{backLabel}</span>
