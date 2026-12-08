@@ -30,7 +30,7 @@ export default function IconPicker({ selected, onChange }: IconPickerProps) {
                             }`}
                         >
                             {Icon && <HugeiconsIcon icon={Icon} size={16} />}
-                            <span className="font-mono text-[9px] leading-none">
+                            <span className="font-mono text-xs leading-none">
                                 {name}
                             </span>
                         </button>
@@ -38,7 +38,7 @@ export default function IconPicker({ selected, onChange }: IconPickerProps) {
                 })}
             </div>
             {selected && (
-                <p className="mt-1.5 text-[11px] text-text-dim font-mono">
+                <p className="mt-1.5 text-xs text-text-dim font-mono">
                     selected: {selected}
                 </p>
             )}

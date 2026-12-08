@@ -258,9 +258,7 @@ export default function MarkdownEditor({
 
     const inlineHeaderSlot = (
         <div className="ml-auto flex items-center gap-0 pr-1">
-            <span className="pr-3 font-mono text-[9px] text-line">
-                markdown
-            </span>
+            <span className="pr-3 font-mono text-xs text-line">markdown</span>
             <button
                 type="button"
                 title="Focus mode (Esc to exit)"
@@ -275,7 +273,7 @@ export default function MarkdownEditor({
     const focusHeaderSlot = (
         <>
             <div className="flex-1" />
-            <span className="mr-4 font-mono text-[9px] text-line">
+            <span className="mr-4 font-mono text-xs text-line">
                 {wc} words · {charCount} chars
             </span>
             <button
@@ -341,22 +339,22 @@ export default function MarkdownEditor({
                 {surface('inline')}
 
                 {uploadError && (
-                    <p className="mx-4 my-2 font-mono text-[11px] text-danger">
+                    <p className="mx-4 my-2 font-mono text-xs text-danger">
                         {uploadError}
                     </p>
                 )}
 
                 {/* Status bar */}
                 <div className="flex items-center gap-4 border-t border-line bg-bg px-3 py-[5px]">
-                    <span className="font-mono text-[9px] text-text-dim">
+                    <span className="font-mono text-xs text-text-dim">
                         {wc} {wc === 1 ? 'word' : 'words'}
                     </span>
-                    <span className="font-mono text-[9px] text-line">
+                    <span className="font-mono text-xs text-line">
                         {charCount} chars
                     </span>
                     {autoSaveStatus !== 'idle' && (
                         <span
-                            className={`ml-auto flex items-center gap-[5px] font-mono text-[9px] transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'text-success-bright' : 'text-text-muted'}`}
+                            className={`ml-auto flex items-center gap-[5px] font-mono text-xs transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'text-success-bright' : 'text-text-muted'}`}
                         >
                             <span
                                 className={`inline-block h-[5px] w-[5px] rounded-full transition-colors duration-[400ms] ${autoSaveStatus === 'saved' ? 'bg-success-bright' : 'bg-text-dim'}`}
@@ -396,7 +394,7 @@ export default function MarkdownEditor({
                     <div className="fixed inset-0 z-[9999] flex flex-col bg-bg">
                         {surface('focus')}
                         {uploadError && (
-                            <p className="mx-6 my-2 font-mono text-[11px] text-danger">
+                            <p className="mx-6 my-2 font-mono text-xs text-danger">
                                 {uploadError}
                             </p>
                         )}

@@ -44,7 +44,7 @@ export default function MdxPreview({ source }: { source: string }) {
 
     if (error) {
         return (
-            <pre className="text-[11px] whitespace-pre-wrap text-danger">
+            <pre className="text-xs whitespace-pre-wrap text-danger">
                 {error}
             </pre>
         )

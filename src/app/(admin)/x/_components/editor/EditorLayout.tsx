@@ -132,7 +132,7 @@ export default function EditorLayout({
             <button
                 type="button"
                 onClick={() => setConfirmOpen(true)}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm text-text-dim transition-colors duration-150 hover:text-danger focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-danger/60"
+                className="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 text-sm text-text-dim transition-colors duration-150 hover:text-danger focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-danger/60"
             >
                 <HugeiconsIcon icon={Delete02Icon} size={14} />
                 Delete this {deleteNoun}
@@ -162,7 +162,7 @@ export default function EditorLayout({
                     <Link
                         href={backHref}
                         aria-label={`Back to ${backLabel}`}
-                        className="inline-flex min-h-8 shrink-0 items-center gap-1 text-sm text-text-dim transition-colors duration-150 hover:text-accent"
+                        className="inline-flex min-h-8 pointer-coarse:min-h-11 shrink-0 items-center gap-1 text-sm text-text-dim transition-colors duration-150 hover:text-accent"
                     >
                         <HugeiconsIcon icon={ArrowLeft01Icon} size={14} />
                         {backLabel}
@@ -197,7 +197,7 @@ export default function EditorLayout({
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center justify-end gap-2.5">
                     {actions}
                     {drawer && (
                         <button
@@ -206,7 +206,7 @@ export default function EditorLayout({
                             aria-pressed={drawerOpen}
                             aria-label={`${drawerOpen ? 'Hide' : 'Show'} ${drawerLabel.toLowerCase()}`}
                             title={`${drawerOpen ? 'Hide' : 'Show'} ${drawerLabel.toLowerCase()}`}
-                            className={`hidden h-9 w-9 cursor-pointer items-center justify-center border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent lg:inline-flex ${drawerOpen ? 'border-line bg-bg-card text-accent' : 'border-transparent text-text-dim hover:border-line hover:text-text-mid'}`}
+                            className={`hidden h-9 pointer-coarse:h-11 w-9 pointer-coarse:w-11 cursor-pointer items-center justify-center border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent lg:inline-flex ${drawerOpen ? 'border-line bg-bg-card text-accent' : 'border-transparent text-text-dim hover:border-line hover:text-text-mid'}`}
                         >
                             <HugeiconsIcon
                                 icon={SidebarRight01Icon}

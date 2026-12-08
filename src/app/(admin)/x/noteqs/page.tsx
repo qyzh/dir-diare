@@ -38,7 +38,9 @@ export default function NotesPage() {
             note={isLoading ? null : `${notes.length} saved`}
             actions={
                 <Link href={noteAdmin.paths.create}>
-                    <Button variant="primary">New note</Button>
+                    <Button variant="primary" className="pointer-coarse:h-11">
+                        New note
+                    </Button>
                 </Link>
             }
         >

@@ -67,7 +67,7 @@ export default function AdminDashboardCards({
                     </Link>
                     <Link
                         href={item.createHref}
-                        className="mt-4 inline-flex min-h-8 items-center self-start text-sm text-accent transition-colors duration-150 hover:text-accent-bright"
+                        className="mt-4 inline-flex min-h-8 pointer-coarse:min-h-11 items-center self-start text-sm text-accent transition-colors duration-150 hover:text-accent-bright"
                     >
                         New{' '}
                         {item.key === 'art' ? 'project' : item.key.slice(0, -1)}

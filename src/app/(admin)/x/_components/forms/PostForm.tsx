@@ -61,6 +61,7 @@ export default function PostForm({
     // A saved slug can change, so drafts follow the slug the editor opened with.
     const draftKey = `posts:${isNew ? 'new' : initial.slug}`
     const summaryEditedRef = useRef(!isNew)
+    const titleRef = useRef<HTMLTextAreaElement>(null)
     const { values, setValues, set, dirty, saving, error, handleSubmit } =
         useEditorForm(initial, async (v) => {
             await onSave(v)
@@ -76,6 +77,14 @@ export default function PostForm({
             }))
         }
     }, [values.content])
+
+    // The title grows with its text so a long one wraps instead of clipping.
+    useEffect(() => {
+        const el = titleRef.current
+        if (!el) return
+        el.style.height = 'auto'
+        el.style.height = `${el.scrollHeight}px`
+    }, [values.title])
 
     const wc = wordCount(values.content)
     const readingTime = Math.max(1, Math.ceil(wc / 200))
@@ -150,7 +159,7 @@ export default function PostForm({
                             target="_blank"
                             rel="noopener"
                             title="Opens the last saved version"
-                            className="inline-flex h-9 items-center justify-center border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
+                            className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center justify-center whitespace-nowrap border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
                         >
                             Preview
                         </Link>
@@ -159,22 +168,33 @@ export default function PostForm({
                         type="button"
                         onClick={downloadMarkdown}
                         title="Downloads what's in the editor now, including unsaved changes"
-                        className="inline-flex h-9 cursor-pointer items-center justify-center border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
+                        className="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center justify-center whitespace-nowrap border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
                     >
-                        Download .md
+                        Download<span className="hidden sm:inline"> .md</span>
                     </button>
                     <Button
                         type="submit"
                         disabled={saving}
                         variant={published ? 'primary' : 'secondary'}
+                        className="pointer-coarse:h-11"
                     >
-                        {saving
-                            ? 'Saving…'
-                            : published
-                              ? isNew
-                                  ? 'Publish'
-                                  : 'Save and publish'
-                              : 'Save draft'}
+                        {saving ? (
+                            'Saving…'
+                        ) : published ? (
+                            isNew ? (
+                                'Publish'
+                            ) : (
+                                <>
+                                    Save
+                                    <span className="hidden sm:inline">
+                                        {' '}
+                                        and publish
+                                    </span>
+                                </>
+                            )
+                        ) : (
+                            'Save draft'
+                        )}
                     </Button>
                 </>
             }
@@ -364,14 +384,18 @@ export default function PostForm({
                 <label htmlFor="post-title" className="sr-only">
                     Title
                 </label>
-                <input
+                <textarea
                     id="post-title"
-                    type="text"
+                    ref={titleRef}
+                    rows={1}
                     value={values.title}
                     onChange={(e) => set('title', e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.preventDefault()
+                    }}
                     required
                     placeholder="An honest title"
-                    className="w-full border-0 border-b border-line bg-transparent px-0 pb-3 pt-1 font-serif text-[2rem] leading-none tracking-tight text-text-bright caret-accent transition-colors duration-200 placeholder:text-text-muted/50 focus:border-accent focus:outline-none md:text-[2.5rem]"
+                    className="block w-full resize-none overflow-hidden border-0 border-b border-line bg-transparent px-0 pb-3 pt-1 font-serif text-2xl leading-tight tracking-tight sm:text-[2rem] text-text-bright caret-accent transition-colors duration-200 placeholder:text-text-muted/50 focus:border-accent focus:outline-none md:text-[2.5rem]"
                 />
                 <p className="mt-2 text-xs text-text-muted">
                     {isNew
