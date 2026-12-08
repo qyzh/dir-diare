@@ -216,7 +216,7 @@ export const BLOCKQUOTE_STYLES: Record<
     string
 > = {
     default:
-        'flex flex-col justify-center items-start text-left px-4 border-l-2 border-dashed border-accent text-text-main italic',
+        'flex flex-col justify-center items-start text-left px-(--inset) border-l-2 border-dashed border-accent text-text-main italic',
     minimal: 'quote-minimal text-left',
     accent: 'quote-accent text-left mr-1',
     bordered: 'quote-bordered text-left',
