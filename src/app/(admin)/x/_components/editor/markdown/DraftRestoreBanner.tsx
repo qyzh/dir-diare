@@ -21,14 +21,14 @@ export default function DraftRestoreBanner({
             <button
                 type="button"
                 onClick={onRestore}
-                className="min-h-8 cursor-pointer text-accent underline underline-offset-4 hover:text-accent-bright focus-visible:outline focus-visible:outline-accent"
+                className="min-h-8 pointer-coarse:min-h-11 cursor-pointer text-accent underline underline-offset-4 hover:text-accent-bright focus-visible:outline focus-visible:outline-accent"
             >
                 Restore
             </button>
             <button
                 type="button"
                 onClick={onDiscard}
-                className="min-h-8 cursor-pointer text-text-dim underline underline-offset-4 hover:text-text-mid focus-visible:outline focus-visible:outline-accent"
+                className="min-h-8 pointer-coarse:min-h-11 cursor-pointer text-text-dim underline underline-offset-4 hover:text-text-mid focus-visible:outline focus-visible:outline-accent"
             >
                 Discard
             </button>

@@ -118,7 +118,7 @@ export default function AdminShell({
                             <Link
                                 href={backHref}
                                 aria-label={`Back to ${backLabel ?? 'previous page'}`}
-                                className="mb-3 inline-flex min-h-8 items-center gap-1 text-sm text-text-dim transition-colors duration-150 hover:text-accent"
+                                className="mb-3 inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1 text-sm text-text-dim transition-colors duration-150 hover:text-accent"
                             >
                                 <HugeiconsIcon
                                     icon={ArrowLeft01Icon}

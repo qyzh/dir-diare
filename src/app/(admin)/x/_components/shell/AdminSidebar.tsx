@@ -123,7 +123,7 @@ function NewMenu({ compact }: { compact: boolean }) {
                 aria-label={compact ? 'New' : undefined}
                 title={compact ? 'New' : undefined}
                 onClick={() => setOpen((v) => !v)}
-                className="flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 border border-accent-strong bg-accent font-mono text-[13px] text-bg transition-colors duration-150 hover:bg-accent-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header"
+                className="flex h-9 pointer-coarse:h-11 w-full cursor-pointer items-center justify-center gap-1.5 border border-accent-strong bg-accent font-mono text-[13px] text-bg transition-colors duration-150 hover:bg-accent-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header"
             >
                 <HugeiconsIcon icon={Add01Icon} size={14} />
                 {!compact && 'New'}
@@ -169,7 +169,7 @@ function RailLink({
             aria-label={compact ? item.label : undefined}
             title={compact ? item.label : undefined}
             className={[
-                'flex min-h-9 items-center border-l-2 px-2 font-mono text-[13px] transition-colors duration-150',
+                'flex min-h-9 pointer-coarse:min-h-11 items-center border-l-2 px-2 font-mono text-[13px] transition-colors duration-150',
                 compact ? 'justify-center' : 'justify-between',
                 active
                     ? 'border-l-accent bg-bg-card text-accent'
@@ -219,7 +219,7 @@ export default function AdminSidebar({
                             href={item.href}
                             aria-current={active ? 'page' : undefined}
                             className={[
-                                'pb-safe flex flex-1 flex-col items-center justify-center gap-1 border-t-2 py-2.5 font-mono text-[9px] transition-colors duration-150',
+                                'pb-safe flex flex-1 flex-col items-center justify-center gap-1 border-t-2 py-2.5 font-mono text-xs transition-colors duration-150',
                                 active
                                     ? 'border-t-accent bg-bg-card text-accent'
                                     : 'border-t-transparent text-text-dim hover:text-text-mid',
@@ -307,7 +307,7 @@ export default function AdminSidebar({
                         target="_blank"
                         aria-label={compact ? 'View site' : undefined}
                         title={compact ? 'View site' : undefined}
-                        className={`flex min-h-9 items-center gap-2.5 border-l-2 border-l-transparent px-2 font-mono text-xs text-text-dim transition-colors duration-150 hover:text-text-mid ${compact ? 'justify-center' : ''}`}
+                        className={`flex min-h-9 pointer-coarse:min-h-11 items-center gap-2.5 border-l-2 border-l-transparent px-2 font-mono text-xs text-text-dim transition-colors duration-150 hover:text-text-mid ${compact ? 'justify-center' : ''}`}
                     >
                         <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} />
                         {!compact && 'View site'}
@@ -317,7 +317,7 @@ export default function AdminSidebar({
                         onClick={() => signOut()}
                         aria-label={compact ? 'Sign out' : undefined}
                         title={compact ? 'Sign out' : undefined}
-                        className={`flex min-h-9 w-full cursor-pointer items-center gap-2.5 border-l-2 border-l-transparent px-2 font-mono text-xs text-text-dim transition-colors duration-150 hover:text-danger ${compact ? 'justify-center' : ''}`}
+                        className={`flex min-h-9 pointer-coarse:min-h-11 w-full cursor-pointer items-center gap-2.5 border-l-2 border-l-transparent px-2 font-mono text-xs text-text-dim transition-colors duration-150 hover:text-danger ${compact ? 'justify-center' : ''}`}
                     >
                         <HugeiconsIcon icon={Logout01Icon} size={14} />
                         {!compact && 'Sign out'}

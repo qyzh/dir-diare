@@ -12,7 +12,7 @@ interface RowQuickActionsProps {
 }
 
 const textButton =
-    'relative z-10 inline-flex h-8 cursor-pointer items-center border border-line bg-bg-card px-2.5 font-mono text-xs text-text-mid transition-colors duration-150 hover:border-text-muted hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-40'
+    'relative z-10 inline-flex h-8 pointer-coarse:h-11 cursor-pointer items-center border border-line bg-bg-card px-2.5 font-mono text-xs text-text-mid transition-colors duration-150 hover:border-text-muted hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-40'
 
 /**
  * Row-level actions. They show on hover and keyboard focus on desktop and
@@ -64,7 +64,7 @@ export default function RowQuickActions({
                     disabled={disabled}
                     aria-label="Delete"
                     title="Delete"
-                    className={`${textButton} w-8 justify-center !px-0 hover:!border-danger-hover-line hover:!bg-danger-bg hover:!text-danger`}
+                    className={`${textButton} w-8 pointer-coarse:w-11 justify-center !px-0 hover:!border-danger-hover-line hover:!bg-danger-bg hover:!text-danger`}
                     onClick={() => void onDelete()}
                 >
                     <HugeiconsIcon icon={Delete02Icon} size={14} />

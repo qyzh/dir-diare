@@ -97,7 +97,7 @@ export default function ImageField({
                     <button
                         type="button"
                         onClick={() => onChange('')}
-                        className="min-h-8 cursor-pointer text-xs text-text-dim underline underline-offset-4 transition-colors duration-150 hover:text-danger"
+                        className="min-h-8 pointer-coarse:min-h-11 cursor-pointer text-xs text-text-dim underline underline-offset-4 transition-colors duration-150 hover:text-danger"
                     >
                         Remove
                     </button>

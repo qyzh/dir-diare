@@ -159,7 +159,7 @@ export default function PostForm({
                             target="_blank"
                             rel="noopener"
                             title="Opens the last saved version"
-                            className="inline-flex min-h-9 items-center justify-center whitespace-nowrap border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
+                            className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center justify-center whitespace-nowrap border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
                         >
                             Preview
                         </Link>
@@ -168,7 +168,7 @@ export default function PostForm({
                         type="button"
                         onClick={downloadMarkdown}
                         title="Downloads what's in the editor now, including unsaved changes"
-                        className="inline-flex min-h-9 cursor-pointer items-center justify-center whitespace-nowrap border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
+                        className="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center justify-center whitespace-nowrap border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
                     >
                         Download<span className="hidden sm:inline"> .md</span>
                     </button>
@@ -176,6 +176,7 @@ export default function PostForm({
                         type="submit"
                         disabled={saving}
                         variant={published ? 'primary' : 'secondary'}
+                        className="pointer-coarse:h-11"
                     >
                         {saving ? (
                             'Saving…'
