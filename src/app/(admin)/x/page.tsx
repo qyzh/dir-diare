@@ -83,7 +83,7 @@ export default function AdminDashboard() {
                         artCount={artPosts.data.length}
                     />
 
-                    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-2">
                         {[
                             {
                                 title: 'Latest posts',
