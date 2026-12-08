@@ -47,7 +47,7 @@ describe('AttractiveImage', () => {
         expect(html).toContain('data-span="normal"')
         expect(html).toContain('<figcaption class="mdx-figure__caption">a cat')
         expect(probe.last?.sizes).toBe(
-            '(min-width: 768px) 704px, calc(100vw - 64px)'
+            '(min-width: 768px) 704px, calc(100vw - 40px)'
         )
     })
 

@@ -66,7 +66,9 @@ export function resolveImageOptions(input: {
     return { span, caption: caption || undefined }
 }
 
-const SIZES_NORMAL = '(min-width: 768px) 704px, calc(100vw - 64px)'
+// Below 768px the column is 100vw minus two --page-gutter (20px to 32px a
+// side); 40px is the smallest pair, so the hint never undershoots.
+const SIZES_NORMAL = '(min-width: 768px) 704px, calc(100vw - 40px)'
 const SIZES_WIDE = '(min-width: 1136px) 1040px, 92vw'
 const SIZES_FULL = '100vw'
 

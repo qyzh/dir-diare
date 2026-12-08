@@ -284,7 +284,7 @@ const components = {
                 {children}
             </div>
         ) : (
-            <p className="text-text-main leading-[1.7] my-[1.25em]" {...props}>
+            <p className="mdx-p" {...props}>
                 {children}
             </p>
         )

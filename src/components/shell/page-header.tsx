@@ -68,7 +68,7 @@ export function PageHeader({
         <header className="page-header relative isolate mb-2" data-size={size}>
             <div
                 aria-hidden
-                className="page-header-bg pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
+                className="page-header-bg pointer-events-none absolute -top-(--page-block) bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
             >
                 <PageSky mark={celestial} variant={size} />
             </div>

@@ -45,7 +45,7 @@ export default function ImagePickerDialog({
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="mb-3 flex items-center justify-between">
-                    <h3 className="font-mono text-[11px] text-text-main">
+                    <h3 className="text-[11px] text-text-main">
                         Select uploaded image
                     </h3>
                     <button

@@ -8,7 +8,9 @@ export default function PublicLayout({
     return (
         <>
             <SiteShell />
-            <div className="max-w-3xl m-auto p-8">{children}</div>
+            <div className="m-auto max-w-(--page-max) px-(--page-gutter) py-(--page-block)">
+                {children}
+            </div>
         </>
     )
 }

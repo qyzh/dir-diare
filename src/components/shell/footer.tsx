@@ -11,9 +11,10 @@ export default function Footer({ posts }: { posts?: readonly Post[] }) {
     const survey = posts ? toSurvey(posts) : null
 
     return (
-        // -mb-8 cancels the layout's bottom padding (p-8), so the valley strip
-        // carries its own bottom spacing cleanly across viewports.
-        <footer className="mt-8 -mb-8 text-xs" role="contentinfo">
+        // The negative margin cancels the layout's bottom padding
+        // (--page-block), so the valley strip carries its own bottom spacing
+        // cleanly across viewports.
+        <footer className="mt-8 -mb-(--page-block) text-xs" role="contentinfo">
             <FooterSurvey survey={survey} year={new Date().getFullYear()} />
         </footer>
     )
