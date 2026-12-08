@@ -20,14 +20,14 @@ interface JournalPostRowProps {
  */
 export function JournalPostRow({ post, tagsNode }: JournalPostRowProps) {
     return (
-        <article className="post-row group relative block -mx-3 px-3 py-4 sm:-mx-4 sm:px-4 has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-accent/50">
+        <article className="post-row group relative block -mx-(--row-inset) px-(--row-inset) py-4 has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-accent/50">
             <div className="post-row-content">
                 <div className="flex items-center justify-between gap-4 text-xs">
                     <span className="post-row-date flex items-center gap-1.5 leading-none tracking-[0.1em]">
                         <HugeiconsIcon
                             icon={Calendar01Icon}
                             size={14}
-                            className="-translate-y-[0.5px]"
+                            className="size-(--icon-md) -translate-y-[0.5px]"
                         />
                         <time dateTime={post.publishedAt}>
                             {formatDate(post.publishedAt)}
@@ -40,7 +40,7 @@ export function JournalPostRow({ post, tagsNode }: JournalPostRowProps) {
                 <div className="mt-1 flex items-baseline justify-between gap-4">
                     <div className="post-row-title-wrap flex min-w-0 items-start">
                         <span aria-hidden className="post-row-diamond" />
-                        <h2 className="post-row-title text-2xl">
+                        <h2 className="post-row-title text-2xl leading-[1.15]">
                             <Link
                                 href={`/w/${post.slug}`}
                                 className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
@@ -57,7 +57,9 @@ export function JournalPostRow({ post, tagsNode }: JournalPostRowProps) {
                     </span>
                 </div>
                 {post.summary && (
-                    <p className="post-row-summary text-sm">{post.summary}</p>
+                    <p className="post-row-summary mt-1 max-w-[65ch] text-sm">
+                        {post.summary}
+                    </p>
                 )}
             </div>
         </article>

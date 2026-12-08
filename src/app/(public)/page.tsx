@@ -65,7 +65,7 @@ export default async function Page() {
                                 <HugeiconsIcon
                                     icon={ArrowUpRight01Icon}
                                     size={16}
-                                    className="shrink-0"
+                                    className="size-(--icon-lg) shrink-0"
                                 />
                             </Link>
                         </p>

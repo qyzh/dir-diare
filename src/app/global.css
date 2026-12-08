@@ -460,10 +460,6 @@
         --sh-entity: var(--color-accent-bright);
     }
 
-    html {
-        min-width: 360px;
-    }
-
     body {
         /* Full-bleed backgrounds (home hero) must not add a horizontal scrollbar. */
         overflow-x: clip;
@@ -493,18 +489,6 @@
     /* ── Design System: dir-diare worn-notebook aesthetic ── */
 
     :root {
-        --bg: var(--color-bg);
-        --bg-card: var(--color-bg-card);
-        --bg-hover: var(--color-bg-hover);
-        --line: var(--color-line);
-        --text-muted: var(--color-text-muted);
-        --text-dim: var(--color-text-dim);
-        --text-mid: var(--color-text-mid);
-        --text-main: var(--color-text-main);
-        --text-bright: var(--color-text-bright);
-        --font-serif: var(--font-pixel), 'Pixelify Sans', monospace;
-        --font-body: var(--font-courier-prime), 'Courier New', monospace;
-        --font-fell: var(--font-courier-prime), 'Courier New', monospace;
         --page-pad: clamp(1.25rem, 5vw, 3rem);
     }
 }
@@ -722,8 +706,8 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 10px 16px;
-        padding: 14px 0 24px;
+        gap: 12px 16px;
+        padding: 16px 0 24px;
         border-top: 1px dashed
             color-mix(in srgb, var(--color-line) 75%, transparent);
         color: var(--color-text-dim);
@@ -1349,8 +1333,8 @@
     .post-row::before {
         content: '';
         position: absolute;
-        left: 12px;
-        right: 12px;
+        left: var(--row-inset);
+        right: var(--row-inset);
         bottom: 0;
         height: 1px;
         background: color-mix(in srgb, var(--color-line) 55%, transparent);
@@ -1359,8 +1343,8 @@
     .post-row::after {
         content: '';
         position: absolute;
-        left: 12px;
-        right: 12px;
+        left: var(--row-inset);
+        right: var(--row-inset);
         bottom: 0;
         height: 1px;
         background: linear-gradient(
@@ -1373,13 +1357,6 @@
         transform-origin: left;
         transition: transform 340ms var(--ease-smooth-out);
         pointer-events: none;
-    }
-    @media (min-width: 640px) {
-        .post-row::before,
-        .post-row::after {
-            left: 16px;
-            right: 16px;
-        }
     }
     .post-row-content {
         display: block;
@@ -1622,9 +1599,6 @@
         .song-wave::after {
             transition: none !important;
         }
-    }
-
-    .container {
     }
 
     /* quote-row — a /n quote on a journal row: dashed rule between quotes,

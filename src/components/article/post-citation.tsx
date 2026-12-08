@@ -68,7 +68,7 @@ export default function PostCitation({ citation }: PostCitationProps) {
                                     </span>
                                 )}
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-sm text-text-mid leading-relaxed">
+                                    <p className="max-w-[65ch] text-sm text-text-mid leading-relaxed">
                                         {authorDisplay && (
                                             <span>{authorDisplay}. </span>
                                         )}

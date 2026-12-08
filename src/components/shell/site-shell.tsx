@@ -88,7 +88,7 @@ export default function SiteShell() {
     return (
         <header
             id="flex-header"
-            className="fixed top-(--nav-top) inset-x-0 z-40 flex justify-center px-4 pointer-events-none"
+            className="fixed top-(--nav-top) inset-x-0 z-40 flex justify-center px-(--page-gutter) pointer-events-none"
         >
             <TStagger delay={0} className="pointer-events-auto max-w-full">
                 <TStaggerLine index={1}>
@@ -100,7 +100,7 @@ export default function SiteShell() {
                             ISLAND_GLASS,
                             'shadow-[0_10px_28px_-8px_rgb(0_0_0/0.55)]',
                             'px-3 transition-all duration-300 ease-out',
-                            'max-w-[calc(100vw-2rem)]',
+                            'max-w-full',
                         ].join(' ')}
                     >
                         <div className="flex items-center justify-between gap-2.5">
@@ -155,6 +155,7 @@ export default function SiteShell() {
                                         icon={ArrowDown01Icon}
                                         size={12}
                                         strokeWidth={2}
+                                        className="size-(--icon-sm)"
                                     />
                                 </span>
                             </button>
