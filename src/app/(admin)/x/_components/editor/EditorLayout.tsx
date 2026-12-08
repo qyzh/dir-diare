@@ -197,7 +197,7 @@ export default function EditorLayout({
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center justify-end gap-2.5">
                     {actions}
                     {drawer && (
                         <button
