@@ -29,7 +29,7 @@ export default function KudosButton({
             aria-label={sent ? `Remove kudos (${count})` : 'Send kudos'}
             title={sent ? 'Click to remove kudos' : 'Send kudos'}
             className={[
-                'group inline-flex h-11 items-center gap-2 px-1.5',
+                'group inline-flex h-11 min-w-(--hit) items-center justify-center gap-2 px-1.5',
                 'transition-colors duration-200',
                 'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50',
                 cooldown && 'pointer-events-none opacity-50',

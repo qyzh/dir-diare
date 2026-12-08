@@ -78,7 +78,7 @@ export function PageHeader({
                         <p className="mb-3 font-body text-xs tracking-wide text-text-dim">
                             <Link
                                 href={back.href}
-                                className="inline-flex items-center gap-1.5 transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+                                className="hit-area inline-flex items-center gap-1.5 transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
                             >
                                 <span aria-hidden>←</span>
                                 <span>{back.label}</span>

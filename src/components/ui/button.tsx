@@ -48,7 +48,7 @@ const Button: React.FC<ButtonProps> = ({
         return (
             <button
                 type={type}
-                className={`btn-keycap${className ? ` ${className}` : ''}`}
+                className={`btn-keycap hit-area${className ? ` ${className}` : ''}`}
                 data-variant={variant}
                 data-size={size}
                 onClick={onClick}

@@ -60,7 +60,7 @@ export default async function Page() {
                             <Link
                                 href="/about"
                                 aria-label="About dir-diare"
-                                className="ml-1.5 inline-flex translate-y-[1px] align-baseline text-text-dim transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+                                className="hit-area ml-1.5 inline-flex translate-y-[1px] align-baseline text-text-dim transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
                             >
                                 <HugeiconsIcon
                                     icon={ArrowUpRight01Icon}
@@ -87,7 +87,7 @@ export default async function Page() {
                         <div className="mt-6 flex flex-wrap items-center gap-2">
                             <Link
                                 href="/w"
-                                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[2px] border border-accent/40 bg-bg-accent/25 px-3 font-body text-[13px] tracking-wide text-accent transition-colors hover:bg-bg-accent/45 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
+                                className="hit-area inline-flex min-h-[34px] items-center gap-1.5 rounded-[2px] border border-accent/40 bg-bg-accent/25 px-3 font-body text-[13px] tracking-wide text-accent transition-colors hover:bg-bg-accent/45 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
                             >
                                 <span aria-hidden className="text-accent/60">
                                     [
@@ -116,7 +116,7 @@ export default async function Page() {
                             {total > recent.length ? (
                                 <Link
                                     href="/w"
-                                    className="shrink-0 text-text-dim transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+                                    className="hit-area shrink-0 text-text-dim transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
                                 >
                                     all {total} entries
                                 </Link>

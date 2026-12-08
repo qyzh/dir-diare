@@ -144,7 +144,7 @@ export default function FooterSurvey({
             <div className="footer-survey-strip">
                 <div className="footer-survey-strip-meta">
                     <span>
-                        <Link href="/" className="footer-survey-word">
+                        <Link href="/" className="footer-survey-word hit-area">
                             dir<span>—</span>diare
                         </Link>
                         &copy;&thinsp;{year}
@@ -173,7 +173,7 @@ export default function FooterSurvey({
                     <ThemePicker />
                     <button
                         type="button"
-                        className="footer-survey-up"
+                        className="footer-survey-up hit-area"
                         onClick={climbBackUp}
                     >
                         <span aria-hidden="true">[</span>
