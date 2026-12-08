@@ -27,7 +27,7 @@ export default function RowQuickActions({
     disabled = false,
 }: RowQuickActionsProps) {
     return (
-        <div className="flex items-center gap-1.5 lg:pointer-events-none lg:opacity-0 lg:transition-opacity lg:duration-150 lg:group-focus-within:pointer-events-auto lg:group-focus-within:opacity-100 lg:group-hover:pointer-events-auto lg:group-hover:opacity-100">
+        <div className="flex flex-wrap items-center gap-1.5 lg:pointer-events-none lg:opacity-0 lg:transition-opacity lg:duration-150 lg:group-focus-within:pointer-events-auto lg:group-focus-within:opacity-100 lg:group-hover:pointer-events-auto lg:group-hover:opacity-100">
             {onPublish && (
                 <button
                     type="button"
