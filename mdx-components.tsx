@@ -316,6 +316,14 @@ const components = {
         />
     ),
     a: ({ href, children, className, ...props }: AnchorProps) => {
+        // Heading anchors (added by rehype-autolink-headings) are not prose links.
+        if (className?.includes('heading-anchor')) {
+            return (
+                <a href={href} className={className} {...props}>
+                    {children}
+                </a>
+            )
+        }
         const cls = (extra = '') =>
             `mdx-link${extra}${className ? ` ${className}` : ''}`
         if (href?.startsWith('/')) {
