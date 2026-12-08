@@ -54,11 +54,13 @@ export default function RelatedPosts({ posts, tags }: RelatedPostsProps) {
                 height={48}
                 className="pointer-events-none absolute top-6 right-3 h-12 w-[41px] object-contain select-none [image-rendering:pixelated] [filter:drop-shadow(0_0_12px_rgb(196_170_126/0.45))]"
             />
-            {/* A few hand-drawn strokes: the fire is lit. */}
+            {/* A few hand-drawn strokes: the fire is lit. The box ends just
+                past the last stroke (x 110), so it hangs 20px into the gutter,
+                no more than the narrowest --page-gutter. */}
             <svg
                 aria-hidden
-                viewBox="0 0 120 100"
-                className="pointer-events-none absolute top-[-2px] -right-7 h-[100px] w-[120px] overflow-visible fill-none stroke-accent stroke-[1.6] opacity-85 [stroke-linecap:round]"
+                viewBox="0 0 112 100"
+                className="pointer-events-none absolute top-[-2px] -right-5 h-[100px] w-[112px] overflow-visible fill-none stroke-accent stroke-[1.6] opacity-85 [stroke-linecap:round]"
             >
                 <path d="M60 5C61 11 59 15 60 21" />
                 <path d="M29 15C33 20 37 24 42 29" />
