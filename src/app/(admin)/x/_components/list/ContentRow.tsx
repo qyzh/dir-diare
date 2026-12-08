@@ -35,7 +35,7 @@ export default function ContentRow({
 }: ContentRowProps) {
     return (
         <article
-            className={`group journal-row flex flex-wrap items-center gap-x-3.5 gap-y-2 sm:flex-nowrap border-b !border-b-line/60 px-3 py-3 hover:bg-bg-card focus-within:bg-bg-card sm:gap-x-4 ${busy ? 'opacity-50' : ''}`}
+            className={`group journal-row flex flex-wrap items-center gap-x-3.5 gap-y-2 sm:flex-nowrap border-b border-b-line/60 px-3 py-3 hover:bg-bg-card focus-within:bg-bg-card sm:gap-x-4 ${busy ? 'opacity-50' : ''}`}
         >
             <span className="journal-row-dither" aria-hidden />
             {status && (

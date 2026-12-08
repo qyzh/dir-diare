@@ -39,8 +39,10 @@ const EMPTY_SOURCE: PostCitation = {
 const COPIED_MS = 2000
 const REMOVED_NOTE_MS = 5000
 
-const miniButtonClassName =
-    'inline-flex h-8 pointer-coarse:h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap border border-line bg-bg px-2.5 font-mono text-xs text-text-dim transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent'
+const miniButtonBase =
+    'inline-flex h-8 pointer-coarse:h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap border border-line bg-bg px-2.5 font-mono text-xs text-text-dim transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent'
+
+const miniButtonClassName = `${miniButtonBase} hover:border-accent hover:text-accent`
 
 /**
  * The post's sources, in the writing column. Numbers follow the list order,
@@ -305,7 +307,7 @@ function SourceCard({
                         type="button"
                         onClick={onRemove}
                         aria-label={`Remove source ${number}`}
-                        className={`${miniButtonClassName} hover:!border-danger hover:!text-danger`}
+                        className={`${miniButtonBase} hover:border-danger hover:text-danger`}
                     >
                         <HugeiconsIcon icon={Delete02Icon} size={12} />
                         Remove

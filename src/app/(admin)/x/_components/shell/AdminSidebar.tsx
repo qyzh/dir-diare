@@ -186,7 +186,7 @@ function RailLink({
             </span>
             {!compact && hint && (
                 <span
-                    className={`text-[11px] tabular-nums ${active ? 'text-accent-dim' : 'text-text-muted'}`}
+                    className={`text-xs tabular-nums ${active ? 'text-accent-dim' : 'text-text-muted'}`}
                 >
                     {hint}
                 </span>

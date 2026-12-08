@@ -53,7 +53,7 @@ export default function FormattingToolbar({
             <div
                 className={`flex overflow-x-auto flex-nowrap items-center gap-px border-b border-line bg-bg px-2 py-1 md:flex-wrap md:overflow-visible ${className}`}
             >
-                <span className="shrink-0 pr-1.5 font-mono text-[8px] text-line">
+                <span className="shrink-0 pr-1.5 font-mono text-xs text-line">
                     mdx
                 </span>
                 {MDX_GROUPS.map((group) => (

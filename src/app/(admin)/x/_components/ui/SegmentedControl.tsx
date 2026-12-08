@@ -127,7 +127,7 @@ export default function SegmentedControl<T extends string>({
                         {option.icon}
                         {option.label}
                         {typeof option.count === 'number' && (
-                            <span className="text-[10px] tabular-nums opacity-70">
+                            <span className="text-xs tabular-nums opacity-70">
                                 {option.count}
                             </span>
                         )}

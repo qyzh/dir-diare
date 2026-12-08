@@ -13,7 +13,7 @@ export default function DraftRestoreBanner({
     return (
         <div
             role="status"
-            className="flex flex-wrap items-center gap-3 border-b border-line bg-bg px-3 py-2 font-mono text-[11px] text-text-mid"
+            className="flex flex-wrap items-center gap-3 border-b border-line bg-bg px-3 py-2 font-mono text-xs text-text-mid"
         >
             <span>
                 Unsaved draft from {draftAge(draft.savedAt, Date.now())}.
