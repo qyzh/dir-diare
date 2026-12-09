@@ -126,12 +126,12 @@ export default async function Page() {
                         )}
                     </TStaggerLine>
                 </TStagger>
-                <TStagger delay={120} revealOnView>
-                    <TStaggerLine index={1} className="block">
-                        <Footer />
-                    </TStaggerLine>
-                </TStagger>
             </main>
+            <TStagger delay={120} revealOnView>
+                <TStaggerLine index={1} className="block">
+                    <Footer />
+                </TStaggerLine>
+            </TStagger>
         </>
     )
 }

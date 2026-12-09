@@ -45,6 +45,11 @@
     --font-serif: var(--font-pixel), 'Pixelify Sans', monospace;
     --font-body: var(--font-courier-prime), 'Courier New', monospace;
     --font-fell: var(--font-courier-prime), 'Courier New', monospace;
+    /* UI mono text (the font-mono utility, cite links, the admin). */
+    --font-mono: var(--font-courier-prime), 'Courier New', monospace;
+    /* Code blocks and inline code keep their own face. */
+    --font-code:
+        'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
     /* Layout. The public column is --page-max wide including its gutters:
        704px of text on desktop. Use the spacing steps 1, 2, 3, 4, 6, 8, 12,
@@ -484,8 +489,7 @@
 
     code,
     pre {
-        font-family:
-            'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        font-family: var(--font-code);
     }
 
     /* ── Design System: dir-diare worn-notebook aesthetic ── */
@@ -1996,12 +2000,14 @@
 
     /* home hero — combined galaxy sky (see galaxy-field.tsx). */
     .home-hero {
-        /* Combined with PublicLayout's --page-block (32px) above it, totals 88px mobile / 116px desktop. */
-        padding-top: 56px;
+        /* Clears the nav like the list-page headers, plus one step: with
+           PublicLayout's --page-block above it that is --nav-clearance + 8px
+           (88px) on mobile and + 32px (112px) from 768px. */
+        padding-top: calc(var(--nav-clearance) - var(--page-block) + 0.5rem);
     }
     @media (min-width: 768px) {
         .home-hero {
-            padding-top: 84px;
+            padding-top: calc(var(--nav-clearance) - var(--page-block) + 2rem);
         }
     }
 
@@ -2268,7 +2274,7 @@
 
     /* minimal: a pen-stroke quote mark hangs in the margin */
     .quote-minimal {
-        margin-left: 1.4rem;
+        margin-left: var(--inset);
         padding-left: 0.5rem;
     }
     .quote-minimal::before {
@@ -2285,7 +2291,7 @@
 
     /* bordered: gold registration corners, open on the other two sides */
     .quote-bordered {
-        padding: 1.4rem 1.6rem;
+        padding: 1.4rem var(--inset);
     }
     .quote-bordered::before,
     .quote-bordered::after {
@@ -2310,7 +2316,7 @@
 
     /* accent: a warm slab with a pixel quote mark and a hard offset shadow */
     .quote-accent {
-        padding: 1.4rem 1.5rem 1.3rem 3.6rem;
+        padding: 1.4rem var(--inset) 1.3rem 3.6rem;
         background-color: color-mix(
             in srgb,
             var(--color-accent) 15%,
@@ -2371,6 +2377,44 @@
         border: 1px solid var(--color-accent-dim);
     }
 
+    /* Public pages: the shell fills the viewport and the footer, a sibling of
+       <main>, takes the auto margin, so a short page has no empty band under
+       it. <main> stays a block, so its margins keep collapsing. (The home page
+       keeps its footer inside <main>, which is already a screen tall.) */
+    .public-shell {
+        display: flex;
+        flex-direction: column;
+    }
+    .public-shell > :not(main):has(footer) {
+        margin-top: auto;
+    }
+
+    /* Heading anchors: a "#" after the heading text, hidden until the heading
+       is hovered or the anchor is focused. It reserves its width, so showing
+       it moves nothing. */
+    .heading-anchor {
+        margin-left: 0.4em;
+        color: var(--color-accent-dim);
+        text-decoration: none;
+        opacity: 0;
+        transition: opacity var(--duration-fast);
+    }
+    .heading-anchor::before {
+        content: '#';
+    }
+    :is(.mdx-h1, .mdx-h2, .mdx-h3, .mdx-h4):hover > .heading-anchor,
+    .heading-anchor:focus-visible {
+        opacity: 1;
+    }
+    .heading-anchor:hover,
+    .heading-anchor:focus-visible {
+        color: var(--color-accent);
+    }
+    .heading-anchor:focus-visible {
+        outline: 1px dashed var(--color-accent);
+        outline-offset: 2px;
+    }
+
     /* Links: a thin gold baseline that stays visible; hover pours the dither behind it. */
     .mdx-link {
         color: inherit;
@@ -2420,7 +2464,7 @@
        Native markers keep `start` and screen-reader list semantics. */
     .mdx-ul,
     .mdx-ol {
-        padding-left: 1.7rem;
+        padding-left: var(--inset);
     }
     .mdx-ul {
         list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7' shape-rendering='crispEdges'%3E%3Crect width='7' height='7' fill='%23c4aa7e'/%3E%3C/svg%3E");
@@ -2517,7 +2561,7 @@
     /* Callout: a pixel sprite and a handwritten title that names the type. */
     .mdx-callout {
         --callout-color: var(--color-text-mid);
-        padding: 0.75rem 1rem;
+        padding: 0.75rem var(--inset);
         background-color: var(--color-bg-card);
         border: 1px solid var(--color-line);
         border-left: 2px solid var(--callout-color);

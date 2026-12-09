@@ -49,41 +49,42 @@ export default async function Page() {
     )
 
     return (
-        <main>
-            <PageHeader
-                title="Projects"
-                celestial="planet"
-                description="Labs of things, experiments, and other creative works but random."
-                note={
-                    posts[0]
-                        ? `the latest on ${formatDate(posts[0].publishedAt)}`
-                        : null
-                }
-                command="ls -lt ~/l"
-                count={
-                    posts.length > 0
-                        ? `${posts.length} ${posts.length === 1 ? 'project' : 'projects'}`
-                        : null
-                }
-            />
+        <>
+            <main>
+                <PageHeader
+                    title="Projects"
+                    celestial="planet"
+                    description="Labs of things, experiments, and other creative works but random."
+                    note={
+                        posts[0]
+                            ? `the latest on ${formatDate(posts[0].publishedAt)}`
+                            : null
+                    }
+                    command="ls -lt ~/l"
+                    count={
+                        posts.length > 0
+                            ? `${posts.length} ${posts.length === 1 ? 'project' : 'projects'}`
+                            : null
+                    }
+                />
 
-            <TStagger delay={160}>
-                <TStaggerLine index={1} className="block">
-                    {projects.length > 0 ? (
-                        <ProjectIndex projects={projects} />
-                    ) : (
-                        <p className="mt-4 text-sm text-text-muted">
-                            No projects yet.
-                        </p>
-                    )}
-                </TStaggerLine>
-            </TStagger>
-
+                <TStagger delay={160}>
+                    <TStaggerLine index={1} className="block">
+                        {projects.length > 0 ? (
+                            <ProjectIndex projects={projects} />
+                        ) : (
+                            <p className="mt-4 text-sm text-text-muted">
+                                No projects yet.
+                            </p>
+                        )}
+                    </TStaggerLine>
+                </TStagger>
+            </main>
             <TStagger delay={120} revealOnView>
                 <TStaggerLine index={1} className="block">
                     <Footer />
                 </TStaggerLine>
             </TStagger>
-        </main>
+        </>
     )
 }

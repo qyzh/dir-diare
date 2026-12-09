@@ -28,52 +28,53 @@ export default async function Page() {
     ])
 
     return (
-        <main>
-            <PageHeader
-                title="Journal"
-                celestial="moon"
-                description="Notes on building things, reading things, and the slow accumulation of days."
-                note={
-                    posts[0]
-                        ? `the latest on ${formatDate(posts[0].publishedAt)}`
-                        : null
-                }
-                command="ls -t ~/w"
-                count={`${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`}
-            />
-            <TStagger delay={160}>
-                <TStaggerLine index={1} className="block">
-                    <div className="post-list mt-2">
-                        {posts.map((post) => (
-                            <JournalPostRow
-                                key={post._id}
-                                post={post}
-                                tagsNode={
-                                    post.tags && post.tags.length > 0 ? (
-                                        <CardTagLinks
-                                            key="tags"
-                                            tags={post.tags}
-                                            tagData={tagData}
-                                        />
-                                    ) : undefined
-                                }
-                            />
-                        ))}
-                        {posts.length === 0 && (
-                            <p className="mt-4 text-sm text-text-muted">
-                                No entries yet. The first one is still being
-                                written.
-                            </p>
-                        )}
-                    </div>
-                </TStaggerLine>
-            </TStagger>
-
+        <>
+            <main>
+                <PageHeader
+                    title="Journal"
+                    celestial="moon"
+                    description="Notes on building things, reading things, and the slow accumulation of days."
+                    note={
+                        posts[0]
+                            ? `the latest on ${formatDate(posts[0].publishedAt)}`
+                            : null
+                    }
+                    command="ls -t ~/w"
+                    count={`${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`}
+                />
+                <TStagger delay={160}>
+                    <TStaggerLine index={1} className="block">
+                        <div className="post-list mt-2">
+                            {posts.map((post) => (
+                                <JournalPostRow
+                                    key={post._id}
+                                    post={post}
+                                    tagsNode={
+                                        post.tags && post.tags.length > 0 ? (
+                                            <CardTagLinks
+                                                key="tags"
+                                                tags={post.tags}
+                                                tagData={tagData}
+                                            />
+                                        ) : undefined
+                                    }
+                                />
+                            ))}
+                            {posts.length === 0 && (
+                                <p className="mt-4 text-sm text-text-muted">
+                                    No entries yet. The first one is still being
+                                    written.
+                                </p>
+                            )}
+                        </div>
+                    </TStaggerLine>
+                </TStagger>
+            </main>
             <TStagger delay={120} revealOnView>
                 <TStaggerLine index={1} className="block">
                     <Footer />
                 </TStaggerLine>
             </TStagger>
-        </main>
+        </>
     )
 }

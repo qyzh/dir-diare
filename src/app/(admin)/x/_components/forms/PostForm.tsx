@@ -170,7 +170,10 @@ export default function PostForm({
                         title="Downloads what's in the editor now, including unsaved changes"
                         className="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center justify-center whitespace-nowrap border border-line bg-bg-card px-4 font-mono text-[13px] text-text-main transition-colors duration-[var(--duration-fast)] hover:bg-bg-hover hover:text-text-bright focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg"
                     >
-                        Download<span className="hidden sm:inline"> .md</span>
+                        <span>
+                            Download
+                            <span className="hidden sm:inline"> .md</span>
+                        </span>
                     </button>
                     <Button
                         type="submit"
@@ -184,13 +187,13 @@ export default function PostForm({
                             isNew ? (
                                 'Publish'
                             ) : (
-                                <>
+                                <span>
                                     Save
                                     <span className="hidden sm:inline">
                                         {' '}
                                         and publish
                                     </span>
-                                </>
+                                </span>
                             )
                         ) : (
                             'Save draft'

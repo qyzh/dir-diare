@@ -70,7 +70,7 @@ export default function RelatedPosts({ posts, tags }: RelatedPostsProps) {
             </svg>
             <h2
                 id="related-posts-heading"
-                className="absolute top-[22px] left-0 origin-left -rotate-[2.5deg] text-hand-lg leading-none text-accent/85"
+                className="absolute top-[0.79em] left-0 origin-left -rotate-[2.5deg] text-hand-lg leading-none text-accent/85"
                 style={{ fontFamily: 'var(--font-reenie-beanie), cursive' }}
             >
                 more like this
@@ -79,7 +79,7 @@ export default function RelatedPosts({ posts, tags }: RelatedPostsProps) {
             <svg
                 aria-hidden
                 viewBox="0 0 70 44"
-                className="pointer-events-none absolute top-[42px] left-[92px] h-11 w-[70px] fill-none stroke-accent stroke-[1.6] opacity-85 [stroke-linecap:round] [stroke-linejoin:round]"
+                className="pointer-events-none absolute top-[1.5em] left-[3.29em] h-[1.57em] w-[2.5em] text-hand-lg fill-none stroke-accent stroke-[1.6] opacity-85 [stroke-linecap:round] [stroke-linejoin:round]"
             >
                 <path d="M4 4C26 2 46 12 52 34" />
                 <path d="M45 27L52 36L60 27" />
