@@ -31,7 +31,7 @@ export async function CoverPlate({ src, alt }: CoverPlateProps) {
                             alt={alt}
                             fill
                             priority
-                            sizes="(min-width: 768px) 704px, calc(100vw - 64px)"
+                            sizes="(min-width: 768px) 704px, calc(100vw - 40px)"
                             className="cover-plate-img object-contain"
                         />
                     </div>

@@ -35,18 +35,18 @@ export default async function Page() {
             <WebsiteJsonLd />
             <section id="about" className="home-hero relative isolate pb-10">
                 {/* Galaxy backdrop spans the full viewport; text keeps the column.
-                    It reaches up through the layout's top padding (p-8) so it
-                    meets the header with no gap. */}
+                    It reaches up through the layout's top padding
+                    (--page-block) so it meets the header with no gap. */}
                 <div
                     aria-hidden
-                    className="home-hero-bg pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
+                    className="home-hero-bg pointer-events-none absolute -top-(--page-block) bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
                 >
                     <GalaxyField />
                 </div>
 
                 <TStagger delay={80}>
                     <TStaggerLine index={2} className="block">
-                        <h1 className="font-serif text-[3.6rem] leading-[0.86] tracking-tight text-text-bright sm:text-[5rem] md:text-[6.5rem]">
+                        <h1 className="font-serif text-hero leading-[0.86] tracking-tight text-text-bright">
                             dir<span className="text-accent">—</span>diare
                         </h1>
                     </TStaggerLine>
@@ -60,18 +60,18 @@ export default async function Page() {
                             <Link
                                 href="/about"
                                 aria-label="About dir-diare"
-                                className="ml-1.5 inline-flex translate-y-[1px] align-baseline text-text-dim transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+                                className="hit-area ml-1.5 inline-flex translate-y-[1px] align-baseline text-text-dim transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
                             >
                                 <HugeiconsIcon
                                     icon={ArrowUpRight01Icon}
                                     size={16}
-                                    className="shrink-0"
+                                    className="size-(--icon-lg) shrink-0"
                                 />
                             </Link>
                         </p>
                         {total > 0 ? (
                             <p
-                                className="mt-4 -rotate-2 text-[1.45rem] leading-[1.05] text-balance text-accent/85 sm:text-[1.65rem]"
+                                className="mt-4 -rotate-2 text-hand-sm leading-[1.05] text-balance text-accent/85 sm:text-hand"
                                 style={{
                                     fontFamily:
                                         'var(--font-reenie-beanie), cursive',
@@ -87,7 +87,7 @@ export default async function Page() {
                         <div className="mt-6 flex flex-wrap items-center gap-2">
                             <Link
                                 href="/w"
-                                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[2px] border border-accent/40 bg-bg-accent/25 px-3 font-body text-[13px] tracking-wide text-accent transition-colors hover:bg-bg-accent/45 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
+                                className="hit-area inline-flex min-h-[34px] items-center gap-1.5 rounded-[2px] border border-accent/40 bg-bg-accent/25 px-3 font-body text-[13px] tracking-wide text-accent transition-colors hover:bg-bg-accent/45 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60"
                             >
                                 <span aria-hidden className="text-accent/60">
                                     [
@@ -116,7 +116,7 @@ export default async function Page() {
                             {total > recent.length ? (
                                 <Link
                                     href="/w"
-                                    className="shrink-0 text-text-dim transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+                                    className="hit-area shrink-0 text-text-dim transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
                                 >
                                     all {total} entries
                                 </Link>

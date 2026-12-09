@@ -114,7 +114,7 @@ export function ProjectIndex({ projects }: { projects: ProjectIndexItem[] }) {
                             <span aria-hidden className="journal-row-dither" />
                             {year ? (
                                 <span
-                                    className="col-span-2 row-start-1 origin-left -rotate-[4deg] pt-0.5 text-[1.35rem] leading-none text-accent-dim sm:col-span-1 sm:text-[1.55rem]"
+                                    className="col-span-2 row-start-1 origin-left -rotate-[4deg] pt-0.5 text-hand-sm leading-none text-accent-dim sm:col-span-1 sm:text-hand"
                                     style={{
                                         fontFamily:
                                             'var(--font-reenie-beanie), cursive',

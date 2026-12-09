@@ -26,9 +26,9 @@ export default function CardTagLinks({ tags, tagData }: CardTagLinksProps) {
                     >
                         <HugeiconsIcon
                             icon={Icon}
-                            size={11}
+                            size={12}
                             strokeWidth={1.5}
-                            className="shrink-0 block opacity-60 group-hover/tag:opacity-100 group-hover:opacity-100 transition-opacity duration-150"
+                            className="size-(--icon-sm) shrink-0 block opacity-60 group-hover/tag:opacity-100 group-hover:opacity-100 transition-opacity duration-150"
                         />
                         <span className="leading-none -translate-y-[0.5px]">
                             {tag}

@@ -68,7 +68,7 @@ export function PageHeader({
         <header className="page-header relative isolate mb-2" data-size={size}>
             <div
                 aria-hidden
-                className="page-header-bg pointer-events-none absolute -top-8 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
+                className="page-header-bg pointer-events-none absolute -top-(--page-block) bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden select-none"
             >
                 <PageSky mark={celestial} variant={size} />
             </div>
@@ -78,7 +78,7 @@ export function PageHeader({
                         <p className="mb-3 font-body text-xs tracking-wide text-text-dim">
                             <Link
                                 href={back.href}
-                                className="inline-flex items-center gap-1.5 transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+                                className="hit-area inline-flex items-center gap-1.5 transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
                             >
                                 <span aria-hidden>←</span>
                                 <span>{back.label}</span>
@@ -88,8 +88,8 @@ export function PageHeader({
                     <h1
                         className={
                             size === 'entry'
-                                ? 'font-serif text-[2.1rem] leading-[1.05] tracking-tight text-text-bright sm:text-5xl'
-                                : 'font-serif text-[2.75rem] leading-[0.9] tracking-tight text-text-bright sm:text-6xl'
+                                ? 'font-serif text-entry leading-[1.05] tracking-tight text-text-bright'
+                                : 'font-serif text-page leading-[0.9] tracking-tight text-text-bright'
                         }
                     >
                         {title}
@@ -103,7 +103,7 @@ export function PageHeader({
                     ) : null}
                     {note ? (
                         <p
-                            className="mt-3 -rotate-2 text-[1.45rem] leading-[1.05] text-balance text-accent/85 sm:text-[1.6rem]"
+                            className="mt-3 -rotate-2 text-hand-sm leading-[1.05] text-balance text-accent/85 sm:text-hand"
                             style={{
                                 fontFamily:
                                     'var(--font-reenie-beanie), cursive',

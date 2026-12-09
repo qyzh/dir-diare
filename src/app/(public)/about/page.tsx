@@ -45,81 +45,84 @@ const NAME_PARTS = [
 
 export default function Page() {
     return (
-        <main>
-            <AboutJsonLd description={ABOUT_DESCRIPTION} />
-            <PageHeader
-                title="About"
-                celestial="polaris"
-                description="I'm qyzh. I write, make digital art, and keep notes about things I find interesting."
-                command="whoami"
-                count={CONTENT_TYPES.join(', ')}
-            />
+        <>
+            <main>
+                <AboutJsonLd description={ABOUT_DESCRIPTION} />
+                <PageHeader
+                    title="About"
+                    celestial="polaris"
+                    description="I'm qyzh. I write, make digital art, and keep notes about things I find interesting."
+                    command="whoami"
+                    count={CONTENT_TYPES.join(', ')}
+                />
 
-            <section className="pt-10">
-                <TStagger delay={160} className="mb-4">
-                    <TStaggerLine index={1} className="block">
-                        <h2 className="font-serif text-3xl text-text-bright">
-                            Why the name dir-diare?
-                        </h2>
-                    </TStaggerLine>
-                </TStagger>
+                <section className="pt-10">
+                    <TStagger delay={160} className="mb-4">
+                        <TStaggerLine index={1} className="block">
+                            <h2 className="font-serif text-3xl text-text-bright">
+                                Why the name dir-diare?
+                            </h2>
+                        </TStaggerLine>
+                    </TStagger>
 
-                <TStagger delay={200}>
-                    <TStaggerLine index={1} className="block">
-                        <p className="max-w-[60ch] leading-relaxed text-text-mid">
-                            It started with the classic <em>dear diary</em>{' '}
-                            idea. Sweet, right? But then I thought — nah, too
-                            plain. Needs more nerd... and maybe a bit more
-                            toilet humour. So came{' '}
-                            <strong className="font-serif font-normal text-text-bright">
-                                dir<span className="text-accent">—</span>diare
-                            </strong>
-                            :
-                        </p>
-                    </TStaggerLine>
-                    <TStaggerLine index={2} className="block">
-                        <div className="mt-6 mb-8 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2">
-                            {NAME_PARTS.map(({ part, meaning, body }) => (
-                                <TTilt key={part} className="bg-bg-card">
-                                    <div className="bg-bg-card px-6 py-[22px]">
-                                        <p className="mb-2 font-serif text-sm text-accent">
-                                            {part}
-                                        </p>
-                                        <p className="mb-3 font-serif text-[1.375rem] leading-[1.2] text-text-bright">
-                                            {meaning}
-                                        </p>
-                                        <p className="text-sm leading-[1.75] text-text-mid">
-                                            {body}
-                                        </p>
-                                    </div>
-                                </TTilt>
-                            ))}
-                        </div>
-                    </TStaggerLine>
-                    <TStaggerLine index={3} className="block">
-                        <p className="max-w-[60ch] leading-relaxed text-text-mid">
-                            So yeah — this is my mental dump folder. Raw, weird,
-                            and sometimes mildly alarming. Read at your own
-                            risk, and maybe bring some digital tissues.
-                        </p>
-                        <p
-                            className="mt-4 -rotate-2 text-[1.8rem] leading-none text-accent/85"
-                            style={{
-                                fontFamily:
-                                    'var(--font-reenie-beanie), cursive',
-                            }}
-                        >
-                            qyzh
-                        </p>
-                    </TStaggerLine>
-                </TStagger>
-            </section>
-
+                    <TStagger delay={200}>
+                        <TStaggerLine index={1} className="block">
+                            <p className="max-w-[60ch] text-prose leading-prose text-text-mid">
+                                It started with the classic <em>dear diary</em>{' '}
+                                idea. Sweet, right? But then I thought — nah,
+                                too plain. Needs more nerd... and maybe a bit
+                                more toilet humour. So came{' '}
+                                <strong className="font-serif font-normal text-text-bright">
+                                    dir<span className="text-accent">—</span>
+                                    diare
+                                </strong>
+                                :
+                            </p>
+                        </TStaggerLine>
+                        <TStaggerLine index={2} className="block">
+                            <div className="mt-6 mb-8 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2">
+                                {NAME_PARTS.map(({ part, meaning, body }) => (
+                                    <TTilt key={part} className="bg-bg-card">
+                                        <div className="bg-bg-card px-6 py-[22px]">
+                                            <p className="mb-2 font-serif text-sm text-accent">
+                                                {part}
+                                            </p>
+                                            <p className="mb-3 font-serif text-[1.375rem] leading-[1.2] text-text-bright">
+                                                {meaning}
+                                            </p>
+                                            <p className="text-sm leading-[1.75] text-text-mid">
+                                                {body}
+                                            </p>
+                                        </div>
+                                    </TTilt>
+                                ))}
+                            </div>
+                        </TStaggerLine>
+                        <TStaggerLine index={3} className="block">
+                            <p className="max-w-[60ch] text-prose leading-prose text-text-mid">
+                                So yeah — this is my mental dump folder. Raw,
+                                weird, and sometimes mildly alarming. Read at
+                                your own risk, and maybe bring some digital
+                                tissues.
+                            </p>
+                            <p
+                                className="mt-4 -rotate-2 text-hand-lg leading-none text-accent/85"
+                                style={{
+                                    fontFamily:
+                                        'var(--font-reenie-beanie), cursive',
+                                }}
+                            >
+                                qyzh
+                            </p>
+                        </TStaggerLine>
+                    </TStagger>
+                </section>
+            </main>
             <TStagger delay={120} revealOnView>
                 <TStaggerLine index={1} className="block">
                     <Footer />
                 </TStaggerLine>
             </TStagger>
-        </main>
+        </>
     )
 }

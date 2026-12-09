@@ -35,7 +35,7 @@ export default function ContentRow({
 }: ContentRowProps) {
     return (
         <article
-            className={`group journal-row flex items-center gap-3.5 border-b !border-b-line/60 px-3 py-3 hover:bg-bg-card focus-within:bg-bg-card sm:gap-4 ${busy ? 'opacity-50' : ''}`}
+            className={`group journal-row flex flex-wrap items-center gap-x-3.5 gap-y-2 lg:flex-nowrap border-b border-b-line/60 px-3 py-3 hover:bg-bg-card focus-within:bg-bg-card sm:gap-x-4 ${busy ? 'opacity-50' : ''}`}
         >
             <span className="journal-row-dither" aria-hidden />
             {status && (
@@ -67,7 +67,7 @@ export default function ContentRow({
             ) : null}
             {/* On wide screens the actions take the date's place on hover. */}
             {actions ? (
-                <div className="shrink-0 lg:absolute lg:right-3 lg:top-1/2 lg:-translate-y-1/2">
+                <div className="basis-full lg:shrink-0 lg:basis-auto lg:absolute lg:right-3 lg:top-1/2 lg:-translate-y-1/2">
                     {actions}
                 </div>
             ) : null}

@@ -62,7 +62,7 @@ export default async function Page() {
                             >
                                 {/* Each day reads as a folder in the listing. */}
                                 <div className="mb-1 flex items-baseline justify-between gap-4 text-[13px] text-text-dim">
-                                    <h2 className="m-0 font-body text-[13px] font-normal text-text-mid">
+                                    <h2 className="m-0 text-[13px] font-normal text-text-mid">
                                         <time dateTime={g.date}>{g.date}/</time>
                                     </h2>
                                     <span>
@@ -126,12 +126,12 @@ export default async function Page() {
                         )}
                     </TStaggerLine>
                 </TStagger>
-                <TStagger delay={120} revealOnView>
-                    <TStaggerLine index={1} className="block">
-                        <Footer />
-                    </TStaggerLine>
-                </TStagger>
             </main>
+            <TStagger delay={120} revealOnView>
+                <TStaggerLine index={1} className="block">
+                    <Footer />
+                </TStaggerLine>
+            </TStagger>
         </>
     )
 }

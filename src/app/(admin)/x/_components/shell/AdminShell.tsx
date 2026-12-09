@@ -101,7 +101,7 @@ export default function AdminShell({
         return (
             <div className="flex min-h-screen text-text-main">
                 <AdminSidebar compact />
-                <div className="flex min-w-0 flex-1 flex-col pb-[52px] md:pb-0">
+                <div className="flex min-w-0 flex-1 flex-col pb-[var(--admin-tabbar-h)] md:pb-0">
                     {children}
                 </div>
             </div>
@@ -111,14 +111,14 @@ export default function AdminShell({
     return (
         <div className="flex min-h-screen text-text-main">
             <AdminSidebar />
-            <div className="min-w-0 flex-1 pb-[72px] md:pb-0">
+            <div className="min-w-0 flex-1 pb-[var(--admin-tabbar-h)] md:pb-0">
                 <header className="admin-paper relative isolate">
                     <div className="mx-auto max-w-5xl px-4 pb-6 pt-8 sm:px-8 md:pt-12">
                         {backHref && (
                             <Link
                                 href={backHref}
                                 aria-label={`Back to ${backLabel ?? 'previous page'}`}
-                                className="mb-3 inline-flex min-h-8 items-center gap-1 text-sm text-text-dim transition-colors duration-150 hover:text-accent"
+                                className="mb-3 inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1 text-sm text-text-dim transition-colors duration-150 hover:text-accent"
                             >
                                 <HugeiconsIcon
                                     icon={ArrowLeft01Icon}

@@ -10,7 +10,7 @@ import {
 // Shared icon-button styling for toolbars (hover via CSS, not JS)
 // Minimum 32px hit area for thumb reach; enable keyboard focus ring
 const iconBtnClass =
-    'flex min-h-[32px] min-w-[32px] items-center justify-center cursor-pointer bg-transparent border border-transparent rounded-[3px] ' +
+    'flex min-h-[32px] min-w-[32px] pointer-coarse:min-h-11 pointer-coarse:min-w-11 items-center justify-center cursor-pointer bg-transparent border border-transparent rounded-[3px] ' +
     'text-text-muted transition-[color,border-color,background-color] duration-100 ' +
     'hover:text-accent hover:border-line hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60'
 
@@ -53,7 +53,7 @@ export default function FormattingToolbar({
             <div
                 className={`flex overflow-x-auto flex-nowrap items-center gap-px border-b border-line bg-bg px-2 py-1 md:flex-wrap md:overflow-visible ${className}`}
             >
-                <span className="shrink-0 pr-1.5 font-mono text-[8px] text-line">
+                <span className="shrink-0 pr-1.5 font-mono text-xs text-line">
                     mdx
                 </span>
                 {MDX_GROUPS.map((group) => (

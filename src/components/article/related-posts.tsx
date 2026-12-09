@@ -43,7 +43,7 @@ export default function RelatedPosts({ posts, tags }: RelatedPostsProps) {
 
     return (
         <section
-            className="relative pt-[72px] md:pt-24"
+            className="relative pt-(--space-section)"
             aria-labelledby="related-posts-heading"
         >
             <Image
@@ -54,11 +54,13 @@ export default function RelatedPosts({ posts, tags }: RelatedPostsProps) {
                 height={48}
                 className="pointer-events-none absolute top-6 right-3 h-12 w-[41px] object-contain select-none [image-rendering:pixelated] [filter:drop-shadow(0_0_12px_rgb(196_170_126/0.45))]"
             />
-            {/* A few hand-drawn strokes: the fire is lit. */}
+            {/* A few hand-drawn strokes: the fire is lit. The box ends just
+                past the last stroke (x 110), so it hangs 20px into the gutter,
+                no more than the narrowest --page-gutter. */}
             <svg
                 aria-hidden
-                viewBox="0 0 120 100"
-                className="pointer-events-none absolute top-[-2px] -right-7 h-[100px] w-[120px] overflow-visible fill-none stroke-accent stroke-[1.6] opacity-85 [stroke-linecap:round]"
+                viewBox="0 0 112 100"
+                className="pointer-events-none absolute top-[-2px] -right-5 h-[100px] w-[112px] overflow-visible fill-none stroke-accent stroke-[1.6] opacity-85 [stroke-linecap:round]"
             >
                 <path d="M60 5C61 11 59 15 60 21" />
                 <path d="M29 15C33 20 37 24 42 29" />
@@ -68,7 +70,7 @@ export default function RelatedPosts({ posts, tags }: RelatedPostsProps) {
             </svg>
             <h2
                 id="related-posts-heading"
-                className="absolute top-[22px] left-0 origin-left -rotate-[2.5deg] text-[1.7rem] leading-none text-accent/85"
+                className="absolute top-[0.79em] left-0 origin-left -rotate-[2.5deg] text-hand-lg leading-none text-accent/85"
                 style={{ fontFamily: 'var(--font-reenie-beanie), cursive' }}
             >
                 more like this
@@ -77,7 +79,7 @@ export default function RelatedPosts({ posts, tags }: RelatedPostsProps) {
             <svg
                 aria-hidden
                 viewBox="0 0 70 44"
-                className="pointer-events-none absolute top-[42px] left-[92px] h-11 w-[70px] fill-none stroke-accent stroke-[1.6] opacity-85 [stroke-linecap:round] [stroke-linejoin:round]"
+                className="pointer-events-none absolute top-[1.5em] left-[3.29em] h-[1.57em] w-[2.5em] text-hand-lg fill-none stroke-accent stroke-[1.6] opacity-85 [stroke-linecap:round] [stroke-linejoin:round]"
             >
                 <path d="M4 4C26 2 46 12 52 34" />
                 <path d="M45 27L52 36L60 27" />

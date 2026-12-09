@@ -83,7 +83,7 @@ export default function AdminDashboard() {
                         artCount={artPosts.data.length}
                     />
 
-                    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-2">
                         {[
                             {
                                 title: 'Latest posts',
@@ -133,7 +133,7 @@ export default function AdminDashboard() {
                                 )}
                                 <Link
                                     href={group.href}
-                                    className="mt-2 inline-flex min-h-8 items-center text-sm text-text-dim transition-colors duration-150 hover:text-accent"
+                                    className="mt-2 inline-flex min-h-8 pointer-coarse:min-h-11 items-center text-sm text-text-dim transition-colors duration-150 hover:text-accent"
                                 >
                                     All {group.title.replace('Latest ', '')}
                                 </Link>

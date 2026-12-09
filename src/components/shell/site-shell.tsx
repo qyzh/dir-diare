@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -15,16 +14,6 @@ const menulinks = [
     { label: 'Projects', href: '/l' },
     { label: 'Gallery', href: '/g' },
     { label: 'About', href: '/about' },
-]
-
-const logoImages = [
-    '/images/dirhat.png',
-    '/images/dirhelm.png',
-    '/images/dirskull.png',
-    '/images/dircave.png',
-    '/images/dirwater.png',
-    '/images/dirball.png',
-    '/images/dirrose.png',
 ]
 
 /**
@@ -55,13 +44,7 @@ function currentLabel(pathname: string) {
 export default function SiteShell() {
     const pathname = usePathname() ?? ''
     const [open, setOpen] = useState(false)
-    const [logoSrc, setLogoSrc] = useState<string | null>(null)
     const islandRef = useRef<HTMLDivElement>(null)
-
-    // Pick random logo on mount (changes per refresh only)
-    useEffect(() => {
-        setLogoSrc(logoImages[Math.floor(Math.random() * logoImages.length)])
-    }, [])
 
     // Close menu on route change
     useEffect(() => {
@@ -105,7 +88,7 @@ export default function SiteShell() {
     return (
         <header
             id="flex-header"
-            className="fixed top-3 inset-x-0 z-40 flex justify-center px-4 pointer-events-none"
+            className="fixed top-(--nav-top) inset-x-0 z-40 flex justify-center px-(--page-gutter) pointer-events-none"
         >
             <TStagger delay={0} className="pointer-events-auto max-w-full">
                 <TStaggerLine index={1}>
@@ -116,33 +99,23 @@ export default function SiteShell() {
                             'rounded-2xl md:rounded-full border border-line-strong/80',
                             ISLAND_GLASS,
                             'shadow-[0_10px_28px_-8px_rgb(0_0_0/0.55)]',
-                            'px-3 py-1.5 transition-all duration-300 ease-out',
-                            'max-w-[calc(100vw-2rem)]',
+                            'px-3 transition-all duration-300 ease-out',
+                            'max-w-full',
                         ].join(' ')}
                     >
                         <div className="flex items-center justify-between gap-2.5">
                             <Link
                                 href="/"
-                                className="inline-flex items-center shrink-0 text-text-bright hover:scale-110 duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 rounded-full"
-                                aria-label="dir-diare — home"
+                                className="inline-flex min-h-(--hit) min-w-(--hit) shrink-0 items-center justify-center rounded-full text-text-bright duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50"
+                                aria-label="dir-diare, home"
                                 onClick={() => setOpen(false)}
                             >
-                                {logoSrc ? (
-                                    <Image
-                                        src={logoSrc}
-                                        alt=""
-                                        width={24}
-                                        height={28}
-                                        className="h-6 w-6 shrink-0 object-contain [image-rendering:pixelated]"
-                                        aria-hidden
-                                        priority
-                                    />
-                                ) : (
-                                    <span
-                                        className="h-6 w-6 shrink-0"
-                                        aria-hidden
-                                    />
-                                )}
+                                <span
+                                    aria-hidden
+                                    className="font-serif text-xl leading-none"
+                                >
+                                    d<span className="text-accent">—</span>d
+                                </span>
                             </Link>
 
                             {/* Compact label at rest; toggles menu on mobile, reveals inline links on desktop hover/focus */}
@@ -157,7 +130,7 @@ export default function SiteShell() {
                                 aria-controls="island-nav"
                                 onClick={() => setOpen((v) => !v)}
                                 className={[
-                                    'inline-flex items-center gap-2.5 px-1.5',
+                                    'inline-flex min-h-(--hit) items-center gap-2.5 px-1.5',
                                     'font-body text-[13px] leading-none tracking-wide text-text-mid',
                                     'hover:text-text-bright transition-colors duration-150',
                                     'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 rounded-sm',
@@ -182,6 +155,7 @@ export default function SiteShell() {
                                         icon={ArrowDown01Icon}
                                         size={12}
                                         strokeWidth={2}
+                                        className="size-(--icon-sm)"
                                     />
                                 </span>
                             </button>
@@ -221,19 +195,31 @@ export default function SiteShell() {
                                                         setOpen(false)
                                                     }
                                                     className={[
-                                                        'inline-flex items-center whitespace-nowrap',
-                                                        'px-2 py-1 rounded-full text-[13px] leading-none tracking-wide font-body',
+                                                        'group/link inline-flex min-h-(--hit) items-center whitespace-nowrap',
+                                                        'text-[13px] leading-none tracking-wide font-body',
                                                         'transition-colors duration-150',
-                                                        'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50',
+                                                        'focus-visible:outline-none',
                                                         active
-                                                            ? 'text-accent bg-bg-card'
-                                                            : 'text-text-mid hover:text-text-bright hover:bg-bg-card/60',
+                                                            ? 'text-accent'
+                                                            : 'text-text-mid hover:text-text-bright',
                                                     ].join(' ')}
                                                 >
                                                     <span
-                                                        className={LABEL_CENTRE}
+                                                        className={[
+                                                            'rounded-full px-2.5 py-2 transition-colors duration-150',
+                                                            'group-focus-visible/link:ring-1 group-focus-visible/link:ring-accent/50',
+                                                            active
+                                                                ? 'bg-bg-card'
+                                                                : 'group-hover/link:bg-bg-card/60',
+                                                        ].join(' ')}
                                                     >
-                                                        {link.label}
+                                                        <span
+                                                            className={
+                                                                LABEL_CENTRE
+                                                            }
+                                                        >
+                                                            {link.label}
+                                                        </span>
                                                     </span>
                                                 </Link>
                                             </li>
@@ -251,11 +237,11 @@ export default function SiteShell() {
                             className={[
                                 'md:hidden overflow-hidden transition-all duration-200 ease-out',
                                 open
-                                    ? 'max-h-60 opacity-100 pt-2 mt-2 border-t border-line/60'
+                                    ? 'max-h-60 opacity-100 mt-0 border-t border-line/60'
                                     : 'max-h-0 opacity-0 pointer-events-none',
                             ].join(' ')}
                         >
-                            <ul className="flex flex-wrap items-center justify-center gap-1.5 pb-0.5">
+                            <ul className="flex flex-wrap items-center justify-center gap-x-1.5">
                                 {menulinks.map((link) => {
                                     const active = isActive(pathname, link.href)
                                     return (
@@ -270,17 +256,29 @@ export default function SiteShell() {
                                                 }
                                                 onClick={() => setOpen(false)}
                                                 className={[
-                                                    'inline-flex items-center px-2.5 py-1.5 rounded-full',
+                                                    'group/link inline-flex min-h-(--hit) items-center',
                                                     'text-[13px] leading-none tracking-wide font-body',
                                                     'transition-colors duration-150',
-                                                    'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50',
+                                                    'focus-visible:outline-none',
                                                     active
-                                                        ? 'text-accent bg-bg-card border border-accent/30'
-                                                        : 'text-text-mid hover:text-text-bright hover:bg-bg-card',
+                                                        ? 'text-accent'
+                                                        : 'text-text-mid hover:text-text-bright',
                                                 ].join(' ')}
                                             >
-                                                <span className={LABEL_CENTRE}>
-                                                    {link.label}
+                                                <span
+                                                    className={[
+                                                        'rounded-full border px-3 py-2.5 transition-colors duration-150',
+                                                        'group-focus-visible/link:ring-1 group-focus-visible/link:ring-accent/50',
+                                                        active
+                                                            ? 'border-accent/30 bg-bg-card'
+                                                            : 'border-transparent group-hover/link:bg-bg-card',
+                                                    ].join(' ')}
+                                                >
+                                                    <span
+                                                        className={LABEL_CENTRE}
+                                                    >
+                                                        {link.label}
+                                                    </span>
                                                 </span>
                                             </Link>
                                         </li>

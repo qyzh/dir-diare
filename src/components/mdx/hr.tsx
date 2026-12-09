@@ -78,7 +78,7 @@ export default function Hr({
         .join(' ')
     return (
         <div
-            className="mdx-hr-wrap my-[2em] flex items-center justify-center"
+            className="mdx-hr-wrap flex items-center justify-center"
             role="separator"
             aria-orientation="horizontal"
         >

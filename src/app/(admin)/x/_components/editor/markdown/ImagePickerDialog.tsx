@@ -13,7 +13,7 @@ const SPAN_LABELS: Record<ImageSpan, string> = {
 }
 
 const FIELD =
-    'w-full rounded border border-line bg-bg px-2 py-1 font-mono text-[11px] text-text-main placeholder:text-text-dim focus-visible:outline focus-visible:outline-accent'
+    'w-full rounded border border-line bg-bg px-2 py-1 font-mono text-xs text-text-main placeholder:text-text-dim focus-visible:outline focus-visible:outline-accent'
 
 /** Lists uploaded images so one can be inserted into the text. */
 export default function ImagePickerDialog({
@@ -45,7 +45,7 @@ export default function ImagePickerDialog({
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="mb-3 flex items-center justify-between">
-                    <h3 className="font-mono text-[11px] text-text-main">
+                    <h3 className="text-xs text-text-main">
                         Select uploaded image
                     </h3>
                     <button
@@ -86,14 +86,14 @@ export default function ImagePickerDialog({
                                 <legend className="sr-only">width</legend>
                                 <span
                                     aria-hidden="true"
-                                    className="font-mono text-[11px] text-text-dim"
+                                    className="font-mono text-xs text-text-dim"
                                 >
                                     width
                                 </span>
                                 {IMAGE_SPANS.map((value) => (
                                     <label
                                         key={value}
-                                        className="flex cursor-pointer items-center gap-1.5 font-mono text-[11px] text-text-main"
+                                        className="flex cursor-pointer items-center gap-1.5 font-mono text-xs text-text-main"
                                     >
                                         <input
                                             type="radio"
@@ -107,7 +107,7 @@ export default function ImagePickerDialog({
                                     </label>
                                 ))}
                             </fieldset>
-                            <label className="grid gap-1 font-mono text-[11px] text-text-dim">
+                            <label className="grid gap-1 font-mono text-xs text-text-dim">
                                 caption
                                 <input
                                     type="text"
@@ -117,7 +117,7 @@ export default function ImagePickerDialog({
                                     className={FIELD}
                                 />
                             </label>
-                            <label className="grid gap-1 font-mono text-[11px] text-text-dim">
+                            <label className="grid gap-1 font-mono text-xs text-text-dim">
                                 alt text
                                 <input
                                     type="text"
@@ -145,7 +145,7 @@ export default function ImagePickerDialog({
                                         className="h-20 w-full rounded object-cover border border-line"
                                         loading="lazy"
                                     />
-                                    <span className="block w-full truncate font-mono text-[9px] text-text-mid">
+                                    <span className="block w-full truncate font-mono text-xs text-text-mid">
                                         {img.filename}
                                     </span>
                                 </button>

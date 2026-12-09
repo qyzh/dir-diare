@@ -42,7 +42,7 @@ export default function ThemePicker() {
                 aria-expanded={open}
                 title="Theme"
                 onClick={() => setOpen(true)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-line/60 bg-transparent transition-colors duration-200 hover:border-line hover:bg-bg-card focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header"
+                className="hit-area inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-line/60 bg-transparent transition-colors duration-200 hover:border-line hover:bg-bg-card focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-header"
             >
                 {/* Split swatch of the theme in use: page and accent. */}
                 <span
@@ -261,7 +261,7 @@ function ThemeRing({
                 <HugeiconsIcon icon={ArrowRight01Icon} size={18} />
             </button>
 
-            <p className="absolute bottom-5 hidden text-[11px] text-white/45 sm:block">
+            <p className="absolute bottom-5 hidden text-xs text-white/45 sm:block">
                 ← → browse · enter to use · esc to close
             </p>
         </div>,

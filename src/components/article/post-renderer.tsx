@@ -63,7 +63,7 @@ export default function PostRenderer({
             <ArticleProgress />
             <main>
                 {isDraftPreview && (
-                    <div className="mb-6 flex flex-wrap items-center gap-3 border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+                    <div className="mt-(--nav-clearance) mb-6 flex flex-wrap items-center gap-3 border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
                         <span className="inline-flex items-center rounded-[2px] border border-warning/40 px-2 py-0.5 text-xs tracking-wide">
                             Draft
                         </span>
@@ -117,8 +117,8 @@ export default function PostRenderer({
                 {/* Body — continues cascade (header 2 lines at 80ms → body 160ms) */}
                 <TStagger delay={160}>
                     <TStaggerLine index={1} className="block">
-                        <div className="pt-8">
-                            <article className="journal-article-body max-w-[68ch] mx-auto overflow-visible">
+                        <div className="pt-(--space-block)">
+                            <article className="journal-article-body max-w-[65ch] mx-auto overflow-visible">
                                 <MDXRemote
                                     source={post.content}
                                     components={articleComponents}

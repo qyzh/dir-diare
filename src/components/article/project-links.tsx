@@ -37,7 +37,7 @@ function ProjectLink({
                 size={14}
                 strokeWidth={1.5}
                 aria-hidden="true"
-                className="shrink-0"
+                className="size-(--icon-md) shrink-0"
             />
         </a>
     )

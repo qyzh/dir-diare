@@ -60,55 +60,59 @@ export default async function TagPage({
     const TagIcon = tagDoc.icon ? tagIcon(tagDoc.icon) : null
 
     return (
-        <main>
-            <BreadcrumbJsonLd
-                items={[
-                    { name: 'Home', path: '/' },
-                    { name: 'Journal', path: '/w' },
-                    { name: 'Tags', path: '/w/tags' },
-                    { name: `#${tagDoc.name}`, path: `/w/tags/${tagDoc.slug}` },
-                ]}
-            />
-            <PageHeader
-                title={
-                    <span className="inline-flex items-center gap-3">
-                        {TagIcon && (
-                            <HugeiconsIcon
-                                icon={TagIcon}
-                                size={40}
-                                className="shrink-0 text-accent"
-                            />
-                        )}
-                        {tagDoc.name}
-                    </span>
-                }
-                description={
-                    tagDoc.description ||
-                    `Journal entries tagged ${tagDoc.name}.`
-                }
-                note={
-                    posts[0]
-                        ? `the latest on ${formatDate(posts[0].publishedAt)}`
-                        : null
-                }
-                command={`ls -t ~/w/tags/${tagDoc.slug}`}
-                count={`${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`}
-            />
-            <TStagger delay={160}>
-                <TStaggerLine index={1} className="block">
-                    <div className="post-list mt-2">
-                        {posts.map((post) => (
-                            <JournalPostRow key={post._id} post={post} />
-                        ))}
-                    </div>
-                </TStaggerLine>
-            </TStagger>
-
+        <>
+            <main>
+                <BreadcrumbJsonLd
+                    items={[
+                        { name: 'Home', path: '/' },
+                        { name: 'Journal', path: '/w' },
+                        { name: 'Tags', path: '/w/tags' },
+                        {
+                            name: `#${tagDoc.name}`,
+                            path: `/w/tags/${tagDoc.slug}`,
+                        },
+                    ]}
+                />
+                <PageHeader
+                    title={
+                        <span className="inline-flex items-center gap-3">
+                            {TagIcon && (
+                                <HugeiconsIcon
+                                    icon={TagIcon}
+                                    size={40}
+                                    className="shrink-0 text-accent"
+                                />
+                            )}
+                            {tagDoc.name}
+                        </span>
+                    }
+                    description={
+                        tagDoc.description ||
+                        `Journal entries tagged ${tagDoc.name}.`
+                    }
+                    note={
+                        posts[0]
+                            ? `the latest on ${formatDate(posts[0].publishedAt)}`
+                            : null
+                    }
+                    command={`ls -t ~/w/tags/${tagDoc.slug}`}
+                    count={`${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`}
+                />
+                <TStagger delay={160}>
+                    <TStaggerLine index={1} className="block">
+                        <div className="post-list mt-2">
+                            {posts.map((post) => (
+                                <JournalPostRow key={post._id} post={post} />
+                            ))}
+                        </div>
+                    </TStaggerLine>
+                </TStagger>
+            </main>
             <TStagger delay={120} revealOnView>
                 <TStaggerLine index={1} className="block">
                     <Footer />
                 </TStaggerLine>
             </TStagger>
-        </main>
+        </>
     )
 }

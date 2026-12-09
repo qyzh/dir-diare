@@ -37,7 +37,9 @@ export default function SongsPage() {
             note={isLoading ? null : `${songs.length} on the list`}
             actions={
                 <Link href={songAdmin.paths.create}>
-                    <Button variant="primary">New song</Button>
+                    <Button variant="primary" className="pointer-coarse:h-11">
+                        New song
+                    </Button>
                 </Link>
             }
         >

@@ -98,12 +98,26 @@ function rehypeRenameMark() {
         })
 }
 
+type AutolinkOptions = NonNullable<Parameters<typeof rehypeAutolinkHeadings>[0]>
+
 // Publication and editor preview deliberately share syntax and plugin ordering.
 export const mdxOptions = {
     remarkPlugins: [remarkGfm, remarkFrontmatter, remarkKeepLiteralProps],
     rehypePlugins: [
         rehypeSlug,
-        rehypeAutolinkHeadings,
+        // The anchor follows the heading text and stays hidden until hover or
+        // focus, so it never shifts the heading (see `.heading-anchor`).
+        [
+            rehypeAutolinkHeadings,
+            {
+                behavior: 'append',
+                properties: {
+                    className: ['heading-anchor'],
+                    ariaLabel: 'Link to this section',
+                },
+                content: [],
+            },
+        ] as [typeof rehypeAutolinkHeadings, AutolinkOptions],
         rehypeSmartQuotes,
         rehypeRenameMark,
         rehypeNumberCites,

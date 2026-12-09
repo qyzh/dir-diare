@@ -54,7 +54,7 @@ describe('JournalPostRow', () => {
         )
 
         expect(withSummary).toContain(
-            '<p class="post-row-summary text-sm text-text-dim">Why small personal tools feel better.</p>'
+            '<p class="post-row-summary mt-1 max-w-[65ch] text-sm">Why small personal tools feel better.</p>'
         )
         expect(withoutSummary).not.toContain('<p ')
         expect(withoutSummary).not.toContain('post-row-summary')
