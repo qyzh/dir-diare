@@ -38,7 +38,8 @@ function isActive(pathname: string, href: string) {
 
 function currentLabel(pathname: string) {
     const match = menulinks.find((link) => isActive(pathname, link.href))
-    return match ? match.label : 'dir-diare'
+    // No visible site name in the pill: the home page's label is just "Menu".
+    return match ? match.label : 'Menu'
 }
 
 export default function SiteShell() {
@@ -84,6 +85,9 @@ export default function SiteShell() {
     }, [])
 
     const activeName = currentLabel(pathname)
+    // Home has no section to name: on desktop the pill rests as the bare logo
+    // and the links appear on hover/focus. Mobile keeps the "Menu" toggle.
+    const bareAtRest = !menulinks.some((link) => isActive(pathname, link.href))
 
     return (
         <header
@@ -135,7 +139,7 @@ export default function SiteShell() {
                                     'hover:text-text-bright transition-colors duration-150',
                                     'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 rounded-sm',
                                     'md:group-hover/island:hidden md:group-focus-within/island:hidden',
-                                    open ? 'md:hidden' : '',
+                                    open || bareAtRest ? 'md:hidden' : '',
                                 ].join(' ')}
                             >
                                 <span className={`text-accent ${LABEL_CENTRE}`}>
