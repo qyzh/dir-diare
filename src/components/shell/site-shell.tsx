@@ -38,7 +38,7 @@ function isActive(pathname: string, href: string) {
 
 function currentLabel(pathname: string) {
     const match = menulinks.find((link) => isActive(pathname, link.href))
-    // The wordmark beside the logo already names the site on the home page.
+    // No visible site name in the pill: the home page's label is just "Menu".
     return match ? match.label : 'Menu'
 }
 
@@ -107,7 +107,7 @@ export default function SiteShell() {
                         <div className="flex items-center justify-between gap-2.5">
                             <Link
                                 href="/"
-                                className="inline-flex min-h-(--hit) min-w-(--hit) shrink-0 items-center justify-center gap-2 rounded-full pr-1.5 text-text-bright duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50"
+                                className="inline-flex min-h-(--hit) min-w-(--hit) shrink-0 items-center justify-center rounded-full text-text-bright duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50"
                                 aria-label="dir-diare, home"
                                 onClick={() => setOpen(false)}
                             >
@@ -116,12 +116,6 @@ export default function SiteShell() {
                                     className="font-serif text-xl leading-none"
                                 >
                                     d<span className="text-accent">—</span>d
-                                </span>
-                                <span
-                                    aria-hidden
-                                    className="font-serif text-base leading-none tracking-wide"
-                                >
-                                    dir-diare
                                 </span>
                             </Link>
 
