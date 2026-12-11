@@ -38,7 +38,8 @@ function isActive(pathname: string, href: string) {
 
 function currentLabel(pathname: string) {
     const match = menulinks.find((link) => isActive(pathname, link.href))
-    return match ? match.label : 'dir-diare'
+    // The wordmark beside the logo already names the site on the home page.
+    return match ? match.label : 'Menu'
 }
 
 export default function SiteShell() {
@@ -115,6 +116,12 @@ export default function SiteShell() {
                                     className="font-serif text-xl leading-none"
                                 >
                                     d<span className="text-accent">—</span>d
+                                </span>
+                                <span
+                                    aria-hidden
+                                    className="font-serif text-base leading-none tracking-wide"
+                                >
+                                    dir-diare
                                 </span>
                             </Link>
 
