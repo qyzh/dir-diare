@@ -3,6 +3,7 @@ updates:
     # npm dependencies
     - package-ecosystem: 'npm'
       directory: '/'
+      target-branch: 'dev'
       schedule:
           interval: 'monthly'
       open-pull-requests-limit: 1
@@ -22,6 +23,7 @@ updates:
     # GitHub Actions
     - package-ecosystem: 'github-actions'
       directory: '/'
+      target-branch: 'dev'
       schedule:
           interval: 'monthly'
       labels:
